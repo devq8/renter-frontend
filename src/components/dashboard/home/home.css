@@ -1,0 +1,61 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap");
+/* Owner home dashboard, ported from src/design/project/warba/MainAR.dc.html. Scoped under .wh-root. */
+/* Tailwind preflight resets headings and lists; the design sets its own. */
+.wh-root h1,.wh-root h2,.wh-root h3{font-size:revert;font-weight:revert}
+.wh-root *{box-sizing:border-box}
+.wh-root{
+  --font-sans:"IBM Plex Sans Arabic","Helvetica Neue",Arial,sans-serif;
+  --font-arabic:"IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --chart-track:var(--camel-20);--chart-cur:var(--camel);--chart-prev:var(--pale-silver);
+  --chart-occ:var(--raisin-black);--chart-occ-track:var(--silver-40);
+  --scale-4:var(--accent-press);--scale-4-hi:var(--camel);
+  --scale-3:var(--camel);--scale-3-hi:var(--camel-80);
+  --scale-2:var(--camel-60);--scale-2-hi:var(--camel-40);
+  --scale-1:var(--pale-silver);--scale-1-hi:var(--silver-60);
+  background:var(--bg-page);color:var(--text-body);font-family:var(--font-sans);
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased
+}
+.wh-root .brand{font-family:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif}
+.wh-root a{color:var(--accent);text-decoration:none}
+.wh-root a:hover{color:var(--accent-hover)}
+.wh-root .num{font-variant-numeric:tabular-nums}
+.wh-root .flip{transform:scaleX(-1)}
+
+.wh-main{max-width:1360px;width:100%;margin:0 auto;padding:32px 40px 48px;display:flex;flex-direction:column;gap:24px}
+.wh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.wh-stat{position:relative;display:flex;flex-direction:column}
+.wh-stat>div{flex:1}
+.wh-content{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.wh-props{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.wh-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;grid-auto-rows:1fr;align-items:stretch}
+.wh-side{flex:1 1 360px;max-width:420px;min-width:0;display:flex;flex-direction:column;gap:16px;margin-top:51px}
+
+.wh-root .pcard{display:flex;flex-direction:column;gap:14px;padding:20px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:14px;box-shadow:var(--shadow-sm);color:var(--text-body);height:100%;position:relative;transition:transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1)}
+.wh-root .pcard:hover{color:var(--text-body);transform:translateY(-2px);box-shadow:0 5px 13px rgb(60 72 88 / .2)}
+.wh-root .pcard:focus-visible,.wh-root .wh-cta:focus-visible,.wh-root .wh-ghost:focus-visible{outline:3px solid rgba(189,154,95,.35);outline-offset:2px}
+.wh-root .wh-cta{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;background:var(--camel);color:#fff;font-weight:700;font-size:15px;transition:background .15s}
+.wh-root .wh-cta:hover{background:var(--accent-hover);color:#fff}
+.wh-root .wh-ghost{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--radius-sm);font-weight:700;font-size:var(--fs-body-sm);color:var(--text-strong)}
+.wh-root .wh-ghost:hover{background:var(--surface-sunken);color:var(--text-strong)}
+.wh-root .wh-plus-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:var(--radius-sm);background:var(--accent);color:var(--text-on-accent);font-weight:700;font-size:var(--fs-body)}
+.wh-root .wh-plus-btn:hover{background:var(--accent-hover);color:var(--text-on-accent)}
+
+.wh-skel{background:var(--surface-sunken);border-radius:14px;min-height:300px;animation:wh-pulse 1.4s ease-in-out infinite}
+@keyframes wh-pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.wh-root .pcard,.wh-skel{transition:none;animation:none}}
+
+.pcard{container-type:inline-size}
+
+/* Tablet */
+@media (max-width:1024px){
+  .wh-main{padding:24px 24px 40px}
+  .wh-stats,.wh-pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wh-side{max-width:none;margin-top:0;flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .wh-side>*{height:100%}
+}
+/* Mobile */
+@media (max-width:640px){
+  .wh-main{padding:16px 16px 32px;gap:16px}
+  .wh-root .greet{font-size:26px!important}
+  .wh-stats,.wh-pgrid,.wh-side{grid-template-columns:minmax(0,1fr);gap:12px}
+}

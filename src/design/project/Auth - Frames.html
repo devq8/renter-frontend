@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="design_doc_mode" content="canvas">
+<title>تسجيل الدخول وإنشاء حساب — الإطارات</title>
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/fonts.css">
+<style>
+body{margin:0;font-family:"Loew Next Arabic",sans-serif}
+a{color:#957435}a:hover{color:#A9863F}
+.sec{position:absolute;direction:rtl;font-size:56px;font-weight:900;color:#1C1F2A;letter-spacing:-0.02em;white-space:nowrap}
+.fr{position:absolute;direction:rtl}
+.fr-l{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;white-space:nowrap}
+.fr-l b{font-size:28px;font-weight:800;color:#1C1F2A}.fr-l span{font-size:22px;color:#4A4D58}
+.fr iframe{display:block;border:0;background:#F7F6F2;border-radius:6px;box-shadow:0 0 0 1px #E6E2DA,0 20px 40px -12px rgba(60,72,88,.25)}
+</style>
+</head>
+<body>
+<div id="cv"></div>
+<script>
+const ROWS = [
+  { title: "1 · تسجيل الدخول — سطح المكتب", frames: [
+    { n: "1أ", t: "فارغ", q: "s=signin" },
+    { n: "1ب", t: "بيانات دخول خاطئة", q: "s=signin-wrong" },
+    { n: "1ج", t: "الحساب مقفل مؤقتاً", q: "s=signin-locked" },
+    { n: "1د", t: "جارٍ الدخول", q: "s=signin-loading" },
+    { n: "1هـ", t: "خطأ في الخادم", q: "s=signin-net" },
+  ]},
+  { title: "2 · تسجيل الدخول — الهاتف · 390", frames: [
+    { n: "2أ", t: "فارغ", q: "s=signin", w: 390, h: 844 },
+    { n: "2ب", t: "مكتمل", q: "s=signin-filled", w: 390, h: 844 },
+    { n: "2ج", t: "بيانات دخول خاطئة", q: "s=signin-wrong", w: 390, h: 844 },
+  ]},
+  { title: "2 · الدخول عبر Apple / Google", frames: [
+    { n: "2د", t: "Google · دخول بحساب مرتبط", q: "s=sso-welcome" },
+    { n: "2د١", t: "Apple · دخول بحساب مرتبط", q: "s=sso-welcome-apple" },
+    { n: "2د٢", t: "أول مرة · رقم الهاتف", q: "s=sso" },
+    { n: "2هـ", t: "Apple · بريد مخفي", q: "s=sso-apple" },
+    { n: "2و", t: "رمز التحقق", q: "s=sso-otp" },
+    { n: "2ز", t: "Google · تم الربط", q: "s=sso-linked" },
+    { n: "2ز٢", t: "Apple · تم الربط", q: "s=sso-linked-apple" },
+    { n: "2ح", t: "حساب جديد · نوع الحساب", q: "s=sso-new" },
+  ]},
+  { title: "3 · نسيت كلمة المرور", frames: [
+    { n: "3أ", t: "رقم الهاتف", q: "s=forgot" },
+    { n: "3د", t: "كلمة مرور جديدة", d: "الشروط ظاهرة", q: "s=newpass" },
+    { n: "3هـ", t: "كلمة مرور قوية", d: "الشروط مطوية", q: "s=newpass-strong" },
+    { n: "3و", t: "تم التغيير", q: "s=newpass-done" },
+    { n: "3ز", t: "انتهت صلاحية الرابط", q: "s=link-expired" },
+  ]},
+  { title: "4 · رمز التحقق", frames: [
+    { n: "4أ", t: "فارغ", d: "العد التنازلي", q: "s=otp" },
+    { n: "4ب", t: "أثناء الكتابة", q: "s=otp-typing" },
+    { n: "4ج", t: "رمز خاطئ", q: "s=otp-wrong" },
+    { n: "4د", t: "انتهت صلاحية الرمز", q: "s=otp-expired" },
+    { n: "4هـ", t: "محاولات كثيرة", q: "s=otp-locked" },
+    { n: "4و", t: "إعادة الإرسال متاحة", q: "s=otp-ready" },
+    { n: "4ز", t: "تم التحقق", q: "s=otp-success" },
+  ]},
+  { title: "5 · إنشاء حساب — سطح المكتب", frames: [
+    { n: "5أ", t: "الخطوة 1 · رقم الهاتف", q: "s=su1" },
+    { n: "5ب", t: "رقم مسجّل", q: "s=su1-taken" },
+    { n: "5ج", t: "رمز التحقق", q: "s=su-otp" },
+    { n: "5د", t: "الخطوة 2 · حسابك", q: "s=su2" },
+    { n: "5د٢", t: "بريد مسجّل", q: "s=su2-taken" },
+    { n: "5هـ", t: "الخطوة 3 · شركتك", d: "مستند مرفوع وآخر قيد الرفع", q: "s=su3", h: 1300 },
+    { n: "5و", t: "الخطوة 4 · الباقة والشروط", q: "s=su4", h: 1100 },
+    { n: "5ز", t: "الشروط والأحكام", d: "نافذة", q: "s=su4-terms", h: 1100 },
+  ]},
+  { title: "6 · إنشاء حساب — الهاتف · 390", frames: [
+    { n: "6أ", t: "الخطوة 3", q: "s=su3", w: 390, h: 1500 },
+    { n: "6ب", t: "الخطوة 4", q: "s=su4", w: 390, h: 1300 },
+  ]},
+  { title: "7 · تأكيد البريد", frames: [
+    { n: "7أ", t: "تحقق من بريدك", q: "s=verify-email" },
+    { n: "7ب", t: "تم التأكيد", q: "s=email-verified" },
+  ]},
+  { title: "8 · حالة الحساب", frames: [
+    { n: "8أ", t: "قيد المراجعة", d: "البريد بانتظار التأكيد", q: "s=review" },
+    { n: "8ب", t: "قيد المراجعة", d: "كل البيانات مؤكدة", q: "s=review-verified" },
+    { n: "8ج", t: "موقوف مؤقتاً", q: "s=suspended" },
+  ]},
+  { title: "9 · دعوة فريق العمل", frames: [
+    { n: "9أ", t: "الدعوة", q: "s=invite" },
+    { n: "9ب", t: "الخطوة 1 · رمز التحقق", q: "s=invite-otp" },
+    { n: "9ج", t: "الخطوة 2 · بياناتك", q: "s=invite-2" },
+    { n: "9د", t: "تم الانضمام", q: "s=invite-done" },
+  ]},
+  { title: "10 · الوضع الداكن", frames: [
+    { n: "10أ", t: "تسجيل الدخول", q: "s=signin-filled&theme=dark" },
+    { n: "10ب", t: "إنشاء حساب · الخطوة 4", q: "s=su4&theme=dark", h: 1100 },
+  ]},
+];
+ROWS.forEach((r) => r.frames.forEach((f) => { f.w = f.w || 1440; f.h = f.h || 960; }));
+const cv = document.getElementById("cv");
+const GAP_X = 120, GAP_Y = 220, LABEL = 64;
+const els = [];
+ROWS.forEach((row, ri) => {
+  const sec = document.createElement("div"); sec.className = "sec"; sec.textContent = row.title; cv.appendChild(sec);
+  row.frames.forEach((f) => {
+    const el = document.createElement("div"); el.className = "fr"; el.dataset.screenLabel = f.n + " " + f.t;
+    el.innerHTML = `<div class="fr-l"><b>${f.n} · ${f.t}</b>${f.d ? `<span>${f.d}</span>` : ""}</div>`;
+    const ifr = document.createElement("iframe"); ifr.src = "Auth.html?" + f.q; ifr.width = f.w; ifr.style.width = f.w + "px";
+    ifr.style.height = (f.h || 2600) + "px"; ifr.loading = "eager"; el.appendChild(ifr); cv.appendChild(el);
+    f.el = el; f.ifr = ifr; f.cur = f.h || 2600;
+    if (!f.h) ifr.addEventListener("load", () => {
+      const measure = () => { try { const d = ifr.contentDocument; const h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); if (h > 400 && Math.abs(h - f.cur) > 4) { f.cur = h; ifr.style.height = h + "px"; layout(); } } catch (e) {} };
+      [1500, 3000, 5000].forEach((t) => setTimeout(measure, t));
+    });
+  });
+  row.sec = sec;
+});
+function layout() {
+  let y = 0;
+  const W = Math.max(...ROWS.map((r) => r.frames.reduce((s, f) => s + f.w + GAP_X, -GAP_X)));
+  ROWS.forEach((row) => {
+    row.sec.style.top = y + "px"; row.sec.style.left = "0px"; row.sec.style.width = W + "px"; y += 120;
+    let x = 0, maxH = 0;
+    row.frames.forEach((f) => { f.el.style.top = y + "px"; f.el.style.left = (W - x - f.w) + "px"; x += f.w + GAP_X; maxH = Math.max(maxH, f.cur + LABEL); });
+    y += maxH + GAP_Y;
+  });
+}
+layout();
+</script>
+</body>
+</html>

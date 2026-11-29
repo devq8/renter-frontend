@@ -1,5 +1,6 @@
 import axios from "axios";
 import storage from "../storage";
+import { demoAdapter, shouldUseDemoAdapter } from "../../demo/adapter";
 
 // Helper function to decode JWT
 function parseJwt(token) {
@@ -42,6 +43,12 @@ const instance = axios.create({
 
 instance.interceptors.request.use(
   function (config) {
+    // Demo accounts never reach the backend for data: answer from local
+    // fixtures instead (see src/demo/adapter.js).
+    if (shouldUseDemoAdapter(config.url)) {
+      config.adapter = demoAdapter;
+    }
+
     // Add token with each request
     const token = storage.getToken();
 

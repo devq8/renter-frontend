@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تفاصيل العقار · وربة المتحدة</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/warba/tokens.css">
+<link rel="stylesheet" href="ds/warba/components/bundle.css">
+<script src="ds/warba/components/bundle.js"></script>
+<script src="./nav.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.brand{font-family:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif}
+a{color:#bd9a5f;text-decoration:none}a:hover{color:#a9863f}
+.navlink{display:flex;align-items:center;gap:8px;height:64px;padding:0 4px;font-weight:500;color:var(--text-body,#2a2d38);border-bottom:2px solid transparent}
+.navlink:hover{color:var(--text-strong,#1c1f2a)}
+.navlink.active{color:#bd9a5f;border-bottom-color:#bd9a5f;font-weight:700}
+.prow{cursor:pointer}.prow:hover{background:var(--surface-sunken,#f2f1ed)}
+.ov{font-size:11px;font-weight:700;letter-spacing:0.04em;color:var(--text-muted)}
+.bar{height:6px;border-radius:999px;background:var(--surface-sunken);overflow:hidden;display:flex}
+.bar>span{display:block;height:100%;border-radius:999px}
+.gcard{display:flex;flex-direction:column;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden;color:inherit;transition:transform 180ms cubic-bezier(.2,0,0,1),box-shadow 180ms cubic-bezier(.2,0,0,1)}
+.gcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);color:inherit}
+.fact{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fact b{font-size:14px;color:var(--text-strong);font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.flip{transform:scaleX(-1)}
+th,td{text-align:start}
+.accent-stat>.sc-host-x{flex:1;display:flex;flex-direction:column}.accent-stat>.sc-host-x>div{flex:1}
+[data-device="tablet"],[data-device="mobile"]{box-shadow:0 0 0 1px var(--border-hairline),var(--shadow-md)}
+html:has([data-device="tablet"]),html:has([data-device="mobile"]){background:#e9e7e2}
+[data-device="tablet"] .hdr{padding:0 24px!important;gap:20px!important}[data-device="tablet"] .hnav{gap:20px!important}
+[data-device="tablet"] .acct-name,[data-device="mobile"] .acct-name{display:none!important}
+[data-device="tablet"] .main{padding:24px 24px 40px!important}
+[data-device="tablet"] .stats,[data-device="tablet"] .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+[data-device="tablet"] .side,[data-device="mobile"] .side{max-width:none!important;margin-top:0!important;flex-basis:100%!important}
+[data-device="mobile"] .hdr{padding:0 16px!important;gap:0 12px!important}[data-device="mobile"] .logo{height:48px!important}[data-device="mobile"] .hdr>a:first-child{height:56px!important}
+[data-device="mobile"] .hicons{margin-inline-start:auto}
+[data-device="mobile"] .hnav{order:3;flex:1 1 100%!important;flex-wrap:nowrap!important;gap:20px!important;overflow-x:auto;scrollbar-width:none}[data-device="mobile"] .hnav .navlink{height:48px;white-space:nowrap}
+[data-device="mobile"] #notif>div{width:300px!important}
+[data-device="mobile"] .main{padding:16px 16px 32px!important;gap:16px!important}[data-device="mobile"] .greet{font-size:26px!important}
+[data-device="mobile"] .stats,[data-device="mobile"] .pgrid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+.acct>summary::-webkit-details-marker{display:none}
+.acct>summary{padding:4px;padding-inline-end:10px;border-radius:999px;border:1px solid transparent;transition:background .15s cubic-bezier(.2,0,0,1),border-color .15s}
+.acct>summary:hover,.acct[open]>summary{background:var(--bg-page);border-color:var(--border-hairline)}
+.acct .caret{display:flex;color:var(--text-muted);transition:transform .2s cubic-bezier(.2,0,0,1)}.acct[open] .caret{transform:rotate(180deg)}
+.acct-menu{position:absolute;top:56px;inset-inline-end:0;z-index:10;width:280px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden;animation:acctIn .18s cubic-bezier(.2,0,0,1)}
+@keyframes acctIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.acct-item{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-body)!important;box-sizing:border-box}
+.acct-item:hover{background:var(--bg-page)}.acct-item .ic{display:flex;color:var(--text-muted)}
+.acct-item.danger,.acct-item.danger .ic{color:var(--error)!important}.acct-item.danger:hover{background:color-mix(in srgb,var(--error) 8%,transparent)}
+@media (prefers-reduced-motion: reduce){.acct-menu{animation:none}}
+.dd>summary::-webkit-details-marker{display:none}
+.dd-new>summary{transition:background .15s cubic-bezier(.2,0,0,1)}.dd-new>summary:hover,.dd-new[open]>summary{background:var(--accent-press,#a9863f)!important}
+.dd-new .caret{display:flex;transition:transform .2s cubic-bezier(.2,0,0,1)}.dd-new[open] .caret{transform:rotate(180deg)}
+.dd-tile{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent-soft);color:var(--camel);flex-shrink:0}
+.ntf{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:8px;color:var(--text-body)!important;position:relative}.ntf:hover{background:var(--bg-page)}
+.ntf .dd-tile.err{background:color-mix(in srgb,var(--error) 12%,transparent);color:var(--error)}.ntf .dd-tile.warn{background:color-mix(in srgb,var(--warning) 14%,transparent);color:var(--warning)}
+.ntf .dot{width:8px;height:8px;border-radius:50%;background:var(--camel);flex-shrink:0;margin-top:6px}
+#notif>summary button{pointer-events:none}#notif>summary{border-radius:8px}#notif>summary:hover,#notif[open]>summary{background:var(--accent-soft)}
+.odlist{scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}.odlist>.orow:first-child{border-top:0}.doc{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;box-sizing:border-box}.accent-stat>.sc-host-x>div>div:nth-child(3){color:var(--camel-60)!important}.accent-stat>.sc-host-x>div>div:nth-child(3)>svg{display:none}.dd-more>summary button{pointer-events:none}.dd-more[open]>summary button{background:var(--accent-soft)}input[data-ltr]{direction:ltr}input[data-rtl]{direction:rtl}[dir="rtl"] input[data-ltr]{text-align:left}[dir="ltr"] input[data-rtl]{text-align:left}[dir="rtl"] select{padding:0 12px 0 38px!important}select[data-uf]{color:var(--text-body)!important}[data-device="tablet"] .side{max-width:none!important;flex-basis:100%!important;margin-top:0!important;display:block!important;columns:2;column-gap:16px}[data-device="tablet"] .side>div:not(.sc-host-x),[data-device="tablet"] .side>.sc-host-x>div{break-inside:avoid;margin-bottom:16px;display:flex;flex-direction:column}[data-device="tablet"] .side>.sc-host-x>div{display:block}[data-device="tablet"] .logo,[data-device="mobile"] .logo{height:40px!important}.hamb{display:none}.hamb>summary::-webkit-details-marker{display:none}.hamb>summary button{pointer-events:none}.hamb[open]>summary button{background:var(--accent-soft)}.hamb .acct-menu{inset-inline-end:auto!important;inset-inline-start:0;top:52px}.hamb-active{background:var(--accent-soft);color:var(--accent)!important;font-weight:700}[data-device="mobile"] .hamb{display:block}[data-device="mobile"] .hnav{display:none!important}[data-device="mobile"] .dd-new-lbl,[data-device="mobile"] .dd-new .caret{display:none!important}[data-device="mobile"] .dd-new>summary{width:44px;padding:0!important;justify-content:center}[data-device="mobile"] .remind-btn button>span{display:none}[data-device="mobile"] .remind-btn button{width:44px;padding:0!important;justify-content:center;gap:0!important}.cols [role="tablist"]{max-width:100%;overflow-x:auto;scrollbar-width:none}.cols [role="tablist"]>button{white-space:nowrap;flex-shrink:0}[data-device="mobile"] .plus-txt{display:none}[data-device="mobile"] .remind-btn>span:last-child{width:18px;height:18px;padding:0!important;justify-content:center;border-radius:50%!important;top:-7px!important;inset-inline-end:-7px!important}.fbtn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-card);color:var(--text-body);transition:background .15s}.fdd>summary:hover .fbtn,.fdd[open] .fbtn{background:var(--accent-soft);color:var(--accent)}.fdd{display:none}.fdd>summary::-webkit-details-marker{display:none}.fdd>summary button{pointer-events:none}.fdd .acct-menu{inset-inline-end:0}[data-device="mobile"] .ftabs{display:none}[data-device="mobile"] .fdd{display:block}.plgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}[data-device="mobile"] .plgrid{grid-template-columns:minmax(0,1fr)}.plcard{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;border:1px solid var(--border-hairline);background:var(--surface-card)}.upband{position:relative;overflow:hidden;flex-direction:column;gap:14px;padding:18px 20px 20px;background:var(--camel);border-top:1px solid color-mix(in srgb,#1c1f2a 12%,transparent)}.uptile{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;box-shadow:0 0 0 3px var(--camel)}.upbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border:0;border-radius:6px;background:#1c1f2a;color:#ffffff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -6px rgba(28,31,42,.55);transition:transform .15s cubic-bezier(.2,0,0,1),box-shadow .15s}.upbtn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px rgba(28,31,42,.6)}.upbtn:focus-visible{outline:2px solid #1c1f2a;outline-offset:2px}.tgrow{display:flex;align-items:center;gap:16px;padding:14px 16px;border:1px solid var(--border-hairline);border-radius:12px;background:var(--surface-card)}.cgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;align-items:end}[data-device="mobile"] .cgrid3{grid-template-columns:minmax(0,1fr)}.netbox{display:flex;flex-direction:column;justify-content:center;gap:2px;height:44px;padding:0 14px;border-radius:6px;background:var(--surface-sunken);box-sizing:content-box;padding-block:2px}.tcard{align-items:center;gap:12px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--success) 40%,transparent);border-radius:12px;background:color-mix(in srgb,var(--success) 6%,transparent)}.tcard{flex-direction:column!important;align-items:stretch!important}.tgrid{align-items:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--success) 25%,transparent)}[data-device="mobile"] .tgrid{grid-template-columns:minmax(0,1fr)}.lockfld{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px;padding:0 12px;border:1px dashed var(--border-strong);border-radius:6px;background:var(--surface-sunken)}.tf{display:flex;flex-direction:column;gap:3px;min-width:0}.tfl{font-size:12px;color:var(--text-muted)}.tfv{font-size:14px;font-weight:700;color:var(--text-strong);text-align:start;overflow-wrap:anywhere}[dir="rtl"] .tfv[dir="ltr"]{text-align:right}.tmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-muted)}.nfbox,.sentbox{flex-direction:column;gap:12px;padding:14px 16px;border-radius:12px}.nfbox{border:1px solid color-mix(in srgb,var(--warning) 45%,transparent);background:color-mix(in srgb,var(--warning) 8%,transparent)}.sentbox{border:1px solid color-mix(in srgb,var(--success) 40%,transparent);background:color-mix(in srgb,var(--success) 6%,transparent)}div:has(>input[data-phone]){direction:ltr}input[data-phone]{direction:ltr;text-align:left!important}input[data-num-r]{text-align:right;unicode-bidi:plaintext}[dir="ltr"] input[data-num-r]{text-align:left}input[data-date]{direction:rtl;text-align:right;letter-spacing:.02em}[dir="ltr"] input[data-date]{direction:ltr}[dir="ltr"] input[data-date]{text-align:left}div:has(>input[data-net]){background:var(--surface-sunken)!important}input[data-net]{font-weight:800;color:var(--text-strong);cursor:default}.ccsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--border-hairline);border-radius:12px;overflow:hidden}[data-device="mobile"] .ccsum{grid-template-columns:minmax(0,1fr)}.ccrow{display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-bottom:1px solid var(--border-hairline);min-width:0}.ccnote{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.6;color:var(--text-body)}.ctstrip{align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface-sunken)}.tmeta>span{white-space:nowrap}textarea[data-ltr]{direction:ltr;text-align:left}textarea[data-rtl]{direction:rtl}[role="dialog"]>div>div:nth-child(2){overflow-x:hidden}[role="dialog"] textarea{resize:none!important;height:96px!important;width:100%!important;box-sizing:border-box}.uprow>.sc-host-x>button,.uprow button{height:44px!important;box-sizing:border-box;flex-shrink:0}.ufpanel{flex-direction:column;gap:14px;padding:16px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft)}.ufgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}[data-device="tablet"] .ufgrid{grid-template-columns:repeat(2,minmax(0,1fr))}[data-device="mobile"] .ufgrid{grid-template-columns:minmax(0,1fr)}.utype{display:inline-flex;padding:2px 10px;border-radius:999px;background:var(--surface-sunken);font-size:12px;font-weight:700;color:var(--text-body)}.uprow{display:flex;align-items:flex-end;gap:10px}.uprow>.sc-host-x:first-child>div{flex:1}.uprow>:first-child{flex:1;min-width:0}.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}[data-device="mobile"] .mgrid{grid-template-columns:minmax(0,1fr)}
+.dropz{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;border:1.5px dashed var(--border-strong);border-radius:12px;background:var(--surface-sunken);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}.dropz:hover,.dropz.over{border-color:var(--accent);background:var(--accent-soft)}.dropz:focus-within{box-shadow:0 0 0 3px var(--ring-focus)}
+.docrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-hairline)}.docrow:last-child{border-bottom:0}
+.docdel{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);cursor:pointer}.docdel:hover{background:color-mix(in srgb,var(--error) 10%,transparent);color:var(--error)}
+.mfoot{display:flex;justify-content:flex-end;gap:10px;margin:0 -22px -22px;padding:16px 22px;border-top:1px solid var(--border-hairline);background:var(--bg-raised);position:sticky;bottom:-22px}
+.urow:hover{background:var(--surface-sunken)}.acct-menu>div:first-child>:not(svg){position:relative}
+.ucard{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border-hairline)}
+.irow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-hairline)}.irow:last-child{border-bottom:0}
+.iic{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);flex-shrink:0}
+.lbl{font-size:12px;color:var(--text-muted)}.val{font-size:14px;font-weight:700;color:var(--text-strong)}
+.orow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border-hairline)}
+[data-device="tablet"] .cols>section,[data-device="mobile"] .cols>section{flex-basis:100%!important}
+[data-device="mobile"] .ptitle{font-size:26px!important}[data-device="mobile"] .ptile{width:44px!important;height:44px!important}
+.rem{display:flex;flex-direction:column;gap:18px}.rem-ch{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.rem-lb{font-size:13px;font-weight:500;color:var(--text-strong)}.rem-to{font-size:13px;color:var(--text-muted)}.chat{padding:18px;border-radius:10px;background:var(--surface-sunken)}.bubble{position:relative;max-width:88%;background:var(--surface-card);border-radius:12px;border-start-start-radius:2px;padding:12px 14px 24px;font-size:14px;line-height:1.65;color:var(--text-body);box-shadow:var(--shadow-xs)}.bubble p{margin:0 0 6px}.bubble-t{position:absolute;bottom:6px;inset-inline-end:12px;font-size:11px;color:var(--text-muted)}.rem-note{border:1px solid var(--border-hairline);border-radius:10px;padding:14px 16px 6px}.rem-note-h{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;color:var(--text-strong);margin-bottom:6px}.rem-note-h svg{color:var(--info)}.rem-li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border-hairline);font-size:14px}.rem-li small{display:block;font-size:12px;color:var(--text-muted)}.rem-tot{font-weight:700;color:var(--text-strong)}
+html:has([data-device="mobile"]) [role="dialog"]{align-items:flex-end!important;padding:0!important}html:has([data-device="mobile"]) [role="dialog"]>div{width:100%!important;max-width:390px!important;border-radius:20px 20px 0 0!important;max-height:92vh!important;animation:sheetUp .28s cubic-bezier(.2,0,0,1)!important}html:has([data-device="mobile"]) [role="dialog"]>div::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--border-strong);margin:8px auto 0;display:block;flex:none}@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}[data-device="mobile"] .mfoot>*,[data-device="mobile"] .mfoot>div>*{flex:1}[data-device="mobile"] .mfoot button{width:100%;justify-content:center}[data-device="mobile"] .rem-ch>[role="tablist"]{width:100%;display:flex!important}[data-device="mobile"] .rem-ch>[role="tablist"]>*{flex:1}[data-device="mobile"] .bubble{max-width:100%}[data-device="mobile"] .chat{padding:12px}[data-device="mobile"] .rem-note{padding:12px 12px 4px}
+.uprow.top{align-items:flex-start}.uprow.top button{margin-top:25px}
+</style>
+</helmet>
+<div dir="{{L.k1}}" lang="{{L.k2}}" data-theme="{{theme}}" data-device="{{device}}" style="max-width: {{deviceW}}{{L.k3}}">
+<x-import component-from-global-scope="WarbaNav" active="properties" lang="{{L.k2}}" theme="{{theme}}" device="{{navDev}}"></x-import>
+<main class="main" style="max-width: 1360px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 24px;">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Breadcrumb" items="{{crumbs}}" dir="{{L.k1}}"></x-import>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+<div style="display: flex; align-items: center; gap: 16px; min-width: 0;">
+<span class="ptile" style="display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 14px; background: #1c1f2a; color: var(--camel); flex-shrink: 0;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Business" size="{{n28}}"></x-import></span>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;"><h1 class="brand ptitle" style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700; color: var(--text-strong);">{{p.name}}</h1><span dir="ltr" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; {{p.planStyle}}"><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" style="display: {{pi.basic}}; flex-shrink: 0;"><path fill-rule="evenodd" d="M12 2 L22 12 L12 22 L2 12 Z M12 6.6 L6.6 12 L12 17.4 L17.4 12 Z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" style="display: {{pi.plus}}; flex-shrink: 0;"><path d="M12 2 L21 11 L17.5 14.5 L12 9 L6.5 14.5 L3 11 Z"></path><path d="M12 15 L15.5 18.5 L12 22 L8.5 18.5 Z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" style="display: {{pi.gold}}; flex-shrink: 0;"><path d="M2.5 7 L7.5 11.5 L12 3.5 L16.5 11.5 L21.5 7 L19.5 17.5 L4.5 17.5 Z"></path><path d="M4.5 19 L19.5 19 L19.5 21.5 L4.5 21.5 Z"></path></svg>{{p.plan}}</span><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Badge" tone="{{p.tone}}" dot="{{yes}}" dir="{{L.k1}}">{{p.status}}</x-import></div>
+<span style="color: var(--text-muted);">{{p.sub}}</span>
+</div>
+</div>
+<div class="pactions" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-inline-start: auto;">
+<details class="dd dd-more" style="position: relative;"><summary aria-label="{{t.more}}" style="list-style: none; cursor: pointer; display: flex;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.IconButton" name="EllipsisHorizontal" variant="outline" label="{{t.more}}"></x-import></summary><div class="acct-menu" style="width: 220px; top: 52px;"><div style="display: flex; flex-direction: column; gap: 2px; padding: 6px;"><a href="#" class="acct-item" data-open-settings="1"><span class="dd-tile"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Pencil" size="16"></x-import></span>{{t.mSettings}}</a><a href="#" class="acct-item" data-open-units="1"><span class="dd-tile"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="List" size="16"></x-import></span>{{t.mUnits}}</a></div></div></details>
+<div class="remind-btn" style="position: relative; display: flex;" title="{{remindTitle}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" icon="Notifications" aria-label="{{remindAllLabel}}" disabled="{{remindOff}}" on-click="{{remindAll}}" dir="{{L.k1}}">{{remindAllLabel}}</x-import><span data-open-upgrade="1" role="button" title="{{t.upCta}}" style="display: {{plusChip}}; cursor: pointer; pointer-events: auto; position: absolute; top: -9px; inset-inline-end: -8px; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--camel); color: #1c1f2a; font-size: 11px; font-weight: 800; box-shadow: 0 0 0 2px var(--bg-page);"><svg aria-hidden="true" viewBox="0 0 24 24" width="11" height="11" fill="currentColor" style="flex-shrink: 0;"><path d="M12 2 L21 11 L17.5 14.5 L12 9 L6.5 14.5 L3 11 Z"></path><path d="M12 15 L15.5 18.5 L12 22 L8.5 18.5 Z"></path></svg><span class="plus-txt">Plus</span></span></div>
+<details class="dd dd-new" style="position: relative;"><summary aria-label="{{t.new}}" style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 20px; border-radius: 6px; background: var(--accent); color: var(--text-on-accent); font-weight: 700; font-size: 15px; box-sizing: border-box;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="AddCircle" size="{{n20}}"></x-import><span class="dd-new-lbl">{{t.new}}</span><span class="caret"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="CaretDown" size="14"></x-import></span></summary><div class="acct-menu" style="width: 240px;"><div style="display: flex; flex-direction: column; gap: 2px; padding: 6px;"><a href="#" class="acct-item" data-open-contract="1"><span class="dd-tile"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16"></x-import></span>{{t.newContract}}</a><a href="#" class="acct-item" data-open-invoice="1"><span class="dd-tile"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Receipt" size="16"></x-import></span>{{t.newInvoice}}</a></div></div></details>
+</div>
+</div>
+<div class="stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+<div class="accent-stat" style="position: relative; display: flex; flex-direction: column; border-radius: 14px; --surface-inverse: #1c1f2a; --text-on-inverse: #ffffff;">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" accent="{{yes}}" label="{{t.s1}}" value="{{s.coll}}" unit="{{t.kd}}" icon="Receipt" delta="{{s.totLine}}"></x-import>
+<svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.16; border-radius: inherit;"><defs><pattern id="wsc" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#bd9a5f"></path><path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#bd9a5f"></path></pattern><linearGradient id="wsf" x1="{{fx1}}" x2="{{fx2}}" y1="0" y2="0"><stop offset="0.35" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="wsm"><rect width="100%" height="100%" fill="url(#wsf)"></rect></mask></defs><rect width="100%" height="100%" fill="url(#wsc)" mask="url(#wsm)"></rect></svg>
+</div>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" label="{{t.s2}}" value="{{s.rent}}" unit="{{t.kd}}" icon="StatsChart" delta="{{s.s2d}}" delta-dir="up"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" label="{{t.s3}}" value="{{s.owed}}" unit="{{t.kd}}" icon="Notifications" delta="{{s.s3d}}" delta-dir="down"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" label="{{t.s4}}" value="{{s.occ}}" unit="{{s.occUnit}}" icon="Business" delta="{{s.s4d}}"></x-import>
+</div>
+<div class="cols" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+<section style="flex: 999 1 660px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px;">
+<h2 class="brand" style="margin: 0; font-size: 22px; font-weight: 700; color: var(--text-strong);">{{t.units}}</h2>
+<div class="ftabs"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Tabs" variant="segmented" items="{{filters}}" active="{{filter}}" on-select="{{setFilter}}" dir="{{L.k1}}"></x-import></div>
+<details class="dd fdd" style="position: relative;"><summary aria-label="{{t.filterL}}" style="list-style: none; cursor: pointer; display: flex; position: relative;"><span class="fbtn"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 4.5 C3 3.95 3.45 3.5 4 3.5 L20 3.5 C20.55 3.5 21 3.95 21 4.5 L21 5.6 C21 5.87 20.89 6.12 20.71 6.31 L14.5 12.6 L14.5 19 C14.5 19.38 14.29 19.72 13.95 19.89 L10.95 21.39 C10.29 21.72 9.5 21.24 9.5 20.5 L9.5 12.6 L3.29 6.31 C3.11 6.12 3 5.87 3 5.6 Z"></path></svg></span><span style="display: {{fDot}}; position: absolute; top: -3px; inset-inline-end: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg-page);"></span></summary><div class="acct-menu" style="width: 220px; top: 52px;"><div style="display: flex; flex-direction: column; gap: 2px; padding: 6px;">
+<sc-for list="{{fItems}}" as="fi" hint-placeholder-count="4"><a href="#" class="acct-item" data-filter="{{fi.key}}" style="justify-content: space-between; {{fi.st}}"><span>{{fi.label}}</span><span style="display: flex; align-items: center; gap: 8px;"><span class="num" style="font-size: 12px; color: var(--text-muted);">{{fi.n}}</span><span style="display: {{fi.chk}}; color: var(--accent);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Checkmark" size="16"></x-import></span></span></a></sc-for>
+</div></div></details>
+</div>
+<div style="display: flex; flex-direction: column; background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden;">
+<div style="display: {{tableDisp}};">
+<table style="width: 100%; border-collapse: collapse;">
+<thead><tr style="font-size: 12px; color: var(--text-muted);">
+<th style="font-weight: 700; padding: 12px 10px; border-bottom: 1px solid var(--border-hairline); padding-inline-start: 20px; width: 1%; white-space: nowrap;">{{t.cUnit}}</th>
+<th style="font-weight: 700; padding: 12px 10px; border-bottom: 1px solid var(--border-hairline); width: 26%;">{{t.cTenant}}</th>
+<th style="font-weight: 700; padding: 12px 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap;">{{t.cType}}</th>
+<th style="font-weight: 700; padding: 12px 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap;">{{t.cRent}}</th>
+<th style="font-weight: 700; padding: 12px 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap;">{{t.cOwed}}</th>
+<th style="font-weight: 700; padding: 12px 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap;">{{t.cDocs}}</th>
+<th style="font-weight: 700; padding: 12px 10px; border-bottom: 1px solid var(--border-hairline); padding-inline-end: 20px; width: 1%; white-space: nowrap;">{{t.cStatus}}</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{units}}" as="u" hint-placeholder-count="10">
+<tr class="urow" style="font-size: 14px; border-bottom: 1px solid var(--border-hairline);">
+<td style="padding: 12px 10px; padding-inline-start: 20px;"><div style="display: flex; flex-direction: column;"><span style="font-weight: 700; color: var(--text-strong); white-space: nowrap;">{{u.unit}}</span><span title="{{u.where}}" style="display: block; max-width: 140px; font-size: 12px; line-height: 1.4; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{u.where}}</span></div></td>
+<td style="padding: 12px 10px; color: {{u.tenantColor}}; max-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{u.tenant}}">{{u.tenant}}</td>
+<td style="padding: 12px 10px; white-space: nowrap;"><span title="{{u.ctT}}" style="display: {{u.ctDisp}}; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; {{u.ctS}}"><span style="display: {{u.ctIco}};"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"></path><path d="M4 3v5h5"></path><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"></path><path d="M20 21v-5h-5"></path></svg></span>{{u.ctL}}</span><span style="display: {{u.noCtDisp}}; color: var(--text-muted);">—</span></td>
+<td style="padding: 12px 10px; white-space: nowrap;" class="num"><span style="font-weight: 700; color: var(--text-strong);"><span dir="ltr">{{u.rentTxt}}</span> {{u.cur}}</span></td>
+<td style="padding: 12px 10px; white-space: nowrap;" class="num"><span style="font-weight: {{u.owedW}}; color: {{u.owedColor}};"><span dir="ltr">{{u.owedTxt}}</span> {{u.owedCur}}</span></td>
+<td style="padding: 12px 10px; white-space: nowrap;"><div style="display: {{u.docsDisp}}; gap: 6px;"><span class="doc" title="{{u.dcT}}" aria-label="{{u.dcT}}" style="{{u.dcS}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="14"></x-import></span><span class="doc" title="{{u.diT}}" aria-label="{{u.diT}}" style="{{u.diS}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Person" size="14"></x-import></span></div><span style="display: {{u.noDocsDisp}}; color: var(--text-muted);">—</span></td>
+<td style="padding: 12px 10px; padding-inline-end: 20px;"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; white-space: nowrap;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Badge" tone="{{u.tone}}" dot="{{yes}}" dir="{{L.k1}}">{{u.status}}</x-import><span style="font-size: 12px; color: {{u.subColor}};">{{u.sub}}</span></div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display: {{cardsDisp}}; flex-direction: column;">
+<sc-for list="{{units}}" as="u" hint-placeholder-count="6">
+<div class="ucard">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;"><div style="display: flex; flex-direction: column; min-width: 0;"><span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text-strong);">{{u.unit}}<span title="{{u.ctT}}" style="display: inline-flex; color: var(--accent);"><span style="display: {{u.ctIco}};"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"></path><path d="M4 3v5h5"></path><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"></path><path d="M20 21v-5h-5"></path></svg></span></span></span><span style="font-size: 12px; color: var(--text-muted);">{{u.where}}</span></div><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Badge" tone="{{u.tone}}" dot="{{yes}}" dir="{{L.k1}}">{{u.statusM}}</x-import></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px;"><div class="fact"><span class="ov">{{t.cTenant}}</span><span style="color: {{u.tenantColor}};">{{u.tenant}}</span></div><div class="fact"><span class="ov">{{t.cRent}}</span><b class="num"><span dir="ltr">{{u.rentTxt}}</span> {{u.cur}}</b></div><div class="fact"><span class="ov">{{t.cOwed}}</span><b class="num" style="color: {{u.owedColor}};"><span dir="ltr">{{u.owedTxt}}</span> {{u.owedCur}}</b></div><div class="fact"><span class="ov">{{t.cEnd}}</span><span style="color: {{u.endColor}};">{{u.endTxt}}</span></div></div>
+</div>
+</sc-for>
+</div>
+<div style="display: {{emptyDisp}}; padding: 40px 20px; text-align: center; color: var(--text-muted);">{{t.empty}}</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; font-size: 13px; color: var(--text-muted); background: var(--surface-sunken);"><span>{{shownTxt}}</span><span class="num" style="font-weight: 700; color: var(--text-strong);">{{t.totalRent}} <span dir="ltr">{{s.rent}}</span> {{t.kd}}</span></div>
+</div>
+</section>
+<aside class="side" style="flex: 1 1 340px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px; margin-top: 56px;">
+<div style="background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden;">
+<div style="position: relative; background: #1c1f2a; color: #ffffff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+<svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.16; border-radius: inherit;"><defs><pattern id="wpc" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#bd9a5f"></path><path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#bd9a5f"></path></pattern><linearGradient id="wpf" x1="{{fx1}}" x2="{{fx2}}" y1="0" y2="0"><stop offset="0.35" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="wpm"><rect width="100%" height="100%" fill="url(#wpf)"></rect></mask></defs><rect width="100%" height="100%" fill="url(#wpc)" mask="url(#wpm)"></rect></svg>
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 11px; font-weight: 700; color: var(--camel-60);">{{t.info}}</span><span class="brand" style="font-size: 20px; font-weight: 700; line-height: 1.2;">{{p.name}}</span><span style="font-size: 12px; color: var(--camel-60);">{{p.typeLine}}</span></div>
+<span dir="ltr" style="position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; {{p.planPill}}"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display: {{pi.basic}}; flex-shrink: 0;"><path fill-rule="evenodd" d="M12 2 L22 12 L12 22 L2 12 Z M12 6.6 L6.6 12 L12 17.4 L17.4 12 Z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display: {{pi.plus}}; flex-shrink: 0;"><path d="M12 2 L21 11 L17.5 14.5 L12 9 L6.5 14.5 L3 11 Z"></path><path d="M12 15 L15.5 18.5 L12 22 L8.5 18.5 Z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display: {{pi.gold}}; flex-shrink: 0;"><path d="M2.5 7 L7.5 11.5 L12 3.5 L16.5 11.5 L21.5 7 L19.5 17.5 L4.5 17.5 Z"></path><path d="M4.5 19 L19.5 19 L19.5 21.5 L4.5 21.5 Z"></path></svg>{{p.plan}}</span>
+</div>
+<div style="padding: 2px 20px 6px; display: flex; flex-direction: column;">
+<div class="irow"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Avatar" name="{{L.k29}}" src="./assets/7816a690bdfc50b5bb24ea4114e1e2a8.svg" size="{{n32}}"></x-import><div style="display: flex; flex-direction: column; min-width: 0;"><span class="lbl">{{t.owner}}</span><span class="val">{{L.k29}}</span></div></div>
+<div class="irow"><span class="iic"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Home" size="16"></x-import></span><div style="display: flex; flex-direction: column; min-width: 0;"><span class="lbl">{{t.address}}</span><span class="val">{{p.address}}</span></div></div>
+<div class="irow"><span class="iic"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Business" size="16"></x-import></span><div style="display: flex; flex-direction: column; min-width: 0;"><span class="lbl">{{t.building}}</span><span class="val">{{p.building}}</span></div></div>
+<div class="irow"><span class="iic"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16"></x-import></span><div style="display: flex; flex-direction: column; min-width: 0;"><span class="lbl">{{t.since}}</span><span class="val">{{p.since}}</span></div></div>
+</div>
+<div class="upband" style="display: {{upCardDisp}};">
+<svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.14;"><defs><pattern id="wupc" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 3 L35 18 L29 24 L20 15 L11 24 L5 18 Z" fill="#1c1f2a"></path><path d="M20 25 L26 31 L20 37 L14 31 Z" fill="#1c1f2a"></path></pattern><linearGradient id="wupf" x1="{{fx1}}" x2="{{fx2}}" y1="0" y2="0"><stop offset="0.2" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="wupm"><rect width="100%" height="100%" fill="url(#wupf)"></rect></mask></defs><rect width="100%" height="100%" fill="url(#wupc)" mask="url(#wupm)"></rect></svg>
+<div style="position: relative; display: flex; align-items: center; gap: 12px;">
+<span style="display: flex; align-items: center;"><span class="uptile" style="display: {{upPlusDisp}}; background: #1c1f2a; color: var(--camel);"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2 L21 11 L17.5 14.5 L12 9 L6.5 14.5 L3 11 Z"></path><path d="M12 15 L15.5 18.5 L12 22 L8.5 18.5 Z"></path></svg></span><span class="uptile" style="background: #ffffff; color: #1c1f2a; margin-inline-start: {{upOverlap}};"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.5 7 L7.5 11.5 L12 3.5 L16.5 11.5 L21.5 7 L19.5 17.5 L4.5 17.5 Z"></path><path d="M4.5 19 L19.5 19 L19.5 21.5 L4.5 21.5 Z"></path></svg></span></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><span style="font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #1c1f2a; opacity: .7;">{{upEyebrow}}</span><span class="brand" style="font-size: 18px; font-weight: 700; color: #1c1f2a; line-height: 1.25;">{{upHead}}</span></div>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px;">
+<sc-for list="{{upPerks}}" as="pk" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #1c1f2a;"><span style="display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #1c1f2a; color: var(--camel); flex-shrink: 0;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Checkmark" size="12"></x-import></span>{{pk}}</span></sc-for>
+</div>
+<button type="button" class="upbtn" data-open-upgrade="1">{{upCardBtn}}<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="{{upArrow}}" size="16"></x-import></button>
+</div>
+</div>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Card" title="{{t.odTitle}}" subtitle="{{odSub}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column;">
+<div class="odlist" style="max-height: {{odMaxH}}; overflow-y: auto; overscroll-behavior: contain; margin-inline-end: -8px; padding-inline-end: 8px;">
+<sc-for list="{{overdue}}" as="o" hint-placeholder-count="2">
+<div class="orow">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Avatar" name="{{o.initial}}" size="{{n36}}"></x-import>
+<div style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{o.tenant}}</span><span style="font-size: 12px; color: var(--text-muted);">{{o.where}}</span><span style="font-size: 12px; font-weight: 700; color: var(--error);">{{o.note}}</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;"><span class="num" style="font-weight: 700; color: var(--text-strong); font-size: 14px; white-space: nowrap;"><span dir="ltr">{{o.amount}}</span> {{t.kd}}</span><div style="position: relative; display: flex;" title="{{remindTitle}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" size="sm" disabled="{{o.off}}" on-click="{{o.act}}" dir="{{L.k1}}">{{o.action}}</x-import><span data-open-upgrade="1" role="button" title="{{t.upCta}}" style="display: {{plusChip}}; cursor: pointer; pointer-events: auto; position: absolute; top: -7px; inset-inline-end: -7px; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--camel); color: #1c1f2a; box-shadow: 0 0 0 2px var(--surface-card);" aria-label="Plus"><svg aria-hidden="true" viewBox="0 0 24 24" width="10" height="10" fill="currentColor" style="flex-shrink: 0;"><path d="M12 2 L21 11 L17.5 14.5 L12 9 L6.5 14.5 L3 11 Z"></path><path d="M12 15 L15.5 18.5 L12 22 L8.5 18.5 Z"></path></svg></span></div></div>
+</div>
+</sc-for>
+</div>
+<a href="#" style="display: {{moreDisp}}; align-items: center; justify-content: center; gap: 6px; padding: 12px 0 0; border-top: 1px solid var(--border-hairline); font-size: 14px; font-weight: 700;">{{moreTxt}}</a>
+<div style="display: {{odEmptyDisp}}; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; color: var(--text-muted);"><span style="display: flex; color: var(--success);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Receipt" size="18"></x-import></span>{{t.odNone}}</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Card" title="{{t.histTitle}}" subtitle="{{t.histSub}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; height: 150px;">
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="6">
+<div role="img" aria-label="{{h.aria}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; min-width: 0;">
+<span dir="ltr" class="num" style="font-size: 10px; font-weight: 700; color: {{h.amtColor}}; white-space: nowrap;">{{h.amt}}</span>
+<div style="flex: 1; width: 100%; display: flex; align-items: flex-end; background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--border-hairline); border-radius: 4px 4px 0 0;"><div style="width: 100%; height: {{h.pct}}%; background: {{h.bg}}; border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: {{h.fg}}; padding-bottom: 4px; text-shadow: {{h.ts}};">{{h.pct}}%</span></div></div>
+<span style="font-size: 11px; color: {{h.mColor}}; font-weight: {{h.mW}}; white-space: nowrap;">{{h.m}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 11px; color: var(--text-muted);">{{t.histNote}}</span>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Card" title="{{t.ctTitle}}" subtitle="{{ctSub}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column;">
+<sc-for list="{{contracts}}" as="c" hint-placeholder-count="3">
+<div class="orow">
+<span class="iic" style="{{c.tile}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16"></x-import></span>
+<div style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{c.tenant}}</span><span style="font-size: 12px; color: var(--text-muted);">{{c.where}}</span><span style="font-size: 12px; font-weight: 700; color: {{c.color}};">{{c.note}}</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Badge" tone="{{c.tone}}" dot="{{yes}}" dir="{{L.k1}}">{{c.status}}</x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" size="sm" disabled="{{c.done}}" on-click="{{c.act}}" dir="{{L.k1}}">{{c.action}}</x-import></div>
+</div>
+</sc-for>
+<div style="display: {{ctEmptyDisp}}; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border-hairline); font-size: 14px; color: var(--text-muted);">{{t.ctNone}}</div>
+</div>
+</x-import>
+</aside>
+</div>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{setOpen}}" title="{{t.setTitle}}" width="{{n720}}" on-close="{{closeSettings}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.secInfo}}</span>
+<div class="mgrid">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.fNameAr}}" default-value="{{f.nameAr}}" required="{{yes}}" data-rtl="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.fNameEn}}" default-value="{{f.nameEn}}" required="{{yes}}" data-ltr="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.fArea}}" options="{{areaOpts}}" value="{{f.area}}" on-change="{{setArea}}" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.fPaci}}" default-value="{{f.paci}}" inputmode="numeric" maxlength="8" data-ltr="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.fAddrAr}}" default-value="{{f.addrAr}}" data-rtl="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.fAddrEn}}" default-value="{{f.addrEn}}" data-ltr="1" dir="{{L.k1}}"></x-import>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid var(--border-hairline);">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;"><span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.secDocs}}</span><span style="font-size: 12px; color: var(--text-muted);">{{docsCount}}</span></div>
+<div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--info, #3b7bd8) 10%, transparent); color: var(--text-body); font-size: 13px; line-height: 1.6;"><span style="display: flex; color: var(--info, #3b7bd8); margin-top: 2px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="InformationCircle" size="16"></x-import></span><span>{{t.docsNote}}</span></div>
+<div class="uprow">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.fDocTitle}}" placeholder="{{t.fDocTitlePh}}" value="{{docTitle}}" on-change="{{setDocTitle}}" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" icon="CloudUpload" disabled="{{upOff}}" on-click="{{pickFile}}" dir="{{L.k1}}">{{t.upload}}</x-import>
+<input type="file" accept=".pdf,.jpg,.jpeg,.png" data-doc-upload="1" style="display: none;">
+</div>
+<span style="font-size: 12px; color: var(--text-muted); margin-top: -6px;">{{t.dzSub}}</span>
+<div style="display: flex; flex-direction: column;">
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="3">
+<div class="docrow">
+<span class="iic" style="{{d.tile}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16"></x-import></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; text-align: start;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{d.type}}</span><span style="display: flex; gap: 6px; font-size: 12px; color: var(--text-muted); min-width: 0;"><bdi dir="ltr" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;" title="{{d.file}}">{{d.file}}</bdi><span style="white-space: nowrap;">· {{d.meta}}</span></span></div>
+<button type="button" class="docdel" data-doc-del="{{d.i}}" aria-label="{{t.del}}" title="{{t.del}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Trash" size="16"></x-import></button>
+</div>
+</sc-for>
+<div style="display: {{docsEmptyDisp}}; padding: 12px 0; font-size: 14px; color: var(--text-muted);">{{t.docsNone}}</div>
+</div>
+</div>
+<div class="mfoot">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{closeSettings}}" dir="{{L.k1}}">{{t.cancel}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" on-click="{{closeSettings}}" dir="{{L.k1}}">{{t.save}}</x-import>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{ulOpen}}" title="{{t.ulTitle}}" width="{{n960}}" on-close="{{closeUnits}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<span style="font-size: 14px; color: var(--text-muted);">{{ulCount}}</span>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" icon="AddCircle" on-click="{{ulAdd}}" disabled="{{ufOpen}}" dir="{{L.k1}}">{{t.ulAdd}}</x-import>
+</div>
+<div class="ufpanel" style="display: {{ufDisp}};">
+<span style="font-weight: 700; color: var(--text-strong);">{{ufTitle}}</span>
+<div class="ufgrid">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.uNoAr}}" data-uf="noAr" data-rtl="1" placeholder="١٠١" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.uNoEn}}" data-uf="noEn" data-ltr="1" placeholder="101" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.uType}}" options="{{typeOpts}}" data-uf="type" default-value="flat" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.uFloor}}" options="{{floorOpts}}" data-uf="floor" default-value="1" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.uArea}}" data-uf="area" data-ltr="1" inputmode="decimal" suffix="{{t.m2}}" placeholder="120" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.uPaci}}" data-uf="paci" data-ltr="1" inputmode="numeric" maxlength="8" placeholder="12345678" dir="{{L.k1}}"></x-import>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 10px;">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" size="sm" on-click="{{ufCancel}}" dir="{{L.k1}}">{{t.cancel}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" size="sm" on-click="{{ufSave}}" dir="{{L.k1}}">{{ufSaveLbl}}</x-import>
+</div>
+</div>
+<div style="border: 1px solid var(--border-hairline); border-radius: 12px; overflow: auto;">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+<thead style="position: sticky; top: 0; background: var(--surface-sunken); z-index: 1;"><tr style="font-size: 12px; color: var(--text-muted);">
+<th style="font-weight: 700; padding: 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap; text-align: start; padding-inline-start: 16px;">{{t.uNo}}</th><th style="font-weight: 700; padding: 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap; text-align: start;">{{t.uType}}</th><th style="font-weight: 700; padding: 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap; text-align: start;">{{t.uFloor}}</th><th style="font-weight: 700; padding: 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap; text-align: start;">{{t.uArea}}</th><th style="font-weight: 700; padding: 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap; text-align: start;">{{t.uPaci}}</th><th style="font-weight: 700; padding: 10px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap; text-align: start; width: 1%; padding-inline-end: 16px;"></th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ulRows}}" as="w" hint-placeholder-count="8">
+<tr class="urow" style="border-bottom: 1px solid var(--border-hairline); background: {{w.bg}};">
+<td style="padding: 10px; padding-inline-start: 16px;"><span style="font-weight: 700; color: var(--text-strong);">{{w.noAr}}</span></td>
+<td style="padding: 10px; white-space: nowrap;"><span class="utype">{{w.type}}</span></td>
+<td style="padding: 10px; white-space: nowrap;">{{w.floor}}</td>
+<td style="padding: 10px; white-space: nowrap;" class="num"><span dir="ltr">{{w.area}}</span> {{t.m2}}</td>
+<td style="padding: 10px; white-space: nowrap;" class="num"><span dir="ltr" style="color: {{w.paciC}};">{{w.paci}}</span></td>
+<td style="padding: 10px; padding-inline-end: 16px; white-space: nowrap;"><div style="display: flex; gap: 4px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.IconButton" name="Pencil" variant="ghost" size="sm" label="{{t.edit}}" on-click="{{w.edit}}"></x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.IconButton" name="Trash" variant="ghost" size="sm" label="{{t.del}}" on-click="{{w.del}}"></x-import></div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div class="mfoot">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{closeUnits}}" dir="{{L.k1}}">{{t.cancel}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" on-click="{{ulSave}}" dir="{{L.k1}}">{{t.save}}</x-import>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{udOpen}}" title="{{ud.title}}" width="{{n440}}" on-close="{{udClose}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: flex-start; gap: 14px;">
+<span style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; {{ud.tile}}"><span style="display: {{ud.blockDisp}};"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Ban" size="22"></x-import></span><span style="display: {{ud.okDisp}};"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Trash" size="22"></x-import></span></span>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;"><span style="font-weight: 700; color: var(--text-strong); font-size: 15px;">{{ud.head}}</span><span style="font-size: 14px; color: var(--text-body); line-height: 1.6;">{{ud.body}}</span></div>
+</div>
+<div style="display: {{ud.blockDisp}}; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--surface-sunken); font-size: 13px;"><span style="color: var(--text-muted);">{{t.udLinked}}</span><span style="font-weight: 700; color: var(--text-strong);">{{ud.ct}}</span></div>
+<div class="mfoot">
+<div style="display: {{ud.okDisp}}; gap: 10px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{udClose}}" dir="{{L.k1}}">{{t.cancel}}</x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="danger" icon="Trash" on-click="{{udConfirm}}" dir="{{L.k1}}">{{t.udDel}}</x-import></div>
+<div style="display: {{ud.blockDisp}};"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" on-click="{{udClose}}" dir="{{L.k1}}">{{t.udOk}}</x-import></div>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{usOpen}}" title="{{t.usT}}" width="{{n440}}" on-close="{{usClose}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: flex-start; gap: 14px;">
+<span class="iic" style="width: 44px; height: 44px; border-radius: 12px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="CheckmarkCircle" size="22"></x-import></span>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;"><span style="font-weight: 700; color: var(--text-strong); font-size: 15px;">{{t.usHead}}</span><span style="font-size: 14px; color: var(--text-body); line-height: 1.6;">{{t.usBody}}</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{usSummary}}" as="c" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface-sunken); font-size: 13px;"><b class="num" style="color: {{c.color}};">{{c.n}}</b><span style="color: var(--text-body);">{{c.label}}</span></span></sc-for>
+</div>
+<div class="mfoot">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{usClose}}" dir="{{L.k1}}">{{t.usBack}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" on-click="{{usConfirm}}" dir="{{L.k1}}">{{t.usYes}}</x-import>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{uxOpen}}" title="{{t.uxT}}" width="{{n440}}" on-close="{{uxBack}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div style="display: flex; align-items: flex-start; gap: 14px;">
+<span style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="InformationCircle" size="22"></x-import></span>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;"><span style="font-weight: 700; color: var(--text-strong); font-size: 15px;">{{t.uxHead}}</span><span style="font-size: 14px; color: var(--text-body); line-height: 1.6;">{{t.uxBody}}</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{usSummary}}" as="c" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface-sunken); font-size: 13px;"><b class="num" style="color: {{c.color}};">{{c.n}}</b><span style="color: var(--text-body);">{{c.label}}</span></span></sc-for>
+</div>
+<div class="mfoot">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{uxBack}}" dir="{{L.k1}}">{{t.uxKeep}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="danger" on-click="{{uxDiscard}}" dir="{{L.k1}}">{{t.uxYes}}</x-import>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{upOpen}}" title="{{t.upTitle}}" width="{{n920}}" on-close="{{upClose}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<span style="font-size: 14px; color: var(--text-muted);">{{t.upSub}}</span>
+<div class="plgrid">
+<sc-for list="{{plans}}" as="pl" hint-placeholder-count="3">
+<div class="plcard" style="{{pl.cardS}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;"><span style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; box-sizing: border-box; {{pl.tile}}"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display: {{pl.isBasic}};"><path fill-rule="evenodd" d="M12 2 L22 12 L12 22 L2 12 Z M12 6.6 L6.6 12 L12 17.4 L17.4 12 Z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display: {{pl.isPlus}};"><path d="M12 2 L21 11 L17.5 14.5 L12 9 L6.5 14.5 L3 11 Z"></path><path d="M12 15 L15.5 18.5 L12 22 L8.5 18.5 Z"></path></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display: {{pl.isGold}};"><path d="M2.5 7 L7.5 11.5 L12 3.5 L16.5 11.5 L21.5 7 L19.5 17.5 L4.5 17.5 Z"></path><path d="M4.5 19 L19.5 19 L19.5 21.5 L4.5 21.5 Z"></path></svg></span><span style="display: {{pl.curDisp}}; padding: 2px 10px; border-radius: 999px; background: var(--surface-sunken); color: var(--text-muted); font-size: 11px; font-weight: 800;">{{t.upCurrent}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span class="brand" style="font-size: 22px; font-weight: 700; color: var(--text-strong);">{{pl.name}}</span><span style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">{{pl.desc}}</span></div>
+<div style="display: flex; align-items: baseline; gap: 6px;"><span class="num" style="font-size: 30px; font-weight: 800; color: var(--text-strong);">{{pl.price}}</span><span style="font-size: 13px; color: var(--text-muted);">{{pl.per}}</span></div>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="{{pl.btnV}}" disabled="{{pl.btnOff}}" on-click="{{pl.pick}}" dir="{{L.k1}}">{{pl.btn}}</x-import>
+<div style="display: flex; flex-direction: column; border-top: 1px solid var(--border-hairline); padding-top: 6px;">
+<sc-for list="{{pl.feats}}" as="ft" hint-placeholder-count="8"><div style="display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: {{ft.c}};"><span style="display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; {{ft.dot}}"><span style="display: {{ft.yes}};"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Checkmark" size="13"></x-import></span><span style="display: {{ft.no}}; width: 8px; height: 2px; border-radius: 1px; background: currentColor;"></span></span><span style="text-decoration: {{ft.td}};">{{ft.label}}</span></div></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: var(--text-muted);">{{t.upNote}}</span>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{cOpen}}" title="{{t.ncTitle}}" width="{{n820}}" on-close="{{cClose}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.ncSecUnit}}</span>
+<div class="mgrid" style="align-items: start;">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.ncUnit}}" placeholder="{{t.ncUnitPh}}" options="{{cUnitOpts}}" value="{{cUnit}}" on-change="{{cSetUnit}}" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<div style="display: {{cLookDisp}}; flex-direction: column; gap: 8px; min-width: 0;">
+<div class="uprow top">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncCivil}}" placeholder="{{t.ncCivilPh}}" value="{{cId}}" on-change="{{cSetId}}" error="{{cIdErr}}" icon="Search" inputmode="numeric" maxlength="12" data-num-r="1" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" on-click="{{cLookup}}" dir="{{L.k1}}">{{t.ncFind}}</x-import>
+</div>
+<span style="font-size: 12px; color: var(--text-muted);">{{t.ncCivilHint}}</span>
+</div>
+</div>
+<div class="tcard" style="display: {{cFoundDisp}};">
+<div style="display: flex; align-items: center; gap: 12px;">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Avatar" name="{{cT.initial}}" size="{{n40}}"></x-import>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"><span style="font-weight: 700; color: var(--text-strong);">{{cT.name}}</span><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Badge" tone="success" dot="{{yes}}" dir="{{L.k1}}">{{t.ncReg}}</x-import></div><span style="font-size: 12px; color: var(--text-muted);">{{cT.since}}</span></div>
+<div style="display: flex; gap: 6px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" size="sm" icon="Pencil" disabled="{{cEditing}}" on-click="{{cEditStart}}" dir="{{L.k1}}">{{t.tEdit}}</x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" size="sm" on-click="{{cReset}}" dir="{{L.k1}}">{{t.ncChange}}</x-import></div>
+</div>
+<div class="tgrid" style="display: {{cViewDisp}};">
+<div class="tf"><span class="tfl">{{t.tNameAr}}</span><span class="tfv">{{cT.nameAr}}</span></div><div class="tf"><span class="tfl">{{t.tNameEn}}</span><span class="tfv" dir="ltr">{{cT.nameEn}}</span></div>
+<div class="tf"><span class="tfl">{{t.ncCivil}}</span><span class="tfv" dir="ltr">{{cT.civil}}</span></div><div class="tf"><span class="tfl">{{t.tNat}}</span><span class="tfv">{{cNatLbl}}</span></div>
+<div class="tf"><span class="tfl">{{t.tPhone}}</span><span style="display: flex; align-items: center; gap: 6px;"><span class="tfv" dir="ltr">{{cT.phone}}</span><span title="{{t.tPhoneLock}}" style="display: flex; color: var(--success);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="CheckmarkCircle" size="14"></x-import></span></span></div><div class="tf"><span class="tfl">{{t.tEmail}}</span><span class="tfv" dir="ltr">{{cT.email}}</span></div>
+<div class="tf"><span class="tfl">{{t.tSponAr}}</span><span class="tfv">{{cT.sponAr}}</span></div><div class="tf"><span class="tfl">{{t.tSponEn}}</span><span class="tfv" dir="ltr">{{cT.sponEn}}</span></div>
+<div class="tf"><span class="tfl">{{t.tAddrAr}}</span><span class="tfv">{{cT.addrAr}}</span></div><div class="tf"><span class="tfl">{{t.tAddrEn}}</span><span class="tfv" dir="ltr">{{cT.addrEn}}</span></div>
+<div class="tf"><span class="tfl">{{t.tPaci}}</span><span class="tfv" dir="ltr">{{cT.paci}}</span></div>
+</div>
+<div class="tgrid" style="display: {{cEditDisp}};">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tNameAr}}" data-te="ar" data-rtl="1" size="sm" dir="{{L.k1}}"></x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tNameEn}}" data-te="en" data-ltr="1" size="sm" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncCivil}}" data-te="civil" data-ltr="1" inputmode="numeric" maxlength="12" size="sm" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.tNat}}" options="{{natOpts}}" value="{{cNat}}" on-change="{{cSetNat}}" size="sm" dir="{{L.k1}}"></x-import>
+<div class="tf" style="gap: 6px;"><span style="font-size: var(--fs-body-sm); font-weight: var(--weight-medium); color: var(--text-strong); line-height: normal;">{{t.tPhone}}</span><div class="lockfld"><span class="tfv" dir="ltr">{{cT.phone}}</span><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--success);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="CheckmarkCircle" size="13"></x-import>{{t.tVerified}}</span></div><span style="font-size: 11px; color: var(--text-muted);">{{t.tPhoneLock}}</span></div>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tEmail}}" data-te="email" data-ltr="1" size="sm" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tSponAr}}" data-te="sponAr" data-rtl="1" size="sm" dir="{{L.k1}}"></x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tSponEn}}" data-te="sponEn" data-ltr="1" size="sm" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tAddrAr}}" data-te="addrAr" data-rtl="1" size="sm" dir="{{L.k1}}"></x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tAddrEn}}" data-te="addrEn" data-ltr="1" size="sm" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.tPaci}}" data-te="paci" data-ltr="1" inputmode="numeric" maxlength="8" size="sm" dir="{{L.k1}}"></x-import>
+<div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" size="sm" on-click="{{cEditCancel}}" dir="{{L.k1}}">{{t.cancel}}</x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" size="sm" on-click="{{cEditSave}}" dir="{{L.k1}}">{{t.tSaveInfo}}</x-import></div>
+</div>
+</div>
+<div class="nfbox" style="display: {{cNoneDisp}};">
+<div style="display: flex; align-items: flex-start; gap: 10px;"><span style="display: flex; color: var(--warning); margin-top: 2px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="InformationCircle" size="18"></x-import></span><div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{t.ncNoneT}}</span><span style="font-size: 13px; color: var(--text-body); line-height: 1.6;">{{t.ncNoneB}}</span></div></div>
+<div class="uprow">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncPhone}}" placeholder="9XXX XXXX" value="{{cPhone}}" on-change="{{cSetPhone}}" prefix="+965" inputmode="tel" maxlength="8" data-phone="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" icon="Link" disabled="{{cSendOff}}" on-click="{{cSend}}" dir="{{L.k1}}">{{t.ncSend}}</x-import>
+</div>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" size="sm" on-click="{{cReset}}" dir="{{L.k1}}" style="align-self: flex-start;">{{t.ncTryOther}}</x-import>
+</div>
+<div class="sentbox" style="display: {{cSentDisp}};">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+<div style="display: flex; align-items: flex-start; gap: 10px;"><span style="display: flex; color: var(--success); margin-top: 2px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="CheckmarkCircle" size="18"></x-import></span><div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{cSentT}}</span></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" size="sm" icon="Link" on-click="{{cCopy}}" dir="{{L.k1}}">{{cCopyLbl}}</x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" size="sm" on-click="{{cReset}}" dir="{{L.k1}}">{{t.ncChange}}</x-import>
+</div></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid var(--border-hairline);">
+<span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.ncSecTerms}}</span>
+<div class="mgrid">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.ncStatus}}" options="{{cStatusOpts}}" value="{{cStatus}}" on-change="{{cSetStatus}}" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncDate}}" default-value="31‏/‏10‏/‏2026" placeholder="{{t.datePh}}" data-date="1" inputmode="numeric" maxlength="14" icon="Calendar" required="{{yes}}" dir="{{L.k1}}"></x-import>
+</div>
+<div class="cgrid3">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncStart}}" default-value="01‏/‏11‏/‏2026" placeholder="{{t.datePh}}" data-date="1" inputmode="numeric" maxlength="14" icon="Calendar" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncEnd}}" default-value="31‏/‏10‏/‏2027" placeholder="{{t.datePh}}" data-date="1" inputmode="numeric" maxlength="14" icon="Calendar" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncFirst}}" default-value="01‏/‏11‏/‏2026" placeholder="{{t.datePh}}" data-date="1" inputmode="numeric" maxlength="14" icon="Calendar" required="{{yes}}" dir="{{L.k1}}"></x-import>
+</div>
+<div class="cgrid3">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncRent}}" placeholder="0.000" value="{{cRent}}" on-change="{{cSetRent}}" suffix="{{t.kd}}" inputmode="decimal" data-ltr="1" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncDisc}}" placeholder="0.000" value="{{cDisc}}" on-change="{{cSetDisc}}" suffix="{{t.kd}}" error="{{cDiscErr}}" inputmode="decimal" data-ltr="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncNet}}" value="{{cNet}}" suffix="{{t.kd}}" readonly="{{yes}}" tabindex="-1" data-ltr="1" data-net="1" dir="{{L.k1}}"></x-import>
+</div>
+<div class="mgrid" style="align-items: stretch;">
+<div class="tgrow"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{t.ncFlex}}</span><span style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">{{t.ncFlexD}}</span></div><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Switch" checked="{{cFlex}}" on-change="{{cToggleFlex}}" aria-label="{{t.ncFlex}}"></x-import></div>
+<div class="tgrow"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{t.ncBlock}}</span><span style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">{{t.ncBlockD}}</span></div><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Switch" checked="{{cBlock}}" on-change="{{cToggleBlock}}" aria-label="{{t.ncBlock}}"></x-import></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid var(--border-hairline);">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;"><span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.ncSecDocs}}</span><span style="font-size: 12px; color: var(--text-muted);">{{cDocsCount}}</span></div>
+<div class="uprow">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.ncDocType}}" options="{{cDocTypeOpts}}" value="{{cDocType}}" on-change="{{cSetDocType}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" icon="CloudUpload" on-click="{{cPick}}" dir="{{L.k1}}">{{t.upload}}</x-import>
+<input type="file" accept=".pdf,.jpg,.jpeg,.png" data-cdoc-upload="1" style="display: none;">
+</div>
+<div style="display: flex; flex-direction: column;">
+<sc-for list="{{cDocs}}" as="d" hint-placeholder-count="0">
+<div class="docrow">
+<span class="iic" style="background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16"></x-import></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{d.type}}</span><span style="display: flex; gap: 6px; font-size: 12px; color: var(--text-muted); min-width: 0;"><bdi dir="ltr" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;">{{d.file}}</bdi><span style="white-space: nowrap;">· {{d.size}}</span></span></div>
+<button type="button" class="docdel" data-cdoc-del="{{d.i}}" aria-label="{{t.del}}" title="{{t.del}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Trash" size="16"></x-import></button>
+</div>
+</sc-for>
+<div style="display: {{cDocsEmpty}}; padding: 12px 0; font-size: 14px; color: var(--text-muted);">{{t.ncDocsNone}}</div>
+</div>
+</div>
+<div class="mfoot">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{cClose}}" dir="{{L.k1}}">{{t.cancel}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" disabled="{{cCreateOff}}" on-click="{{cCreate}}" dir="{{L.k1}}">{{t.ncCreate}}</x-import>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{ccOpen}}" title="{{t.ccTitle}}" width="{{n640}}" on-close="{{ccBack}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<span style="font-size: 14px; color: var(--text-body);">{{t.ccSub}}</span>
+<div class="ccsum">
+<sc-for list="{{ccRows}}" as="cr" hint-placeholder-count="12"><div class="ccrow"><span class="tfl">{{cr.k}}</span><span class="tfv" style="color: {{cr.c}};">{{cr.v}}</span></div></sc-for>
+</div>
+<div class="ccnote">
+<div style="display: flex; align-items: flex-start; gap: 10px;"><span style="display: flex; color: var(--accent); margin-top: 1px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Notifications" size="18"></x-import></span><span>{{ccMsg}}</span></div>
+<div style="display: flex; align-items: flex-start; gap: 10px;"><span style="display: flex; color: var(--accent); margin-top: 1px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Receipt" size="18"></x-import></span><span>{{ccInv}}</span></div>
+</div>
+<div class="mfoot">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{ccBack}}" dir="{{L.k1}}">{{t.usBack}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" icon="CheckmarkCircle" on-click="{{ccConfirm}}" dir="{{L.k1}}">{{t.ccYes}}</x-import>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{iOpen}}" title="{{t.niTitle}}" width="{{n820}}" on-close="{{iClose}}" dir="{{L.k1}}">
+<div style="display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.niSecCt}}</span>
+<div class="mgrid">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.niContract}}" placeholder="{{t.niContractPh}}" options="{{iCtOpts}}" value="{{iCt}}" on-change="{{iSetCt}}" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Select" label="{{t.niType}}" options="{{iTypeOpts}}" value="{{iType}}" on-change="{{iSetType}}" required="{{yes}}" dir="{{L.k1}}"></x-import>
+</div>
+<div class="ctstrip" style="display: {{iStripDisp}};"><span class="iic"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16"></x-import></span><div class="tmeta" style="font-size: 13px;"><span style="font-weight: 700; color: var(--text-strong);">{{iCtInfo.tenant}}</span><span>{{iCtInfo.unit}}</span><span>{{t.ncRent}}: <b class="num" style="color: var(--text-strong);"><span dir="ltr">{{iCtInfo.rent}}</span> {{t.kd}}</b></span><span>{{t.cType}}: {{iCtInfo.pay}}</span></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid var(--border-hairline);">
+<span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.niSecDet}}</span>
+<div class="mgrid">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niTitleAr}}" placeholder="{{iTitlePhAr}}" value="{{iTitleAr}}" on-change="{{iSetTitleAr}}" data-rtl="1" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niTitleEn}}" placeholder="{{iTitlePhEn}}" data-ltr="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Textarea" label="{{t.niDescAr}}" rows="3" data-rtl="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Textarea" label="{{t.niDescEn}}" rows="3" data-ltr="1" dir="{{L.k1}}"></x-import>
+</div>
+<div class="mgrid">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niDate}}" default-value="31‏/‏10‏/‏2026" placeholder="{{t.datePh}}" data-date="1" data-idate="1" inputmode="numeric" maxlength="14" icon="Calendar" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niDue}}" default-value="07‏/‏11‏/‏2026" placeholder="{{t.datePh}}" data-date="1" data-idate="1" inputmode="numeric" maxlength="14" icon="Calendar" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niFrom}}" required="{{yes}}" default-value="01‏/‏11‏/‏2026" placeholder="{{t.datePh}}" data-date="1" data-idate="1" inputmode="numeric" maxlength="14" icon="Calendar" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niTo}}" required="{{yes}}" default-value="30‏/‏11‏/‏2026" placeholder="{{t.datePh}}" data-date="1" data-idate="1" inputmode="numeric" maxlength="14" icon="Calendar" dir="{{L.k1}}"></x-import>
+</div>
+<div class="cgrid3">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niAmount}}" placeholder="0.000" value="{{iAmt}}" on-change="{{iSetAmt}}" suffix="{{t.kd}}" inputmode="decimal" data-ltr="1" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.ncDisc}}" placeholder="0.000" value="{{iDisc}}" on-change="{{iSetDisc}}" suffix="{{t.kd}}" error="{{iDiscErr}}" inputmode="decimal" data-ltr="1" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.niNet}}" value="{{iNet}}" suffix="{{t.kd}}" readonly="{{yes}}" tabindex="-1" data-ltr="1" data-net="1" dir="{{L.k1}}"></x-import>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid var(--border-hairline);">
+<span class="ov" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">{{t.niSecDocs}}</span>
+<div class="uprow">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Input" label="{{t.fDocTitle}}" placeholder="{{t.niDocPh}}" value="{{iDocTitle}}" on-change="{{iSetDocTitle}}" required="{{yes}}" dir="{{L.k1}}"></x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" icon="CloudUpload" disabled="{{iUpOff}}" on-click="{{iPick}}" dir="{{L.k1}}">{{t.upload}}</x-import>
+<input type="file" accept=".pdf,.jpg,.jpeg,.png" data-idoc-upload="1" style="display: none;">
+</div>
+<div style="display: flex; flex-direction: column;">
+<sc-for list="{{iDocs}}" as="d" hint-placeholder-count="0">
+<div class="docrow"><span class="iic" style="background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16"></x-import></span><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;"><span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{d.title}}</span><span style="display: flex; gap: 6px; font-size: 12px; color: var(--text-muted); min-width: 0;"><bdi dir="ltr" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;">{{d.file}}</bdi><span style="white-space: nowrap;">· {{d.size}}</span></span></div><button type="button" class="docdel" data-idoc-del="{{d.i}}" aria-label="{{t.del}}" title="{{t.del}}"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Trash" size="16"></x-import></button></div>
+</sc-for>
+<div style="display: {{iDocsEmpty}}; padding: 4px 0 8px; font-size: 14px; color: var(--text-muted);">{{t.niDocsNone}}</div>
+</div>
+</div>
+<div class="mfoot">
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{iClose}}" dir="{{L.k1}}">{{t.cancel}}</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" disabled="{{iCreateOff}}" on-click="{{iCreate}}" dir="{{L.k1}}">{{t.niCreate}}</x-import>
+</div>
+</div>
+</x-import>
+<x-import component-from-global-scope="WarbaDesignSystem_e413fa.Modal" open="{{rmOpen}}" title="{{t.rmT}}" width="{{n540}}" on-close="{{rmClose}}" dir="{{L.k1}}">
+<div class="rem">
+<div class="rem-ch"><span class="rem-lb">{{t.rmCh}}</span><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Tabs" variant="segmented" items="{{rmTabs}}" active="{{rmChV}}" on-select="{{rmSel}}" dir="{{L.k1}}"></x-import><span class="rem-to">{{rmToL}}</span></div>
+<div class="chat"><div class="bubble"><p>{{rmDearL}}</p><p>{{rmBodyL}}</p><p>{{t.rmPay}} <span dir="ltr" style="color: var(--text-link);">pay.wuc.com.kw</span></p><p style="color: var(--text-muted);">{{t.rmSign}}</p><span class="bubble-t" dir="ltr">10:24</span></div></div>
+<div class="rem-note"><div class="rem-note-h"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="InformationCircle" size="16"></x-import>{{t.rmEach}}</div>
+<sc-for list="{{rmList}}" as="m" hint-placeholder-count="2"><div class="rem-li"><span><span style="font-weight: 700; color: var(--text-strong);">{{m.tenant}}</span><small>{{m.where}}</small></span><span class="num" style="white-space: nowrap;"><span dir="ltr">{{m.amount}}</span> {{t.kd}}</span></div></sc-for>
+<div class="rem-li rem-tot"><span>{{t.rmTot}}</span><span class="num" style="white-space: nowrap;"><span dir="ltr">{{rmTotL}}</span> {{t.kd}}</span></div></div>
+<div class="mfoot"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" on-click="{{rmClose}}" dir="{{L.k1}}">{{t.cancelR}}</x-import><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="primary" icon="Notifications" loading="{{rmBusy}}" on-click="{{rmSend}}" dir="{{L.k1}}">{{t.rmSend}}</x-import></div>
+</div>
+</x-import>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Desktop&quot;,&quot;Tablet&quot;,&quot;Mobile&quot;],&quot;default&quot;:&quot;Desktop&quot;,&quot;section&quot;:&quot;Breakpoint&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Arabic (RTL)&quot;,&quot;English (LTR)&quot;],&quot;default&quot;:&quot;Arabic (RTL)&quot;,&quot;section&quot;:&quot;Language&quot;},&quot;property&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Sharq 22&quot;,&quot;Khaitan 13&quot;,&quot;Shuwaikh 4&quot;,&quot;Farwaniya 18&quot;,&quot;Salmiya 33&quot;,&quot;Hawalli 25&quot;],&quot;default&quot;:&quot;Sharq 22&quot;,&quot;section&quot;:&quot;Property&quot;},&quot;plan&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Property default&quot;,&quot;Basic&quot;,&quot;Plus&quot;,&quot;Gold&quot;],&quot;default&quot;:&quot;Property default&quot;,&quot;section&quot;:&quot;Subscription&quot;},&quot;overdue&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Property default&quot;,&quot;No overdue&quot;,&quot;5 overdue&quot;,&quot;10 overdue&quot;,&quot;30 overdue&quot;],&quot;default&quot;:&quot;Property default&quot;,&quot;section&quot;:&quot;Overdue rents&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props); this.state = { filter: 'all', reminded: {}, renewed: {}, setOpen: false, docs: null, docTenant: '', docTitle: '', area: null, ulOpen: false, uRows: null, uf: null, uDel: null, uSave: false, uDiscard: false, upOpen: false, planUp: null, cOpen: false, cUnit: '', cId: '', cLook: 'idle', cPhone: '', cStatus: 'active', cFlex: false, cBlock: true, cRent: '', cDisc: '', cDocs: [], cDocType: 'signed', cCopied: false, cNat: '', cEdit: false, cTE: {}, ccOpen: false, ccSnap: null, iOpen: false, iCt: '', iType: 'rent', iTitleAr: '', iAmt: '', iDisc: '', iCancel: false, iDocs: [], iDocTitle: '', uCh: { add: 0, edit: 0, del: 0 } };
+    const addFiles = (files) => { if (!files || !files.length) return; const cur = this.state.docs || this._seed || []; const title = this.state.docTitle.trim(); if (!title) return; const add = [...files].slice(0, 1).map((fl) => ({ file: fl.name, size: fl.size, title, isNew: true })); this.setState({ docs: [...add, ...cur], docTitle: '' }); };
+    this._onClick = (e) => { if (e.target.closest('[data-open-invoice]')) { e.preventDefault(); const dd = e.target.closest('details'); if (dd) dd.removeAttribute('open'); this.setState({ iOpen: true }); return; } const idd = e.target.closest('[data-idoc-del]'); if (idd) { const k = +idd.getAttribute('data-idoc-del'); const nx = this.state.iDocs.slice(); nx.splice(k, 1); this.setState({ iDocs: nx }); return; } if (e.target.closest('[data-open-contract]')) { e.preventDefault(); const dd = e.target.closest('details'); if (dd) dd.removeAttribute('open'); this.setState({ cOpen: true }); return; } const cdd = e.target.closest('[data-cdoc-del]'); if (cdd) { const k = +cdd.getAttribute('data-cdoc-del'); const nx = this.state.cDocs.slice(); nx.splice(k, 1); this.setState({ cDocs: nx }); return; } if (e.target.closest('[data-open-upgrade]')) { e.preventDefault(); e.stopPropagation(); this.setState({ upOpen: true }); return; } const fl = e.target.closest('[data-filter]'); if (fl) { e.preventDefault(); const dd = fl.closest('details'); if (dd) dd.removeAttribute('open'); this.setState({ filter: fl.getAttribute('data-filter') }); return; } const ou = e.target.closest('[data-open-units]'); if (ou) { e.preventDefault(); this.setState({ ulOpen: true, uf: null }); return; } const o = e.target.closest('[data-open-settings]'); if (o) { e.preventDefault(); this.setState({ setOpen: true }); return; } const d = e.target.closest('[data-doc-del]'); if (d) { const i = +d.getAttribute('data-doc-del'); const cur = (this.state.docs || this._seed || []).slice(); cur.splice(i, 1); this.setState({ docs: cur }); } };
+    this._onChange = (e) => { if (e.target.matches && e.target.matches('[data-idoc-upload]')) { const f = e.target.files && e.target.files[0]; const tt = (this.state.iDocTitle || '').trim(); if (f && tt) this.setState({ iDocs: [{ file: f.name, size: f.size, title: tt }, ...this.state.iDocs], iDocTitle: '' }); e.target.value = ''; return; } if (e.target.matches && e.target.matches('[data-cdoc-upload]')) { const f = e.target.files && e.target.files[0]; if (f) this.setState({ cDocs: [{ file: f.name, size: f.size, type: this.state.cDocType }, ...this.state.cDocs] }); e.target.value = ''; return; } if (e.target.matches && e.target.matches('[data-doc-upload]')) { addFiles(e.target.files); e.target.value = ''; } };
+    this._onDrag = (e) => { const z = e.target.closest && e.target.closest('[data-dropzone]'); if (!z) return; e.preventDefault(); if (e.type === 'drop') { z.classList.remove('over'); addFiles(e.dataTransfer.files); } else if (e.type === 'dragleave') z.classList.remove('over'); else z.classList.add('over'); };
+    this._onKey = (e) => { if (e.key !== 'Escape') return; if (this.state.iOpen) { this.setState({ iOpen: false }); return; } if (this.state.ccOpen) { this.setState({ ccOpen: false }); return; } if (this.state.cOpen) { this.setState({ cOpen: false }); return; } if (this.state.upOpen) { this.setState({ upOpen: false }); return; } if (this.state.uDiscard) this.setState({ uDiscard: false }); else if (this.state.uSave) this.setState({ uSave: false }); else if (this.state.uDel !== null) this.setState({ uDel: null }); else if (this.state.uf) this.setState({ uf: null }); else if (this.state.ulOpen) { const c = this.state.uCh; if (c.add + c.edit + c.del) this.setState({ uDiscard: true }); else this.setState({ ulOpen: false }); } else if (this.state.setOpen) this.setState({ setOpen: false }); };
+    document.addEventListener('click', this._onClick, true); document.addEventListener('change', this._onChange); document.addEventListener('keydown', this._onKey);
+    document.addEventListener('input', (e) => { const el = e.target; if (!el.matches || !el.matches('[data-date]')) return; const d = el.value.replace(/\D/g, '').slice(0, 8); const S = el.closest('[dir="ltr"]') ? '/' : '\u200F/\u200F'; el.value = d.length > 4 ? d.slice(0, 2) + S + d.slice(2, 4) + S + d.slice(4) : d.length > 2 ? d.slice(0, 2) + S + d.slice(2) : d; });
+    ['dragover', 'dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, this._onDrag));
+    if (!window.__ddClose) {
+      window.__ddClose = true;
+      const close = (keep) => document.querySelectorAll('details[open]').forEach((d) => { if (d !== keep) d.removeAttribute('open'); });
+      document.addEventListener('click', (e) => { const d = e.target.closest('details'); close(d); if (d && e.target.closest('a')) d.removeAttribute('open'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(null); });
+    }
+  }
+  unitsVals(en, t, x, b, ix, all, FL, f0) {
+    const TY = { flat: t.tFlat, shop: t.tShop, office: t.tOffice, store: t.tStore, clinic: t.tClinic, pent: t.tPent, annex: t.tAnnex };
+    const AR = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+    const AREA = { flat: [95, 40], shop: [60, 50], office: [80, 60], store: [30, 25], clinic: [70, 30], pent: [220, 60], annex: [45, 20] };
+    if (!this._uSeed || this._uSeedFor !== b.id) {
+      this._uSeedFor = b.id; const cnt = {};
+      this._uSeed = all.map((u) => { cnt[u.fi] = (cnt[u.fi] || 0) + 1; const code = u.fi === 0 ? 'B' + cnt[u.fi] : String(u.fi * 100 + cnt[u.fi]); const a = AREA[u.kk]; return { noEn: code, noAr: AR(code), type: u.kk, floor: String(u.fi), area: String(a[0] + ((u.ui * 17 + ix * 7) % a[1])), paci: String(20000000 + ((u.ui + 1) * 9176543 + ix * 131071) % 79999999).slice(0, 8), ct: u.k !== 'vacant' ? 'active' : (u.ui % 2 === 0 ? 'ended' : null), tenant: u.k !== 'vacant' ? u.tenant : null }; });
+    }
+    const rows = this.state.uRows || this._uSeed;
+    const floors = [...Array(b.floors + (b.basement ? 1 : 0)).keys()].map((j) => j + f0);
+    const uf = this.state.uf;
+    const read = () => { const o = {}; document.querySelectorAll('[data-uf]').forEach((el) => { o[el.getAttribute('data-uf')] = el.value.trim(); }); return o; };
+    const fill = (v) => setTimeout(() => { document.querySelectorAll('[data-uf]').forEach((el) => { el.value = v[el.getAttribute('data-uf')] || ''; }); const f = document.querySelector('[data-uf="noAr"]'); if (f) f.focus(); }, 30);
+    const open = (mode, i) => { this.setState({ uf: { mode, i } }); fill(mode === 'edit' ? rows[i] : { type: 'flat', floor: String(f0 === 0 ? 1 : f0) }); };
+    return {
+      ulOpen: this.state.ulOpen, closeUnits: () => { const c = this.state.uCh; if (c.add + c.edit + c.del) this.setState({ uDiscard: true }); else this.setState({ ulOpen: false, uf: null }); },
+      uxOpen: this.state.uDiscard, uxBack: () => this.setState({ uDiscard: false }),
+      uxDiscard: () => this.setState({ uDiscard: false, ulOpen: false, uf: null, uRows: null, uCh: { add: 0, edit: 0, del: 0 } }), n960: 960,
+      ulSave: () => { const c = this.state.uCh; if (c.add + c.edit + c.del === 0) this.setState({ ulOpen: false, uf: null }); else this.setState({ uSave: true }); },
+      usOpen: this.state.uSave, usClose: () => this.setState({ uSave: false }),
+      usConfirm: () => { this._uSeed = this.state.uRows || this._uSeed; this.setState({ uSave: false, ulOpen: false, uf: null, uCh: { add: 0, edit: 0, del: 0 } }); },
+      usSummary: [['add', t.usAdd, 'var(--success)'], ['edit', t.usEdit, 'var(--accent)'], ['del', t.usDel, 'var(--error)']].filter((c) => this.state.uCh[c[0]]).map((c) => ({ n: String(this.state.uCh[c[0]]), label: (en ? 'units ' : 'وحدات ') + c[1], color: c[2] })),
+      ulCount: t.ulN(rows.length),
+      typeOpts: Object.keys(TY).map((k) => ({ value: k, label: TY[k] })),
+      floorOpts: floors.map((j) => ({ value: String(j), label: x(FL[Math.min(j, FL.length - 1)]) })),
+      ufOpen: !!uf, ufDisp: uf ? 'flex' : 'none', ufTitle: uf ? (uf.mode === 'edit' ? t.ufEditT(en ? rows[uf.i].noEn : rows[uf.i].noAr) : t.ufAddT) : '', ufSaveLbl: uf && uf.mode === 'edit' ? t.ufUpd : t.ufAddBtn,
+      ulAdd: () => open('add'), ufCancel: () => this.setState({ uf: null }),
+      ufSave: () => { const v = read(); if (!v.noAr || !v.noEn) { const f = document.querySelector(v.noAr ? '[data-uf="noEn"]' : '[data-uf="noAr"]'); if (f) f.focus(); return; } const next = rows.slice(); if (uf.mode === 'edit') next[uf.i] = { ...next[uf.i], ...v }; else next.unshift(v); const ch = { ...this.state.uCh }; ch[uf.mode === 'edit' ? 'edit' : 'add']++; this.setState({ uRows: next, uf: null, uCh: ch }); },
+      ulRows: rows.map((w, i) => ({ noAr: en ? t.unitW + ' ' + w.noEn : t.unitW + ' ' + w.noAr, noEn: (en ? t.unitW + ' ' : 'Unit ') + w.noEn, type: TY[w.type] || w.type, floor: x(FL[Math.min(+w.floor, FL.length - 1)]), area: w.area || '—', paci: w.paci || '—', paciC: w.paci ? 'var(--text-body)' : 'var(--text-muted)', bg: uf && uf.mode === 'edit' && uf.i === i ? 'var(--accent-soft)' : 'transparent', edit: () => open('edit', i), del: () => this.setState({ uDel: i, uf: null }) })),
+      ...(() => { const d = this.state.uDel, w = d !== null ? rows[d] : null; const n = w ? (en ? w.noEn : w.noAr) : ''; const blk = !!(w && w.ct);
+        return { n440: 440, udOpen: !!w, udClose: () => this.setState({ uDel: null }),
+          udConfirm: () => { const next = rows.slice(); next.splice(d, 1); this.setState({ uRows: next, uDel: null, uCh: { ...this.state.uCh, del: this.state.uCh.del + 1 } }); },
+          ud: { title: blk ? t.udBlkT : t.udT, head: blk ? t.udBlkHead(n) : t.udHead(n), body: blk ? t.udBlkBody : t.udBody, blockDisp: blk ? 'flex' : 'none', okDisp: blk ? 'none' : 'flex', tile: blk ? 'background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning);' : 'background: color-mix(in srgb, var(--error) 12%, transparent); color: var(--error);', ct: w && w.ct ? (w.ct === 'active' ? t.udActive : t.udEnded) + (w.tenant ? ' · ' + w.tenant : '') : '' } }; })(),
+    };
+  }
+  invoiceVals(en, t, all, kd) {
+    const st = this.state;
+    const TY = [['rent', t.ivRent, 'Rent'], ['elec', t.ivElec, 'Electricity'], ['water', t.ivWater, 'Water'], ['maint', t.ivMaint, 'Maintenance'], ['net', t.ivNet, 'Internet'], ['dep', t.ivDep, 'Security deposit'], ['other', t.ivOther, 'Other']];
+    const cts = all.filter((u) => u.k !== 'vacant');
+    const ct = cts.find((u) => String(u.ui) === st.iCt);
+    const amt = parseFloat(st.iAmt) || 0, disc = parseFloat(st.iDisc) || 0, discBad = disc > amt && amt > 0;
+    const ty = TY.find((q) => q[0] === st.iType) || TY[0];
+    const sz = (n) => n >= 1e6 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+    return {
+      iOpen: st.iOpen, iClose: () => this.setState({ iOpen: false }),
+      iCtOpts: cts.map((u) => ({ value: String(u.ui), label: u.unit + ' · ' + u.tenant })), iCt: st.iCt,
+      iSetCt: (e) => { const v = e.target.value, u = cts.find((q) => String(q.ui) === v); this.setState({ iCt: v, iAmt: st.iType === 'rent' && u && !st.iAmt ? u.rentV.toFixed(3) : st.iAmt }); },
+      iStripDisp: ct ? 'flex' : 'none', iCtInfo: ct ? { tenant: ct.tenant, unit: ct.unit + ' · ' + ct.where, rent: kd(ct.rentV), pay: ct.ctL } : { tenant: '', unit: '', rent: '', pay: '' },
+      iTypeOpts: TY.map((q) => ({ value: q[0], label: q[1] })), iType: st.iType,
+      iSetType: (e) => { const v = e.target.value; this.setState({ iType: v, iAmt: v === 'rent' && ct && !st.iAmt ? ct.rentV.toFixed(3) : st.iAmt }); },
+      iTitleAr: st.iTitleAr, iSetTitleAr: (e) => this.setState({ iTitleAr: e.target.value }),
+      iTitlePhAr: (en ? '' : '') + ty[1] + ' · نوفمبر 2026', iTitlePhEn: ty[2] + ' · November 2026',
+      iAmt: st.iAmt, iSetAmt: (e) => this.setState({ iAmt: e.target.value.replace(/[^0-9.]/g, '') }), iDisc: st.iDisc, iSetDisc: (e) => this.setState({ iDisc: e.target.value.replace(/[^0-9.]/g, '') }),
+      iDiscErr: discBad ? t.ncDiscErr.replace(en ? 'rent' : 'الإيجار', en ? 'amount' : 'المبلغ') : '', iNet: kd(Math.max(0, amt - disc)),
+      iCancel: st.iCancel, iToggleCancel: () => this.setState({ iCancel: !st.iCancel }),
+      iCancelS: st.iCancel ? 'border-color: color-mix(in srgb, var(--error) 45%, transparent); background: color-mix(in srgb, var(--error) 6%, transparent);' : '', iCancelC: st.iCancel ? 'var(--error)' : 'var(--text-strong)',
+      iPick: () => { const el = document.querySelector('[data-idoc-upload]'); if (el) el.click(); },
+      iDocs: st.iDocs.map((d, i) => ({ i, file: d.file, size: sz(d.size), title: d.title })), iDocTitle: st.iDocTitle, iSetDocTitle: (e) => this.setState({ iDocTitle: e.target.value }), iUpOff: !st.iDocTitle.trim(), iDocsEmpty: st.iDocs.length ? 'none' : 'block',
+      iCreateOff: !st.iCt || amt <= 0 || !st.iTitleAr.trim() || discBad,
+      iCreate: () => this.setState({ iOpen: false, iCt: '', iType: 'rent', iTitleAr: '', iAmt: '', iDisc: '', iCancel: false, iDocs: [], iDocTitle: '' }),
+    };
+  }
+  contractVals(en, t, all, kd) {
+    const st = this.state, set = (k) => (e) => this.setState({ [k]: e.target.value });
+    const REG = { '289010112345': { ar: 'عبدالعزيز فهد علي', en: 'Abdulaziz Fahad Ali', phone: '+965 9876 5432', email: 'a.ali@mail.com', nat: 'KW', sponAr: '—', sponEn: '—', addrAr: 'الجابرية، قطعة 11، شارع 5، منزل 22', addrEn: 'Jabriya, Block 11, Street 5, House 22', paci: '18452276', since: 'مارس 2024', sinceEn: 'March 2024' }, '295121500987': { ar: 'محمد أشرف عبدالرحمن', en: 'Mohamed Ashraf Abdelrahman', phone: '+965 6655 1200', email: 'm.ashraf@mail.com', nat: 'EG', sponAr: 'شركة الخليج للتبريد', sponEn: 'Gulf Cooling Co.', addrAr: 'حولي، شارع بيروت، بناية 14، شقة 7', addrEn: 'Hawalli, Beirut St, Building 14, Flat 7', paci: '22917034', since: 'يناير 2025', sinceEn: 'January 2025' } };
+    const NAT = [['KW', '🇰🇼', 'الكويت', 'Kuwait'], ['SA', '🇸🇦', 'السعودية', 'Saudi Arabia'], ['AE', '🇦🇪', 'الإمارات', 'UAE'], ['BH', '🇧🇭', 'البحرين', 'Bahrain'], ['QA', '🇶🇦', 'قطر', 'Qatar'], ['OM', '🇴🇲', 'عُمان', 'Oman'], ['EG', '🇪🇬', 'مصر', 'Egypt'], ['JO', '🇯🇴', 'الأردن', 'Jordan'], ['LB', '🇱🇧', 'لبنان', 'Lebanon'], ['SY', '🇸🇾', 'سوريا', 'Syria'], ['IN', '🇮🇳', 'الهند', 'India'], ['PK', '🇵🇰', 'باكستان', 'Pakistan'], ['BD', '🇧🇩', 'بنغلاديش', 'Bangladesh'], ['PH', '🇵🇭', 'الفلبين', 'Philippines'], ['LK', '🇱🇰', 'سريلانكا', 'Sri Lanka']];
+    const id = st.cId.replace(/\D/g, ''), reg0 = st.cLook === 'found' ? REG[id] : null, reg = reg0 ? { ...reg0, civil: id, ...st.cTE } : null;
+    const rent = parseFloat(st.cRent) || 0, disc = parseFloat(st.cDisc) || 0, discBad = disc > rent && rent > 0;
+    const DT = { signed: t.cdSigned, civil: t.cdCivil, lic: t.cdLic, mar: t.cdMar, pass: t.cdPass, sal: t.cdSal, other: t.cdOther };
+    const sz = (n) => n >= 1e6 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+    const hasTenant = st.cLook === 'found';
+    const units = all.slice().sort((a, b) => (a.k === 'vacant' ? 0 : 1) - (b.k === 'vacant' ? 0 : 1));
+    return {
+      cOpen: st.cOpen, n820: 820, cClose: () => this.setState({ cOpen: false }),
+      cUnitOpts: units.map((u) => ({ value: String(u.ui), label: u.unit + ' · ' + u.where + ' · ' + (u.k === 'vacant' ? t.vacTag : t.letTag) })), cUnit: st.cUnit, cSetUnit: set('cUnit'),
+      cId: st.cId, cSetId: (e) => this.setState({ cId: e.target.value.replace(/\D/g, '').slice(0, 12), cLook: st.cLook === 'invalid' ? 'idle' : st.cLook }),
+      cIdErr: st.cLook === 'invalid' ? t.ncIdErr : '', cBtnMb: st.cLook === 'invalid' ? '24px' : '0',
+      cLookup: () => { if (id.length !== 12) return this.setState({ cLook: 'invalid' }); this.setState({ cLook: REG[id] ? 'found' : 'none' }); },
+      cLookDisp: ['idle', 'invalid'].includes(st.cLook) ? 'flex' : 'none', cFoundDisp: st.cLook === 'found' ? 'flex' : 'none', cNoneDisp: st.cLook === 'none' ? 'flex' : 'none', cSentDisp: st.cLook === 'sent' ? 'flex' : 'none',
+      cT: reg ? { name: en ? reg.en : reg.ar, initial: [...(en ? reg.en : reg.ar)][0], civil: reg.civil, phone: reg.phone, email: reg.email, nameAr: reg.ar, nameEn: reg.en, sponAr: reg.sponAr, sponEn: reg.sponEn, addrAr: reg.addrAr, addrEn: reg.addrEn, paci: reg.paci, since: (en ? 'Registered since ' + reg.sinceEn : 'مسجّل منذ ' + reg.since) } : { name: '', initial: '', civil: '', phone: '', email: '', nameAr: '', nameEn: '', sponAr: '', sponEn: '', addrAr: '', addrEn: '', paci: '', since: '' },
+      cNatLbl: (() => { const n = NAT.find((q) => q[0] === (st.cNat || (reg ? reg.nat : 'KW'))) || NAT[0]; return n[1] + '  ' + (en ? n[3] : n[2]); })(),
+      cEditing: st.cEdit, cViewDisp: st.cEdit ? 'none' : 'grid', cEditDisp: st.cEdit ? 'grid' : 'none',
+      cEditStart: () => { this.setState({ cEdit: true }); const v = reg; setTimeout(() => document.querySelectorAll('[data-te]').forEach((el) => { const k = el.getAttribute('data-te'); el.value = v[k] === '—' ? '' : (v[k] || ''); }), 30); },
+      cEditCancel: () => this.setState({ cEdit: false }),
+      cEditSave: () => { const o = {}; document.querySelectorAll('[data-te]').forEach((el) => { o[el.getAttribute('data-te')] = el.value.trim() || '—'; }); if (o.civil === '—') delete o.civil; this.setState({ cEdit: false, cTE: { ...st.cTE, ...o } }); },
+      natOpts: NAT.map((n) => ({ value: n[0], label: n[1] + '  ' + (en ? n[3] : n[2]) })), cNat: st.cNat || (reg ? reg.nat : 'KW'), cSetNat: set('cNat'),
+      cReset: () => this.setState({ cLook: 'idle', cId: '', cPhone: '', cCopied: false, cNat: '', cEdit: false, cTE: {} }),
+      cPhone: st.cPhone, cSetPhone: (e) => this.setState({ cPhone: e.target.value.replace(/\D/g, '').slice(0, 8) }), cSendOff: st.cPhone.length !== 8, cSend: () => this.setState({ cLook: 'sent' }),
+      cSentT: t.ncSentT(st.cPhone.replace(/(\d{4})(\d{4})/, '$1 $2')), cCopyLbl: st.cCopied ? t.ncCopied : t.ncCopy,
+      cCopy: () => { try { navigator.clipboard.writeText('https://warba.app/register/' + id); } catch (e) {} this.setState({ cCopied: true }); },
+      cStatusOpts: [['active', t.stActive], ['expired', t.stExpired], ['ended', t.stEnded], ['blocked', t.stBlocked]].map((o) => ({ value: o[0], label: o[1] })), cStatus: st.cStatus, cSetStatus: set('cStatus'),
+      cFlex: st.cFlex, cToggleFlex: () => this.setState({ cFlex: !st.cFlex }), cEndHint: st.cFlex ? t.ncEndFlex : '',
+      cBlock: st.cBlock, cToggleBlock: () => this.setState({ cBlock: !st.cBlock }),
+      cRent: st.cRent, cSetRent: (e) => this.setState({ cRent: e.target.value.replace(/[^0-9.]/g, '') }), cDisc: st.cDisc, cSetDisc: (e) => this.setState({ cDisc: e.target.value.replace(/[^0-9.]/g, '') }),
+      cDiscErr: discBad ? t.ncDiscErr : '', cNet: kd(Math.max(0, rent - disc)),
+      cDocTypeOpts: Object.keys(DT).map((k) => ({ value: k, label: DT[k] })), cDocType: st.cDocType, cSetDocType: set('cDocType'),
+      cPick: () => { const el = document.querySelector('[data-cdoc-upload]'); if (el) el.click(); },
+      cDocs: st.cDocs.map((d, i) => ({ i, file: d.file, size: sz(d.size), type: DT[d.type] })), cDocsCount: t.nDocs(st.cDocs.length), cDocsEmpty: st.cDocs.length ? 'none' : 'block',
+      cCreateOff: !st.cUnit || !hasTenant || rent <= 0 || discBad,
+      cCreate: () => { const d = [...document.querySelectorAll('[data-date]')].map((el) => el.value.replace(/\u200F/g, '')); this.setState({ ccOpen: true, ccSnap: d }); },
+      n640: 640, ccOpen: st.ccOpen, ccBack: () => this.setState({ ccOpen: false }),
+      ...(() => { const d = st.ccSnap || ['', '', '', '']; const fmt = (v) => v ? (en ? v : v.split('/').join('\u200F/\u200F')) : '—'; const u = all.find((q) => String(q.ui) === st.cUnit); const stL = { active: t.stActive, expired: t.stExpired, ended: t.stEnded, blocked: t.stBlocked }[st.cStatus]; const tn = reg ? (en ? reg.en : reg.ar) : '';
+        return { ccRows: [[t.ncUnit, u ? u.unit + ' · ' + u.where : '—'], [t.tNameAr.split(' (')[0] === 'Name' ? 'Tenant' : 'المستأجر', tn], [t.ncCivil, reg ? reg.civil : '—'], [t.ncStatus, stL], [t.ncDate, fmt(d[0])], [t.ncStart, fmt(d[1])], [t.ncEnd, fmt(d[2])], [t.ncFirst, fmt(d[3])], [t.ncRent, kd(rent) + ' ' + t.kd], [t.ncDisc, kd(disc) + ' ' + t.kd], [t.ncNet, kd(Math.max(0, rent - disc)) + ' ' + t.kd, 'var(--accent)'], [t.ncFlex, st.cFlex ? t.yesL : t.noL], [t.ncBlock, st.cBlock ? t.yesL : t.noL], [t.ncSecDocs.charAt(0) + t.ncSecDocs.slice(1).toLowerCase(), t.ccDocsN(st.cDocs.length)]].map((q) => ({ k: q[0], v: q[1], c: q[2] || 'var(--text-strong)' })),
+          ccMsg: t.ccMsg(tn), ccInv: t.ccInv(kd(Math.max(0, rent - disc)), fmt(d[3])) }; })(),
+      ccConfirm: () => this.setState({ ccOpen: false, cOpen: false, cUnit: '', cId: '', cLook: 'idle', cPhone: '', cRent: '', cDisc: '', cDocs: [], cFlex: false, cBlock: true, cStatus: 'active', cCopied: false }),
+    };
+  }
+  settingsVals(en, t, x, b, ix, all, address) {
+    const AREAS = [['شرق','Sharq'],['خيطان','Khaitan'],['الشويخ','Shuwaikh'],['الفروانية','Farwaniya'],['السالمية','Salmiya'],['حولي','Hawalli'],['الجابرية','Jabriya'],['الرميثية','Rumaithiya'],['مشرف','Mishref'],['الفحيحيل','Fahaheel'],['المهبولة','Mahboula'],['المنقف','Mangaf'],['المرقاب','Mirqab'],['الصالحية','Salhiya'],['الدسمة','Dasma']];
+    const occ = all.filter((u) => u.k !== 'vacant');
+    const DT = { own: [t.dtOwn, 'success'], fire: [t.dtFire, 'danger'], mun: [t.dtMun, 'info'], build: [t.dtBuild, 'warning'], ins: [t.dtIns, 'neutral'], other: [t.dtOther, 'neutral'] };
+    if (!this._seed || this._seedFor !== b.id) {
+      this._seedFor = b.id;
+      const slug = b.id;
+      this._seed = [
+        { file: 'ownership-certificate-' + slug + '.pdf', size: 842000, type: 'own', date: '14/03/' + b.since[1] },
+        { file: 'fire-department-certificate-2026.pdf', size: 516000, type: 'fire', date: '02/02/2026' },
+        { file: 'municipality-license-' + slug + '.pdf', size: 398000, type: 'mun', date: '20/06/2025' },
+        { file: 'insurance-policy-2026.pdf', size: 1310000, type: 'ins', date: '05/01/2026' },
+      ];
+    }
+    const docsRaw = this.state.docs || this._seed;
+    const sz = (n) => n >= 1e6 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+    const byIdx = {}; all.forEach((u) => { if (u.idx !== undefined) byIdx[u.idx] = u; });
+    const areaDef = AREAS.find((a) => a[1] === b.en[1].split(' · ')[0]) || AREAS[0];
+    return {
+      setOpen: this.state.setOpen, closeSettings: () => this.setState({ setOpen: false }), n720: 720,
+      f: { nameAr: b.ar[0], nameEn: b.en[0], addrAr: b.ar[3], addrEn: b.en[3], paci: String(10000000 + ((ix + 1) * 7368411) % 89999999).slice(0, 8), area: this.state.area || areaDef[1] },
+      areaOpts: AREAS.map((a) => ({ value: a[1], label: x(a) })), setArea: (e) => this.setState({ area: e.target.value }),
+      docTitle: this.state.docTitle, setDocTitle: (e) => this.setState({ docTitle: e.target.value }), upOff: !this.state.docTitle.trim(),
+      pickFile: () => { const el = document.querySelector('[data-doc-upload]'); if (el) el.click(); },
+      docs: docsRaw.map((d, i) => { return { i, file: d.file, type: d.title || DT[d.type][0], meta: t.uploaded + ' ' + (d.isNew ? t.justNow : d.date) + ' · ' + sz(d.size), tile: d.isNew ? 'background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success);' : '' }; }),
+      docsCount: t.nDocs(docsRaw.length), docsEmptyDisp: docsRaw.length ? 'none' : 'block',
+    };
+  }
+  renderVals() {
+    const q = new URLSearchParams(window.location.search);
+    const en = q.get('lang') ? q.get('lang') === 'en' : this.props.lang === 'English (LTR)';
+    const L = en ? {"k1":"ltr","k2":"en","k3":"; margin: 0 auto; min-height: 100vh; background: var(--bg-page); color: var(--text-body); --font-sans: 'IBM Plex Sans Arabic', 'Helvetica Neue', Arial, sans-serif; --font-arabic: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-family: var(--font-sans); font-size: 15px; line-height: 1.6; display: flex; flex-direction: column;","k4":"MainAR.dc.html","k5":"Warba United — Home","k6":"Warba United Co.","k7":"Main navigation","k8":"MainAR.dc.html","k9":"Home","k10":"PropertiesAR.dc.html","k11":"Properties","k12":"ContractsAR.dc.html","k13":"Contracts","k14":"InvoicesAR.dc.html","k15":"Invoices","k16":"Notifications","k17":"Notifications","k18":"Notifications","k19":"3 new","k20":"Overdue invoice","k21":"Needs tenant follow-up","k22":"Overdue invoice","k23":"Send the tenant a reminder","k24":"Contract expiring soon","k25":"Review and renew the contract","k26":"View all notifications","k27":"Account menu","k28":"Khaled Abdullah","k29":"Khaled Abdullah","k30":"Owner","k31":"Khaled Abdullah","k32":"Khaled Abdullah","k33":"Owner account","k34":"Basic plan","k35":"Settings","k36":"Log out","k37":"3 alerts need your attention","k38":"3 alerts need your attention","k39":"position: absolute; top: 0px; left: 26px; min-width: 20px; height: 20px; padding: 0px 4px; box-sizing: border-box; border-radius: 10px; background: #d92d20; color: #ffffff; font-size: 12px; font-weight: 700; line-height: 1; text-align: center; border: 2px solid #ffffff; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center"} : {"k1":"rtl","k2":"ar","k3":"; margin: 0 auto; min-height: 100vh; background: var(--bg-page); color: var(--text-body); --font-sans: 'IBM Plex Sans Arabic', 'Helvetica Neue', Arial, sans-serif; --font-arabic: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-family: var(--font-arabic); font-size: 15px; line-height: 1.6; display: flex; flex-direction: column;","k4":"MainAR.dc.html","k5":"وربة المتحدة — الرئيسية","k6":"وربة المتحدة العقارية","k7":"التنقل الرئيسي","k8":"MainAR.dc.html","k9":"الرئيسية","k10":"PropertiesAR.dc.html","k11":"العقارات","k12":"ContractsAR.dc.html","k13":"العقود","k14":"InvoicesAR.dc.html","k15":"الفواتير","k16":"التنبيهات","k17":"التنبيهات","k18":"التنبيهات","k19":"3 جديدة","k20":"فاتورة متأخرة","k21":"تحتاج إلى متابعة المستأجر","k22":"فاتورة متأخرة","k23":"أرسل تذكيراً للمستأجر","k24":"عقد ينتهي قريباً","k25":"راجع العقد وجدّده","k26":"عرض كل التنبيهات","k27":"قائمة الحساب","k28":"خالد عبدالله","k29":"خالد عبدالله","k30":"مالك","k31":"خالد عبدالله","k32":"خالد عبدالله","k33":"حساب مالك","k34":"الباقة الأساسية","k35":"الإعدادات","k36":"تسجيل الخروج","k37":"3 تنبيهات تحتاج انتباهك","k38":"3 تنبيهات تحتاج انتباهك","k39":"position: absolute; top: 0px; right: -6px; min-width: 20px; height: 20px; padding: 0px 4px; box-sizing: border-box; border-radius: 10px; background: #d92d20; color: #ffffff; font-size: 12px; font-weight: 700; line-height: 1; text-align: center; border: 2px solid #ffffff; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center"};
+    const x = (pair) => pair[en ? 1 : 0];
+    const t = en ? {
+      kd: 'KD', more: 'More', mSettings: 'Settings', mUnits: 'Units list', mFloors: 'Floors', new: 'New', newUnit: 'New unit', newContract: 'New contract', newInvoice: 'New invoice',
+      remindAll: 'Remind overdue tenants', reminded: 'Reminders sent', rmT: 'Send reminder', rmCh: 'Channel', rmWa: 'WhatsApp', rmSms: 'SMS', rmEm: 'Email', rmTo: (n) => 'To ' + n + ' overdue tenants · via the contract contact', rmPrev: 'Message preview', rmDear: (n) => 'Dear ' + n + ',', rmBody: (a, u, p) => 'This is a reminder of an outstanding balance of ' + a + ' KD on ' + u + ', ' + p + '.', rmPay: 'Pay at:', rmSign: 'Warba United Co.', rmEach: 'Each tenant receives a personalised message with their own balance', rmTot: 'Total outstanding', rmSend: 'Send reminders', cancelR: 'Cancel',
+      s1: 'Collected in October', s2: 'Amounts due', s3: 'Overdue rent', s4: 'Occupancy rate', inv: (n) => n === 1 ? '1 invoice' : n + ' invoices', ofDue: (p) => p + '% of due', vacU: (n) => n === 1 ? '1 vacant unit' : n + ' vacant units',
+      units: 'Units', cUnit: 'Unit', cTenant: 'Tenant', cRent: 'Monthly rent', cEnd: 'Contract ends', cStatus: 'Status', cNote: 'Note', cOwed: 'Overdue amount', ncTitle: 'New contract', niTitle: 'New invoice', niSecCt: 'CONTRACT', niContract: 'Contract', niContractPh: 'Select a contract', niType: 'Invoice type', niSecDet: 'INVOICE DETAILS', niTitleAr: 'Title (Arabic)', niTitleEn: 'Title (English)', niDescAr: 'Description (Arabic)', niDescEn: 'Description (English)', niDate: 'Invoice date', niDue: 'Due date', niFrom: 'From date', niTo: 'To date', niAmount: 'Amount', niNet: 'Net amount', niCancel: 'Cancel invoice', niCancelD: 'A cancelled invoice isn\'t counted as due and isn\'t shown to the tenant as payable.', niSecDocs: 'INVOICE DOCUMENTS', niDocsNone: 'No documents uploaded yet.', niDocPh: 'e.g. Electricity meter reading', niCreate: 'Create invoice', ivRent: 'Rent', ivElec: 'Electricity', ivWater: 'Water', ivMaint: 'Maintenance', ivNet: 'Internet', ivDep: 'Security deposit', ivOther: 'Other', ivPh: (ty) => ty + ' · November 2026', ccTitle: 'Confirm new contract', ccSub: 'Review the contract details before creating it.', ccYes: 'Confirm and create', ccMsg: (n) => 'A message will be sent to ' + n + ' confirming the contract has been created.', ccInv: (a, d) => 'The first rent invoice of ' + a + ' KD will be created, due on ' + d + '.', yesL: 'Yes', noL: 'No', ccDocsN: (n) => n ? n + (n === 1 ? ' document' : ' documents') : 'None', datePh: 'DD/MM/YYYY', tEdit: 'Edit details', tSaveInfo: 'Save details', tVerified: 'Verified', tPhoneLock: 'Verified by the tenant. Only the tenant can change it.', tNameAr: 'Name (Arabic)', tNameEn: 'Name (English)', tNat: 'Nationality', tPhone: 'Mobile', tEmail: 'Email', tSponAr: 'Sponsor (Arabic)', tSponEn: 'Sponsor (English)', tAddrAr: 'Address (Arabic)', tAddrEn: 'Address (English)', tPaci: 'PACI No.', ncSecUnit: 'UNIT AND TENANT', ncUnit: 'Unit no.', ncUnitPh: 'Select a unit', ncCivil: 'Tenant civil ID', ncCivilPh: '12-digit civil ID', ncCivilHint: 'Tenants register through a link, so their details come from their profile. Try 289010112345.', ncFind: 'Find tenant', ncIdErr: 'Civil ID must be 12 digits', ncReg: 'Registered', ncChange: 'Change', ncNoneT: 'No registered tenant with this civil ID', ncNoneB: 'Send the tenant a registration link. Once they complete their profile, their details will be linked to this contract.', ncPhone: 'Tenant mobile number', ncSend: 'Send registration link', ncTryOther: 'Search another civil ID', ncSentT: (p) => 'Registration link sent to +965 ' + p, ncSentB: 'The contract will be saved as pending until the tenant completes registration.', ncCopy: 'Copy link', ncCopied: 'Link copied', ncSecTerms: 'CONTRACT TERMS', ncStatus: 'Contract status', ncDate: 'Contract date', ncFlex: 'Flexible payment', ncFlexD: 'The tenant can choose which invoices to pay. When off, the tenant must pay all outstanding invoices together.', ncStart: 'Start date', ncEnd: 'End date', ncEndFlex: 'Not needed for flexible contracts', ncFirst: 'First payment date', ncRent: 'Monthly rent', ncDisc: 'Discount amount', ncDiscErr: 'Discount can\'t exceed the rent', ncNet: 'Net monthly rent', ncBlock: 'Auto-block after 2 months of unpaid rent', ncBlockD: 'The tenant\'s access is blocked automatically when 2 monthly payments are missed.', ncSecDocs: 'CONTRACT DOCUMENTS', ncDocType: 'Document type', ncDocsNone: 'No documents uploaded yet.', ncCreate: 'Create contract', stDraft: 'Draft', stPending: 'Pending signature', stActive: 'Active', stExpired: 'Expired', stBlocked: 'Blocked', stSusp: 'Suspended', stEnded: 'Ended', stCanc: 'Cancelled', cdSigned: 'Signed contract', cdCivil: 'Civil ID', cdLic: 'Commercial license', cdMar: 'Marriage certificate', cdPass: 'Passport', cdSal: 'Salary certificate', cdOther: 'Other', vacTag: 'vacant', letTag: 'let', upCta: 'Upgrade your plan', upTitle: 'Upgrade your plan', upSub: 'Compare plans and pick the one that fits how you manage this property.', upCurrent: 'CURRENT PLAN', upPer: 'KD / month', upPerColl: 'KD / collection', upPerPct: 'of each collection', upFree: 'Free', upTo: (p) => 'Upgrade to ' + p, upDown: 'Included in your plan', upNote: 'Prices are per property. You can change or cancel your plan at any time.', dBasic: 'The essentials to run your property.', dPlus: 'Stay on top of rent and contracts.', dGold: 'Full automation for busy portfolios.', fUnits: 'Units and tenants management', fColl: 'Rent collection tracking', fDocs: 'Property documents', fRemind: 'Overdue rent reminders', fRenew: 'Contract renewal requests', fReports: 'Reports and Excel export', fAuto: 'Automatic SMS and WhatsApp reminders', fTeam: 'Team members and roles', fSupport: 'Priority support', vacFor: (d) => 'Vacant for ' + d + ' days', filterL: 'Filter units', ulTitle: 'Units list', usT: 'Save changes', uxT: 'Discard changes', uxHead: 'Discard unsaved changes?', uxBody: 'You have changes to the units list that haven\'t been saved. If you leave now, they will be lost.', uxKeep: 'Keep editing', uxYes: 'Discard changes', usHead: 'Save changes to the units list?', usBody: 'The property\'s units will be updated with the changes below.', usBack: 'Back', usYes: 'Save', usAdd: 'added', usEdit: 'edited', usDel: 'deleted', udT: 'Delete unit', udHead: (n) => 'Delete unit ' + n + '?', udBody: 'The unit will be permanently removed from this property. This can\'t be undone.', udBlkT: 'Can\'t delete unit', udBlkHead: (n) => 'Unit ' + n + ' has a contract', udBlkBody: 'Units linked to a contract can\'t be deleted, even if the contract has ended. The unit and its contract history are kept for your records.', udLinked: 'Linked contract', udActive: 'Active contract', udEnded: 'Ended contract', udDel: 'Delete unit', udOk: 'OK', ulAdd: 'Add unit', ulN: (n) => n + ' units', uNo: 'Unit no.', uNoAr: 'Unit no. (Arabic)', uNoEn: 'Unit no. (English)', uType: 'Unit type', uFloor: 'Floor', uArea: 'Area', uPaci: 'Unit PACI No.', m2: 'm²', edit: 'Edit', ufAddT: 'New unit', ufEditT: (n) => 'Edit unit ' + n, ufAddBtn: 'Add unit', ufUpd: 'Update unit', tFlat: 'Flat', tShop: 'Shop', tOffice: 'Office', tStore: 'Storage', tClinic: 'Clinic', tPent: 'Penthouse', tAnnex: 'Annex', unitW: 'Unit', setTitle: 'Property settings', secInfo: 'PROPERTY DETAILS', fNameAr: 'Property name (Arabic)', fNameEn: 'Property name (English)', fArea: 'Area', fPaci: 'PACI No.', fPaciHint: '8-digit civil address number', fAddrAr: 'Address (Arabic)', fAddrEn: 'Address (English)', secDocs: 'PROPERTY DOCUMENTS', docsNote: 'Documents uploaded here will be available to all tenants of this property.', fDocTitle: 'Document title', fDocTitlePh: 'e.g. Fire Department certificate', upload: 'Upload', dtOwn: 'Property ownership certificate', dtFire: 'Fire Department certificate', dtMun: 'Municipality license', dtBuild: 'Building permit', dtIns: 'Insurance policy', uploaded: 'Uploaded', fDocType: 'Document type', dzTitle: 'Drop files here or click to upload', dzSub: 'Enter a title, then click Upload to choose the file · PDF, JPG or PNG up to 10 MB', docsNone: 'No documents uploaded yet.', del: 'Delete', cancel: 'Cancel', save: 'Save changes', dtContract: 'Signed contract', dtCivil: 'Civil ID', dtOther: 'Other', justNow: 'Just now', nDocs: (n) => n + (n === 1 ? ' document' : ' documents'), cType: 'Payment', flex: 'Flexible', fixed: 'Fixed', flexT: 'Flexible · tenant can choose which invoices to pay', fixedT: 'Fixed · tenant must pay all outstanding invoices', ctTitle: 'Contracts tracking', ctNone: 'No contracts need attention.', ctExpired: 'Expired', ctSoon: 'Expiring soon', ctRenew: 'Renew', ctSent: 'Renewal sent', ctEndedOn: (d, n) => 'Ended ' + d + ' · ' + n + ' days ago', ctEndsOn: (d, n) => 'Ends ' + d + ' · in ' + n + ' days', ctSub: (a, b) => a + ' expired · ' + b + ' expiring within 60 days', cDocs: 'Documents', dC: 'Signed contract', dI: 'Civil ID', up: 'uploaded', miss: 'missing',
+      all: 'All', let: 'Let', overdue: 'Overdue', vacant: 'Vacant', empty: 'No units match this filter.', totalRent: 'Monthly rent',
+      shown: (a, b) => 'Showing ' + a + ' of ' + b + ' units',
+      info: 'PROPERTY', owner: 'Owner', address: 'Address', building: 'Building', since: 'Managed since', planL: 'Plan', renews: 'renews Feb 2027', manage: 'Manage plan',
+      odTitle: 'Overdue tenants', odNone: 'No overdue rent at this property.', remind: 'Remind', sent: 'Sent',
+      histTitle: 'Last 6 months', histSub: 'Collection rate', histNote: 'Collected in KD · share of contracted rent for the month',
+      home: 'Home', props: 'Properties', unit: (n) => 'Unit ' + n, late: (d) => d + ' days late', months: (n) => n + ' months', viewAll: (n) => 'View all ' + n + ' overdue invoices', dueOn: 'Due 3 Nov', vacSince: (m) => 'Vacant since ' + m,
+      inDays: (d) => 'in ' + d + ' days', paid: 'Paid', due: 'Due', overdueS: 'Overdue', vacantS: 'Vacant', paidOn: 'Paid in October',
+      unitsN: (n) => n + ' units', floorsN: (n) => n + ' floors', basement: ' + basement', ofUnits: (n) => 'of ' + n + ' units',
+      vacN: (n) => n ? n + ' vacant' : 'Fully let', none: 'None', dueNot: 'Due · not overdue',
+      odN: (n, d) => n + (n === 1 ? ' tenant' : ' tenants') + ' · up to ' + d + ' days late', collected: (a, p) => 'Collected ' + a + ' · ' + p + '%',
+      expFirst: (u, d) => u + ' · ends ' + d, odSub: (n) => n ? n + ' unpaid · act now to keep October on track' : 'All tenants are up to date',
+    } : {
+      kd: 'د.ك', more: 'المزيد', mSettings: 'الإعدادات', mUnits: 'قائمة الوحدات', mFloors: 'الطوابق', new: 'جديد', newUnit: 'وحدة جديدة', newContract: 'عقد جديد', newInvoice: 'فاتورة جديدة',
+      remindAll: 'تذكير المتأخرين', reminded: 'تم إرسال التذكير', rmT: 'إرسال تذكير', rmCh: 'القناة', rmWa: 'واتساب', rmSms: 'رسالة نصية', rmEm: 'البريد', rmTo: (n) => 'إلى ' + n + ' مستأجرين متأخرين · عبر بيانات التواصل في العقد', rmPrev: 'معاينة الرسالة', rmDear: (n) => 'عزيزي ' + n + '،', rmBody: (a, u, p) => 'نذكّركم بوجود رصيد مستحق بقيمة ' + a + ' د.ك على ' + u + ' — ' + p + '.', rmPay: 'للدفع:', rmSign: 'وربة المتحدة العقارية', rmEach: 'يستلم كل مستأجر رسالة مخصصة بالرصيد المستحق عليه', rmTot: 'إجمالي المستحق', rmSend: 'إرسال التذكيرات', cancelR: 'إلغاء',
+      s1: 'المحصل في أكتوبر', s2: 'المبالغ المستحقة', s3: 'الإيجارات المتأخرة', s4: 'نسبة الإشغال', inv: (n) => n === 1 ? 'فاتورة واحدة' : n === 2 ? 'فاتورتان' : n + ' فواتير', ofDue: (p) => p + '% من المستحق', vacU: (n) => n === 1 ? 'وحدة شاغرة' : n === 2 ? 'وحدتان شاغرتان' : n + ' وحدات شاغرة',
+      units: 'الوحدات', cUnit: 'الوحدة', cTenant: 'المستأجر', cRent: 'الإيجار الشهري', cEnd: 'نهاية العقد', cStatus: 'الحالة', cNote: 'ملاحظة', cOwed: 'المبلغ المتأخر', ncTitle: 'عقد جديد', niTitle: 'فاتورة جديدة', niSecCt: 'العقد', niContract: 'العقد', niContractPh: 'اختر العقد', niType: 'نوع الفاتورة', niSecDet: 'تفاصيل الفاتورة', niTitleAr: 'العنوان (عربي)', niTitleEn: 'العنوان (إنجليزي)', niDescAr: 'الوصف (عربي)', niDescEn: 'الوصف (إنجليزي)', niDate: 'تاريخ الفاتورة', niDue: 'تاريخ الاستحقاق', niFrom: 'من تاريخ', niTo: 'إلى تاريخ', niAmount: 'المبلغ', niNet: 'صافي المبلغ', niCancel: 'إلغاء الفاتورة', niCancelD: 'الفاتورة الملغاة لا تُحتسب ضمن المستحقات ولا تظهر للمستأجر كمبلغ مطلوب.', niSecDocs: 'مستندات الفاتورة', niDocsNone: 'لم يتم رفع أي مستندات بعد.', niDocPh: 'مثال: قراءة عداد الكهرباء', niCreate: 'إنشاء الفاتورة', ivRent: 'إيجار', ivElec: 'كهرباء', ivWater: 'ماء', ivMaint: 'صيانة', ivNet: 'إنترنت', ivDep: 'تأمين', ivOther: 'أخرى', ivPh: (ty) => ty + ' · نوفمبر 2026', ccTitle: 'تأكيد إنشاء العقد', ccSub: 'راجع بيانات العقد قبل إنشائه.', ccYes: 'تأكيد وإنشاء العقد', ccMsg: (n) => 'سيتم إرسال رسالة إلى ' + n + ' تفيد بإنشاء العقد.', ccInv: (a, d) => 'سيتم إنشاء أول فاتورة إيجار بقيمة ' + a + ' د.ك، تستحق بتاريخ ' + d + '.', yesL: 'نعم', noL: 'لا', ccDocsN: (n) => n === 0 ? 'لا يوجد' : n === 1 ? 'مستند واحد' : n === 2 ? 'مستندان' : n + ' مستندات', datePh: 'يوم/شهر/سنة', tEdit: 'تعديل البيانات', tSaveInfo: 'حفظ البيانات', tVerified: 'موثّق', tPhoneLock: 'موثّق من المستأجر، ولا يمكن تعديله إلا من قِبله.', tNameAr: 'الاسم (عربي)', tNameEn: 'الاسم (إنجليزي)', tNat: 'الجنسية', tPhone: 'الهاتف', tEmail: 'البريد الإلكتروني', tSponAr: 'الكفيل (عربي)', tSponEn: 'الكفيل (إنجليزي)', tAddrAr: 'العنوان (عربي)', tAddrEn: 'العنوان (إنجليزي)', tPaci: 'الرقم الآلي للعنوان', ncSecUnit: 'الوحدة والمستأجر', ncUnit: 'رقم الوحدة', ncUnitPh: 'اختر الوحدة', ncCivil: 'الرقم المدني للمستأجر', ncCivilPh: 'الرقم المدني من 12 رقماً', ncCivilHint: 'يسجّل المستأجر عبر رابط، لذلك تُجلب بياناته من ملفه في النظام. جرّب 289010112345.', ncFind: 'بحث', ncIdErr: 'الرقم المدني يتكون من 12 رقماً', ncReg: 'مسجّل', ncChange: 'تغيير', ncNoneT: 'لا يوجد مستأجر مسجّل بهذا الرقم المدني', ncNoneB: 'أرسل للمستأجر رابط التسجيل، وبعد إكمال ملفه ستُربط بياناته بهذا العقد تلقائياً.', ncPhone: 'رقم هاتف المستأجر', ncSend: 'إرسال رابط التسجيل', ncTryOther: 'البحث برقم مدني آخر', ncSentT: (p) => 'تم إرسال رابط التسجيل إلى ‎+965 ' + p, ncSentB: 'سيُحفظ العقد بانتظار إكمال المستأجر للتسجيل.', ncCopy: 'نسخ الرابط', ncCopied: 'تم نسخ الرابط', ncSecTerms: 'شروط العقد', ncStatus: 'حالة العقد', ncDate: 'تاريخ العقد', ncFlex: 'دفع مرن', ncFlexD: 'يمكن للمستأجر اختيار الفواتير التي يريد دفعها. عند الإيقاف، يجب على المستأجر دفع جميع الفواتير المستحقة معاً.', ncStart: 'تاريخ البداية', ncEnd: 'تاريخ النهاية', ncEndFlex: 'غير مطلوب للعقود المرنة', ncFirst: 'تاريخ أول دفعة', ncRent: 'الإيجار الشهري', ncDisc: 'مبلغ الخصم', ncDiscErr: 'لا يمكن أن يتجاوز الخصم قيمة الإيجار', ncNet: 'صافي الإيجار الشهري', ncBlock: 'الحظر التلقائي بعد شهرين دون دفع', ncBlockD: 'يتم حظر حساب المستأجر تلقائياً عند تأخر دفعتين شهريتين.', ncSecDocs: 'مستندات العقد', ncDocType: 'نوع المستند', ncDocsNone: 'لم يتم رفع أي مستندات بعد.', ncCreate: 'إنشاء العقد', stDraft: 'مسودة', stPending: 'بانتظار التوقيع', stActive: 'ساري', stExpired: 'منتهي الصلاحية', stBlocked: 'محظور', stSusp: 'معلّق', stEnded: 'منتهي', stCanc: 'ملغي', cdSigned: 'العقد الموقّع', cdCivil: 'البطاقة المدنية', cdLic: 'الرخصة التجارية', cdMar: 'عقد الزواج', cdPass: 'جواز السفر', cdSal: 'شهادة الراتب', cdOther: 'أخرى', vacTag: 'شاغرة', letTag: 'مؤجّرة', upCta: 'ترقية الاشتراك', upTitle: 'ترقية الاشتراك', upSub: 'قارن بين الباقات واختر ما يناسب طريقة إدارتك لهذا العقار.', upCurrent: 'باقتك الحالية', upPer: 'د.ك / شهرياً', upPerColl: 'د.ك لكل عملية تحصيل', upPerPct: 'من قيمة كل عملية تحصيل', upFree: 'مجاناً', upTo: (p) => 'الترقية إلى ' + p, upDown: 'مشمولة في باقتك', upNote: 'الأسعار لكل عقار. يمكنك تغيير الباقة أو إلغاؤها في أي وقت.', dBasic: 'الأساسيات لإدارة عقارك.', dPlus: 'متابعة الإيجارات والعقود أولاً بأول.', dGold: 'أتمتة كاملة للمحافظ الكبيرة.', fUnits: 'إدارة الوحدات والمستأجرين', fColl: 'متابعة تحصيل الإيجارات', fDocs: 'مستندات العقار', fRemind: 'تذكير المستأجرين المتأخرين', fRenew: 'طلبات تجديد العقود', fReports: 'التقارير والتصدير إلى Excel', fAuto: 'تذكيرات تلقائية عبر SMS وواتساب', fTeam: 'أعضاء الفريق والصلاحيات', fSupport: 'دعم فني بأولوية', vacFor: (d) => 'شاغر منذ ' + String(d).replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]) + (d <= 10 ? ' أيام' : ' يوماً'), filterL: 'تصفية الوحدات', ulTitle: 'قائمة الوحدات', usT: 'حفظ التغييرات', uxT: 'تجاهل التغييرات', uxHead: 'هل تريد تجاهل التغييرات غير المحفوظة؟', uxBody: 'لديك تغييرات على قائمة الوحدات لم يتم حفظها. عند الخروج الآن سيتم فقدانها.', uxKeep: 'متابعة التعديل', uxYes: 'تجاهل التغييرات', usHead: 'هل تريد حفظ التغييرات على قائمة الوحدات؟', usBody: 'سيتم تحديث وحدات العقار بالتغييرات التالية.', usBack: 'رجوع', usYes: 'حفظ', usAdd: 'مضافة', usEdit: 'معدّلة', usDel: 'محذوفة', udT: 'حذف الوحدة', udHead: (n) => 'هل تريد حذف الوحدة ' + n + '؟', udBody: 'سيتم حذف الوحدة نهائياً من قائمة وحدات العقار، ولا يمكن التراجع عن هذا الإجراء.', udBlkT: 'لا يمكن حذف الوحدة', udBlkHead: (n) => 'الوحدة ' + n + ' مرتبطة بعقد', udBlkBody: 'لا يمكن حذف الوحدات المرتبطة بعقود، حتى لو كان العقد منتهياً. يتم الاحتفاظ بالوحدة وسجل عقودها للرجوع إليها.', udLinked: 'العقد المرتبط', udActive: 'عقد ساري', udEnded: 'عقد منتهي', udDel: 'حذف الوحدة', udOk: 'حسناً', ulAdd: 'إضافة وحدة', ulN: (n) => n + ' وحدة', uNo: 'رقم الوحدة', uNoAr: 'رقم الوحدة (عربي)', uNoEn: 'رقم الوحدة (إنجليزي)', uType: 'نوع الوحدة', uFloor: 'الطابق', uArea: 'المساحة', uPaci: 'الرقم الآلي للوحدة', m2: 'م²', edit: 'تعديل', ufAddT: 'وحدة جديدة', ufEditT: (n) => 'تعديل الوحدة ' + n, ufAddBtn: 'إضافة الوحدة', ufUpd: 'تحديث الوحدة', tFlat: 'شقة', tShop: 'محل', tOffice: 'مكتب', tStore: 'مخزن', tClinic: 'عيادة', tPent: 'بنتهاوس', tAnnex: 'ملحق', unitW: 'وحدة', setTitle: 'إعدادات العقار', secInfo: 'بيانات العقار', fNameAr: 'اسم العقار (عربي)', fNameEn: 'اسم العقار (إنجليزي)', fArea: 'المنطقة', fPaci: 'الرقم الآلي للعنوان', fPaciHint: 'الرقم الآلي للعنوان · 8 أرقام', fAddrAr: 'العنوان (عربي)', fAddrEn: 'العنوان (إنجليزي)', secDocs: 'مستندات العقار', docsNote: 'المستندات المرفوعة هنا ستكون متاحة لجميع مستأجري هذا العقار.', fDocTitle: 'عنوان المستند', fDocTitlePh: 'مثال: شهادة الإطفاء', upload: 'رفع', dtOwn: 'وثيقة ملكية العقار', dtFire: 'شهادة الإطفاء', dtMun: 'ترخيص البلدية', dtBuild: 'رخصة البناء', dtIns: 'وثيقة التأمين', uploaded: 'تم الرفع', fDocType: 'نوع المستند', dzTitle: 'اسحب الملفات هنا أو اضغط للرفع', dzSub: 'أدخل عنوان المستند ثم اضغط رفع لاختيار الملف · PDF أو JPG أو PNG حتى 10 ميجابايت', docsNone: 'لم يتم رفع أي مستندات بعد.', del: 'حذف', cancel: 'إلغاء', save: 'حفظ التغييرات', dtContract: 'العقد الموقّع', dtCivil: 'البطاقة المدنية', dtOther: 'أخرى', justNow: 'الآن', nDocs: (n) => n === 1 ? 'مستند واحد' : n === 2 ? 'مستندان' : n + ' مستندات', cType: 'الدفع', flex: 'مرن', fixed: 'ثابت', flexT: 'مرن · يمكن للمستأجر اختيار الفواتير التي يدفعها', fixedT: 'ثابت · يجب دفع جميع الفواتير المستحقة', ctTitle: 'متابعة العقود', ctNone: 'لا توجد عقود تحتاج إلى متابعة.', ctExpired: 'منتهي', ctSoon: 'قارب على الانتهاء', ctRenew: 'تجديد', ctSent: 'تم إرسال التجديد', ctEndedOn: (d, n) => 'انتهى ' + d + ' · منذ ' + n + ' يوماً', ctEndsOn: (d, n) => 'ينتهي ' + d + ' · خلال ' + n + ' يوماً', ctSub: (a, b) => a + ' منتهية · ' + b + ' تنتهي خلال 60 يوماً', cDocs: 'المستندات', dC: 'العقد الموقّع', dI: 'البطاقة المدنية', up: 'مرفوع', miss: 'غير مرفوع',
+      all: 'الكل', let: 'مؤجّرة', overdue: 'متأخرة', vacant: 'شاغرة', empty: 'لا توجد وحدات بهذا التصنيف.', totalRent: 'الإيجار الشهري',
+      shown: (a, b) => 'عرض ' + a + ' من ' + b + ' وحدة',
+      info: 'العقار', owner: 'المالك', address: 'العنوان', building: 'المبنى', since: 'تحت الإدارة منذ', planL: 'الاشتراك', renews: 'يتجدد في فبراير 2027', manage: 'إدارة الاشتراك',
+      odTitle: 'المستأجرون المتأخرون', odNone: 'لا توجد إيجارات متأخرة في هذا العقار.', remind: 'تذكير', sent: 'تم الإرسال',
+      histTitle: 'آخر 6 أشهر', histSub: 'نسبة التحصيل', histNote: 'المحصّل بالدينار الكويتي · النسبة من الإيجار التعاقدي للشهر',
+      home: 'الرئيسية', props: 'العقارات', unit: (n) => 'وحدة ' + n, late: (d) => 'متأخر ' + d + (d <= 10 ? ' أيام' : ' يوماً'), months: (n) => n === 2 ? 'شهران' : n <= 10 ? n + ' أشهر' : n + ' شهراً', viewAll: (n) => 'عرض كل الفواتير المتأخرة (' + n + ')', dueOn: 'يستحق 3 نوفمبر', vacSince: (m) => 'شاغرة منذ ' + m,
+      inDays: (d) => 'خلال ' + d + ' يوماً', paid: 'مدفوع', due: 'مستحق', overdueS: 'متأخر', vacantS: 'شاغر', paidOn: 'مدفوع لشهر أكتوبر',
+      unitsN: (n) => n + ' وحدة', floorsN: (n) => n + ' طوابق', basement: ' + سرداب', ofUnits: (n) => 'من ' + n + ' وحدة',
+      vacN: (n) => n ? n + ' شاغرة' : 'إشغال كامل', none: 'لا يوجد', dueNot: 'مستحق · غير متأخر',
+      odN: (n, d) => (n === 1 ? 'مستأجر واحد' : n === 2 ? 'مستأجران' : n + ' مستأجرين') + ' · حتى ' + d + ' أيام', collected: (a, p) => 'تم تحصيل ' + a + ' · ' + p + '%',
+      expFirst: (u, d) => u + ' · ينتهي ' + d, odSub: (n) => n ? 'تصرّف الآن لإبقاء أكتوبر على المسار' : 'جميع المستأجرين ملتزمون',
+    };
+    const kd = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    const kd0 = (n) => Math.round(n).toLocaleString('en-US');
+    const TYPE = { com: ['تجاري', 'Commercial'], res: ['سكني', 'Residential'], mix: ['سكني تجاري', 'Mixed use'] };
+    const MON = [['يناير','January'],['فبراير','February'],['مارس','March'],['أبريل','April'],['مايو','May'],['يونيو','June'],['يوليو','July'],['أغسطس','August'],['سبتمبر','September'],['أكتوبر','October'],['نوفمبر','November'],['ديسمبر','December']];
+    const P = [
+      { id: 'sharq-22', ar: ['شرق ٢٢', 'شرق · خلف برج الحمرا', 'متأخر', 'شرق، خلف برج الحمرا'], en: ['Sharq 22', 'Sharq · Behind Al Hamra Tower', 'Overdue', 'Sharq, behind Al Hamra Tower'], type: 'com', floors: 4, basement: true, since: [1, 2020], rent: 9600, units: 15, occupied: 12, pct: 73, overdueN: 2, exp: 1, tone: 'danger', plan: 'Plus', hist: [100, 94, 100, 88, 96, 73] },
+      { id: 'khaitan-13', ar: ['خيطان ١٣', 'خيطان · قطعة ٩ شارع ٢٥', 'منتظم', 'خيطان، قطعة 9، شارع 25'], en: ['Khaitan 13', 'Khaitan · Block 9, Street 25', 'On track', 'Khaitan, Block 9, Street 25'], type: 'res', floors: 14, basement: false, since: [8, 2018], rent: 38400, units: 56, occupied: 52, pct: 100, overdueN: 0, exp: 3, tone: 'success', plan: 'Plus', hist: [98, 100, 100, 99, 100, 100] },
+      { id: 'shuwaikh-4', ar: ['الشويخ ٤', 'الشويخ · شارع الزينة', 'منتظم', 'الشويخ، شارع الزينة'], en: ['Shuwaikh 4', 'Shuwaikh · Al Zeina St', 'On track', 'Shuwaikh, Al Zeina St'], type: 'com', floors: 2, basement: true, since: [4, 2022], rent: 6450, units: 8, occupied: 8, pct: 92, overdueN: 0, exp: 0, tone: 'success', plan: 'Basic', hist: [100, 100, 96, 100, 100, 92] },
+      { id: 'farwaniya-18', ar: ['الفروانية ١٨', 'الفروانية · شارع المطافي', 'مستحق', 'الفروانية، شارع المطافي'], en: ['Farwaniya 18', 'Farwaniya · Al Matafi St', 'Due', 'Farwaniya, Al Matafi St'], type: 'res', floors: 3, basement: false, since: [10, 2021], rent: 5120, units: 9, occupied: 8, pct: 81, overdueN: 1, exp: 0, tone: 'warning', plan: 'Basic', hist: [100, 89, 94, 100, 94, 81] },
+      { id: 'salmiya-33', ar: ['السالمية ٣٣', 'السالمية · قطعة ١٠', 'منتظم', 'السالمية، قطعة 10'], en: ['Salmiya 33', 'Salmiya · Block 10', 'On track', 'Salmiya, Block 10'], type: 'mix', floors: 4, basement: false, since: [3, 2019], rent: 7800, units: 10, occupied: 9, pct: 88, overdueN: 1, exp: 1, tone: 'success', plan: 'Plus', hist: [100, 100, 92, 100, 100, 88] },
+      { id: 'hawalli-25', ar: ['حولي ٢٥', 'حولي · شارع بيروت', 'عقد ينتهي', 'حولي، شارع بيروت'], en: ['Hawalli 25', 'Hawalli · Beirut St', 'Contract expiring', 'Hawalli, Beirut St'], type: 'res', floors: 3, basement: false, since: [6, 2023], rent: 4400, units: 6, occupied: 5, pct: 65, overdueN: 1, exp: 2, tone: 'info', plan: 'Basic', hist: [100, 83, 100, 83, 83, 65] },
+    ];
+    const pid = q.get('p') || (P.find((v) => v.en[0] === this.props.property) || P[0]).id;
+    const b = P.find((v) => v.id === pid) || P[0];
+    const ovT = ({ 'No overdue': 0, '5 overdue': 5, '10 overdue': 10, '30 overdue': 30 })[this.props.overdue], tw = ovT !== undefined;
+    const U = b.units, R = b.rent, O = tw ? 0 : R * (100 - b.pct) / 100;
+    const FL = [['السرداب','Basement'],['الأرضي','Ground floor'],['الأول','1st floor'],['الثاني','2nd floor'],['الثالث','3rd floor'],['الرابع','4th floor'],['الخامس','5th floor'],['السادس','6th floor'],['السابع','7th floor'],['الثامن','8th floor'],['التاسع','9th floor'],['العاشر','10th floor'],['الحادي عشر','11th floor'],['الثاني عشر','12th floor'],['الثالث عشر','13th floor'],['الرابع عشر','14th floor']];
+    const K = { shop: ['محل', 'Shop', 1.4], office: ['مكتب', 'Office', 1.1], store: ['مخزن', 'Storage', 0.6], a1: ['شقة', 'Apartment', 0.8], a2: ['شقة', 'Apartment', 1], a3: ['شقة', 'Apartment', 1.25] };
+    const per = Math.ceil(U / b.floors), f0 = b.basement ? 0 : 1;
+    const kindOf = (i, fi) => b.type === 'com' ? (fi === 0 ? K.store : fi === 1 ? K.shop : K.office) : b.type === 'mix' ? (fi === 1 ? K.shop : [K.a2, K.a3][i % 2]) : [K.a2, K.a3, K.a1, K.a2][i % 4];
+    const pick = (n, start, stride, taken) => { const out = []; let k = start % U, s = 0; while (out.length < n && s < U * U) { if (!taken.has(k)) { out.push(k); taken.add(k); } k = (k + stride) % U; if (++s % U === 0) k = (k + 1) % U; } return out; };
+    const taken = new Set();
+    const vac = pick(U - b.occupied, 5, 7, taken), od = pick(tw ? Math.min(ovT, b.occupied) : b.overdueN, 2, 5, taken);
+    const mo = {}; od.forEach((i, j) => { mo[i] = tw ? Math.floor(ovT / od.length) + (j < ovT % od.length ? 1 : 0) : 1; });
+    const avg = R / b.occupied, extra = !tw && O > 0 && (b.overdueN === 0 || O / b.overdueN > 1.3 * avg) ? 1 : 0;
+    const du = pick(extra, 4, 3, taken);
+    const expSet = new Set(pick(b.exp, 0, 4, new Set(vac)));
+    const unpaid = tw ? [] : [...od, ...du], rent = {};
+    const sw = unpaid.map((_, j) => unpaid.length - j), swT = sw.reduce((a, c) => a + c, 0), split = sw.map((w) => w / swT);
+    let acc = 0; unpaid.forEach((i, j) => { rent[i] = j === unpaid.length - 1 ? O - acc : Math.round(O * split[j] / 5) * 5; acc += rent[i]; });
+    const paidIdx = [...Array(U).keys()].filter((i) => !vac.includes(i) && !unpaid.includes(i));
+    const wOf = (i) => kindOf(i, f0 + Math.floor(i / per))[2];
+    const W = paidIdx.reduce((s, i) => s + wOf(i), 0); acc = 0;
+    paidIdx.forEach((i, j) => { rent[i] = j === paidIdx.length - 1 ? (R - O) - acc : Math.round(wOf(i) / W * (R - O) / 5) * 5; acc += rent[i]; });
+    const FN = [['أحمد','Ahmed'],['محمد','Mohammed'],['فاطمة','Fatma'],['سارة','Sara'],['عبدالله','Abdullah'],['نورة','Noura'],['يوسف','Yousef'],['مريم','Maryam'],['خالد','Khaled'],['هند','Hind'],['راشد','Rashed'],['ليلى','Laila'],['حمد','Hamad']];
+    const LN = [['الكندري','Al-Kandari'],['الرشيدي','Al-Rashidi'],['العنزي','Al-Enezi'],['المطيري','Al-Mutairi'],['العجمي','Al-Ajmi'],['الشمري','Al-Shammari'],['الهاجري','Al-Hajri'],['الدوسري','Al-Dosari'],['القطان','Al-Qattan'],['الموسوي','Al-Mousawi'],['البناي','Al-Bannai']];
+    const CO = [['شركة صناعات الكويت','Kuwait Industries Co.'],['شركة مصاعد المتحدة','United Elevators Co.'],['مكتب النور للمحاماة','Al Noor Law Office'],['شركة الديرة للاستشارات','Al Deera Consulting'],['عيادة د. فاطمة العلي','Dr. Fatma Al-Ali Clinic'],['مقهى الدوحة','Doha Café'],['صيدلية الشرق','Sharq Pharmacy'],['شركة الخليج للتبريد','Gulf Cooling Co.'],['مطعم البحر','Al Bahar Restaurant'],['مؤسسة الرواد التجارية','Al Rowad Trading Est.'],['شركة المدار للتقنية','Al Madar Technology Co.'],['معرض الصفوة للأثاث','Al Safwa Furniture'],['مكتب الأفق للتدقيق','Al Ufuq Auditing'],['شركة بوابة الخليج','Gulf Gate Co.'],['مختبر الشفاء الطبي','Al Shifa Medical Lab']];
+    const ix = P.indexOf(b);
+    const tenantOf = (i, k) => (k === K.shop || k === K.office || k === K.store) ? x(CO[(i + ix * 4) % CO.length]) : x(FN[(i + ix * 3) % FN.length]) + ' ' + x(LN[(i * 7 + 3 + ix) % LN.length]);
+    const LATE = [9, 5, 12];
+    const ENDS = [[31, 0, 2027], [28, 1, 2027], [31, 2, 2027], [30, 3, 2027], [31, 4, 2027], [30, 5, 2027], [31, 6, 2027], [31, 7, 2027], [30, 8, 2027]];
+    const EXP = [[30, 10, 2026, 30], [15, 11, 2026, 45], [31, 11, 2026, 61]];
+    const dt = (d) => d[0] + ' ' + x(MON[d[1]]) + ' ' + d[2];
+    let ei = 0;
+    const owedOf = (isOd, amt) => isOd ? { owedTxt: kd(amt), owedCur: t.kd, owedColor: 'var(--error)', owedW: 700 } : { owedTxt: '0.000', owedCur: t.kd, owedColor: 'var(--text-muted)', owedW: 400 };
+    const okS = 'background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success);';
+    const noS = 'background: transparent; color: var(--text-muted); border: 1px dashed var(--border-strong); opacity: .7;';
+    const ctOf = (i) => { const f = (i * 3 + ix) % 4 === 1; return { ctIco: f ? 'flex' : 'none', ctDisp: 'inline-flex', noCtDisp: 'none', ctL: f ? t.flex : t.fixed, ctT: f ? t.flexT : t.fixedT, ctC: f ? 'var(--accent)' : 'var(--text-body)', ctS: f ? 'background: var(--accent-soft); color: var(--accent);' : 'background: var(--surface-sunken); color: var(--text-muted);' }; };
+    const docsOf = (i) => { const c = (i * 3 + ix) % 7 !== 4, d = (i * 5 + ix * 2) % 6 !== 1; return { docsDisp: 'flex', noDocsDisp: 'none', dcS: c ? okS : noS, diS: d ? okS : noS, dcT: t.dC + ' · ' + (c ? t.up : t.miss), diT: t.dI + ' · ' + (d ? t.up : t.miss) }; };
+    const all = [...Array(U).keys()].map((i) => {
+      const fi = f0 + Math.floor(i / per), k = kindOf(i, fi), isV = vac.includes(i), oi = od.indexOf(i), isD = du.includes(i), isE = expSet.has(i) && !isV;
+      const base = { unit: t.unit(i + 1), where: x(FL[Math.min(fi, FL.length - 1)]) + ' · ' + x(k), ui: i, fi, kk: k === K.shop ? 'shop' : k === K.office ? 'office' : k === K.store ? 'store' : 'flat' };
+      if (isV) { const vd = [10, 24, 45][i % 3], m = x(MON[[7, 8, 6][i % 3]]); return { ...base, ctIco: 'none', ctDisp: 'none', noCtDisp: 'inline', ctL: '—', ctC: 'var(--text-muted)', owedTxt: '—', owedCur: '', owedColor: 'var(--text-muted)', owedW: 400, docsDisp: 'none', noDocsDisp: 'inline', k: 'vacant', tenant: '—', tenantColor: 'var(--text-muted)', rentTxt: '—', cur: '', endTxt: '—', endColor: 'var(--text-muted)', endW: 400, endSub: '', status: t.vacantS, statusM: t.vacFor(vd), tone: 'neutral', sub: t.vacFor(vd), subM: '—', subColor: 'var(--text-muted)' }; }
+      const e = isE ? EXP[ei++ % 3] : null;
+      const end = e ? { endTxt: dt(e), endColor: 'var(--warning)', endW: 700, endSub: t.inDays(e[3]) } : { endTxt: dt(ENDS[(i * 4 + ix) % 9]), endColor: 'var(--text-body)', endW: 400, endSub: '' };
+      const m = mo[i] || 1, ld = oi >= 0 ? LATE[oi % 3] + (m - 1) * 30 : 0;
+      const st = oi >= 0 ? { k: 'overdue', status: t.overdueS, tone: 'danger', sub: t.late(ld) + (m > 1 ? ' · ' + t.months(m) : ''), subColor: 'var(--error)' } : isD ? { k: 'let', status: t.due, tone: 'warning', sub: t.dueOn, subColor: 'var(--text-muted)' } : { k: 'let', status: t.paid, tone: 'success', sub: '', subColor: 'var(--text-muted)' };
+      return { ...base, ...end, ...st, subM: st.sub || t.paidOn, tenant: tenantOf(i, k), tenantColor: 'var(--text-strong)', rentTxt: kd(rent[i]), cur: t.kd, statusM: st.status, late: ld, months: m, rentV: rent[i], idx: i, ...owedOf(oi >= 0, rent[i] * m), ...docsOf(i), ...ctOf(i) };
+    });
+    const f = this.state.filter;
+    const units = f === 'all' ? all : f === 'let' ? all.filter((u) => u.k !== 'vacant') : all.filter((u) => u.k === f);
+    const r = this.state.reminded;
+    const ods = all.filter((u) => u.k === 'overdue');
+    const odInv = ods.reduce((a, u) => a + u.months, 0), odAmt = ods.reduce((a, u) => a + u.rentV * u.months, 0);
+    const plan = this.state.planUp || (['Basic', 'Plus', 'Gold'].includes(this.props.plan) ? this.props.plan : b.plan);
+    const overdue = ods.map((u) => ({ tenant: u.tenant, initial: [...u.tenant.trim()][0], where: u.unit + ' · ' + u.where, note: u.sub, amount: kd(u.rentV * u.months), sent: !!r[u.idx], off: !!r[u.idx] || plan === 'Basic', action: r[u.idx] ? t.sent : t.remind, act: () => this.setState({ reminded: { ...this.state.reminded, [u.idx]: true } }) }));
+    const allSent = ods.length > 0 && ods.every((u) => r[u.idx]);
+    const expU = all.filter((u) => u.endSub);
+    const EXD = [[15, 9, 2026, 16], [30, 8, 2026, 31], [31, 7, 2026, 61]];
+    const expd = all.filter((u) => u.k !== 'vacant' && !u.endSub).filter((_, j) => j % 5 === 2).slice(0, ix % 3 + 1);
+    const rn = this.state.renewed, rAct = (i) => () => this.setState({ renewed: { ...this.state.renewed, [i]: true } });
+    const contracts = [
+      ...expd.map((u, j) => { const e = EXD[j % 3]; return { tenant: u.tenant, where: u.unit + ' · ' + u.where, note: t.ctEndedOn(dt(e), e[3]), color: 'var(--error)', status: t.ctExpired, tone: 'danger', tile: 'background: color-mix(in srgb, var(--error) 12%, transparent); color: var(--error);', done: !!rn[u.idx], action: rn[u.idx] ? t.ctSent : t.ctRenew, act: rAct(u.idx) }; }),
+      ...expU.map((u) => ({ tenant: u.tenant, where: u.unit + ' · ' + u.where, note: t.ctEndsOn(u.endTxt, parseInt(u.endSub.replace(/\D/g, ''), 10)), color: 'var(--warning)', status: t.ctSoon, tone: 'warning', tile: 'background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning);', done: !!rn[u.idx], action: rn[u.idx] ? t.ctSent : t.ctRenew, act: rAct(u.idx) })),
+    ];
+    const coll = tw ? R - ods.reduce((a, u) => a + u.rentV, 0) : R * b.pct / 100, pctV = tw ? Math.round(coll / R * 100) : b.pct;
+    const device = (this.props.device || 'Desktop').toLowerCase(), mobile = device === 'mobile';
+    const [name, area, status, address] = x([b.ar, b.en]);
+        const PS = { Basic: 'background: transparent; color: var(--text-muted); border: 1px solid var(--border-strong);', Plus: 'background: var(--camel); color: #1c1f2a;', Gold: 'background: #1c1f2a; color: var(--camel-60); border: 1px solid var(--camel);' };
+    const PP = { Basic: 'background: transparent; color: #ffffff; border: 1px solid rgba(255,255,255,.35);', Plus: 'background: var(--camel); color: #1c1f2a;', Gold: 'background: var(--camel-40); color: #1c1f2a; box-shadow: 0 0 0 2px var(--camel);' };
+    const hm = [4, 5, 6, 7, 8, 9];
+    return { navDev: device,
+      L, t, theme: this.props.dark ? 'dark' : 'light',
+      device, deviceW: ({ Tablet: '820px', Mobile: '390px' })[this.props.device] || 'none',
+      logoSrc: device !== 'desktop' ? (this.props.dark ? './ds/warba/assets/logos/mark-reverse.png' : './ds/warba/assets/logos/mark.png') : en ? (this.props.dark ? './ds/warba/assets/logos/logo-en-reverse-h.png' : './ds/warba/assets/logos/logo-en-color-h.png') : (this.props.dark ? './assets/36603d0804671dc998a7ccf3f8e48532.png' : './assets/cfee962543d9a603722b7f484b1cda39.png'),
+      fx1: en ? '0' : '1', fx2: en ? '1' : '0',
+      yes: true, n20: 20, n28: 28, n32: 32, n36: 36, n40: 40,
+      crumbs: [{ label: t.home, href: 'MainAR.dc.html' }, { label: t.props, href: 'PropertiesAR.dc.html' + (en ? '?lang=en' : '') }, { label: name }],
+      p: {
+        name, plan, address, planName: en ? plan + ' plan' : ({ Basic: 'الباقة الأساسية', Plus: 'باقة بلس', Gold: 'الباقة الذهبية' })[plan], status: tw ? (ovT ? x(['متأخر', 'Overdue']) : b.tone === 'info' ? status : x(['منتظم', 'On track'])) : status, tone: tw ? (ovT ? 'danger' : b.tone === 'info' ? 'info' : 'success') : b.tone,
+        sub: area + ' · ' + x(TYPE[b.type]) + ' · ' + t.unitsN(U),
+        typeLine: x(TYPE[b.type]) + ' · ' + t.unitsN(U) + ' · ' + t.floorsN(b.floors),
+        building: x(TYPE[b.type]) + ' · ' + t.floorsN(b.floors) + (b.basement ? t.basement : '') + ' · ' + t.unitsN(U),
+        since: x(MON[b.since[0]]) + ' ' + b.since[1],
+        planStyle: PS[plan], planPill: PP[plan],
+      },
+      s: {
+        rent: kd(R), s1d: (en ? 'October 2026 · ' : 'أكتوبر 2026 · ') + t.unitsN(U),
+        coll: kd(coll), s2d: t.ofDue(pctV), totLine: (en ? 'of ' : 'من إجمالي ') + kd(R) + ' ' + t.kd + (en ? ' total rent this month' : ' إيجارات الشهر'),
+        owed: kd(tw ? odAmt : O), s3d: tw ? (odInv ? t.inv(odInv) : t.none) : O ? t.inv(ods.length + du.length) : t.none,
+        occ: String(b.occupied), occUnit: t.ofUnits(U), s4d: Math.round(b.occupied / U * 100) + '%' + (U > b.occupied ? ' · ' + t.vacU(U - b.occupied) : ' · ' + t.vacN(0)),
+      },
+      pi: { basic: plan === 'Basic' ? 'block' : 'none', plus: plan === 'Plus' ? 'block' : 'none', gold: plan === 'Gold' ? 'block' : 'none', tile: ({ Basic: 'background: var(--surface-sunken); color: var(--text-muted); border: 1px solid var(--border-strong); box-sizing: border-box;', Plus: 'background: #1c1f2a; color: var(--camel);', Gold: 'background: var(--camel); color: #1c1f2a;' })[plan] },
+      plusChip: plan === 'Basic' ? 'inline-flex' : 'none', remindOff: plan === 'Basic' || !ods.length || allSent, remindTitle: plan === 'Basic' ? (en ? 'Available on Plus plan' : 'متاح لمشتركي باقة بلس') : '',
+      contracts, ctSub: t.ctSub(expd.length, expU.length), ctEmptyDisp: contracts.length ? 'none' : 'flex',
+      ...this.settingsVals(en, t, x, b, ix, all, address),
+      ...this.contractVals(en, t, all, kd),
+      ...this.invoiceVals(en, t, all, kd),
+      ...this.unitsVals(en, t, x, b, ix, all, FL, f0),
+      openUpgrade: () => this.setState({ upOpen: true }), upCardDisp: plan === 'Gold' ? 'none' : 'flex',
+      upPlusDisp: plan === 'Basic' ? 'flex' : 'none', upOverlap: plan === 'Basic' ? '-10px' : '0', upArrow: en ? 'ArrowForward' : 'ArrowBack',
+      upEyebrow: en ? 'UPGRADE' : 'ترقية الباقة', upHead: plan === 'Basic' ? (en ? 'Do more with Plus or Gold' : 'أنجز أكثر مع بلس أو الذهبية') : (en ? 'Go further with Gold' : 'انطلق أبعد مع الباقة الذهبية'),
+      upPerks: plan === 'Basic' ? (en ? ['Overdue rent reminders', 'Contract renewal requests', 'Reports and Excel export'] : ['تذكير المستأجرين المتأخرين', 'طلبات تجديد العقود', 'التقارير والتصدير إلى Excel']) : (en ? ['Automatic SMS and WhatsApp reminders', 'Team members and roles', 'Priority support'] : ['تذكيرات تلقائية عبر SMS وواتساب', 'أعضاء الفريق والصلاحيات', 'دعم فني بأولوية']),
+      upCardTxt: plan === 'Basic' ? (en ? 'Unlock overdue reminders, contract renewals and more with Plus or Gold.' : 'فعّل تذكير المتأخرين وتجديد العقود والمزيد مع باقة بلس أو الذهبية.') : (en ? 'Get automatic reminders, team roles and priority support with Gold.' : 'احصل على التذكيرات التلقائية وصلاحيات الفريق والدعم بأولوية مع الباقة الذهبية.'),
+      upCardBtn: plan === 'Basic' ? (en ? 'Upgrade to Plus or Gold' : 'الترقية إلى بلس أو الذهبية') : (en ? 'Upgrade to Gold' : 'الترقية إلى الذهبية'),
+      upOpen: this.state.upOpen, upClose: () => this.setState({ upOpen: false }), n920: 920,
+      plans: (() => { const ORD = ['Basic', 'Plus', 'Gold'], cur = ORD.indexOf(plan); const F = [['fUnits', 0], ['fColl', 0], ['fDocs', 0], ['fRemind', 1], ['fRenew', 1], ['fReports', 1], ['fAuto', 2], ['fTeam', 2], ['fSupport', 2]];
+        const META = { Basic: { price: '1', per: t.upPerColl, desc: t.dBasic, tile: 'background: var(--surface-sunken); color: var(--text-muted); border: 1px solid var(--border-strong);' }, Plus: { price: '2.500', per: t.upPerColl, desc: t.dPlus, tile: 'background: #1c1f2a; color: var(--camel);' }, Gold: { price: '5%', per: t.upPerPct, desc: t.dGold, tile: 'background: var(--camel); color: #1c1f2a;' } };
+        return ORD.map((k, j) => ({ ...META[k], name: k, isBasic: k === 'Basic' ? 'block' : 'none', isPlus: k === 'Plus' ? 'block' : 'none', isGold: k === 'Gold' ? 'block' : 'none',
+          curDisp: j === cur ? 'inline-flex' : 'none', cardS: j === cur ? 'border-color: var(--border-strong); background: var(--surface-sunken);' : k === 'Gold' ? 'border-color: var(--camel); box-shadow: 0 0 0 1px var(--camel);' : '',
+          btn: j === cur ? t.upCurrent : j < cur ? t.upDown : t.upTo(k), btnV: j > cur ? 'primary' : 'outline', btnOff: j <= cur,
+          pick: () => this.setState({ planUp: k, upOpen: false }),
+          feats: F.map((f) => { const y = j >= f[1]; return { label: t[f[0]], yes: y ? 'flex' : 'none', no: y ? 'none' : 'block', c: y ? 'var(--text-body)' : 'var(--text-muted)', td: 'none', dot: y ? 'background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success);' : 'background: var(--surface-sunken); color: var(--text-muted);' }; }) })); })(),
+      noOverdue: !ods.length || allSent, remindAllLabel: allSent ? t.reminded : t.remindAll,
+      remindAll: () => this.setState({ rmOpen: true, rmBusy: false }), rmOpen: !!this.state.rmOpen, n540: 540, rmBusy: !!this.state.rmBusy, rmClose: () => this.setState({ rmOpen: false }),
+      rmSend: () => { this.setState({ rmBusy: true }); setTimeout(() => { const n = { ...this.state.reminded }; ods.forEach((u) => { n[u.idx] = true; }); this.setState({ reminded: n, rmOpen: false, rmBusy: false }); }, 900); },
+      rmTabs: [{ key: 'whatsapp', label: t.rmWa }, { key: 'sms', label: t.rmSms }, { key: 'email', label: t.rmEm }], rmChV: this.state.rmCh || 'whatsapp', rmSel: (k) => this.setState({ rmCh: k }),
+      rmToL: t.rmTo(ods.length), rmDearL: ods[0] ? t.rmDear(ods[0].tenant) : '', rmBodyL: ods[0] ? t.rmBody(kd(ods[0].rentV * ods[0].months), ods[0].unit, name) : '', rmTotL: kd(odAmt),
+      rmList: ods.map((u) => ({ tenant: u.tenant, where: u.unit + ' · ' + u.sub, amount: kd(u.rentV * u.months) })),
+      filters: [{ key: 'all', label: t.all + ' (' + U + ')' }, { key: 'let', label: t.let + ' (' + b.occupied + ')' }, { key: 'overdue', label: t.overdue + ' (' + ods.length + ')' }, { key: 'vacant', label: t.vacant + ' (' + (U - b.occupied) + ')' }],
+      fDot: f === 'all' ? 'none' : 'block',
+      fItems: [['all', t.all, U], ['let', t.let, b.occupied], ['overdue', t.overdue, ods.length], ['vacant', t.vacant, U - b.occupied]].map((q) => ({ key: q[0], label: q[1], n: '(' + q[2] + ')', chk: q[0] === f ? 'flex' : 'none', st: q[0] === f ? 'background: var(--accent-soft); font-weight: 700;' : '' })),
+      filter: f, setFilter: (key) => this.setState({ filter: key }),
+      units, shownTxt: t.shown(units.length, U),
+      tableDisp: mobile || !units.length ? 'none' : 'block', cardsDisp: mobile && units.length ? 'flex' : 'none', emptyDisp: units.length ? 'none' : 'block',
+      overdue, odSub: t.odSub(ods.length), odEmptyDisp: ods.length ? 'none' : 'flex', moreDisp: 'none', odMaxH: ods.length > 5 ? '447px' : 'none', moreTxt: t.viewAll(odInv),
+      hist: b.hist.map((v0, j) => { const last = j === 5, v = last ? pctV : v0, amt = kd0(R * v / 100); return { pct: v, amt, m: x(MON[hm[j]]), aria: x(MON[hm[j]]) + ': ' + amt + ' ' + t.kd + ' (' + v + '%)', bg: last ? 'var(--accent)' : 'var(--camel-40)', fg: last ? '#ffffff' : '#1c1f2a', ts: last ? '0 1px 2px rgba(0,0,0,.45)' : '0 0 3px rgba(255,255,255,.85)', amtColor: last ? 'var(--accent)' : 'var(--text-muted)', mColor: last ? 'var(--accent)' : 'var(--text-muted)', mW: last ? 700 : 400 }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

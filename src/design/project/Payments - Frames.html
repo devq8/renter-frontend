@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="design_doc_mode" content="canvas">
+<title>Payments — frames</title>
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/colors.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/typography.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/base.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/styles.css">
+<link rel="stylesheet" href="ten/ten.css">
+<link rel="stylesheet" href="pay/pay.css">
+<style>
+html,body{background:transparent}
+#cv{position:relative}
+.cv-sec{position:absolute;left:0;display:flex;align-items:baseline;gap:20px;white-space:nowrap;font-family:var(--font-head);color:var(--raisin-black)}
+.cv-sec b{font-size:56px;font-weight:900;color:var(--accent-press)}.cv-sec span{font-size:56px;font-weight:900;letter-spacing:-0.02em}.cv-sec small{font-family:"Helvetica Neue",Arial,sans-serif;font-size:26px;color:var(--text-muted)}
+.fr{position:absolute}
+.fr-l{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;white-space:nowrap;height:34px}
+.fr-l b{font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--raisin-black)}.fr-l span{font-size:22px;color:var(--text-muted);font-family:"Helvetica Neue",Arial,sans-serif}
+.fr-b{border-radius:6px;overflow:hidden;background:var(--bg-page);box-shadow:0 0 0 1px var(--border-hairline),var(--shadow-lg)}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/_ds_bundle.js"></script>
+<script src="warba/nav.js"></script>
+<script src="pay/data.js"></script>
+<script src="pay/frames.js"></script>
+</head>
+<body>
+<div id="cv"></div>
+<script type="text/babel" src="ten/parts.jsx"></script>
+<script type="text/babel" src="pay/app.jsx"></script>
+<script>
+buildPayFrames([
+  { n: "1.1", t: "Payments list", d: "Default — 10 payments across every status and method", init: {} },
+  { n: "1.2", t: "Filters applied", d: "Active filters as removable tags, with Clear filters", init: { status: "paid", range: "month" } },
+  { n: "1.3", t: "Mobile filters", d: "Status, method and date in a bottom sheet", init: { sheet: true, status: "paid" }, only: ["m"] },
+  { n: "1.3b", t: "Payment details", d: "Modal with payment details and its invoices", init: { detail: 1286 }, h: { d: 1160, t: 1320, m: 1100 } },
+  { n: "1.3c", t: "Payment details · cash", d: "Manual payment with no gateway reference", init: { detail: 1283 }, only: ["d", "m"], h: { m: 1060 } },
+  { n: "1.3d", t: "Transfer details", d: "Bank transfer with the payments it includes", init: { tab: "transfers", transfer: "TRF-0047" }, h: { d: 1160, t: 1320, m: 1100 } },
+  { n: "1.4", t: "Loading", d: "KPI and table skeleton", init: { state: "loading" } },
+  { n: "1.5", t: "No results", d: "Empty state for the current filters", init: { q: "Jassim", status: "failed" } },
+  { n: "1.6", t: "Error", d: "Alert with retry", init: { state: "error" }, h: { d: 640, t: 700, m: 640 } },
+  { n: "1.7", t: "Dark mode", d: "Driven only by [data-theme=\"dark\"] tokens", init: { theme: "dark" } },
+]);
+</script>
+</body>
+</html>
