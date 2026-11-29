@@ -1,9 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
-import Signin from "./components/auth/Signin";
-import ForgetPassword from "./components/auth/ForgetPassword";
-import Signup from "./components/auth/Signup";
+import AuthFlow from "./components/auth/flow/AuthFlow";
 import TenantSignup from "./components/auth/TenantSignup";
 import Layout from "./components/Layout";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -22,7 +20,6 @@ import { CssVarsProvider } from "@mui/joy/styles";
 import CssBaseline from "@mui/joy/CssBaseline";
 import GlobalStyles from "@mui/joy/GlobalStyles";
 import Sheet from "@mui/joy/Sheet";
-import ResetPassword from "./components/auth/ResetPassword";
 
 const queryClient = new QueryClient();
 
@@ -44,14 +41,17 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/*" element={<Layout />} />
-            <Route path="/signin" element={<Signin />} />
-            <Route path="/forget-password" element={<ForgetPassword />} />
+            <Route path="/signin" element={<AuthFlow initial="signin" />} />
+            <Route
+              path="/forget-password"
+              element={<AuthFlow initial="forgot" />}
+            />
             <Route
               path="/reset-password/:uid/:reset_token"
-              element={<ResetPassword />}
+              element={<AuthFlow initial="newpass" />}
             />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/signup" element={<Signup />} />
+            <Route path="/signup" element={<AuthFlow initial="su1" />} />
             <Route path="/signup/tenant/:uid" element={<TenantSignup />} />
             <Route path="/checkout/response" element={<PaymentDetails />} />
             <Route path="/" element={<Home />} />

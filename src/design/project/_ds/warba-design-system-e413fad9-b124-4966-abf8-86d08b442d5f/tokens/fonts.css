@@ -1,0 +1,49 @@
+/* ============================================================
+   Warba Design System — Webfonts
+   Loew Next Arabic (proprietary). Bilingual: Arabic + Roman glyphs.
+   Weights shipped: Thin 100 · Light 300 · Medium 500 · Bold 700
+                    · ExtraBold 800 · Heavy 900
+   ============================================================ */
+
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("../assets/fonts/LoewNextArabic-Thin.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("../assets/fonts/LoewNextArabic-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("../assets/fonts/LoewNextArabic-Medium.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("../assets/fonts/LoewNextArabic-Bold.otf") format("opentype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("../assets/fonts/LoewNextArabic-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("../assets/fonts/LoewNextArabic-Heavy.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}

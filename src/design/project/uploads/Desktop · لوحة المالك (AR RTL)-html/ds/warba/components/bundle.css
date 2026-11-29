@@ -1,0 +1,50 @@
+/* ============================================================
+   Warba Design System — component stylesheet.
+   Everything the page declares from tokens.json (colours, shadows,
+   spacing, radii, type scale, weights, leading, tracking, layout,
+   z-index, --font-* families, @font-face) now lives in tokens.css;
+   this sheet keeps what tokens.json has no place for.
+   Sources: tokens/base.css, tokens/spacing.css, tokens/typography.css
+   (now under archived/tokens/).
+   ============================================================ */
+
+/* Global keyframes + minimal resets for the design system */
+
+@keyframes wb-spin { to { transform: rotate(360deg); } }
+@keyframes wb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wb-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes wb-toast-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes wb-indet { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+
+[data-theme] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+/* RTL flips for directional helpers */
+[dir="rtl"] .wb-flip { transform: scaleX(-1); }
+
+:root {
+  /* Card resting elevation alias */
+  --elevation-card: var(--shadow-sm);
+  --elevation-card-hover: var(--shadow-md);
+  --elevation-popover: var(--shadow-lg);
+  --elevation-modal: var(--shadow-2xl);
+
+  /* ---- Motion ---- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --duration-fast: 120ms;
+  --duration: 180ms;
+  --duration-slow: 280ms;
+}
+
+/* ---- Optional helper classes (specimens & quick markup) ---- */
+.wb-display { font-family: var(--font-sans); font-weight: var(--weight-heavy); font-size: var(--fs-display); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); color: var(--text-strong); }
+.wb-h1 { font-family: var(--font-sans); font-weight: var(--weight-bold); font-size: var(--fs-h1); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); color: var(--text-strong); }
+.wb-h2 { font-family: var(--font-sans); font-weight: var(--weight-bold); font-size: var(--fs-h2); line-height: var(--lh-snug); color: var(--text-strong); }
+.wb-h3 { font-family: var(--font-sans); font-weight: var(--weight-bold); font-size: var(--fs-h3); line-height: var(--lh-snug); color: var(--text-strong); }
+.wb-h4 { font-family: var(--font-sans); font-weight: var(--weight-medium); font-size: var(--fs-h4); line-height: var(--lh-snug); color: var(--text-strong); }
+.wb-body { font-family: var(--font-sans); font-weight: var(--weight-regular); font-size: var(--fs-body); line-height: var(--lh-normal); color: var(--text-body); }
+.wb-body-sm { font-family: var(--font-sans); font-weight: var(--weight-regular); font-size: var(--fs-body-sm); line-height: var(--lh-normal); color: var(--text-body); }
+.wb-caption { font-family: var(--font-sans); font-weight: var(--weight-medium); font-size: var(--fs-caption); line-height: var(--lh-normal); color: var(--text-muted); }
+.wb-overline { font-family: var(--font-sans); font-weight: var(--weight-bold); font-size: var(--fs-micro); line-height: 1; letter-spacing: var(--ls-overline); text-transform: uppercase; color: var(--text-muted); }

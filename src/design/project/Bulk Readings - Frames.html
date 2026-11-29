@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="design_doc_mode" content="canvas">
+<title>Bulk readings — frames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/colors.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/typography.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/base.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/styles.css">
+<link rel="stylesheet" href="ten/ten.css">
+<link rel="stylesheet" href="met/met.css">
+<style>
+html,body{background:transparent}
+#cv{position:relative}
+.cv-sec{position:absolute;left:0;display:flex;align-items:baseline;gap:20px;white-space:nowrap;font-family:var(--font-head);color:#1C1F2A}
+.cv-sec b{font-size:56px;font-weight:900;color:#957435}.cv-sec span{font-size:56px;font-weight:900;letter-spacing:-0.02em}.cv-sec small{font-family:var(--font-sans);font-size:26px;color:#4A4D58}
+.fr{position:absolute}
+.fr-l{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;white-space:nowrap;height:34px}
+.fr-l b{font-family:var(--font-head);font-size:26px;font-weight:800;color:#1C1F2A}.fr-l span{font-family:var(--font-sans);font-size:22px;color:#4A4D58}
+.fr-b{border-radius:6px;overflow:hidden;background:#F7F6F2;box-shadow:0 0 0 1px #E6E2DA,0 20px 40px -12px rgba(60,72,88,.25)}
+</style>
+<script src="met/frames.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/_ds_bundle.js"></script>
+<script src="warba/nav.js"></script>
+<script src="met/data.js"></script>
+</head>
+<body>
+<div id="cv"></div>
+<script type="text/babel" src="ten/parts.jsx"></script>
+<script type="text/babel" src="met/list.jsx"></script>
+<script type="text/babel" src="met/details.jsx"></script>
+<script type="text/babel" src="met/edit.jsx"></script>
+<script type="text/babel" src="met/bulk.jsx"></script>
+<script type="text/babel" src="met/app.jsx"></script>
+<script>
+const TK = (en, ar, tone) => ({ en, ar, tone });
+buildFrames([
+  { n: "4.1", t: "Add bulk readings", d: "One blank row", init: { screen: "bulk" } },
+  { n: "4.2", t: "Filled", d: "Three rows ready to save", init: { screen: "bulk", bulk: "filled" }, h: { m: 1100 } },
+  { n: "4.2b", t: "Unusual usage", d: "New reading compared with the meter's average for the period", init: { screen: "bulk", bulk: "unusual" }, h: { d: 1000, t: 1200, m: 1500 } },
+  { n: "4.3", t: "Inline row errors", d: "Required, lower than last reading, negative fee, already read today", init: { screen: "bulk", bulk: "errors" }, h: { d: 1100, t: 1300, m: 1900 } },
+  { n: "4.4", t: "Form errors", d: "Submit blocked, error toast", init: { screen: "bulk", bulk: "formErr" }, h: { d: 1100, t: 1300, m: 1900 } },
+  { n: "4.5", t: "Saving", init: { screen: "bulk", bulk: "saving" }, h: { m: 1100 } },
+  { n: "4.6", t: "Some saved", d: "Saved rows removed, failed rows stay", init: { screen: "bulk", bulk: "partial" } },
+  { n: "4.7", t: "All meters added", d: "Add row disabled", init: { screen: "bulk", bulk: "allAdded" } },
+  { n: "4.8", t: "All saved", d: "Back on the Meters list, the 3 saved meters show today's reading", init: { screen: "list", justSaved: true, toast: TK(["Readings added successfully", "3 readings saved for 27 Nov 2026"], ["تمت إضافة القراءات بنجاح", "تم حفظ 3 قراءات بتاريخ 27 نوفمبر 2026"]) } },
+  { n: "4.9", t: "Loading", init: { screen: "bulk", state: "loading" } },
+  { n: "4.10", t: "Empty", d: "No meters yet", init: { screen: "bulk", state: "empty" } },
+  { n: "4.11", t: "Error", init: { screen: "bulk", state: "error" } },
+]);
+</script>
+</body>
+</html>
