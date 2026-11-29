@@ -505,8 +505,57 @@ export const lastCollections = properties.map((p) => {
         .reduce((s, c) => s + Number(c.rent), 0),
     ),
     last_year_collections: months,
+    current_month: currentMonthCounts(p.id),
   };
 });
+
+// Rent and utility invoices due this month and how many are paid
+// (LastCollectionsSerializer.get_current_month).
+function currentMonthCounts(propertyId) {
+  const counts = { rent_paid: 0, rent_total: 0, utility_paid: 0, utility_total: 0 };
+  invoices
+    .filter(
+      (inv) =>
+        inv.propertyId === propertyId &&
+        inv.invoice_status !== "Cancelled" &&
+        dayjs(inv.due_date).isSame(today, "month"),
+    )
+    .forEach((inv) => {
+      const kind =
+        inv.invoice_type === "Rent"
+          ? "rent"
+          : ["Water Consumption", "Electricity Consumption"].includes(inv.invoice_type)
+          ? "utility"
+          : null;
+      if (!kind) return;
+      counts[`${kind}_total`] += 1;
+      if (inv.invoice_status === "Paid") counts[`${kind}_paid`] += 1;
+    });
+  return counts;
+}
+
+// Running contracts ending within `days` days, soonest first (ExpiringContractsView).
+export function expiringContracts(days = 30) {
+  const limit = today.add(days, "day");
+  return contracts
+    .filter(
+      (c) =>
+        ["ACTIVE", "BLOCKED"].includes(c.status) &&
+        !dayjs(c.end_date).isBefore(today, "day") &&
+        !dayjs(c.end_date).isAfter(limit, "day"),
+    )
+    .sort((a, b) => a.end_date.localeCompare(b.end_date) || a.id - b.id)
+    .map((c) => ({
+      id: c.id,
+      end_date: c.end_date,
+      status: c.status,
+      tenant_name: c.tenant.user.english_name,
+      tenant_name_ar: c.tenant.user.arabic_name,
+      unit_number: c.unit.number,
+      property_name: c.unit.property_fk.name,
+      property_name_ar: c.unit.property_fk.name_ar || "",
+    }));
+}
 
 export function propertyOverview(id) {
   const p = properties.find((x) => x.id === id);

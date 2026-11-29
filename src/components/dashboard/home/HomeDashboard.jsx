@@ -13,6 +13,7 @@ import { getLastCollections } from "../../../utils/api/dashboard";
 import { getInvoices } from "../../../utils/api/invoices";
 import { getProfile } from "../../../utils/api/profile";
 import { buildDashboard, fmtKD } from "./model";
+import { useUser } from "../../../utils/auth";
 
 function Icon({ name, size = 20, ...rest }) {
   const d = icons[name];
@@ -380,6 +381,46 @@ function AmountBar({ label, strong, width, color, amount, unit, en }) {
   );
 }
 
+// Rent / utility box on a property card (the design's .ptiles row).
+function InvoiceTile({ tile, icon, barColor }) {
+  return (
+    <div
+      role="img"
+      aria-label={tile.aria}
+      style={{
+        flex: 1,
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+        padding: "10px 12px",
+        border: "1px solid var(--border-hairline)",
+        borderRadius: 10,
+      }}
+    >
+      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+        <span style={{ display: "flex", color: "var(--camel)" }}>
+          <Icon name={icon} size={14} />
+        </span>
+        {tile.label}
+      </span>
+      <span style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
+        <span
+          dir="ltr"
+          className="num"
+          style={{ fontSize: 18, fontWeight: 800, lineHeight: 1, color: "var(--text-strong)" }}
+        >
+          {tile.paid}/{tile.total}
+        </span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: tile.color }}>{tile.sub}</span>
+      </span>
+      <div style={{ height: 6, borderRadius: 3, background: "var(--chart-track)", overflow: "hidden" }}>
+        <div style={{ height: "100%", borderRadius: 3, background: barColor, width: `${tile.width}%` }} />
+      </div>
+    </div>
+  );
+}
+
 function PropertyCard({ p, vm, en, tr }) {
   const scale = `var(--scale-${p.tier})`;
   const scaleHi = `var(--scale-${p.tier}-hi)`;
@@ -410,10 +451,12 @@ function PropertyCard({ p, vm, en, tr }) {
           </span>
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
             <span
+              dir="auto"
               style={{
                 fontWeight: 700,
                 color: "var(--text-strong)",
                 fontSize: 16,
+                textAlign: "start",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -422,9 +465,11 @@ function PropertyCard({ p, vm, en, tr }) {
               {p.name}
             </span>
             <span
+              dir="auto"
               style={{
                 fontSize: 12,
                 color: "var(--text-muted)",
+                textAlign: "start",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -483,8 +528,8 @@ function PropertyCard({ p, vm, en, tr }) {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-        <AmountBar label={vm.curMonth} strong width={p.pct} color="var(--chart-cur)" amount={p.curAmt} unit={vm.unit} en={en} />
-        <AmountBar label={vm.prevMonth} width={p.prevPct} color="var(--chart-prev)" amount={p.prevAmt} unit={vm.unit} en={en} />
+        <AmountBar label={vm.curMonthShort} strong width={p.pct} color="var(--chart-cur)" amount={p.curAmt} unit={vm.unit} en={en} />
+        <AmountBar label={vm.prevMonthShort} width={p.prevPct} color="var(--chart-prev)" amount={p.prevAmt} unit={vm.unit} en={en} />
         <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
           {tr("إجمالي الإيجارات التعاقدية", "Total contracted rent")}{" "}
           <span dir="ltr" className="num">
@@ -493,6 +538,13 @@ function PropertyCard({ p, vm, en, tr }) {
           {vm.unit}
         </span>
       </div>
+
+      {p.tiles && (
+        <div className="ptiles" style={{ display: "flex", gap: 8 }}>
+          <InvoiceTile tile={p.tiles.rent} icon="Receipt" barColor="var(--chart-cur)" />
+          <InvoiceTile tile={p.tiles.utility} icon="Flash" barColor="var(--chart-occ)" />
+        </div>
+      )}
 
       <div
         style={{
@@ -636,6 +688,9 @@ function HomeDashboardPage() {
     getInvoices({ invoice_status: "overdue" }),
   );
   const profileQ = useQuery(["profile"], getProfile, { retry: 1 });
+  // The profile is only served to company members; the login token always
+  // carries the name, so admins and owners still get greeted by name.
+  const { data: authUser } = useUser();
 
   const vm = useMemo(
     () =>
@@ -643,9 +698,10 @@ function HomeDashboardPage() {
         collections: collectionsQ.data || [],
         overdue: overdueQ.data || [],
         profile: profileQ.data,
+        person: authUser,
         en,
       }),
-    [collectionsQ.data, overdueQ.data, profileQ.data, en],
+    [collectionsQ.data, overdueQ.data, profileQ.data, authUser, en],
   );
 
   const loading = collectionsQ.isLoading;
@@ -762,7 +818,11 @@ function HomeDashboardPage() {
   );
 }
 
+// Inside the app Layout the language comes from its provider (the nav's
+// language switch); standalone (tests) the page brings its own.
 export default function HomeDashboard() {
+  const outer = useLang();
+  if (outer) return <HomeDashboardPage />;
   return (
     <LangProvider>
       <HomeDashboardPage />

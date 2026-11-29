@@ -17,10 +17,8 @@ export const fmtKD = (n) =>
 
 const pctOf = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
-export function monthName(date, en) {
-  return date.toLocaleString(en ? "en-US" : "ar-KW-u-nu-latn", {
-    month: "long",
-  });
+export function monthName(date, en, month = "long") {
+  return date.toLocaleString(en ? "en-US" : "ar-KW-u-nu-latn", { month });
 }
 
 // Colour tier of a collection rate, as in the design: 90+, 75+, 60+, below.
@@ -35,6 +33,36 @@ function vacancyLabel(vacant, en) {
   if (vacant === 1) return "وحدة شاغرة";
   if (vacant === 2) return "وحدتان شاغرتان";
   return vacant <= 10 ? "وحدات شاغرة" : "وحدة شاغرة";
+}
+
+// One of the two boxes on a property card: rent or utility invoices due this
+// month, from LastCollectionsSerializer.current_month.
+function invoiceTile(paid, total, kind, en) {
+  const left = total - paid;
+  const t = (ar, english) => (en ? english : ar);
+  let sub, color;
+  if (total === 0) {
+    sub = t("لا توجد فواتير", "No invoices");
+    color = "var(--text-muted)";
+  } else if (left === 0) {
+    sub = t("مكتملة", "All paid");
+    color = "var(--success)";
+  } else {
+    sub = kind === "rent" ? t(`${left} متبقية`, `${left} remaining`) : t(`${left} غير مدفوعة`, `${left} unpaid`);
+    color = "var(--warning)";
+  }
+  return {
+    label: kind === "rent" ? t("الإيجارات المدفوعة", "Rent paid") : t("فواتير الخدمات", "Utilities paid"),
+    paid,
+    total,
+    width: pctOf(paid, total),
+    sub,
+    color,
+    aria:
+      kind === "rent"
+        ? t(`${paid} من ${total} فواتير إيجار مدفوعة`, `${paid} of ${total} rent invoices paid`)
+        : t(`${paid} من ${total} فواتير ماء وكهرباء مدفوعة`, `${paid} of ${total} water and electricity invoices paid`),
+  };
 }
 
 export function buildProperty(p, en) {
@@ -67,6 +95,12 @@ export function buildProperty(p, en) {
     vacant,
     occPct,
     vacLabel: vacancyLabel(vacant, en),
+    tiles: p.current_month
+      ? {
+          rent: invoiceTile(num(p.current_month.rent_paid), num(p.current_month.rent_total), "rent", en),
+          utility: invoiceTile(num(p.current_month.utility_paid), num(p.current_month.utility_total), "utility", en),
+        }
+      : null,
     // Rent lost to empty units, estimated at the property's average rent.
     vacancyLoss: occupied > 0 ? (rent / occupied) * vacant : 0,
   };
@@ -123,18 +157,23 @@ export function buildActivation(profile, en) {
       };
 }
 
-export function firstName(profile, en) {
-  const u = profile?.user || {};
+// `person` is any { english_name, arabic_name }: the profile's user, or the
+// decoded login token when the profile is unavailable (admins, owners).
+export function firstName(person, en) {
+  const u = person || {};
   const full = (en ? u.english_name || u.arabic_name : u.arabic_name || u.english_name) || "";
   return full.trim().split(/\s+/)[0] || "";
 }
 
-export function buildDashboard({ collections = [], overdue = [], profile, en, now = new Date() }) {
+export function buildDashboard({ collections = [], overdue = [], profile, person, en, now = new Date() }) {
   const properties = collections.map((p) => buildProperty(p, en));
   const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const curMonth = monthName(now, en);
   const prevMonth = monthName(prevDate, en);
   const unit = en ? "KD" : "د.ك";
+  // In Arabic, figures inside a sentence are isolated so the bidi algorithm
+  // keeps "93%" and "5,530.000" in reading order.
+  const iso = (x) => (en ? x : `\u2066${x}\u2069`);
 
   let curPaid = 0, curBilled = 0, prevPaid = 0, prevBilled = 0;
   for (const p of collections) {
@@ -157,7 +196,7 @@ export function buildDashboard({ collections = [], overdue = [], profile, en, no
   const n = overdueRent.length;
 
   const hour = now.getHours();
-  const name = firstName(profile, en);
+  const name = firstName(profile?.user || person, en);
   const greet = en
     ? (hour < 12 ? "Good morning" : "Good evening") + (name ? `, ${name}` : "")
     : (hour < 12 ? "صباح الخير" : "مساء الخير") + (name ? `، ${name}` : "");
@@ -171,17 +210,20 @@ export function buildDashboard({ collections = [], overdue = [], profile, en, no
       : `· ${properties.length} عقارات · ${units} وحدة`,
     curMonth,
     prevMonth,
+    // Row labels on the property cards have 42px; English uses "Nov", "Oct".
+    curMonthShort: en ? monthName(now, en, "short") : curMonth,
+    prevMonthShort: en ? monthName(prevDate, en, "short") : prevMonth,
     properties,
     activation: buildActivation(profile, en),
     stats: {
       collected: {
         label: en ? `Collected in ${curMonth}` : `المحصّل في ${curMonth}`,
         value: fmtKD(curPaid),
-        delta: `${prevMonth}: ${fmtKD(prevPaid)} ${unit} · ${pctOf(prevPaid, prevBilled)}%`,
+        delta: `${prevMonth}: ${iso(fmtKD(prevPaid))} ${unit} · ${iso(`${pctOf(prevPaid, prevBilled)}%`)}`,
       },
       due: {
         value: fmtKD(Math.max(0, curBilled - curPaid)),
-        delta: `${prevMonth}: ${fmtKD(Math.max(0, prevBilled - prevPaid))} ${unit}`,
+        delta: `${prevMonth}: ${iso(fmtKD(Math.max(0, prevBilled - prevPaid)))} ${unit}`,
       },
       overdue: {
         value: fmtKD(overdueAmt),
