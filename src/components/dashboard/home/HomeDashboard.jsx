@@ -9,8 +9,7 @@ import "../../../assets/warba/tokens.css";
 import "./home.css";
 import icons from "./icons";
 import { LangProvider, useLang } from "../../auth/flow/lang";
-import { getLastCollections } from "../../../utils/api/dashboard";
-import { getInvoices } from "../../../utils/api/invoices";
+import { getLastCollections, getOverdueInvoices } from "../../../utils/api/dashboard";
 import { getProfile } from "../../../utils/api/profile";
 import { buildDashboard, fmtKD } from "./model";
 import { useUser } from "../../../utils/auth";
@@ -684,9 +683,7 @@ function HomeDashboardPage() {
   const { en, dir, lang, tr } = useLang();
 
   const collectionsQ = useQuery(["dashboard"], getLastCollections);
-  const overdueQ = useQuery(["dashboard", "overdueInvoices"], () =>
-    getInvoices({ invoice_status: "overdue" }),
-  );
+  const overdueQ = useQuery(["dashboard", "overdueInvoices"], getOverdueInvoices);
   const profileQ = useQuery(["profile"], getProfile, { retry: 1 });
   // The profile is only served to company members; the login token always
   // carries the name, so admins and owners still get greeted by name.

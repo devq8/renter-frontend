@@ -32,9 +32,7 @@ jest.mock("../../utils/api/dashboard", () => ({
       },
     ],
   }),
-}));
-jest.mock("../../utils/api/invoices", () => ({
-  getInvoicesPage: async () => ({
+  getOverdueInvoicesPage: async () => ({
     count: 2,
     results: [
       {

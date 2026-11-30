@@ -15,7 +15,7 @@
 .wn-dd{position:relative}
 .wn-badge{position:absolute;top:-4px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;line-height:1;border:2px solid var(--surface-card);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .wn-av{position:relative;display:flex}.wn-av .wn-badge{top:-4px;right:-6px}.wn[dir="rtl"] .wn-av .wn-badge{right:auto;left:-6px}
-.wn-avatar{width:40px;height:40px;flex:none;border-radius:50%;background:var(--accent-soft);color:var(--accent-press);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.01em}
+.wn-avatar{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover}
 .wn-caret{display:flex;color:var(--text-muted);transition:transform .2s cubic-bezier(.2,0,0,1)}.wn-caret.up{transform:rotate(180deg)}
 .wn-cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .wn-nl{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px;border-radius:8px;background:var(--bg-page)}.wn-nl a.wn-ntf:hover{background:var(--surface-card)}.wn-nl a.wn-all{border-top:1px solid var(--border-hairline);min-height:40px}

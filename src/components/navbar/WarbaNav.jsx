@@ -10,11 +10,11 @@ import "./warba-nav.css";
 import icons from "./navIcons";
 import logoAr from "../../assets/warba/logos/logo-ar-color-h.png";
 import logoEn from "../../assets/warba/logos/logo-en-color-h.png";
+import avatarImg from "../../assets/warba/avatar.svg";
 import { useLang } from "../auth/flow/lang";
 import { useLogout, useUser } from "../../utils/auth";
 import { getProfile } from "../../utils/api/profile";
-import { getInvoicesPage } from "../../utils/api/invoices";
-import { getExpiringContracts } from "../../utils/api/dashboard";
+import { getExpiringContracts, getOverdueInvoicesPage } from "../../utils/api/dashboard";
 import { useDemoReady } from "../../demo/DemoProvider";
 
 const SUPPORT_WHATSAPP = "96566600499"; // same number as the site footer
@@ -44,19 +44,10 @@ function Ic({ name, size = 20 }) {
   );
 }
 
-function Avatar({ name }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-  return (
-    <span className="wn-avatar" aria-hidden="true">
-      {initials}
-    </span>
-  );
+// The design's profile circle is a picture (src/design/project/warba/nav.js),
+// not initials.
+function Avatar() {
+  return <img className="wn-avatar" src={avatarImg} alt="" aria-hidden="true" />;
 }
 
 const isActive = (pathname, path) =>
@@ -76,7 +67,7 @@ export default function WarbaNav() {
   const { data: profile } = useQuery(["profile"], getProfile, { enabled: ready, retry: 1 });
   const { data: overdue } = useQuery(
     ["nav", "overdueInvoices"],
-    () => getInvoicesPage({ status: "overdue", pageSize: 3 }),
+    () => getOverdueInvoicesPage({ pageSize: 3 }),
     { enabled: ready, retry: 1 },
   );
   const { data: expiring } = useQuery(
@@ -198,7 +189,7 @@ export default function WarbaNav() {
 
   const prof = (
     <div className="wn-prof">
-      <Avatar name={name} />
+      <Avatar />
       <div>
         <b>{name || tr("حسابي", "My account")}</b>
         <div className="wn-tags">
@@ -313,7 +304,7 @@ export default function WarbaNav() {
               onClick={() => toggleOpen("acct")}
             >
               <span className="wn-av">
-                <Avatar name={name} />
+                <Avatar />
                 {count > 0 && (
                   <span className="wn-badge" title={alerts}>
                     {count}
