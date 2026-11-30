@@ -48,3 +48,19 @@ test("an approved company runs normally", async () => {
   expect(screen.queryByText(/You are viewing sample data/)).toBeNull();
   expect(isDemoMode()).toBe(false);
 });
+
+test("pages wait while the signed-in user is still being read", () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter>
+        <DemoProvider user={undefined} userLoading header={<p>header</p>}>
+          <p>page content</p>
+        </DemoProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  // The header shows, but no page renders (and so no request goes out) yet.
+  expect(screen.getByText("header")).toBeInTheDocument();
+  expect(screen.queryByText("page content")).toBeNull();
+});

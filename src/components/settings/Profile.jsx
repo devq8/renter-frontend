@@ -635,6 +635,12 @@ export default function Profile() {
               ? "Only managers have a company profile."
               : "Could not load your profile. Please try again later."}
           </Alert>
+        ) : !profile.company ? (
+          // Admins and owners have no company: account and password only.
+          <>
+            <AccountForm profile={profile} />
+            <PasswordForm />
+          </>
         ) : (
           <>
             <OnboardingStatus profile={profile} />

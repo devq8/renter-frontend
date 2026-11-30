@@ -11,7 +11,8 @@ import {
   useParams,
   useLocation,
 } from "react-router";
-import Navbar from "./navbar/Navbar";
+import WarbaNav from "./navbar/WarbaNav";
+import { LangProvider } from "./auth/flow/lang";
 import { useUser } from "../utils/auth";
 import PropertyDetails from "./properties/PropertyDetails";
 import ContractDetails from "./contracts/ContractDetails";
@@ -63,20 +64,16 @@ export default function Layout() {
 
   let { lan } = useParams();
   !lan ? (lan = "en") : (lan = lan);
-  const profile = user?.data;
-  // const { first_name, email } = profile;
-  const first_name = profile?.first_name;
-  const email = profile?.email;
-
   return (
-    <>
+    <LangProvider>
       <div
-        className={`min-h-[100vh] bg-[#F7F6F2] ${
-          !isCheckoutPage && "lg: pt-4"
-        } ${lan == "en" ? "text-left" : "text-right"}`}
+        className={`min-h-[100vh] bg-[#F7F6F2] ${lan == "en" ? "text-left" : "text-right"}`}
       >
-        {!isCheckoutPage && <Navbar first_name={first_name} email={email} />}
-        <DemoProvider user={user}>
+        <DemoProvider
+          user={user}
+          userLoading={isLoading}
+          header={!isCheckoutPage && <WarbaNav />}
+        >
           <ConnectionChecker>
             <Routes>
               <Route path="/dashboard" element={<Dashboard />} />
@@ -147,6 +144,6 @@ export default function Layout() {
         </DemoProvider>
         <Footer />
       </div>
-    </>
+    </LangProvider>
   );
 }

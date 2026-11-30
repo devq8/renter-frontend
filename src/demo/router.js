@@ -102,6 +102,15 @@ const routes = [
     (m, p, ctx) => paginate(fx.lastCollections, p, ctx),
   ],
   [
+    /^api\/dashboard\/expiring_contracts\/$/,
+    (m, p, ctx) => paginate(fx.expiringContracts(Number(p.days) || 30), p, ctx),
+  ],
+  [
+    /^api\/dashboard\/overdue_invoices\/$/,
+    (m, p, ctx) =>
+      paginate(fx.invoices.filter((inv) => inv.invoice_status === "Overdue").map(strip), p, ctx),
+  ],
+  [
     /^api\/dashboard\/last_invoices\/$/,
     (m, p, ctx) => paginate(fx.invoices.slice(0, 10).map(strip), p, ctx),
   ],

@@ -36,6 +36,19 @@ test("a property with nothing billed shows 0% and no vacancy loss without occupa
   expect(p.vacLabel).toBe("وحدتان شاغرتان");
 });
 
+test("rent and utility boxes from this month's invoice counts", () => {
+  const p = buildProperty(
+    prop({ current_month: { rent_paid: 10, rent_total: 12, utility_paid: 4, utility_total: 4 } }),
+    true,
+  );
+  expect(p.tiles.rent).toMatchObject({ paid: 10, total: 12, width: 83, sub: "2 remaining", color: "var(--warning)" });
+  expect(p.tiles.utility).toMatchObject({ paid: 4, total: 4, sub: "All paid", color: "var(--success)" });
+  const ar = buildProperty(prop({ current_month: { rent_paid: 0, rent_total: 0, utility_paid: 1, utility_total: 3 } }), false);
+  expect(ar.tiles.rent.sub).toBe("لا توجد فواتير");
+  expect(ar.tiles.utility.sub).toBe("2 غير مدفوعة");
+  expect(buildProperty(prop(), true).tiles).toBeNull();
+});
+
 test("tiers match the design scale", () => {
   expect([95, 80, 65, 10].map(tierOf)).toEqual([4, 3, 2, 1]);
 });
@@ -63,9 +76,15 @@ test("totals, overdue rent and greeting", () => {
   expect(vm.activation).toBeNull();
 });
 
+test("falls back to the login token's name without a profile", () => {
+  const vm = buildDashboard({ person: { english_name: "Khaled", arabic_name: "خالد" }, en: true, now: new Date(2026, 10, 15, 9) });
+  expect(vm.greet).toBe("Good morning, Khaled");
+  expect(vm.activation).toBeNull();
+});
+
 test("Arabic name and evening greeting", () => {
   const profile = { user: { english_name: "Khaled A", arabic_name: "خالد عبدالله" } };
-  expect(firstName(profile, false)).toBe("خالد");
+  expect(firstName(profile.user, false)).toBe("خالد");
   const vm = buildDashboard({ profile, en: false, now: new Date(2026, 10, 15, 18) });
   expect(vm.greet).toBe("مساء الخير، خالد");
 });

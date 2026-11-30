@@ -12,6 +12,8 @@
   --scale-3:var(--camel);--scale-3-hi:var(--camel-80);
   --scale-2:var(--camel-60);--scale-2-hi:var(--camel-40);
   --scale-1:var(--pale-silver);--scale-1-hi:var(--silver-60);
+  /* Layout's wrapper sets text-left for the whole app; follow dir instead. */
+  text-align:start;
   background:var(--bg-page);color:var(--text-body);font-family:var(--font-sans);
   font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased
 }
@@ -45,6 +47,7 @@
 @media (prefers-reduced-motion: reduce){.wh-root .pcard,.wh-skel{transition:none;animation:none}}
 
 .pcard{container-type:inline-size}
+@container (max-width: 320px){.ptiles{flex-direction:column}}
 
 /* Tablet */
 @media (max-width:1024px){
@@ -52,6 +55,7 @@
   .wh-stats,.wh-pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wh-side{max-width:none;margin-top:0;flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
   .wh-side>*{height:100%}
+  .wh-side>*:only-child{grid-column:1/-1}
 }
 /* Mobile */
 @media (max-width:640px){
