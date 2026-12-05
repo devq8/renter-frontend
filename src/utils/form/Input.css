@@ -1,10 +1,7 @@
-span {
-  display: block;
-}
+/* A bare `span { display: block }` used to sit here. It applied to every span
+   in the app (this file loads globally) and broke inline text such as
+   "1,100.000 KD" on the dashboard and header. */
 
 input:invalid[focused="true"] ~ span {
   display: block;
-}
-
-input:invalid[focused="true"] {
 }
