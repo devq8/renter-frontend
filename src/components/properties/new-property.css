@@ -1,0 +1,19 @@
+/* New property modal — property-type picker only.
+   All shared form/modal CSS lives in src/utils/form/wf.css (imported via wf.jsx). */
+
+.np-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.np-type{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;padding-inline-end:44px;border:1px solid var(--border-hairline);border-radius:12px;background:var(--surface-card);color:inherit;font:inherit;text-align:start;cursor:pointer;transition:border-color .15s cubic-bezier(.2,0,0,1),background .15s cubic-bezier(.2,0,0,1)}
+.np-type:hover{border-color:var(--border-strong)}
+.np-type:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring-focus)}
+.np-type[aria-checked="true"]{border:2px solid var(--accent);padding:15px;padding-inline-end:43px;background:color-mix(in srgb,var(--accent-soft) 45%,var(--surface-card))}
+.np-type .ic{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--surface-sunken);color:var(--text-strong)}
+.np-type[aria-checked="true"] .ic{background:var(--accent-soft);color:var(--accent-press)}
+.np-type b{font-size:15px;color:var(--text-strong)}
+.np-type .d{font-size:12px;color:var(--text-muted);line-height:1.55}
+.np-type .rad,.np-type .tick{position:absolute;top:12px;inset-inline-end:12px;width:22px;height:22px;border-radius:50%;box-sizing:border-box}
+.np-type .rad{border:1.5px solid var(--border-strong)}
+.np-type .tick{display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff}
+
+@media (max-width:640px){
+  .np-types{grid-template-columns:minmax(0,1fr)}
+}
