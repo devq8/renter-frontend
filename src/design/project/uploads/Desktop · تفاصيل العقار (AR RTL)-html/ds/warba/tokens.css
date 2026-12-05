@@ -1,0 +1,200 @@
+/* Warba Design System — generated from tokens.json */
+:root, [data-theme="light"] {
+  --raisin-black: #1c1f2a;
+  --camel: #bd9a5f;
+  --pale-silver: #c4beb6;
+  --camel-80: #caae79;
+  --camel-60: #d7c293;
+  --camel-40: #e5d6ae;
+  --camel-20: #f2ebd8;
+  --raisin-80: #494c56;
+  --raisin-60: #767880;
+  --raisin-40: #a4a5aa;
+  --raisin-20: #d2d3d5;
+  --silver-60: #d6d2cc;
+  --silver-40: #e3e1dc;
+  --silver-20: #f1f0ed;
+  --off-white: #f7f6f2;
+  --paper: #fcfbf9;
+  --white: #ffffff;
+  --hairline: #e6e2da;
+  --hairline-strong: #d8d3c8;
+  --muted: #7a7d85;
+  --fill-soft: #f2f1ed;
+  --success: #58bb37;
+  --success-tint: #eaf6e4;
+  --error: #e03123;
+  --error-tint: #fbe7e5;
+  --warning: #e0a132;
+  --warning-tint: #fbf1de;
+  --info: #2e7d9a;
+  --info-tint: #e2eff3;
+  --bg-page: var(--off-white);
+  --bg-raised: var(--paper);
+  --surface-card: var(--white);
+  --surface-sunken: var(--fill-soft);
+  --surface-inverse: var(--raisin-black);
+  --text-strong: var(--raisin-black);
+  --text-body: #2a2d38;
+  --text-muted: var(--muted);
+  --text-on-accent: var(--white);
+  --text-on-inverse: var(--white);
+  --text-link: var(--camel);
+  --border-hairline: var(--hairline);
+  --border-strong: var(--hairline-strong);
+  --border-focus: var(--camel);
+  --accent: var(--camel);
+  --accent-hover: #a9863f;
+  --accent-press: #957435;
+  --accent-soft: var(--camel-20);
+  --divider: var(--hairline);
+  --ring-focus: rgba(189,154,95,0.35);
+  --shadow-xs: 0 1px 2px rgb(60 72 88 / 0.08);
+  --shadow-sm: 0 2px 4px 0 rgb(60 72 88 / 0.15);
+  --shadow: 0 0 3px rgb(60 72 88 / 0.15);
+  --shadow-md: 0 5px 13px rgb(60 72 88 / 0.20);
+  --shadow-lg: 0 10px 25px -3px rgb(60 72 88 / 0.15);
+  --shadow-xl: 0 20px 25px -5px rgb(60 72 88 / 0.10), 0 8px 10px -6px rgb(60 72 88 / 0.10);
+  --shadow-2xl: 0 25px 50px -12px rgb(60 72 88 / 0.25);
+  --shadow-inner: inset 0 2px 4px 0 rgb(60 72 88 / 0.05);
+}
+[data-theme="dark"] {
+  --fill-soft: #2a2d38;
+  --success-tint: #18301a;
+  --error-tint: #36181a;
+  --warning-tint: #332813;
+  --info-tint: #112a33;
+  --bg-page: #0f1117;
+  --bg-raised: #171a22;
+  --surface-card: #1c1f2a;
+  --surface-sunken: #15171f;
+  --surface-inverse: #ffffff;
+  --text-strong: #ffffff;
+  --text-body: #ededf0;
+  --text-muted: #c4beb6;
+  --text-on-accent: #1c1f2a;
+  --text-on-inverse: #1c1f2a;
+  --text-link: var(--camel-60);
+  --border-hairline: #3a3d47;
+  --border-strong: #4a4d58;
+  --border-focus: var(--camel);
+  --accent: var(--camel);
+  --accent-hover: var(--camel-80);
+  --accent-press: var(--camel-60);
+  --accent-soft: #2a2d38;
+  --divider: #2a2d38;
+  --ring-focus: rgba(189,154,95,0.45);
+}
+:root {
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-12: 80px;
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --fs-display: 48px;
+  --fs-h1: 34px;
+  --fs-h2: 28px;
+  --fs-h3: 22px;
+  --fs-h4: 18px;
+  --fs-body-lg: 17px;
+  --fs-body: 15px;
+  --fs-body-sm: 13px;
+  --fs-caption: 12px;
+  --fs-micro: 11px;
+  --weight-thin: 100;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --weight-heavy: 900;
+  --lh-tight: 1.1;
+  --lh-snug: 1.25;
+  --lh-normal: 1.45;
+  --lh-relaxed: 1.6;
+  --ls-tight: -0.02em;
+  --ls-normal: 0;
+  --ls-wide: 0.04em;
+  --ls-overline: 0.12em;
+  --border-width: 1px;
+  --border-width-strong: 1.5px;
+  --container-max: 1200px;
+  --nav-height: 64px;
+  --nav-height-mobile: 60px;
+  --gutter: 40px;
+  --gutter-mobile: 16px;
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-nav: 200;
+  --z-overlay: 900;
+  --z-modal: 1000;
+  --z-toast: 1100;
+  --font-sans: "Loew Next Arabic", "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-arabic: "Loew Next Arabic", "Poppins", "Tahoma", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Menlo", "Consolas", monospace;
+}
+.display { font-family: var(--font-sans); font-size: 48px; line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; }
+.h1 { font-family: var(--font-sans); font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+.h2 { font-family: var(--font-sans); font-size: 28px; line-height: 1.25; font-weight: 700; }
+.h3 { font-family: var(--font-sans); font-size: 22px; line-height: 1.25; font-weight: 700; }
+.h4 { font-family: var(--font-sans); font-size: 18px; line-height: 1.25; font-weight: 500; }
+.body-lg { font-family: var(--font-sans); font-size: 17px; line-height: 1.45; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 1.45; font-weight: 400; }
+.body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 1.45; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 1.45; font-weight: 500; }
+.overline { font-family: var(--font-sans); font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.12em; }
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("fonts/LoewNextArabic-Thin.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("fonts/LoewNextArabic-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("fonts/LoewNextArabic-Medium.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("fonts/LoewNextArabic-Bold.otf") format("opentype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("fonts/LoewNextArabic-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("fonts/LoewNextArabic-Heavy.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}

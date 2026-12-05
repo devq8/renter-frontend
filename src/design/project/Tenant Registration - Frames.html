@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="design_doc_mode" content="canvas">
+<title>Tenant registration — frames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/colors.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/typography.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/base.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/styles.css">
+<link rel="stylesheet" href="ten/ten.css">
+<style>
+html,body{background:transparent}
+#cv{position:relative}
+.cv-sec{position:absolute;left:0;display:flex;align-items:baseline;gap:20px;white-space:nowrap;font-family:var(--font-head);color:#1C1F2A}
+.cv-sec b{font-size:56px;font-weight:900;color:#957435}.cv-sec span{font-size:56px;font-weight:900;letter-spacing:-0.02em}.cv-sec small{font-family:var(--font-sans);font-size:26px;color:#4A4D58}
+.fr{position:absolute}
+.fr-l{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;white-space:nowrap;height:34px}
+.fr-l b{font-family:var(--font-head);font-size:26px;font-weight:800;color:#1C1F2A}.fr-l span{font-size:22px;color:#4A4D58}
+.fr-b{border-radius:6px;overflow:hidden;background:#F7F6F2;box-shadow:0 0 0 1px #E6E2DA,0 20px 40px -12px rgba(60,72,88,.25)}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/_ds_bundle.js"></script>
+<script src="warba/nav.js"></script>
+<script src="ten/data.js"></script>
+<script src="ten/frames.js"></script>
+</head>
+<body>
+<div id="cv"></div>
+<script type="text/babel" src="ten/parts.jsx"></script>
+<script type="text/babel" src="ten/list.jsx"></script>
+<script type="text/babel" src="ten/details.jsx"></script>
+<script type="text/babel" src="ten/edit.jsx"></script>
+<script type="text/babel" src="ten/register.jsx"></script>
+<script type="text/babel" src="ten/app.jsx"></script>
+<script>
+const R = (reg, extra) => ({ screen: "register", reg, ...extra });
+const SENT = { en: ["Code sent. Please check your WhatsApp."], ar: ["تم إرسال الرمز. يرجى التحقق من واتساب."] };
+buildFrames([
+  { n: "4.1", t: "Registration — Step 1", d: "Nothing selected, Next disabled", init: R("start") },
+  { n: "4.2", t: "Step 1 — Company", d: "Company names with inline validation", init: R("company") },
+  { n: "4.3", t: "Step 2 — Your name", init: R("name") },
+  { n: "4.4", t: "Step 2 — Validation", init: R("name-error") },
+  { n: "4.5", t: "Step 3 — WhatsApp number", d: "Before sending the code", init: R("otp-idle") },
+  { n: "4.6", t: "Step 3 — Code sent", d: "Toast, OTP boxes, resend countdown", init: R("otp-sent", { toast: SENT }) },
+  { n: "4.7", t: "Step 3 — Checking", d: "Auto-verifies on the 4th digit", init: R("otp-checking") },
+  { n: "4.8", t: "Step 3 — Verification failed", init: R("otp-error") },
+  { n: "4.9", t: "Step 3 — Resend available", d: "Countdown finished", init: R("otp-resend") },
+  { n: "4.10", t: "Step 3 — Number verified", d: "Number locked", init: R("otp-verified") },
+  { n: "4.11", t: "Step 4 — Account", d: "Password shown, passwords don't match", init: R("account") },
+  { n: "4.12", t: "Step 5 — ID and address", init: R("id") },
+  { n: "4.13", t: "Step 6 — Documents", d: "Files added, one rejected over 5 MB", init: R("docs"), h: { m: 1000 } },
+  { n: "4.14", t: "Step 6 — No files yet", d: "Next disabled", init: R("docs-empty") },
+  { n: "4.15", t: "Review", d: "Edit link per section", init: R("review"), h: { d: 1300, t: 1500, m: 2000 } },
+  { n: "4.16", t: "Registering", d: "Loading state", init: R("registering"), h: { d: 1300, t: 1500, m: 2000 } },
+  { n: "4.17", t: "Submitted", init: R("success") },
+  { n: "4.18", t: "Checking the invite link", d: "Loading", init: R("start", { state: "loading" }) },
+  { n: "4.19", t: "Invalid or expired link", d: "No form", init: R("start", { state: "error" }) },
+]);
+</script>
+</body>
+</html>

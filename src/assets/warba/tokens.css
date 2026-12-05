@@ -1,0 +1,294 @@
+/* Warba Design System tokens, from src/design (Claude Design handoff). */
+/* ============================================================
+   Warba Design System — Webfonts
+   Loew Next Arabic (proprietary). Bilingual: Arabic + Roman glyphs.
+   Weights shipped: Thin 100 · Light 300 · Medium 500 · Bold 700
+                    · ExtraBold 800 · Heavy 900
+   ============================================================ */
+
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("./fonts/LoewNextArabic-Thin.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("./fonts/LoewNextArabic-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("./fonts/LoewNextArabic-Medium.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("./fonts/LoewNextArabic-Bold.otf") format("opentype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("./fonts/LoewNextArabic-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Loew Next Arabic";
+  src: url("./fonts/LoewNextArabic-Heavy.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* ============================================================
+   Warba Design System — Color tokens
+   Palette: Raisin Black (navy) · Camel (gold) · Pale Silver
+   Crisp, sharp, professional. Navy + camel-gold on off-white.
+   ============================================================ */
+
+:root {
+  /* ---- Brand primitives ---- */
+  --raisin-black: #1C1F2A;   /* headers, headings, body text */
+  --camel:        #BD9A5F;   /* accent — buttons, links, dividers, status */
+  --pale-silver:  #C4BEB6;   /* subtle borders / tints */
+
+  /* Camel tints (80/60/40/20 toward white) */
+  --camel-80: #CAAE79;
+  --camel-60: #D7C293;
+  --camel-40: #E5D6AE;
+  --camel-20: #F2EBD8;
+
+  /* Raisin tints (80/60/40/20 toward white) */
+  --raisin-80: #494C56;
+  --raisin-60: #767880;
+  --raisin-40: #A4A5AA;
+  --raisin-20: #D2D3D5;
+
+  /* Pale Silver tints */
+  --silver-60: #D6D2CC;
+  --silver-40: #E3E1DC;
+  --silver-20: #F1F0ED;
+
+  /* ---- Neutrals / surface ramp ---- */
+  --off-white:   #F7F6F2;   /* page background */
+  --paper:       #FCFBF9;   /* raised panels */
+  --white:       #FFFFFF;   /* cards */
+  --hairline:    #E6E2DA;   /* borders, dividers */
+  --hairline-strong: #D8D3C8;
+  --muted:       #7A7D85;   /* secondary / muted text */
+  --fill-soft:   #F2F1ED;   /* input fills, hover rows */
+
+  /* ---- Semantic status ---- */
+  --success:     #58BB37;
+  --success-tint:#EAF6E4;
+  --error:       #E03123;
+  --error-tint:  #FBE7E5;
+  --warning:     #E0A132;
+  --warning-tint:#FBF1DE;
+  --info:        #2E7D9A;
+  --info-tint:   #E2EFF3;
+
+  /* ============================================================
+     Semantic aliases — reference these in components, not the
+     primitives above. They flip automatically in dark mode.
+     ============================================================ */
+  --bg-page:        var(--off-white);
+  --bg-raised:      var(--paper);
+  --surface-card:   var(--white);
+  --surface-sunken: var(--fill-soft);
+  --surface-inverse:var(--raisin-black);
+
+  --text-strong:    var(--raisin-black);
+  --text-body:      #2A2D38;
+  --text-muted:     var(--muted);
+  --text-on-accent: var(--white);
+  --text-on-inverse:var(--white);
+  --text-link:      var(--camel);
+
+  --border-hairline: var(--hairline);
+  --border-strong:   var(--hairline-strong);
+  --border-focus:    var(--camel);
+
+  --accent:         var(--camel);
+  --accent-hover:   #A9863F;     /* darker camel for hover */
+  --accent-press:   #957435;     /* darker still for press */
+  --accent-soft:    var(--camel-20);
+
+  --divider:        var(--hairline);
+  --ring-focus:     rgba(189,154,95,0.35);
+}
+
+/* ============================================================
+   Dark mode — page #0F1117, card = navy, hairline #3A3D47
+   Toggle by adding [data-theme="dark"] to a root element.
+   ============================================================ */
+[data-theme="dark"] {
+  --bg-page:        #0F1117;
+  --bg-raised:      #171A22;
+  --surface-card:   #1C1F2A;
+  --surface-sunken: #15171F;
+  --surface-inverse:#FFFFFF;
+
+  --text-strong:    #FFFFFF;
+  --text-body:      #EDEDF0;
+  --text-muted:     #C4BEB6;
+  --text-on-accent: #1C1F2A;
+  --text-on-inverse:#1C1F2A;
+  --text-link:      var(--camel-60);
+
+  --border-hairline:#3A3D47;
+  --border-strong:  #4A4D58;
+  --border-focus:   var(--camel);
+
+  --accent:         var(--camel);
+  --accent-hover:   var(--camel-80);
+  --accent-press:   var(--camel-60);
+  --accent-soft:    #2A2D38;
+
+  --divider:        #2A2D38;
+  --fill-soft:      #2A2D38;
+  --ring-focus:     rgba(189,154,95,0.45);
+  --success-tint:   #18301A;
+  --error-tint:     #36181A;
+  --warning-tint:   #332813;
+  --info-tint:      #112A33;
+}
+/* ============================================================
+   Warba Design System — Typography
+   Display face: Loew Next Arabic (bilingual EN/AR).
+   Mail-safe fallback stack mirrors what email clients render
+   once the proprietary face is stripped.
+   ============================================================ */
+
+:root {
+  /* ---- Families ---- */
+  --font-sans: "Loew Next Arabic", "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-arabic: "Loew Next Arabic", "Poppins", "Tahoma", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Menlo", "Consolas", monospace;
+
+  /* ---- Weights (mapped to shipped faces) ---- */
+  --weight-thin: 100; /* @kind other */
+  --weight-light: 300; /* @kind other */
+  --weight-regular: 400; /* @kind other */   /* renders Medium face */
+  --weight-medium: 500; /* @kind other */
+  --weight-bold: 700; /* @kind other */
+  --weight-extrabold: 800; /* @kind other */
+  --weight-heavy: 900; /* @kind other */
+
+  /* ---- Type scale (px) — desktop ---- */
+  --fs-display: 48px;   /* page hero / big numerals */
+  --fs-h1: 34px;        /* screen title */
+  --fs-h2: 28px;        /* section title */
+  --fs-h3: 22px;        /* card title */
+  --fs-h4: 18px;        /* sub-head */
+  --fs-body-lg: 17px;
+  --fs-body: 15px;      /* default body (matches product) */
+  --fs-body-sm: 13px;   /* table cells, meta */
+  --fs-caption: 12px;   /* labels, captions */
+  --fs-micro: 11px;     /* tags, overlines */
+
+  /* ---- Line heights ---- */
+  --lh-tight: 1.1; /* @kind other */
+  --lh-snug: 1.25; /* @kind other */
+  --lh-normal: 1.45; /* @kind other */
+  --lh-relaxed: 1.6; /* @kind other */
+
+  /* ---- Letter spacing ---- */
+  --ls-tight: -0.02em; /* @kind other */
+  --ls-normal: 0; /* @kind other */
+  --ls-wide: 0.04em; /* @kind other */
+  --ls-overline: 0.12em; /* @kind other */   /* uppercase overlines */
+}
+
+/* ---- Optional helper classes (specimens & quick markup) ---- */
+/* ============================================================
+   Warba Design System — Spacing, radius, elevation, motion
+   8px-based spacing. Cards use a ~14px radius. Shadows are the
+   product's cool-grey rgb(60 72 88) stack.
+   ============================================================ */
+
+:root {
+  /* ---- Spacing scale (4 / 8 base) ---- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-12: 80px;
+
+  /* ---- Radii ---- */
+  --radius-xs: 2px;    /* pagination cells, chips */
+  --radius-sm: 6px;    /* inputs, small buttons */
+  --radius-md: 10px;   /* buttons, controls */
+  --radius-lg: 14px;   /* cards (signature radius) */
+  --radius-xl: 20px;   /* large panels, modals */
+  --radius-pill: 999px;
+
+  /* ---- Borders ---- */
+  --border-width: 1px; /* @kind other */
+  --border-width-strong: 1.5px; /* @kind other */
+
+  /* ---- Elevation (cool-grey, low-spread, professional) ---- */
+  --shadow-xs: 0 1px 2px rgb(60 72 88 / 0.08);
+  --shadow-sm: 0 2px 4px 0 rgb(60 72 88 / 0.15);
+  --shadow: 0 0 3px rgb(60 72 88 / 0.15);
+  --shadow-md: 0 5px 13px rgb(60 72 88 / 0.20);
+  --shadow-lg: 0 10px 25px -3px rgb(60 72 88 / 0.15);
+  --shadow-xl: 0 20px 25px -5px rgb(60 72 88 / 0.10), 0 8px 10px -6px rgb(60 72 88 / 0.10);
+  --shadow-2xl: 0 25px 50px -12px rgb(60 72 88 / 0.25);
+  --shadow-inner: inset 0 2px 4px 0 rgb(60 72 88 / 0.05);
+
+  /* Card resting elevation alias */
+  --elevation-card: var(--shadow-sm);
+  --elevation-card-hover: var(--shadow-md);
+  --elevation-popover: var(--shadow-lg);
+  --elevation-modal: var(--shadow-2xl);
+
+  /* ---- Layout ---- */
+  --container-max: 1200px;
+  --nav-height: 64px;
+  --nav-height-mobile: 60px;
+  --gutter: 40px;
+  --gutter-mobile: 16px;
+
+  /* ---- Motion ---- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* @kind other */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* @kind other */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* @kind other */
+  --duration-fast: 120ms; /* @kind other */
+  --duration: 180ms; /* @kind other */
+  --duration-slow: 280ms; /* @kind other */
+
+  /* ---- Z-index ---- */
+  --z-base: 1; /* @kind other */
+  --z-sticky: 100; /* @kind other */
+  --z-nav: 200; /* @kind other */
+  --z-overlay: 900; /* @kind other */
+  --z-modal: 1000; /* @kind other */
+  --z-toast: 1100; /* @kind other */
+}
+/* Global keyframes + minimal resets for the design system */
+
+@keyframes wb-spin { to { transform: rotate(360deg); } }
+@keyframes wb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wb-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes wb-toast-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes wb-indet { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+
+
+/* RTL flips for directional helpers */
+[dir="rtl"] .wb-flip { transform: scaleX(-1); }

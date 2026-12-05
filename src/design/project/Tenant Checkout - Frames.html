@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="design_doc_mode" content="canvas">
+<title>Tenant checkout — frames</title>
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/fonts.css">
+<style>
+body{margin:0;font-family:"Loew Next Arabic",sans-serif}
+a{color:#957435}a:hover{color:#A9863F}
+.sec{position:absolute;direction:rtl;font-size:56px;font-weight:900;color:#1C1F2A;letter-spacing:-0.02em;white-space:nowrap}
+.fr{position:absolute;direction:rtl}
+.fr-l{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;white-space:nowrap}
+.fr-l b{font-size:28px;font-weight:800;color:#1C1F2A}.fr-l span{font-size:22px;color:#4A4D58}
+.fr iframe{display:block;border:0;background:#F7F6F2;border-radius:6px;box-shadow:0 0 0 1px #E6E2DA,0 20px 40px -12px rgba(60,72,88,.25)}
+</style>
+</head>
+<body>
+<div id="cv"></div>
+<script>
+const ROWS = [
+  { title: "Desktop · 1440", frames: [
+    { n: "1", t: "Checkout", d: "All invoices selected", q: "", w: 1440 },
+    { n: "2", t: "Payment successful", d: "Result panel, paid invoices removed", q: "s=success", w: 1440 },
+    { n: "3", t: "Payment failed", d: "Try again keeps the selection", q: "s=failed", w: 1440 },
+    { n: "4", t: "Blocked", d: "Pay buttons disabled", q: "s=blocked", w: 1440 },
+  ]},
+  { title: "Desktop · more states", frames: [
+    { n: "5", t: "Loading", d: "", q: "s=loading", w: 1440, h: 1000 },
+    { n: "6", t: "Nothing to pay", d: "", q: "s=empty", w: 1440, h: 800 },
+    { n: "7", t: "Submitting", d: "Redirecting to payment", q: "s=submitting", w: 1440, h: 1000 },
+    { n: "8", t: "Gateway error", d: "Toast", q: "s=error", w: 1440, h: 1000 },
+    { n: "9", t: "Payment history", d: "", q: "tab=history", w: 1440, h: 900 },
+    { n: "10", t: "Receipt", d: "Drawer", q: "tab=history&receipt=1", w: 1440, h: 1000 },
+  ]},
+  { title: "Tablet · 768", frames: [
+    { n: "11", t: "Checkout", d: "", q: "", w: 768, h: 1024 },
+    { n: "12", t: "Checkout · English", d: "LTR", q: "lang=en", w: 768, h: 1024 },
+    { n: "13", t: "Payment history", d: "", q: "tab=history", w: 768, h: 1024 },
+  ]},
+  { title: "Mobile · 375", frames: [
+    { n: "14", t: "Checkout", d: "", q: "", w: 375, h: 812 },
+    { n: "15", t: "Total expanded", d: "", q: "sheet=1", w: 375, h: 812 },
+    { n: "16", t: "Payment successful", d: "", q: "s=success", w: 375, h: 812 },
+    { n: "17", t: "Payment history", d: "", q: "tab=history", w: 375, h: 812 },
+    { n: "18", t: "Receipt", d: "Full screen", q: "tab=history&receipt=1", w: 375, h: 812 },
+    { n: "19", t: "Checkout · English", d: "", q: "lang=en", w: 375, h: 812 },
+  ]},
+];
+const cv = document.getElementById("cv");
+const GAP_X = 120, GAP_Y = 220, LABEL = 64;
+const els = [];
+ROWS.forEach((row, ri) => {
+  const sec = document.createElement("div"); sec.className = "sec"; sec.textContent = row.title; cv.appendChild(sec);
+  row.frames.forEach((f) => {
+    const el = document.createElement("div"); el.className = "fr"; el.dataset.screenLabel = f.n + " " + f.t;
+    el.innerHTML = `<div class="fr-l"><b>${f.n} · ${f.t}</b>${f.d ? `<span>${f.d}</span>` : ""}</div>`;
+    const ifr = document.createElement("iframe"); ifr.src = "Tenant Checkout.html?" + f.q; ifr.width = f.w; ifr.style.width = f.w + "px";
+    ifr.style.height = (f.h || 2600) + "px"; ifr.loading = "eager"; el.appendChild(ifr); cv.appendChild(el);
+    f.el = el; f.ifr = ifr; f.cur = f.h || 2600;
+    if (!f.h) ifr.addEventListener("load", () => {
+      const measure = () => { try { const d = ifr.contentDocument; const h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); if (h > 400 && Math.abs(h - f.cur) > 4) { f.cur = h; ifr.style.height = h + "px"; layout(); } } catch (e) {} };
+      [1500, 3000, 5000].forEach((t) => setTimeout(measure, t));
+    });
+  });
+  row.sec = sec;
+});
+function layout() {
+  let y = 0;
+  const W = Math.max(...ROWS.map((r) => r.frames.reduce((s, f) => s + f.w + GAP_X, -GAP_X)));
+  ROWS.forEach((row) => {
+    row.sec.style.top = y + "px"; row.sec.style.left = "0px"; row.sec.style.width = W + "px"; y += 120;
+    let x = 0, maxH = 0;
+    row.frames.forEach((f) => { f.el.style.top = y + "px"; f.el.style.left = (W - x - f.w) + "px"; x += f.w + GAP_X; maxH = Math.max(maxH, f.cur + LABEL); });
+    y += maxH + GAP_Y;
+  });
+}
+layout();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* ============================================================
+   Warba Design System — Color tokens
+   Palette: Raisin Black (navy) · Camel (gold) · Pale Silver
+   Crisp, sharp, professional. Navy + camel-gold on off-white.
+   ============================================================ */
+
+:root {
+  /* ---- Brand primitives ---- */
+  --raisin-black: #1C1F2A;   /* headers, headings, body text */
+  --camel:        #BD9A5F;   /* accent — buttons, links, dividers, status */
+  --pale-silver:  #C4BEB6;   /* subtle borders / tints */
+
+  /* Camel tints (80/60/40/20 toward white) */
+  --camel-80: #CAAE79;
+  --camel-60: #D7C293;
+  --camel-40: #E5D6AE;
+  --camel-20: #F2EBD8;
+
+  /* Raisin tints (80/60/40/20 toward white) */
+  --raisin-80: #494C56;
+  --raisin-60: #767880;
+  --raisin-40: #A4A5AA;
+  --raisin-20: #D2D3D5;
+
+  /* Pale Silver tints */
+  --silver-60: #D6D2CC;
+  --silver-40: #E3E1DC;
+  --silver-20: #F1F0ED;
+
+  /* ---- Neutrals / surface ramp ---- */
+  --off-white:   #F7F6F2;   /* page background */
+  --paper:       #FCFBF9;   /* raised panels */
+  --white:       #FFFFFF;   /* cards */
+  --hairline:    #E6E2DA;   /* borders, dividers */
+  --hairline-strong: #D8D3C8;
+  --muted:       #7A7D85;   /* secondary / muted text */
+  --fill-soft:   #F2F1ED;   /* input fills, hover rows */
+
+  /* ---- Semantic status ---- */
+  --success:     #58BB37;
+  --success-tint:#EAF6E4;
+  --error:       #E03123;
+  --error-tint:  #FBE7E5;
+  --warning:     #E0A132;
+  --warning-tint:#FBF1DE;
+  --info:        #2E7D9A;
+  --info-tint:   #E2EFF3;
+
+  /* ============================================================
+     Semantic aliases — reference these in components, not the
+     primitives above. They flip automatically in dark mode.
+     ============================================================ */
+  --bg-page:        var(--off-white);
+  --bg-raised:      var(--paper);
+  --surface-card:   var(--white);
+  --surface-sunken: var(--fill-soft);
+  --surface-inverse:var(--raisin-black);
+
+  --text-strong:    var(--raisin-black);
+  --text-body:      #2A2D38;
+  --text-muted:     var(--muted);
+  --text-on-accent: var(--white);
+  --text-on-inverse:var(--white);
+  --text-link:      var(--camel);
+
+  --border-hairline: var(--hairline);
+  --border-strong:   var(--hairline-strong);
+  --border-focus:    var(--camel);
+
+  --accent:         var(--camel);
+  --accent-hover:   #A9863F;     /* darker camel for hover */
+  --accent-press:   #957435;     /* darker still for press */
+  --accent-soft:    var(--camel-20);
+
+  --divider:        var(--hairline);
+  --ring-focus:     rgba(189,154,95,0.35);
+}
+
+/* ============================================================
+   Dark mode — page #0F1117, card = navy, hairline #3A3D47
+   Toggle by adding [data-theme="dark"] to a root element.
+   ============================================================ */
+[data-theme="dark"] {
+  --bg-page:        #0F1117;
+  --bg-raised:      #171A22;
+  --surface-card:   #1C1F2A;
+  --surface-sunken: #15171F;
+  --surface-inverse:#FFFFFF;
+
+  --text-strong:    #FFFFFF;
+  --text-body:      #EDEDF0;
+  --text-muted:     #C4BEB6;
+  --text-on-accent: #1C1F2A;
+  --text-on-inverse:#1C1F2A;
+  --text-link:      var(--camel-60);
+
+  --border-hairline:#3A3D47;
+  --border-strong:  #4A4D58;
+  --border-focus:   var(--camel);
+
+  --accent:         var(--camel);
+  --accent-hover:   var(--camel-80);
+  --accent-press:   var(--camel-60);
+  --accent-soft:    #2A2D38;
+
+  --divider:        #2A2D38;
+  --fill-soft:      #2A2D38;
+  --ring-focus:     rgba(189,154,95,0.45);
+  --success-tint:   #18301A;
+  --error-tint:     #36181A;
+  --warning-tint:   #332813;
+  --info-tint:      #112A33;
+}

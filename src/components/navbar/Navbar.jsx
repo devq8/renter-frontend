@@ -67,7 +67,10 @@ const Navbar = (first_name, email) => {
     },
   ];
   const userNavigation = [
-    { name: "Your Profile" },
+    {
+      name: "Your Profile",
+      onClick: () => navigate("/settings/profile"),
+    },
     {
       name: "Late Payment Policy",
       onClick: () => navigate("/settings/late-payment"),

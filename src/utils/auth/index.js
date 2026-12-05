@@ -2,6 +2,7 @@ import { configureAuth } from "react-query-auth";
 import instance from "../api";
 import storage from "../storage";
 import jwt_decode from "jwt-decode";
+import { setDemoMode } from "../../demo/adapter";
 
 const { useUser, useLogin, useRegister, useLogout, AuthLoader } = configureAuth(
   {
@@ -27,7 +28,7 @@ const { useUser, useLogin, useRegister, useLogout, AuthLoader } = configureAuth(
       console.log("Token is not available!");
       return null;
     },
-    loginFn: async (credentials) => {
+    loginFn: async ({ remember = true, ...credentials }) => {
       // YOU FUNCTION FOR LOGIN HERE
 
       // Check if token is expired. If so, clear it
@@ -41,7 +42,7 @@ const { useUser, useLogin, useRegister, useLogout, AuthLoader } = configureAuth(
       }
       const response = await instance.post("api/auth/signin/", credentials);
       const newToken = response.data.token;
-      storage.setToken(newToken);
+      storage.setToken(newToken, { remember });
       // Return the decoded user so react-query-auth populates the user cache
       // synchronously. Without this, useUser() serves a stale `null` on the
       // first navigation and Layout bounces back to /signin.
@@ -49,7 +50,7 @@ const { useUser, useLogin, useRegister, useLogout, AuthLoader } = configureAuth(
     },
     registerFn: async (credentials) => {
       // YOUR FUNCTION FOR SIGNUP HERE
-      const response = await instance.post("api/auth/signup", credentials);
+      const response = await instance.post("api/auth/signup/", credentials);
       const token = response.data.token;
       storage.setToken(token);
       return jwt_decode(token);
@@ -57,6 +58,7 @@ const { useUser, useLogin, useRegister, useLogout, AuthLoader } = configureAuth(
     logoutFn: () => {
       // YOUR FUNCTION FOR LOGOUT HERE
       storage.clearToken();
+      setDemoMode(false);
     },
   }
 );

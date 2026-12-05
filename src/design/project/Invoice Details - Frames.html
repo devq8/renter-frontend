@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="design_doc_mode" content="canvas">
+<title>صفحة تفاصيل الفاتورة — الإطارات</title>
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/fonts.css">
+<style>
+body{margin:0;font-family:"Loew Next Arabic",sans-serif}
+a{color:#957435}a:hover{color:#A9863F}
+.sec{position:absolute;direction:rtl;font-size:56px;font-weight:900;color:#1C1F2A;letter-spacing:-0.02em;white-space:nowrap}
+.fr{position:absolute;direction:rtl}
+.fr-l{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;white-space:nowrap}
+.fr-l b{font-size:28px;font-weight:800;color:#1C1F2A}.fr-l span{font-size:22px;color:#4A4D58}
+.fr iframe{display:block;border:0;background:#F7F6F2;border-radius:6px;box-shadow:0 0 0 1px #E6E2DA,0 20px 40px -12px rgba(60,72,88,.25)}
+</style>
+</head>
+<body>
+<div id="cv"></div>
+<script>
+const ROWS = [
+  { title: "حالات الفاتورة — سطح المكتب", frames: [
+    { n: "1", t: "متأخرة", d: "آخر تذكير وآخر محاولة دفع", q: "s=overdue", w: 1440 },
+    { n: "2", t: "مدفوعة — أبل باي", d: "دفعة واحدة تغطي 3 فواتير", q: "s=paid", w: 1440 },
+    { n: "9", t: "الوضع الداكن", d: "الإطار 2", q: "s=paid&theme=dark", w: 1440 },
+  ]},
+  { title: "متغيرات الدفع والحالة", frames: [
+    { n: "3أ", t: "مدفوعة — كي نت", d: "عبر حسابي، الدفعة تغطي هذه الفاتورة فقط", q: "s=paid-knet", w: 1440 },
+    { n: "3ب", t: "مدفوعة — نقداً", d: "صفوف البوابة مخفية", q: "s=paid-cash", w: 1440 },
+    { n: "4", t: "قادمة", d: "زر التذكير معطّل وسببه ظاهر", q: "s=upcoming&tip=remind", w: 1440, h: 1000 },
+    { n: "5", t: "ملغاة", d: "إعادة التفعيل، الإلغاء في السجل", q: "s=cancelled", w: 1440 },
+  ]},
+  { title: "الهاتف · 390", frames: [
+    { n: "7أ", t: "متأخرة — شاشة الهاتف", d: "السجل أولاً، شريط إجراءات ثابت", q: "s=overdue", w: 390, h: 844 },
+    { n: "7ب", t: "الصفحة كاملة", d: "", q: "s=overdue", w: 390 },
+    { n: "7ج", t: "تعديل — ورقة سفلية", d: "", q: "s=overdue&modal=edit&invalid=1", w: 390, h: 844 },
+    { n: "7د", t: "إلغاء — ورقة سفلية", d: "", q: "s=overdue&modal=cancel", w: 390, h: 844 },
+    { n: "7هـ", t: "تذكير — ورقة سفلية", d: "", q: "s=overdue&modal=remind", w: 390, h: 844 },
+  ]},
+  { title: "النوافذ", frames: [
+    { n: "8أ", t: "تعديل الفاتورة", d: "مع خطأ تحقق وملخص التغييرات", q: "s=overdue&modal=edit&invalid=1", w: 1440, h: 1100 },
+    { n: "8ب", t: "تأكيد الإلغاء", d: "", q: "s=overdue&modal=cancel", w: 1440, h: 900 },
+    { n: "8ج", t: "تأكيد إعادة التفعيل", d: "", q: "s=cancelled&modal=reactivate", w: 1440, h: 900 },
+    { n: "8د", t: "إرسال تذكير", d: "", q: "s=overdue&modal=remind", w: 1440, h: 1000 },
+    { n: "8هـ", t: "إيصال الدفع", d: "", q: "s=paid&modal=receipt", w: 1440, h: 1000 },
+  ]},
+  { title: "الحالات الخاصة", frames: [
+    { n: "1ب", t: "الترويسة الثابتة عند التمرير", d: "", q: "s=overdue&scroll=tracker", w: 1440, h: 900 },
+    { n: "10أ", t: "تحميل", d: "هيكل الصفحة", q: "view=skeleton", w: 1440, h: 1100 },
+    { n: "10ب", t: "فاتورة جديدة", d: "لا تذكير ولا دفع بعد، لا مرفقات", q: "s=new", w: 1440 },
+    { n: "11", t: "السجل مفتوحاً", d: "إنشاء، تعديل، إلغاء", q: "s=cancelled&audit=1&scroll=audit", w: 1440, h: 1000 },
+  ]},
+];
+const cv = document.getElementById("cv");
+const GAP_X = 120, GAP_Y = 220, LABEL = 64;
+const els = [];
+ROWS.forEach((row, ri) => {
+  const sec = document.createElement("div"); sec.className = "sec"; sec.textContent = row.title; cv.appendChild(sec);
+  row.frames.forEach((f) => {
+    const el = document.createElement("div"); el.className = "fr"; el.dataset.screenLabel = f.n + " " + f.t;
+    el.innerHTML = `<div class="fr-l"><b>${f.n} · ${f.t}</b>${f.d ? `<span>${f.d}</span>` : ""}</div>`;
+    const ifr = document.createElement("iframe"); ifr.src = "Invoice Details.html?" + f.q; ifr.width = f.w; ifr.style.width = f.w + "px";
+    ifr.style.height = (f.h || 2600) + "px"; ifr.loading = "eager"; el.appendChild(ifr); cv.appendChild(el);
+    f.el = el; f.ifr = ifr; f.cur = f.h || 2600;
+    if (!f.h) ifr.addEventListener("load", () => {
+      const measure = () => { try { const d = ifr.contentDocument; const h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); if (h > 400 && Math.abs(h - f.cur) > 4) { f.cur = h; ifr.style.height = h + "px"; layout(); } } catch (e) {} };
+      [1500, 3000, 5000].forEach((t) => setTimeout(measure, t));
+    });
+  });
+  row.sec = sec;
+});
+function layout() {
+  let y = 0;
+  const W = Math.max(...ROWS.map((r) => r.frames.reduce((s, f) => s + f.w + GAP_X, -GAP_X)));
+  ROWS.forEach((row) => {
+    row.sec.style.top = y + "px"; row.sec.style.left = "0px"; row.sec.style.width = W + "px"; y += 120;
+    let x = 0, maxH = 0;
+    row.frames.forEach((f) => { f.el.style.top = y + "px"; f.el.style.left = (W - x - f.w) + "px"; x += f.w + GAP_X; maxH = Math.max(maxH, f.cur + LABEL); });
+    y += maxH + GAP_Y;
+  });
+}
+layout();
+</script>
+</body>
+</html>

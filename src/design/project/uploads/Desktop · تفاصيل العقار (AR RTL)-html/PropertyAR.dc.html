@@ -1,0 +1,265 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--raisin-black:#1c1f2a;--camel:#bd9a5f;--pale-silver:#c4beb6;--camel-80:#caae79;--camel-60:#d7c293;--camel-40:#e5d6ae;--camel-20:#f2ebd8;--raisin-80:#494c56;--raisin-60:#767880;--raisin-40:#a4a5aa;--raisin-20:#d2d3d5;--silver-60:#d6d2cc;--silver-40:#e3e1dc;--silver-20:#f1f0ed;--off-white:#f7f6f2;--paper:#fcfbf9;--white:#ffffff;--hairline:#e6e2da;--hairline-strong:#d8d3c8;--muted:#7a7d85;--fill-soft:#f2f1ed;--success:#58bb37;--success-tint:#eaf6e4;--error:#e03123;--error-tint:#fbe7e5;--warning:#e0a132;--warning-tint:#fbf1de;--info:#2e7d9a;--info-tint:#e2eff3;--bg-page:#f7f6f2;--bg-raised:#fcfbf9;--surface-card:#ffffff;--surface-sunken:#f2f1ed;--surface-inverse:#1c1f2a;--text-strong:#1c1f2a;--text-body:#2a2d38;--text-muted:#7a7d85;--text-on-accent:#ffffff;--text-on-inverse:#ffffff;--text-link:#bd9a5f;--border-hairline:#e6e2da;--border-strong:#d8d3c8;--border-focus:#bd9a5f;--accent:#bd9a5f;--accent-hover:#a9863f;--accent-press:#957435;--accent-soft:#f2ebd8;--divider:#e6e2da;--ring-focus:#bd9a5f59;--shadow-xs:0 1px 2px rgb(60 72 88 / 0.08);--shadow-sm:0 2px 4px 0 rgb(60 72 88 / 0.15);--shadow:0 0 3px rgb(60 72 88 / 0.15);--shadow-md:0 5px 13px rgb(60 72 88 / 0.20);--shadow-lg:0 10px 25px -3px rgb(60 72 88 / 0.15);--shadow-xl:0 20px 25px -5px rgb(60 72 88 / 0.10), 0 8px 10px -6px rgb(60 72 88 / 0.10);--shadow-2xl:0 25px 50px -12px rgb(60 72 88 / 0.25);--shadow-inner:inset 0 2px 4px 0 rgb(60 72 88 / 0.05);--space-0:0;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-7:32px;--space-8:40px;--space-9:48px;--space-10:64px;--space-12:80px;--radius-xs:2px;--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-xl:20px;--radius-pill:999px;--fs-display:48px;--fs-h1:34px;--fs-h2:28px;--fs-h3:22px;--fs-h4:18px;--fs-body-lg:17px;--fs-body:15px;--fs-body-sm:13px;--fs-caption:12px;--fs-micro:11px;--weight-thin:100;--weight-light:300;--weight-regular:400;--weight-medium:500;--weight-bold:700;--weight-extrabold:800;--weight-heavy:900;--lh-tight:1.1;--lh-snug:1.25;--lh-normal:1.45;--lh-relaxed:1.6;--ls-tight:-0.02em;--ls-normal:0;--ls-wide:0.04em;--ls-overline:0.12em;--border-width:1px;--border-width-strong:1.5px;--container-max:1200px;--nav-height:64px;--nav-height-mobile:60px;--gutter:40px;--gutter-mobile:16px;--z-base:1;--z-sticky:100;--z-nav:200;--z-overlay:900;--z-modal:1000;--z-toast:1100;--font-sans:"Loew Next Arabic", "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;--font-arabic:"Loew Next Arabic", "Poppins", "Tahoma", sans-serif;--font-mono:"SF Mono", ui-monospace, "Menlo", "Consolas", monospace;--text-display:900 48px/1.1 var(--font-sans);--text-h1:700 34px/1.1 var(--font-sans);--text-h2:700 28px/1.25 var(--font-sans);--text-h3:700 22px/1.25 var(--font-sans);--text-h4:500 18px/1.25 var(--font-sans);--text-body-lg:400 17px/1.45 var(--font-sans);--text-body-sm:400 13px/1.45 var(--font-sans);--text-caption:500 12px/1.45 var(--font-sans);--text-overline:700 11px/1 var(--font-sans);}}</style>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تفاصيل العقار · شرق ٢٢</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/warba/tokens.css">
+<link rel="stylesheet" href="ds/warba/components/bundle.css">
+<script src="ds/warba/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.brand{font-family:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif}
+.sec{background:#1c1f2a!important;color:#fff!important}
+.sec:hover{background:#2f3340!important}
+[data-theme="dark"] .sec{background:#2a2d38!important;border-color:#494c56!important}
+[data-theme="dark"] .sec:hover{background:#3a3e4d!important;border-color:#5a5e6b!important}
+a{color:#bd9a5f;text-decoration:none}a:hover{color:#a9863f}
+.navlink{display:flex;align-items:center;gap:8px;height:64px;padding:0 4px;font-weight:500;color:var(--text-body,#2a2d38);border-bottom:2px solid transparent}
+.navlink:hover{color:var(--text-strong,#1c1f2a)}
+.navlink.active{color:#bd9a5f;border-bottom-color:#bd9a5f;font-weight:700}
+.row:hover{background:var(--surface-sunken,#f7f6f2)}
+.flip{transform:scaleX(-1)}
+</style>
+</helmet>
+<div dir="rtl" lang="ar" data-theme="{{theme}}" style="min-height: 100vh; background: var(--bg-page); color: var(--text-body); --font-sans: 'IBM Plex Sans Arabic', 'Helvetica Neue', Arial, sans-serif; --font-arabic: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-family: var(--font-arabic); font-size: 15px; line-height: 1.6; display: flex; flex-direction: column;">
+
+  <header style="background: var(--surface-card); border-bottom: 1px solid var(--border-hairline); box-shadow: var(--shadow-xs);">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 0 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; min-height: 64px;">
+      <a href="MainAR.dc.html" aria-label="وربة المتحدة — الرئيسية" style="display: flex; align-items: center; height: 64px;">
+        <img src="{{logoSrc}}" alt="وربة المتحدة العقارية" style="height: 64px; width: auto; display: block;">
+      </a>
+      <nav aria-label="التنقل الرئيسي" style="display: flex; flex-wrap: wrap; gap: 28px; flex: 1 1 320px;">
+        <a class="navlink" href="MainAR.dc.html"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="StatsChart" size="{{n20}}"></x-import>الرئيسية</a>
+        <a class="navlink active" href="PropertyAR.dc.html" aria-current="page"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Business" size="{{n20}}"></x-import>العقارات</a>
+        <a class="navlink" href="PropertyAR.dc.html"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="{{n20}}"></x-import>العقود</a>
+        <a class="navlink" href="PropertyAR.dc.html"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Receipt" size="{{n20}}"></x-import>الفواتير</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <x-import component-from-global-scope="WarbaDesignSystem_e413fa.IconButton" name="Notifications" label="التنبيهات"></x-import>
+        <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Avatar" name="خالد عبدالله" src="./assets/7816a690bdfc50b5bb24ea4114e1e2a8.svg" size="{{n40}}"></x-import>
+        <div style="display: flex; flex-direction: column; line-height: 1.3;">
+          <span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">خالد عبدالله</span>
+          <span style="font-size: 12px; color: var(--text-muted);">مالك</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1360px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 24px;">
+
+    <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Breadcrumb" items="{{crumbs}}" dir="rtl"></x-import>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 14px; background: #1c1f2a; color: var(--camel);"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Business" size="{{n28}}"></x-import></span>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <h1 class="brand" style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700; color: var(--text-strong);">شرق ٢٢</h1>
+            <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Badge" tone="danger" dot="{{yes}}" dir="rtl">فاتورتان متأخرتان</x-import>
+          </div>
+          <span style="color: var(--text-muted);">شرق · خلف برج الحمرا · تجاري · 15 وحدة</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+        <x-import component-from-global-scope="WarbaDesignSystem_e413fa.IconButton" name="EllipsisHorizontal" variant="outline" label="المزيد"></x-import>
+        <span style="position: relative; display: inline-flex;" title="متاح في اشتراك Plus">
+          <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" icon="Notifications" dir="rtl">إعلان للمستأجرين</x-import>
+          <span aria-label="ميزة اشتراك Plus" style="position: absolute; top: -9px; inset-inline-start: -6px; padding: 2px 7px; border-radius: 999px; background: #1c1f2a; color: #d7c293; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.2; border: 2px solid var(--bg-page); font-family: 'IBM Plex Sans Arabic', sans-serif;" dir="ltr">Plus</span>
+        </span>
+        <span style="position: relative; display: inline-flex;" title="متاح في اشتراك Plus">
+          <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="secondary" class="sec" icon="Notifications" dir="rtl">تذكير المتأخرين</x-import>
+          <span aria-label="ميزة اشتراك Plus" style="position: absolute; top: -9px; inset-inline-start: -6px; padding: 2px 7px; border-radius: 999px; background: #1c1f2a; color: #d7c293; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.2; border: 2px solid var(--bg-page); font-family: 'IBM Plex Sans Arabic', sans-serif;" dir="ltr">Plus</span>
+        </span>
+        <details style="position: relative;"><summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; background: var(--accent); color: var(--text-on-accent); font-weight: 700; font-size: 15px; box-sizing: border-box;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="AddCircle" size="20" style="width: 20px; height: 20px; flex-shrink: 0; font-size: 20px;"></x-import>جديد</summary><ul style="position: absolute; top: 52px; inset-inline-end: 0; z-index: 10; min-width: 200px; margin: 0; padding: 6px; list-style: none; display: flex; flex-direction: column; gap: 2px; background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 12px; box-shadow: var(--shadow-md); box-sizing: border-box;"><li style="padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text-strong); cursor: pointer; display: flex; align-items: center; gap: 10px;" style-hover="background: var(--accent-soft)"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Home" size="16" style="width: 16px; height: 16px; flex-shrink: 0; font-size: 16px;"></x-import>وحدة جديدة</li><li style="padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text-strong); cursor: pointer; display: flex; align-items: center; gap: 10px;" style-hover="background: var(--accent-soft)"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Receipt" size="16" style="width: 16px; height: 16px; flex-shrink: 0; font-size: 16px;"></x-import>فاتورة جديدة</li><li style="padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text-strong); cursor: pointer; display: flex; align-items: center; gap: 10px;" style-hover="background: var(--accent-soft)"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16" style="width: 16px; height: 16px; flex-shrink: 0; font-size: 16px;"></x-import>عقد جديد</li></ul></details>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px;">
+      <div style="position: relative; display: flex; flex-direction: column; --surface-inverse: #1c1f2a; --text-on-inverse: #ffffff;">
+        <x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" accent="{{yes}}" label="إيجار هذا الشهر" value="9,600.000" unit="د.ك" icon="Receipt" delta="تم تحصيل 7,008.000 · 73%" delta-dir="up"></x-import>
+        <svg aria-hidden="true" viewBox="0 0 400 160" preserveAspectRatio="xMinYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.16; border-radius: 14px;"><defs><pattern id="wchev" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#bd9a5f"></path><path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#bd9a5f"></path></pattern><linearGradient id="wfade" x1="1" x2="0" y1="0" y2="0"><stop offset="0.35" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="wmask"><rect width="400" height="160" fill="url(#wfade)"></rect></mask></defs><rect width="400" height="160" fill="url(#wchev)" mask="url(#wmask)"></rect></svg>
+      </div>
+      <x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" label="المتأخر" value="1,233.950" unit="د.ك" icon="Notifications" delta="مستأجران · حتى 9 أيام" delta-dir="down"></x-import>
+      <x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" label="الإشغال" value="12" unit="من 15 وحدة" icon="Business" delta="3 شاغرة · مكتبان ومحل"></x-import>
+      <x-import component-from-global-scope="WarbaDesignSystem_e413fa.StatCard" label="عقود تنتهي" value="1" unit="خلال 60 يوماً" icon="DocumentText" delta="وحدة 21 · ينتهي 30 نوفمبر"></x-import>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch;">
+
+      <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <h2 class="brand" style="margin: 0; font-size: 22px; font-weight: 700; color: var(--text-strong);">الوحدات</h2>
+          <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Tabs" variant="segmented" items="{{filters}}" active="{{filter}}" on-select="{{setFilter}}" dir="rtl"></x-import>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden;">
+          <div style="flex: 1; overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; min-width: 640px;">
+            <thead>
+              <tr style="font-size: 12px; color: var(--text-muted); text-align: right;">
+                <th style="font-weight: 700; padding: 14px 20px; border-bottom: 1px solid var(--border-hairline);">الوحدة</th>
+                <th style="font-weight: 700; padding: 14px 12px; border-bottom: 1px solid var(--border-hairline);">المستأجر</th>
+                <th style="font-weight: 700; padding: 14px 12px; border-bottom: 1px solid var(--border-hairline); text-align: left;">الإيجار</th>
+                <th style="font-weight: 700; padding: 14px 12px; border-bottom: 1px solid var(--border-hairline);">الاستحقاق التالي</th>
+                <th style="font-weight: 700; padding: 14px 12px; border-bottom: 1px solid var(--border-hairline);">الحالة</th>
+                <th style="padding: 14px 20px; border-bottom: 1px solid var(--border-hairline);"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{units}}" as="u" hint-placeholder-count="8">
+                <tr class="row" style="font-size: 14px; border-bottom: 1px solid var(--border-hairline);">
+                  <td style="padding: 12px 20px; white-space: nowrap;"><span style="font-weight: 700; color: var(--text-strong);">{{u.unit}}</span><span style="color: var(--text-muted);"> · {{u.kind}}</span></td>
+                  <td style="padding: 12px 12px; color: var(--text-strong);">{{u.tenant}}</td>
+                  <td style="padding: 12px 12px; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-strong); white-space: nowrap;" dir="ltr">{{u.rent}}</td>
+                  <td style="padding: 12px 12px; color: var(--text-muted); white-space: nowrap;">{{u.due}}</td>
+                  <td style="padding: 12px 12px;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Badge" tone="{{u.tone}}" dot="{{yes}}" dir="rtl">{{u.status}}</x-import></td>
+                  <td style="padding: 8px 20px; text-align: left; white-space: nowrap;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="ghost" size="sm" icon-after="ChevronBack" dir="rtl">{{u.action}}</x-import></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; margin-top: auto; border-top: 1px solid var(--border-hairline); font-size: 13px; color: var(--text-muted);">
+            <span>عرض {{shown}} من 15</span>
+            <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Pagination" page="{{n1}}" pages="{{n2}}" dir="rtl"></x-import>
+          </div>
+        </div>
+      </section>
+
+      <aside style="flex: 1 1 360px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; margin-top: 56px;">
+
+        <div style="background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden;">
+          <div style="position: relative; background: #1c1f2a; color: #ffffff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <svg aria-hidden="true" viewBox="0 0 400 100" preserveAspectRatio="xMinYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.16;"><defs><pattern id="pchev" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#bd9a5f"></path><path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#bd9a5f"></path></pattern><linearGradient id="pfade" x1="1" x2="0" y1="0" y2="0"><stop offset="0.4" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#fff" stop-opacity="1"></stop></linearGradient><mask id="pmask"><rect width="400" height="100" fill="url(#pfade)"></rect></mask></defs><rect width="400" height="100" fill="url(#pchev)" mask="url(#pmask)"></rect></svg>
+            <div style="position: relative; display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-size: 11px; font-weight: 700; color: var(--camel-60);">العقار</span>
+              <span class="brand" style="font-size: 20px; font-weight: 700; line-height: 1.2;">شرق ٢٢</span>
+              <span style="font-size: 12px; color: var(--camel-60);">تجاري · 15 وحدة · 3 طوابق</span>
+            </div>
+            <span aria-label="نوع الاشتراك: Plus" title="اشتراك Plus" style="position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--camel); color: #1c1f2a; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap;" dir="ltr"><span style="width: 6px; height: 6px; border-radius: 50%; background: #1c1f2a;"></span>Plus</span>
+          </div>
+          <div style="padding: 2px 20px 8px; display: flex; flex-direction: column;">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-hairline);">
+              <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Avatar" name="خالد محمد عبد الله" src="./assets/7816a690bdfc50b5bb24ea4114e1e2a8.svg" size="{{n32}}"></x-import>
+              <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-size: 12px; color: var(--text-muted);">المالك</span><span style="font-size: 14px; font-weight: 700; color: var(--text-strong);">خالد محمد عبد الله</span></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-hairline);">
+              <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); flex-shrink: 0;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Home" size="16" style="width: 16px; height: 16px; font-size: 16px;"></x-import></span>
+              <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-size: 12px; color: var(--text-muted);">العنوان</span><span style="font-size: 14px; font-weight: 700; color: var(--text-strong);">شرق، خلف برج الحمرا</span></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-hairline);">
+              <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); flex-shrink: 0;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="DocumentText" size="16" style="width: 16px; height: 16px; font-size: 16px;"></x-import></span>
+              <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-size: 12px; color: var(--text-muted);">تحت الإدارة منذ</span><span style="font-size: 14px; font-weight: 700; color: var(--text-strong);">فبراير 2020</span></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-hairline);">
+              <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); flex-shrink: 0;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Business" size="16" style="width: 16px; height: 16px; font-size: 16px;"></x-import></span>
+              <div style="display: flex; flex-direction: column; min-width: 0;"><span style="font-size: 12px; color: var(--text-muted);">جهة الإدارة</span><span style="font-size: 14px; font-weight: 700; color: var(--text-strong);">وربة المتحدة العقارية</span></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0;">
+              <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: #1c1f2a; color: var(--camel); flex-shrink: 0;"><x-import component-from-global-scope="WarbaDesignSystem_e413fa.Icon" name="Cash" size="16" style="width: 16px; height: 16px; font-size: 16px;"></x-import></span>
+              <div style="display: flex; flex-direction: column; min-width: 0; flex: 1;"><span style="font-size: 12px; color: var(--text-muted);">الاشتراك</span><span style="font-size: 14px; font-weight: 700; color: var(--text-strong);"><span dir="ltr">Plus</span> · يتجدد في فبراير 2027</span></div>
+              <a href="PropertyAR.dc.html" style="font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap;">إدارة الاشتراك</a>
+            </div>
+          </div>
+        </div>
+
+        <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Card" title="المستأجرون المتأخرون" subtitle="تصرّف الآن لإبقاء أكتوبر على المسار" dir="rtl">
+          <div style="display: flex; flex-direction: column;">
+            <sc-for list="{{overdue}}" as="o" hint-placeholder-count="2">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-hairline);">
+                <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Avatar" name="{{o.tenant}}" src="./assets/7816a690bdfc50b5bb24ea4114e1e2a8.svg" size="{{n36}}"></x-import>
+                <div style="display: flex; flex-direction: column; min-width: 0; flex: 1;">
+                  <span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">{{o.tenant}}</span>
+                  <span style="font-size: 12px; color: var(--text-muted);">{{o.where}}</span>
+                  <span style="font-size: 12px; font-weight: 700; color: var(--error);">{{o.note}}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+                  <span style="font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; font-size: 14px;"><span dir="ltr">{{o.amount}}</span> د.ك</span>
+                  <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Button" variant="outline" size="sm" dir="rtl" on-click="{{o.act}}">{{o.action}}</x-import>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </x-import>
+
+        <x-import component-from-global-scope="WarbaDesignSystem_e413fa.Card" title="آخر 6 أشهر" subtitle="نسبة التحصيل" dir="rtl">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px;">
+              <div role="img" aria-label="مايو: 10,350 د.ك (100%)" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;">10,350</span><div style="width: 100%; height: calc(100% - 18px); display: flex; align-items: flex-end;"><div style="width: 100%; max-height: 100%; height: 100%; background: var(--camel-40); border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: #1c1f2a; padding-bottom: 4px;">100%</span></div></div></div>
+              <div role="img" aria-label="يونيو: 9,729 د.ك (94%)" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;">9,729</span><div style="width: 100%; height: calc(100% - 18px); display: flex; align-items: flex-end;"><div style="width: 100%; max-height: 100%; height: 94%; background: var(--camel-40); border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: #1c1f2a; padding-bottom: 4px;">94%</span></div></div></div>
+              <div role="img" aria-label="يوليو: 10,350 د.ك (100%)" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;">10,350</span><div style="width: 100%; height: calc(100% - 18px); display: flex; align-items: flex-end;"><div style="width: 100%; max-height: 100%; height: 100%; background: var(--camel-40); border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: #1c1f2a; padding-bottom: 4px;">100%</span></div></div></div>
+              <div role="img" aria-label="أغسطس: 9,108 د.ك (88%)" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;">9,108</span><div style="width: 100%; height: calc(100% - 18px); display: flex; align-items: flex-end;"><div style="width: 100%; max-height: 100%; height: 88%; background: var(--camel-40); border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: #1c1f2a; padding-bottom: 4px;">88%</span></div></div></div>
+              <div role="img" aria-label="سبتمبر: 9,936 د.ك (96%)" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;">9,936</span><div style="width: 100%; height: calc(100% - 18px); display: flex; align-items: flex-end;"><div style="width: 100%; max-height: 100%; height: 96%; background: var(--camel-40); border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: #1c1f2a; padding-bottom: 4px;">96%</span></div></div></div>
+              <div role="img" aria-label="أكتوبر: 7,008 د.ك (73%)" style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap;">7,008</span><div style="width: 100%; height: calc(100% - 18px); display: flex; align-items: flex-end;"><div style="width: 100%; max-height: 100%; height: 73%; background: var(--accent); border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center;"><span dir="ltr" style="font-size: 10px; font-weight: 700; color: #ffffff; padding-bottom: 4px;">73%</span></div></div></div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; font-size: 11px; color: var(--text-muted); text-align: center;">
+              <span>مايو</span><span>يونيو</span><span>يوليو</span><span>أغسطس</span><span>سبتمبر</span><span style="color: var(--accent); font-weight: 700;">أكتوبر</span>
+            </div>
+            <span style="font-size: 11px; color: var(--text-muted);">المحصّل بالدينار الكويتي · النسبة من الإيجار التعاقدي للشهر</span>
+            <span style="font-size: 13px; color: var(--text-muted);">أكتوبر متأخر بنسبة 27% عن معدله المعتاد — فاتورتان هما السبب.</span>
+          </div>
+        </x-import>
+
+
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1100}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', reminded: {} };
+  }
+  renderVals() {
+    const remind = (id) => () => this.setState({ reminded: { ...this.state.reminded, [id]: true } });
+    const r = this.state.reminded;
+    const all = [
+      { unit: 'وحدة 1', kind: 'السرداب · مخزن', tenant: 'صابر علي محمود', rent: '1,500.950', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+      { unit: 'وحدة 3', kind: 'الأرضي · محل', tenant: 'محمد مصطفى محمد', rent: '733.950', due: '22 أكتوبر 2026', status: 'متأخر', tone: 'danger', action: 'تذكير', k: 'overdue' },
+      { unit: 'وحدة 4', kind: 'الأول · مكتب', tenant: 'شركة صناعات الكويت', rent: '1,500.950', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+      { unit: 'وحدة 5', kind: 'الثاني · محل', tenant: 'شركة مصاعد المتحدة', rent: '1,500.950', due: '1 نوفمبر 2026', status: 'مستحق', tone: 'warning', action: 'رابط الدفع', k: 'let' },
+      { unit: 'وحدة 6', kind: 'الثاني · محل', tenant: '—', rent: '—', due: '—', status: 'شاغر', tone: 'neutral', action: 'عرض الوحدة', k: 'vacant' },
+      { unit: 'وحدة 8', kind: 'الأرضي · مكتب', tenant: 'عبد العزيز محمد خالد', rent: '1,500.950', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+      { unit: 'وحدة 9', kind: 'الأول · مكتب', tenant: '—', rent: '—', due: '—', status: 'شاغر', tone: 'neutral', action: 'عرض الوحدة', k: 'vacant' },
+      { unit: 'وحدة 21', kind: 'الأرضي · محل', tenant: 'بدرالدين محمد', rent: '500.000', due: '26 أكتوبر 2026', status: 'متأخر', tone: 'danger', action: 'تذكير', k: 'overdue' },
+      { unit: 'وحدة 2', kind: 'السرداب · مخزن', tenant: 'شركة الخليج للتبريد', rent: '450.000', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+      { unit: 'وحدة 7', kind: 'الثاني · مكتب', tenant: 'مكتب النور للمحاماة', rent: '1,200.000', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+      { unit: 'وحدة 10', kind: 'الثالث · مكتب', tenant: 'شركة الديرة للاستشارات', rent: '1,350.000', due: '1 نوفمبر 2026', status: 'مستحق', tone: 'warning', action: 'رابط الدفع', k: 'let' },
+      { unit: 'وحدة 11', kind: 'الثالث · مكتب', tenant: 'عيادة د. فاطمة العلي', rent: '1,350.000', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+      { unit: 'وحدة 12', kind: 'الثالث · مكتب', tenant: '—', rent: '—', due: '—', status: 'شاغر', tone: 'neutral', action: 'عرض الوحدة', k: 'vacant' },
+      { unit: 'وحدة 14', kind: 'الأرضي · محل', tenant: 'مقهى الدوحة', rent: '900.000', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+      { unit: 'وحدة 15', kind: 'الأرضي · محل', tenant: 'صيدلية الشرق', rent: '950.000', due: '1 نوفمبر 2026', status: 'مدفوع', tone: 'success', action: 'العقد', k: 'let' },
+    ];
+    const f = this.state.filter;
+    const units = f === 'all' ? all : all.filter((u) => u.k === f);
+    const shown = units.length;
+    const overdue = [
+      { id: 'o1', tenant: 'محمد مصطفى محمد', where: 'وحدة 3 · الأرضي · محل', note: 'متأخر 9 أيام', amount: '733.950', action: r.o1 ? 'تم الإرسال' : 'تذكير', act: remind('o1') },
+      { id: 'o2', tenant: 'بدرالدين محمد', where: 'وحدة 21 · الأرضي · محل', note: 'متأخر 5 أيام', amount: '500.000', action: r.o2 ? 'تم الإرسال' : 'تذكير', act: remind('o2') },
+    ];
+    return {
+      theme: this.props.dark ? 'dark' : 'light',
+      logoSrc: this.props.dark ? './assets/36603d0804671dc998a7ccf3f8e48532.png' : './assets/cfee962543d9a603722b7f484b1cda39.png',
+      shown,
+      yes: true, n1: 1, n2: 2, n20: 20, n28: 28, n32: 32, n36: 36, n40: 40,
+      crumbs: [{ label: 'الرئيسية', href: 'MainAR.dc.html' }, { label: 'العقارات' }, { label: 'شرق ٢٢' }],
+      filters: [{ key: 'all', label: 'الكل' }, { key: 'let', label: 'مؤجّرة' }, { key: 'overdue', label: 'متأخرة' }, { key: 'vacant', label: 'شاغرة' }],
+      filter: f,
+      setFilter: (key) => this.setState({ filter: key }),
+      units, overdue,
+    };
+  }
+}
+</script>
+</body>
+</html>
