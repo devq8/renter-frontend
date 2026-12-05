@@ -16,3 +16,8 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
+
+/* Shared Button (src/components/auth/flow/ds.jsx): the Warba focus ring — camel,
+   never the browser's blue outline. Shown for keyboard focus only. */
+.ds-btn:focus{outline:none}
+.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring-focus,rgba(189,154,95,.35))}

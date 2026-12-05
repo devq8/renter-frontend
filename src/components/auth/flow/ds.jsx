@@ -5,6 +5,9 @@ import React from "react";
 import icons from "./icons";
 import logoArColor from "../../../assets/warba/logos/logo-ar-color-h.png";
 import logoEnColor from "../../../assets/warba/logos/logo-en-color-h.png";
+import logoArReverse from "../../../assets/warba/logos/logo-ar-reverse-h.png";
+import logoEnReverse from "../../../assets/warba/logos/logo-en-reverse-h.png";
+import { useDocTheme } from "../../../utils/theme";
 
 export function Icon({ name, size, ...rest }) {
   const d = icons[name];
@@ -48,18 +51,19 @@ const BUTTON_SIZES = {
 };
 const BUTTON_PALETTE = {
   primary: { bg: "var(--accent)", color: "var(--text-on-accent)", border: "transparent", hover: "var(--accent-hover)", press: "var(--accent-press)" },
-  secondary: { bg: "var(--surface-inverse)", color: "var(--text-on-inverse)", border: "transparent", hover: "#2A2D38", press: "#34374200" },
+  secondary: { bg: "var(--sec-bg)", color: "#fff", border: "var(--sec-border)", hover: "var(--sec-bg-hover)", press: "var(--sec-bg-hover)" },
   outline: { bg: "transparent", color: "var(--accent)", border: "var(--accent)", hover: "var(--accent-soft)", press: "var(--accent-soft)" },
   ghost: { bg: "transparent", color: "var(--text-strong)", border: "transparent", hover: "var(--surface-sunken)", press: "var(--surface-sunken)" },
 };
 
-export function Button({ children, variant = "primary", size = "md", block = false, loading = false, disabled = false, style, ...rest }) {
+export function Button({ children, variant = "primary", size = "md", block = false, loading = false, disabled = false, style, className, ...rest }) {
   const s = BUTTON_SIZES[size] || BUTTON_SIZES.md;
   const p = BUTTON_PALETTE[variant] || BUTTON_PALETTE.primary;
   const live = !disabled && !loading;
   return (
     <button
       type="button"
+      className={className ? `ds-btn ${className}` : "ds-btn"}
       disabled={disabled || loading}
       style={{
         display: block ? "flex" : "inline-flex",
@@ -146,6 +150,7 @@ export function Input({ error, prefix, suffix, size = "md", disabled = false, st
             minWidth: 0,
             border: "none",
             outline: "none",
+            padding: 0,
             background: "transparent",
             fontFamily: "var(--font-sans)",
             fontSize: "var(--fs-body)",
@@ -248,9 +253,11 @@ export function Alert({ tone = "info", title, children, style }) {
 }
 
 export function Logo({ lang = "en", height = 32, alt }) {
+  const dark = useDocTheme() === "dark";
+  const src = lang === "ar" ? (dark ? logoArReverse : logoArColor) : dark ? logoEnReverse : logoEnColor;
   return (
     <img
-      src={lang === "ar" ? logoArColor : logoEnColor}
+      src={src}
       alt={alt}
       style={{ height, width: "auto", display: "block", objectFit: "contain" }}
     />
@@ -264,6 +271,12 @@ export function Modal({ open = true, title, children, footer, onClose, width = 4
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
   if (!open) return null;
   return (
     <div

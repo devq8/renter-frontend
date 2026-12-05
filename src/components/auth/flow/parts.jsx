@@ -261,8 +261,11 @@ export const COUNTRY_CODES = [
   { c: "+98", iso: "IR", n: 10, s: "9", ex: "9121 234567", ar: "إيران", en: "Iran" },
 ];
 const prefixes = (s) => (Array.isArray(s) ? s : s.split(""));
-const findCc = (cc) => COUNTRY_CODES.find((x) => x.c === cc);
-const ccLength = (cc) => (findCc(cc) || { n: 15 }).n;
+export const findCc = (cc) => COUNTRY_CODES.find((x) => x.c === cc);
+export const ccLength = (cc) => (findCc(cc) || { n: 15 }).n;
+
+// Flag image for a COUNTRY_CODES entry (null when the code isn't recognised).
+export const ccFlag = (hit) => (hit ? (hit.iso === "KW" ? kwFlag : "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/" + hit.iso.toLowerCase() + ".svg") : null);
 
 // The number as the backend wants it: E164, e.g. +96598765432.
 export const e164 = (cc, digits) => (cc || "+965") + (digits || "");
@@ -295,7 +298,7 @@ export function PhoneField({ id = "phone", label, hint, value, onChange, err, on
     const n = ccLength(v);
     if ((value || "").length > n) onChange((value || "").slice(0, n));
   };
-  const flag = hit ? (hit.iso === "KW" ? kwFlag : "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/" + hit.iso.toLowerCase() + ".svg") : null;
+  const flag = ccFlag(hit);
   const pfx = (
     <span className="au-cc">
       <span className="au-flag">{flag ? <img src={flag} alt={hit.iso} width="20" height="15" /> : <span className="au-flag-x" aria-hidden="true" />}</span>

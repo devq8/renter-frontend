@@ -85,4 +85,15 @@ instance.interceptors.request.use(
   }
 );
 
+instance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      storage.clearToken();
+      window.location.href = "/signin";
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default instance;
