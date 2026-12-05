@@ -267,6 +267,10 @@ const invoiceContract = (c) => ({
   },
 });
 
+// Arabic invoice titles, as the backend now sends them.
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const TYPE_AR = { Rent: "إيجار", Water: "مياه", Electricity: "كهرباء" };
+
 function addInvoice(
   contract,
   monthStart,
@@ -288,6 +292,8 @@ function addInvoice(
     id,
     invoice_type: type,
     invoice_title: type === "Rent" ? `Rent ${label}` : `${type} ${label}`,
+    invoice_title_ar: `${type === "Rent" ? "إيجار شهر" : TYPE_AR[type] || type} ${AR_MONTHS[monthStart.month()]} ${monthStart.year()}`,
+    invoice_type_ar: TYPE_AR[type] || "",
     invoice_date: monthStart.format(D),
     from_date: monthStart.format(D),
     to_date: monthStart.endOf("month").format(D),
@@ -498,16 +504,40 @@ export const lastCollections = properties.map((p) => {
     address: `${p.area.name}, ${p.address}`,
     number_of_units: propUnits.length,
     vacancies: propUnits.filter((u) => u.vacant).length,
-    // Monthly rent of the property's active contracts (Property.total_rents).
+    // Monthly rent of the property's running (active or blocked) contracts
+    // (Property.total_rents).
     total_rents: money(
       contracts
-        .filter((c) => c.unit.property_fk.id === p.id && c.status === "ACTIVE")
+        .filter((c) => c.unit.property_fk.id === p.id && ["ACTIVE", "BLOCKED"].includes(c.status))
         .reduce((s, c) => s + Number(c.rent), 0),
     ),
     last_year_collections: months,
     current_month: currentMonthCounts(p.id),
+    // For the properties page (see LastCollections in the backend).
+    name_ar: p.name_ar || "",
+    address_ar: p.address_ar || "",
+    area: p.area,
+    property_type: "residential",
+    company_name: company.legal_name,
+    company_name_ar: company.legal_name || "",
+    ...overdueRent(p.id),
+    expiring_contracts: expiringContracts(30).filter((c) => c.property_name === p.name).length,
   };
 });
+
+// Past-due rent with a balance left on one property.
+function overdueRent(propertyId) {
+  const late = invoices.filter(
+    (inv) =>
+      inv.propertyId === propertyId &&
+      inv.invoice_type === "Rent" &&
+      inv.invoice_status === "Overdue",
+  );
+  return {
+    overdue_rent_count: late.length,
+    overdue_rent_amount: money(late.reduce((s, inv) => s + Number(inv.remaining_amount), 0)),
+  };
+}
 
 // Rent and utility invoices due this month and how many are paid
 // (LastCollectionsSerializer.get_current_month).
@@ -569,6 +599,5 @@ export function propertyOverview(id) {
     number_of_units: summary.number_of_units,
     vacancies: summary.vacancies,
     total_rents: money(active.reduce((s, c) => s + Number(c.rent), 0)),
-    last_month_rents: summary.last_year_collections[1].collections,
   };
 }

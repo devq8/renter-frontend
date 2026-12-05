@@ -19,7 +19,8 @@ import PaymentDetail from "../components/payments/PaymentDetails";
 import MetersList from "../components/meters/MetersList";
 import LatePaymentPolicy from "../components/settings/LatePaymentPolicy";
 import ContractNew from "../components/contracts/ContractNew";
-import Checkout from "../components/checkout/Checkout";
+import Checkout, { CheckoutView } from "../components/checkout/Checkout";
+import { LangProvider } from "../components/auth/flow/lang";
 
 beforeAll(() => {
   window.matchMedia =
@@ -47,6 +48,12 @@ beforeAll(() => {
 
 const blocked = fx.contracts.find((c) => c.status === "BLOCKED");
 const paidInvoice = fx.invoices.find((i) => i.invoice_status === "Paid");
+// A payment and the payment link of the tenant who made it.
+const payment = fx.payments[0];
+const payerUpi = fx.invoices.find((i) => payment.invoiceIds.includes(i.id))
+  .contract.tenant.unique_payment_identifier;
+const PaymentHistory = () => <CheckoutView view="history" />;
+const PaymentReceipt = () => <CheckoutView view="receipt" />;
 const cases = [
   ["dashboard", "/dashboard", "/dashboard", Dashboard, fx.properties[0].name],
   [
@@ -75,14 +82,16 @@ const cases = [
     "/contracts",
     "/contracts",
     ContractList,
-    fx.contracts[0].tenant.user.english_name,
+    // Arabic by default, so the tenant's Arabic name when there is one.
+    fx.contracts[0].tenant.user.arabic_name || fx.contracts[0].tenant.user.english_name,
   ],
   [
     "contract details",
     "/contracts/:id",
     `/contracts/${blocked.id}`,
     ContractDetails,
-    blocked.tenant.user.english_name,
+    // Arabic by default, so the tenant's Arabic name when there is one.
+    blocked.tenant.user.arabic_name || blocked.tenant.user.english_name,
   ],
   [
     "invoice list",
@@ -132,7 +141,22 @@ const cases = [
     "/checkout/:unique_payment_identifier",
     `/checkout/${blocked.tenant.unique_payment_identifier}`,
     Checkout,
-    null,
+    // The late-payment block message (pages render in Arabic by default).
+    "بيانات تجريبية: العقد موقوف",
+  ],
+  [
+    "payment history",
+    "/payments/:unique_payment_identifier",
+    `/payments/${payerUpi}`,
+    PaymentHistory,
+    String(payment.id),
+  ],
+  [
+    "payment receipt",
+    "/payments/:unique_payment_identifier/:payment_id",
+    `/payments/${payerUpi}/${payment.id}`,
+    PaymentReceipt,
+    "إيصال دفع",
   ],
 ];
 
@@ -150,11 +174,14 @@ test.each(cases)(
     render(
       <QueryClientProvider client={qc}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <MemoryRouter initialEntries={[url]}>
-            <Routes>
-              <Route path={pattern} element={<Page />} />
-            </Routes>
-          </MemoryRouter>
+          {/* As in the app, where Layout provides the page language. */}
+          <LangProvider>
+            <MemoryRouter initialEntries={[url]}>
+              <Routes>
+                <Route path={pattern} element={<Page />} />
+              </Routes>
+            </MemoryRouter>
+          </LangProvider>
         </LocalizationProvider>
       </QueryClientProvider>,
     );
