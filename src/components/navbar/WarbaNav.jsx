@@ -10,12 +10,17 @@ import "./warba-nav.css";
 import icons from "./navIcons";
 import logoAr from "../../assets/warba/logos/logo-ar-color-h.png";
 import logoEn from "../../assets/warba/logos/logo-en-color-h.png";
+import logoArDark from "../../assets/warba/logos/logo-ar-reverse-h.png";
+import logoEnDark from "../../assets/warba/logos/logo-en-reverse-h.png";
 import avatarImg from "../../assets/warba/avatar.svg";
 import { useLang } from "../auth/flow/lang";
 import { useLogout, useUser } from "../../utils/auth";
+import { useAccount } from "../../utils/auth/account";
 import { getProfile } from "../../utils/api/profile";
 import { getExpiringContracts, getOverdueInvoicesPage } from "../../utils/api/dashboard";
 import { useDemoReady } from "../../demo/DemoProvider";
+import { planName, accountLabel } from "../../utils/labels";
+import { supportsDark, useDocTheme, useTheme } from "../../utils/theme";
 
 const SUPPORT_WHATSAPP = "96566600499"; // same number as the site footer
 
@@ -28,6 +33,15 @@ const LINKS = [
   ["payments", "/payment", "Cash", "المدفوعات", "Payments"],
   ["meters", "/meters", "Water", "العدادات", "Meters"],
 ];
+
+// Moon for the dark-mode switch (not in the design's icon set).
+function Moon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function Ic({ name, size = 20 }) {
   const d = icons[name];
@@ -62,6 +76,9 @@ export default function WarbaNav() {
   const ref = useRef(null);
   const [open, setOpen] = useState(null); // "acct" | "bell" | "menu" | null
   const [listOpen, setListOpen] = useState(false);
+  const { dark, toggle: toggleTheme } = useTheme();
+  const pageDark = useDocTheme() === "dark";
+  const canDark = supportsDark(pathname);
 
   // Wait until demo mode is settled: switching mode clears the query cache.
   const { data: profile } = useQuery(["profile"], getProfile, { enabled: ready, retry: 1 });
@@ -108,6 +125,7 @@ export default function WarbaNav() {
 
   // Profile is only served to company members; the login token has the name.
   const { data: authUser } = useUser();
+  const { data: account } = useAccount();
   const user = profile?.user || authUser || {};
   const company = profile?.company || {};
   const name =
@@ -116,7 +134,8 @@ export default function WarbaNav() {
     ? company.legal_name || company.legal_name_ar
     : company.legal_name_ar || company.legal_name;
   const role = companyName || tr("مالك", "Owner");
-  const plan = company.default_plan_display;
+  const plan = planName(company.default_plan, en, company.default_plan_display);
+  const acctType = accountLabel({ isAdmin: account?.is_admin, role: company.role }, en);
 
   const onboarding = profile?.onboarding;
   const act = !onboarding
@@ -193,7 +212,7 @@ export default function WarbaNav() {
       <div>
         <b>{name || tr("حسابي", "My account")}</b>
         <div className="wn-tags">
-          <span className="t1">{tr("حساب مالك", "Owner account")}</span>
+          <span className="t1">{acctType}</span>
           {plan && <span className="t2">{plan}</span>}
         </div>
       </div>
@@ -235,6 +254,17 @@ export default function WarbaNav() {
           </span>
           {en ? "العربية" : "English"}
         </button>
+        {canDark && (
+          <button type="button" className="wn-item" role="switch" aria-checked={dark} onClick={toggleTheme}>
+            <span className="ic">
+              <Moon size={18} />
+            </span>
+            <span className="wn-grow">{tr("الوضع الداكن", "Dark mode")}</span>
+            <span className={`wn-switch${dark ? " on" : ""}`} aria-hidden="true">
+              <i />
+            </span>
+          </button>
+        )}
         <a
           href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(tr("المساعدة", "Help"))}`}
           target="_blank"
@@ -287,7 +317,7 @@ export default function WarbaNav() {
           aria-label={tr("وربة المتحدة — الرئيسية", "Warba United — Home")}
           className="wn-logo"
         >
-          <img src={en ? logoEn : logoAr} alt={tr("وربة المتحدة العقارية", "Warba United Co.")} />
+          <img src={en ? (pageDark ? logoEnDark : logoEn) : pageDark ? logoArDark : logoAr} alt={tr("وربة المتحدة العقارية", "Warba United Co.")} />
         </Link>
 
         <nav className="wn-nav" aria-label={tr("التنقل الرئيسي", "Main navigation")}>
@@ -313,7 +343,7 @@ export default function WarbaNav() {
               </span>
               <span className="wn-name">
                 <b>{name}</b>
-                <small>{role}</small>
+                <small>{acctType}</small>
               </span>
               <span className="wn-caret">
                 <Ic name="CaretDown" size={14} />

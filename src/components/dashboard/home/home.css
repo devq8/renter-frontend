@@ -6,12 +6,7 @@
 .wh-root{
   --font-sans:"IBM Plex Sans Arabic","Helvetica Neue",Arial,sans-serif;
   --font-arabic:"IBM Plex Sans Arabic",Tahoma,sans-serif;
-  --chart-track:var(--camel-20);--chart-cur:var(--camel);--chart-prev:var(--pale-silver);
-  --chart-occ:var(--raisin-black);--chart-occ-track:var(--silver-40);
-  --scale-4:var(--accent-press);--scale-4-hi:var(--camel);
-  --scale-3:var(--camel);--scale-3-hi:var(--camel-80);
-  --scale-2:var(--camel-60);--scale-2-hi:var(--camel-40);
-  --scale-1:var(--pale-silver);--scale-1-hi:var(--silver-60);
+  /* Chart and scale colours live in tokens.css (they change in dark mode). */
   /* Layout's wrapper sets text-left for the whole app; follow dir instead. */
   text-align:start;
   background:var(--bg-page);color:var(--text-body);font-family:var(--font-sans);
