@@ -1,0 +1,102 @@
+/* Warba Form design system — shared by all Warba-style modals.
+   Extracted from new-property.css; property-type-specific rules stay there. */
+
+/* ── Modal shell ─────────────────────────────────────────── */
+.np-overlay{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,17,23,.55);backdrop-filter:blur(2px);animation:wb-fade-in var(--duration) var(--ease-standard)}
+.np-box{width:820px;max-width:100%;max-height:90vh;display:flex;flex-direction:column;background:var(--surface-card);border-radius:var(--radius-xl);box-shadow:var(--elevation-modal);overflow:hidden;animation:wb-rise var(--duration-slow) var(--ease-out);text-align:start}
+.np-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--border-hairline)}
+.np-head h2{margin:0;font-size:var(--fs-h4);font-weight:var(--weight-bold);color:var(--text-strong)}
+.np-x{border:none;background:transparent;padding:0;cursor:pointer;color:var(--text-muted);display:flex}
+.np-x:hover{color:var(--text-strong)}
+.np-body{padding:22px;overflow-y:auto;overflow-x:hidden;font-size:var(--fs-body);color:var(--text-body);line-height:var(--lh-normal)}
+.np-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 -22px -22px;padding:16px 22px;border-top:1px solid var(--border-hairline);background:var(--bg-raised);position:sticky;bottom:-22px}
+.np-foot .hint{flex:1;min-width:0;margin-inline-end:auto;font-size:12px;color:var(--text-muted)}
+.np-foot .hint.err{color:var(--error);font-weight:600}
+
+/* ── Form layout ─────────────────────────────────────────── */
+.np{display:flex;flex-direction:column;gap:24px}
+.np-sec{display:flex;flex-direction:column;gap:14px}
+.np-sec+.np-sec{padding-top:20px;border-top:1px solid var(--border-hairline)}
+.np-ov{font-size:12px;font-weight:700;color:var(--text-muted)}
+.np-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.np-g2>*{min-width:0}
+
+/* ── Field (Input / Select) ──────────────────────────────── */
+.np-field{display:flex;flex-direction:column;gap:6px;width:100%}
+.np-field label{font-size:var(--fs-body-sm);font-weight:var(--weight-medium);color:var(--text-strong)}
+.np-field label .req{color:var(--error);margin-inline-start:3px}
+.np-field .ctl{position:relative;display:flex;align-items:center}
+.np-field input,.np-field select{width:100%;height:44px;padding:0 12px;box-sizing:border-box;max-width:100%;background:var(--surface-card);border:var(--border-width) solid var(--border-hairline);border-radius:var(--radius-sm);font-family:inherit;font-size:var(--fs-body);color:var(--text-body);outline:none;transition:border-color var(--duration) var(--ease-standard),box-shadow var(--duration) var(--ease-standard)}
+.np-field input::placeholder{color:var(--text-muted)}
+.np-field input:focus,.np-field select:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
+.np-field select{appearance:none;-webkit-appearance:none;padding-inline-start:12px;padding-inline-end:36px;cursor:pointer}
+.np-field select.empty{color:var(--text-muted)}
+/* Flowbite overrides the arrow and padding on every select; .caret replaces it */
+.np-field .ctl select{background-image:none;padding-left:0;padding-right:0;padding-inline-start:12px;padding-inline-end:36px}
+.np-field .caret{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);display:flex;color:var(--text-muted);pointer-events:none}
+.np-field .hint{font-size:var(--fs-caption);color:var(--text-muted)}
+.np-field input[data-ltr]{direction:ltr;text-align:left}
+.np-field input[data-rtl]{direction:rtl;text-align:right}
+
+/* ── Affix Field (currency badge pinned inside the input) ─── */
+/* Both prefix and suffix sit at left:12px so the value reads currency → digits
+   (the KWD convention). The input carries paddingLeft:52 from the component. */
+.np-affix{position:absolute;top:50%;transform:translateY(-50%);font-size:var(--fs-body-sm);font-weight:700;color:var(--text-muted);pointer-events:none;direction:ltr}
+.np-affix-s,.np-affix-e{left:12px}
+
+/* ── Date field (day | month | year, right to left) ──────── */
+.np-date{width:100%;height:44px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-card);border:var(--border-width) solid var(--border-hairline);border-radius:var(--radius-sm);font-family:inherit;font-size:var(--fs-body);color:var(--text-body);cursor:pointer;outline:none;transition:border-color var(--duration) var(--ease-standard),box-shadow var(--duration) var(--ease-standard)}
+.np-date:focus-visible{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
+.np-date .segs{display:flex;direction:rtl;gap:4px;font-variant-numeric:tabular-nums}
+.np-date .sep{color:var(--text-muted)}
+.np-date.empty .segs{color:var(--text-muted)}
+.np-date .ic{flex-shrink:0;color:var(--text-muted)}
+.np-field .ctl input.np-date-native{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+
+/* ── Documents upload ────────────────────────────────────── */
+.np-up{display:flex;align-items:flex-end;gap:10px}
+.np-up>:first-child{flex:1;min-width:0}
+.np-doc{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-hairline)}
+.np-doc:last-child{border-bottom:0}
+.np-iic{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);flex-shrink:0}
+.np-del{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);cursor:pointer}
+.np-del:hover{background:var(--error-tint);color:var(--error)}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.np-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--radius-sm);border:var(--border-width) solid transparent;font-family:inherit;font-weight:var(--weight-bold);font-size:var(--fs-body);line-height:1;letter-spacing:.01em;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:background var(--duration) var(--ease-standard),transform var(--duration-fast) var(--ease-standard)}
+.np-btn:active:not(:disabled){transform:translateY(1px)}
+.np-btn:disabled{opacity:.5;cursor:not-allowed}
+.np-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring-focus)}
+.np-btn.primary{background:var(--accent);color:var(--text-on-accent)}
+.np-btn.primary:hover:not(:disabled){background:var(--accent-hover)}
+.np-btn.ghost{background:transparent;color:var(--text-strong)}
+.np-btn.ghost:hover:not(:disabled){background:var(--surface-sunken)}
+/* Not ".outline": Tailwind's utility of that name adds a 3px outline. */
+.np-btn.np-outline{background:transparent;color:var(--accent);border-color:var(--accent)}
+.np-btn.np-outline:hover:not(:disabled){background:var(--accent-soft)}
+.np-spin{width:18px;height:18px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:wb-spin .7s linear infinite}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@keyframes npSheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.np-overlay,.np-box{animation:none!important}}
+@media (max-width:640px){
+  .np-overlay{align-items:flex-end;padding:0}
+  .np-box{width:100%;border-radius:20px 20px 0 0;max-height:92vh;animation:npSheetUp .28s cubic-bezier(.2,0,0,1)}
+  .np-g2{grid-template-columns:minmax(0,1fr)}
+  .np-foot{flex-wrap:wrap}
+  .np-foot .hint{flex-basis:100%}
+  .np-foot>button{flex:1}
+}
+
+/* Switch + toggle row. button.np-switch beats Tailwind's base `button{background:transparent}`, which hid the off track. */
+.np-tgrow{display:flex;align-items:center;gap:16px;padding:14px 16px;border:1px solid var(--border-hairline);border-radius:12px;background:var(--surface-card)}
+.np-tgrow-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.np-tgrow-t{font-weight:700;font-size:14px;color:var(--text-strong)}
+.np-tgrow-d{font-size:12px;line-height:1.5;color:var(--text-muted)}
+button.np-switch{position:relative;width:44px;height:26px;flex-shrink:0;border:0;border-radius:999px;background:var(--raisin-40,#a4a5aa);cursor:pointer;transition:background var(--duration) var(--ease-standard);padding:0}
+button.np-switch:hover{background:var(--raisin-60,#767880)}
+.np-switch>i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start var(--duration) var(--ease-standard)}
+button.np-switch.on,button.np-switch.on:hover{background:var(--accent)}
+.np-switch.on>i{inset-inline-start:21px}
+.np-switch:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring-focus)}
+@media (prefers-reduced-motion:reduce){.np-switch,.np-switch>i{transition:none}}

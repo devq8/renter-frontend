@@ -26,6 +26,8 @@
     "flowbite-react": "^0.4.3",
     "formik": "^2.4.5",
     "hesabe-crypt": "^2.0.5",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "jwt-decode": "^3.1.2",
     "react": "^18.2.0",
     "react-18-image-lightbox": "^5.1.4",

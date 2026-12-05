@@ -18,13 +18,15 @@ export const setDemoMode = (value) => {
 // Requests that must reach the backend even in demo mode: signing in, the
 // account status check that decides demo mode in the first place, the
 // contact form a prospect uses to ask for a subscription, and the manager's
-// own profile and settings, which they complete to get approved.
+// own profile and settings, which they complete to get approved, and the
+// public site settings (footer contacts).
 const PASSTHROUGH = [
   /^\/?api\/auth\//,
   /^\/?api\/account\//,
   /^\/?api\/contact\//,
   /^\/?api\/profile\//,
   /^\/?api\/late-payment-policy\//,
+  /^\/?api\/site\//,
 ];
 export const shouldUseDemoAdapter = (url = "") =>
   demoMode && !PASSTHROUGH.some((re) => re.test(url));

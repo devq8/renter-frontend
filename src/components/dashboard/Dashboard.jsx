@@ -238,7 +238,7 @@ export default function Dashboard() {
             Export
           </button>
           <button
-            onClick={() => navigate("/properties/new_property")}
+            onClick={() => navigate("/properties?new=1")}
             className="flex items-center gap-2 px-4 py-2 bg-[#BD9A5F] text-white rounded-lg text-sm font-medium hover:bg-[#A8895A] transition-colors"
           >
             <PlusIcon className="w-4 h-4" />

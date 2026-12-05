@@ -124,6 +124,25 @@
 
   --divider:        var(--hairline);
   --ring-focus:     rgba(189,154,95,0.35);
+
+  /* Text on the status tints (badges, tags). */
+  --success-fg:     #2F7D1B;
+  --warning-fg:     #9A6A14;
+  --error-fg:       #B5271C;
+
+  /* Navy secondary surface (the design's .sec buttons and icon tiles). */
+  --sec-bg:         #1C1F2A;
+  --sec-bg-hover:   #2F3340;
+  --sec-border:     transparent;
+
+  /* Home dashboard charts (MainAR.dc.html). */
+  --chart-track:var(--camel-20);--chart-cur:var(--camel);--chart-cur-hi:var(--camel-80);--chart-prev:var(--pale-silver);
+  --chart-occ:var(--raisin-black);--chart-occ-track:var(--silver-40);
+  --scale-4:var(--accent-press);--scale-4-hi:var(--camel);
+  --scale-3:var(--camel);--scale-3-hi:var(--camel-80);
+  --scale-2:var(--camel-60);--scale-2-hi:var(--camel-40);
+  --scale-1:var(--pale-silver);--scale-1-hi:var(--silver-60);
+  color-scheme: light;
 }
 
 /* ============================================================
@@ -160,6 +179,23 @@
   --error-tint:     #36181A;
   --warning-tint:   #332813;
   --info-tint:      #112A33;
+
+  /* Lighter status text so it stays legible on the dark tints. */
+  --success-fg:     #8BD36F;
+  --warning-fg:     #EBBE68;
+  --error-fg:       #F28B82;
+
+  --sec-bg:         #2A2D38;
+  --sec-bg-hover:   #3A3E4D;
+  --sec-border:     #494C56;
+
+  --chart-track:#2a2d38;--chart-cur:var(--camel);--chart-cur-hi:var(--camel-60);--chart-prev:var(--raisin-60);
+  --chart-occ:var(--pale-silver);--chart-occ-track:#2a2d38;
+  --scale-4:var(--camel-60);--scale-4-hi:var(--camel-40);
+  --scale-3:var(--camel);--scale-3-hi:var(--camel-80);
+  --scale-2:var(--accent-press);--scale-2-hi:var(--camel);
+  --scale-1:var(--raisin-60);--scale-1-hi:var(--raisin-40);
+  color-scheme: dark;
 }
 /* ============================================================
    Warba Design System — Typography

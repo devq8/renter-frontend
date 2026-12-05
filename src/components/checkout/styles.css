@@ -1,5 +1,0 @@
-@media print {
-  body #excludeFromPrint {
-    display: none !important;
-  }
-}

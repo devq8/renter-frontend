@@ -12,10 +12,12 @@ import PrivacyPolicy from "./components/privacypolicy/PrivacyPolicy";
 import "./assets/css/tailwind.css";
 import "./assets/scss/tailwind.scss";
 import "./assets/scss/icons.scss";
-import Checkout from "./components/checkout/Checkout";
-import Status from "./components/checkout/Status";
-import PaymentDetails from "./components/invoices/PaymentDetails";
+import { CheckoutView } from "./components/checkout/Checkout";
 import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import "./utils/toast/toast.css";
+import { useStoredLang } from "./components/auth/flow/lang";
+import { ThemeRoot } from "./utils/theme";
 import { CssVarsProvider } from "@mui/joy/styles";
 import CssBaseline from "@mui/joy/CssBaseline";
 import GlobalStyles from "@mui/joy/GlobalStyles";
@@ -53,13 +55,34 @@ function App() {
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/signup" element={<AuthFlow initial="su1" />} />
             <Route path="/signup/tenant/:uid" element={<TenantSignup />} />
-            <Route path="/checkout/response" element={<PaymentDetails />} />
+            {/* Hesabe and MyFatoorah send the tenant back here after paying. */}
+            <Route
+              path="/checkout/response"
+              element={<CheckoutView view="response" />}
+            />
             <Route path="/" element={<Home />} />
           </Routes>
-          <ToastContainer />
+          <ThemeRoot />
+          <LangToasts />
         </BrowserRouter>
       </LocalizationProvider>
     </QueryClientProvider>
+  );
+}
+
+function LangToasts() {
+  const lang = useStoredLang();
+  const ar = lang === "ar";
+  // Warba toasts (utils/toast): top inline-end corner, newest nearest the
+  // edge, at most 3 on screen, pause while hovered.
+  return (
+    <ToastContainer
+      rtl={ar}
+      position={ar ? "top-left" : "top-right"}
+      newestOnTop
+      limit={3}
+      pauseOnHover
+    />
   );
 }
 

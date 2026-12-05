@@ -81,8 +81,9 @@ export function buildProperty(p, en) {
   const rent = num(p.total_rents);
   return {
     id: p.id,
-    name: p.name,
-    area: p.address || "",
+    // In the page language, else the other one.
+    name: (en ? p.name || p.name_ar : p.name_ar || p.name) || "",
+    area: (en ? p.address || p.address_ar : p.address_ar || p.address) || "",
     pct,
     prevPct,
     tier: tierOf(pct),

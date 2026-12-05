@@ -6,7 +6,9 @@ import { toast } from "react-toastify";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Input from "../../utils/form/Input";
+import NationalityDropdown from "../../utils/form/NationalityDropdown";
 import { addTenant, getTenants, updateTenant } from "../../utils/api/tenants";
+import { useAccount } from "../../utils/auth/account";
 import FileInput from "../../utils/form/FileInput";
 
 // import { PhotoIcon } from "@heroicons/react/24/solid";
@@ -17,6 +19,10 @@ function TenantNewUpdate() {
 
   const { id: tenantId } = useParams();
   const isUpdatingMode = tenantId != null;
+  // A tenant's details are shared by every company they rent from, so only an
+  // admin changes them (backend TenantDetailsUpdateView).
+  const { data: account } = useAccount();
+  const readOnly = isUpdatingMode && !account?.is_admin;
 
   const { data: tenantData } = useQuery(
     ["tenant", tenantId],
@@ -77,6 +83,7 @@ function TenantNewUpdate() {
       email: isUpdatingMode ? user?.email ?? "" : "",
       mobile: isUpdatingMode ? user?.mobile ?? "" : "",
       cid: isUpdatingMode ? tenantData?.cid ?? "" : "",
+      nationality: isUpdatingMode ? tenantData?.nationality ?? "" : "",
       address: isUpdatingMode ? tenantData?.address ?? "" : "",
       sponsor: isUpdatingMode ? tenantData?.sponsor ?? "" : "",
       paci: isUpdatingMode ? tenantData?.paci ?? "" : "",
@@ -92,6 +99,7 @@ function TenantNewUpdate() {
       cid: Yup.string()
         .matches(/^\d{12}$/, "CID must be exactly 12 digits")
         .required("Required"),
+      nationality: Yup.string().nullable(),
       address: Yup.string().required("Required"),
       sponsor: Yup.string().nullable(),
       paci: Yup.string().nullable(),
@@ -99,6 +107,7 @@ function TenantNewUpdate() {
     onSubmit: (values) => {
       const tenantData = {
         cid: values.cid,
+        nationality: values.nationality || null,
         address: values.address,
         sponsor: values.sponsor,
         paci: values.paci,
@@ -251,6 +260,14 @@ function TenantNewUpdate() {
                     }
                   />
                 </div>
+                {/* Nationality Row */}
+                <div className="flex p-3">
+                  <NationalityDropdown
+                    value={formik.values.nationality}
+                    onChange={(code) => formik.setFieldValue("nationality", code)}
+                    errorMessage={formik.touched.nationality && formik.errors.nationality}
+                  />
+                </div>
                 {/* Fourth Row */}
                 <div className="flex p-3">
                   <Input
@@ -322,10 +339,15 @@ function TenantNewUpdate() {
                 >
                   Cancel
                 </button>
+                {readOnly && (
+                  <span className="text-sm text-gray-500">
+                    Only Warba admins can change tenant details. / تعديل بيانات المستأجر من قِبل إدارة وربة فقط.
+                  </span>
+                )}
                 <button
                   type="submit"
-                  className="rounded-md bg-[#BD9A5F] px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#BD9A5F] hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BD9A5F]"
-                  disabled={addTenantMutation.isLoading}
+                  className="rounded-md bg-[#BD9A5F] px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#BD9A5F] hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BD9A5F] disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={addTenantMutation.isLoading || readOnly}
                 >
                   {isUpdatingMode
                     ? updateTenantMutation.isLoading

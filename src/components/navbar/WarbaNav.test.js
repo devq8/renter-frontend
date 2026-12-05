@@ -5,14 +5,26 @@ import WarbaNav from "./WarbaNav";
 import { LangProvider } from "../auth/flow/lang";
 
 let mockLoggedOut = false;
+let mockIsAdmin = false;
+let mockRole = null;
+
 jest.mock("../../utils/auth", () => ({
   useLogout: () => ({ mutate: () => (mockLoggedOut = true) }),
   useUser: () => ({ data: null }),
 }));
+jest.mock("../../utils/auth/account", () => ({
+  useAccount: () => ({ data: { is_admin: mockIsAdmin } }),
+}));
 jest.mock("../../utils/api/profile", () => ({
   getProfile: async () => ({
     user: { english_name: "Khaled Abdullah", arabic_name: "خالد عبدالله" },
-    company: { legal_name: "Demo Co.", legal_name_ar: "شركة تجريبية", default_plan_display: "Basic" },
+    company: {
+      legal_name: "Demo Co.",
+      legal_name_ar: "شركة تجريبية",
+      default_plan: "rc_basic",
+      default_plan_display: "Basic Plan / الباقة الأساسية",
+      role: mockRole,
+    },
     onboarding: { approved: false, profile_complete: true, missing: [] },
   }),
 }));
@@ -61,6 +73,11 @@ function renderNav(path = "/contracts/7", lang = "en") {
   );
 }
 
+beforeEach(() => {
+  mockLoggedOut = false;
+  mockIsAdmin = false;
+  mockRole = null;
+});
 afterEach(() => localStorage.clear());
 
 test("marks the current section and shows the manager and alert count", async () => {
@@ -68,7 +85,8 @@ test("marks the current section and shows the manager and alert count", async ()
   const current = screen.getAllByRole("link", { current: "page" });
   expect(current.map((a) => a.textContent)).toEqual(["Contracts"]);
   expect(await screen.findByText("Khaled Abdullah")).toBeInTheDocument();
-  expect(screen.getByText("Demo Co.")).toBeInTheDocument();
+  // company name is no longer shown in the collapsed button (it shows account type instead)
+  expect(screen.getByText("Owner account")).toBeInTheDocument();
   // 2 overdue invoices + 1 expiring contract
   await waitFor(() => expect(screen.getAllByText("3").length).toBeGreaterThan(0));
 });
@@ -100,4 +118,44 @@ test("Arabic by default, and the menu switches language", async () => {
   fireEvent.click(screen.getByRole("button", { name: "English" }));
   expect(screen.getByRole("banner")).toHaveAttribute("dir", "ltr");
   expect(localStorage.getItem("lang")).toBe("en");
+});
+
+test("shows localized plan name in the account menu (en)", async () => {
+  renderNav();
+  fireEvent.click(await screen.findByRole("button", { name: /Account menu/ }));
+  expect(screen.getByText("Basic Plan")).toBeInTheDocument();
+});
+
+test("shows localized plan name in the account menu (ar)", async () => {
+  renderNav("/dashboard", "ar");
+  fireEvent.click(await screen.findByRole("button", { name: /قائمة الحساب/ }));
+  expect(screen.getByText("الباقة الأساسية")).toBeInTheDocument();
+});
+
+test("shows Owner account for a regular user (no role, no admin)", async () => {
+  renderNav();
+  fireEvent.click(await screen.findByRole("button", { name: /Account menu/ }));
+  // text appears in both the button subtitle and the open menu tag
+  expect(screen.getAllByText("Owner account").length).toBeGreaterThanOrEqual(1);
+});
+
+test("shows Admin label when is_admin is true", async () => {
+  mockIsAdmin = true;
+  renderNav();
+  fireEvent.click(await screen.findByRole("button", { name: /Account menu/ }));
+  expect(screen.getAllByText("Admin").length).toBeGreaterThanOrEqual(1);
+});
+
+test("shows company role label for a member (en)", async () => {
+  mockRole = "accountant";
+  renderNav();
+  fireEvent.click(await screen.findByRole("button", { name: /Account menu/ }));
+  expect(screen.getAllByText("Accountant").length).toBeGreaterThanOrEqual(1);
+});
+
+test("shows company role label for a member (ar)", async () => {
+  mockRole = "accountant";
+  renderNav("/dashboard", "ar");
+  fireEvent.click(await screen.findByRole("button", { name: /قائمة الحساب/ }));
+  expect(screen.getAllByText("المحاسب").length).toBeGreaterThanOrEqual(1);
 });

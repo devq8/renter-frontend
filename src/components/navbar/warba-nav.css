@@ -4,10 +4,10 @@
 .wn *{box-sizing:border-box}
 .wn button{font:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;text-align:inherit}
 .wn svg,.wn img{display:block}
-.wn-in{max-width:1360px;margin:0 auto;padding:0 40px;display:flex;flex-wrap:nowrap;align-items:center;gap:32px;min-height:64px}
+.wn-in{max-width:1360px;margin:0 auto;padding:0 40px;display:flex;flex-wrap:nowrap;align-items:center;gap:24px;min-height:64px}
 .wn a{text-decoration:none}
 .wn .wn-logo{display:flex;align-items:center;height:64px;flex-shrink:0}.wn-logo img{height:64px;width:auto}
-.wn-nav{display:flex;flex-wrap:nowrap;gap:20px;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-self:stretch;align-items:stretch;overscroll-behavior-x:contain;scroll-behavior:smooth}.wn-nav::-webkit-scrollbar{display:none}.wn-nav>a{flex-shrink:0;white-space:nowrap}
+.wn-nav{display:flex;flex-wrap:nowrap;gap:18px;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-self:stretch;align-items:stretch;overscroll-behavior-x:contain;scroll-behavior:smooth}.wn-nav::-webkit-scrollbar{display:none}.wn-nav>a{flex-shrink:0;white-space:nowrap}
 .wn a.wn-link{display:flex;align-items:center;gap:8px;height:64px;padding:0 4px;font-weight:500;color:var(--text-body);border-bottom:2px solid transparent}
 .wn a.wn-link:hover{color:var(--text-strong)}
 .wn a.wn-link.on{color:var(--camel);border-bottom-color:var(--camel);font-weight:700}
@@ -43,10 +43,13 @@
 .wn-tags{display:flex;flex-wrap:wrap;gap:6px}.wn-tags span{padding:1px 8px;border-radius:2px;font-size:11px;font-weight:700}.wn-tags .t1{border:1px solid rgba(255,255,255,.28);color:#fff}.wn-tags .t2{background:var(--camel);color:#1c1f2a}
 .wn a.wn-item,.wn button.wn-item{display:flex;width:100%;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-body)}
 .wn a.wn-item:hover,.wn button.wn-item:hover{background:var(--bg-page)}.wn-item .ic{display:flex;color:var(--text-muted)}.wn-grow{flex:1;min-width:0}
-.wn-acttag{flex:none;font-size:11px;font-weight:700;line-height:1.5;padding:1px 8px;border-radius:2px;white-space:nowrap}.wn-acttag.todo{background:var(--warning-tint);color:#9a6a12}.wn-acttag.sent{background:var(--accent-soft);color:var(--accent-press)}.wn-acttag.on{background:var(--success-tint);color:#3d8a22}
+.wn-acttag{flex:none;font-size:11px;font-weight:700;line-height:1.5;padding:1px 8px;border-radius:2px;white-space:nowrap}.wn-acttag.todo{background:var(--warning-tint);color:var(--warning-fg)}.wn-acttag.sent{background:var(--accent-soft);color:var(--accent-press)}.wn-acttag.on{background:var(--success-tint);color:var(--success-fg)}
 .wn a.wn-item.cur{background:var(--bg-page);color:var(--text-strong);font-weight:700}
 .wn button.wn-item.danger,.wn button.wn-item.danger .ic{color:var(--error)}.wn button.wn-item.danger:hover{background:color-mix(in srgb,var(--error) 8%,transparent)}
 .wn-item .ic.wn-wa{color:#25a244}.wn-help{display:flex;flex-direction:column;padding:6px 0;line-height:1.4}.wn-help small{font-size:12px;color:var(--text-muted)}
+.wn-switch{position:relative;flex:none;width:36px;height:22px;border-radius:999px;background:var(--raisin-40);transition:background .15s cubic-bezier(.2,0,0,1)}
+.wn-switch>i{position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .15s cubic-bezier(.2,0,0,1)}
+.wn-switch.on{background:var(--camel)}.wn-switch.on>i{inset-inline-start:17px}
 .wn-mgrp{display:none}
 .wn-mbtn{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border-hairline);color:var(--text-strong);transition:background .15s cubic-bezier(.2,0,0,1)}
 .wn-mbtn:hover,.wn-mbtn.open{background:var(--accent-soft)}
@@ -58,8 +61,10 @@
 .wn a.wn-mitem{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:8px;font-size:15px;font-weight:500;color:var(--text-body)}
 .wn a.wn-mitem:hover{background:var(--bg-page)}.wn a.wn-mitem.on{background:var(--accent-soft);color:var(--accent-press);font-weight:700}
 /* Narrower desktops: drop the link icons (as the design does on tablet) so every link fits. */
-@media (max-width:1365px){.wn-in{gap:24px}.wn a.wn-link>svg{display:none}}
-@media (max-width:1279px){.wn-name{display:none}.wn-in{gap:16px}}
+@media (max-width:1499px){.wn-in{gap:24px}.wn a.wn-link>svg{display:none}}
+@media (max-width:1279px){.wn-name{max-width:132px}.wn-name small{display:none}.wn-in{gap:16px}.wn-nav{gap:14px}}
+@media (max-width:1179px){.wn-in{padding:0 24px;gap:12px}.wn-nav{gap:10px}}
+@media (max-width:1099px){.wn-name{max-width:110px}.wn-nav{gap:8px}}
 @media (max-width:1023px){
   .wn-in{padding:0 16px;gap:0 12px;justify-content:space-between}
   .wn .wn-logo{height:56px}.wn-logo img{height:48px}
@@ -68,3 +73,4 @@
 }
 @media (prefers-reduced-motion: reduce){.wn-menu,.wn-panel{animation:none}.wn-mbtn path,.wn-caret{transition:none}}
 @media print{.wn{display:none}}
+[data-theme="dark"] .wn-prof{border-bottom:1px solid var(--border-hairline)}

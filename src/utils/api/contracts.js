@@ -21,3 +21,11 @@ export function endContract(contract, data) {
 }
 
 // export default { getContracts, getContractDetails, addContract };
+
+export function uploadContractDocument(contractId, { file, document_type, title }) {
+  const body = new FormData();
+  body.append("file", file);
+  if (document_type) body.append("document_type", document_type);
+  if (title) body.append("title", title);
+  return instance.post(`/api/contracts/${contractId}/documents/`, body).then((res) => res.data);
+}

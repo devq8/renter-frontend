@@ -35,6 +35,95 @@ const matches = (text, ...fields) => {
 const strip = ({ contractId, propertyId, rentAmount, invoiceIds, ...rest }) =>
   rest;
 
+// Invoices matching the /api/invoices/ query params.
+function filterInvoices(p) {
+  return fx.invoices.filter(
+    (inv) =>
+      (!p.contract || inv.contractId === Number(p.contract)) &&
+      (!p.status ||
+        inv.invoice_status.toLowerCase() === String(p.status).toLowerCase()) &&
+      (!p.property || inv.propertyId === Number(p.property)) &&
+      (!p.invoice_type || inv.invoice_type === p.invoice_type) &&
+      (!p.due_month || String(inv.due_date).slice(0, 7) === p.due_month) &&
+      matches(
+        p.search,
+        inv.invoice_title,
+        inv.contract.tenant.user.english_name,
+        inv.contract.unit.property_fk.name,
+        inv.id,
+      ),
+  );
+}
+
+const money3 = (n) => (Math.round(n * 1000) / 1000).toFixed(3);
+const ym = (d) => String(d).slice(0, 7);
+
+// Same figures as the backend InvoiceSummaryView, from the fixtures.
+function invoiceSummary(p) {
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  const todayIso = `${todayKey}-${String(today.getDate()).padStart(2, "0")}`;
+  const all = fx.invoices;
+  const state = (inv) => String(inv.invoice_status).toLowerCase();
+  const payable = (inv) => Number(inv.payable_amount) || 0;
+  const remaining = (inv) => Number(inv.remaining_amount) || 0;
+  const paidOf = (inv) => Math.min(payable(inv), payable(inv) - remaining(inv));
+  const sum = (list, f) => list.reduce((a, inv) => a + f(inv), 0);
+
+  const overdue = all.filter((inv) => state(inv) === "overdue");
+  const thisMonth = all.filter((inv) => !inv.cancelled && ym(inv.due_date) === todayKey);
+  const upcomingAll = all.filter((inv) => state(inv) === "upcoming");
+  const nextDue = upcomingAll.map((inv) => inv.due_date).sort()[0];
+  const upcoming = nextDue ? upcomingAll.filter((inv) => ym(inv.due_date) === ym(nextDue)) : [];
+  const year = all.filter(
+    (inv) =>
+      ["paid", "overdue"].includes(state(inv)) &&
+      String(inv.due_date).slice(0, 4) === String(today.getFullYear()) &&
+      inv.due_date <= todayIso,
+  );
+  const billed = sum(year, payable);
+
+  const statuses = { all: all.length, upcoming: 0, overdue: 0, paid: 0, cancelled: 0 };
+  all.forEach((inv) => {
+    if (state(inv) in statuses) statuses[state(inv)] += 1;
+  });
+  const typeCounts = {};
+  all.forEach((inv) => {
+    typeCounts[inv.invoice_type] = (typeCounts[inv.invoice_type] || 0) + 1;
+  });
+  const props = {};
+  all.forEach((inv) => {
+    props[inv.propertyId] = inv.contract.unit.property_fk.name;
+  });
+  const filtered = filterInvoices(p);
+
+  return {
+    today: todayIso,
+    overdue: {
+      amount: money3(sum(overdue, remaining)),
+      count: overdue.length,
+      contracts: new Set(overdue.map((inv) => inv.contractId)).size,
+    },
+    collected: {
+      month: todayKey,
+      amount: money3(sum(thisMonth, paidOf)),
+      paid: thisMonth.filter((inv) => state(inv) === "paid").length,
+      total: thisMonth.length,
+    },
+    upcoming: { month: nextDue ? ym(nextDue) : null, amount: money3(sum(upcoming, remaining)), count: upcoming.length },
+    rate: { year: today.getFullYear(), pct: billed > 0 ? Math.round((sum(year, paidOf) / billed) * 100) : null },
+    statuses,
+    types: Object.entries(typeCounts)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, name_ar: "", count })),
+    months: [...new Set(all.map((inv) => ym(inv.due_date)))].sort().reverse(),
+    properties: Object.entries(props)
+      .map(([id, name]) => ({ id: Number(id), name, name_ar: "" }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    filtered: { count: filtered.length, amount: money3(sum(filtered, payable)) },
+  };
+}
+
 function findOr404(list, predicate) {
   const item = list.find(predicate);
   if (!item) throw new DemoNotFound();
@@ -52,29 +141,42 @@ function tenantByUpi(upi) {
   return findOr404(fx.tenants, (t) => t.unique_payment_identifier === upi);
 }
 
+// The unit as the checkout and payment serializers send it (BasicUnitSerializer).
+const checkoutUnit = (c) => ({
+  number: c.unit.number,
+  floor_name: c.unit.floor,
+  unit_type: c.unit.unit_type,
+  property_fk: {
+    name: c.unit.property_fk.name,
+    name_ar: c.unit.property_fk.name_ar || "",
+    area: c.unit.property_fk.area,
+  },
+});
+
 function checkoutDetails(upi) {
   const tenant = tenantByUpi(upi);
   const own = fx.contracts.filter(
     (c) => c.tenant.user.id === tenant.user.id && c.status !== "EXPIRED",
   );
+  const blocked = own.some((c) => c.status === "BLOCKED");
   return {
-    is_blocked: own.some((c) => c.status === "BLOCKED"),
+    is_blocked: blocked,
+    // Demo data has one company.
+    blocked_company_ids: blocked ? [1] : [],
     blocked_message:
       "This is sample data: the contract is blocked for late payment.",
     blocked_message_ar: "بيانات تجريبية: العقد موقوف بسبب التأخر في السداد.",
     gateway_config: { myfatoorah_enabled: false },
-    tenant: { user: tenant.user },
+    tenant: { user: tenant.user, cid: tenant.cid || "" },
     contracts: own.map((c) => ({
       id: c.id,
       flexible: c.flexible,
+      status: c.status,
       rent: c.rent,
       start_date: c.start_date,
       total_pending_amount: c.total_pending_amount,
-      unit: {
-        number: c.unit.number,
-        unit_type: c.unit.unit_type,
-        property_fk: { name: c.unit.property_fk.name },
-      },
+      company_id: 1,
+      unit: checkoutUnit(c),
       invoices: fx.invoices
         .filter(
           (inv) =>
@@ -83,6 +185,39 @@ function checkoutDetails(upi) {
         )
         .map(strip),
     })),
+  };
+}
+
+// A payment as PaymentsListSerializer / SimplePaymentSerializer send it:
+// its invoices grouped under their contracts.
+function paymentForTenant(payment) {
+  const invs = fx.invoices.filter((inv) => payment.invoiceIds.includes(inv.id));
+  const byContract = new Map();
+  invs.forEach((inv) => {
+    const c = fx.contracts.find((x) => x.id === inv.contractId);
+    if (!c) return;
+    if (!byContract.has(c.id)) {
+      byContract.set(c.id, {
+        id: c.id,
+        status: c.status,
+        rent: c.rent,
+        unit: checkoutUnit(c),
+        invoices: [],
+      });
+    }
+    byContract.get(c.id).invoices.push({
+      ...strip(inv),
+      amount_allocated: inv.payable_amount,
+    });
+  });
+  const first = invs[0];
+  return {
+    ...strip(payment),
+    unique_payment_identifier: first
+      ? first.contract.tenant.unique_payment_identifier
+      : "",
+    tenant_name: first ? first.contract.tenant.user.english_name : "",
+    contracts: [...byContract.values()],
   };
 }
 
@@ -107,8 +242,7 @@ const routes = [
   ],
   [
     /^api\/dashboard\/overdue_invoices\/$/,
-    (m, p, ctx) =>
-      paginate(fx.invoices.filter((inv) => inv.invoice_status === "Overdue").map(strip), p, ctx),
+    (m, p, ctx) => paginate(filterInvoices({ ...p, status: "overdue" }).map(strip), p, ctx),
   ],
   [
     /^api\/dashboard\/last_invoices\/$/,
@@ -118,26 +252,9 @@ const routes = [
   // Invoices
   [
     /^api\/invoices\/$/,
-    (m, p, ctx) => {
-      const list = fx.invoices.filter(
-        (inv) =>
-          (!p.contract || inv.contractId === Number(p.contract)) &&
-          (!p.status ||
-            inv.invoice_status.toLowerCase() ===
-              String(p.status).toLowerCase()) &&
-          (!p.property || inv.propertyId === Number(p.property)) &&
-          (!p.invoice_type || inv.invoice_type === p.invoice_type) &&
-          matches(
-            p.search,
-            inv.invoice_title,
-            inv.contract.tenant.user.english_name,
-            inv.contract.unit.property_fk.name,
-            inv.id,
-          ),
-      );
-      return paginate(list.map(strip), p, ctx);
-    },
+    (m, p, ctx) => paginate(filterInvoices(p).map(strip), p, ctx),
   ],
+  [/^api\/invoices\/summary\/$/, (m, p) => invoiceSummary(p)],
   [
     /^api\/invoices\/(\d+)\/$/,
     (m) => strip(findOr404(fx.invoices, (inv) => inv.id === Number(m[1]))),
@@ -196,7 +313,7 @@ const routes = [
         tenant: { user: tenant.user },
         payments: fx.payments
           .filter((pay) => pay.invoiceIds.some((id) => ownInvoiceIds.has(id)))
-          .map((pay) => ({ ...strip(pay), contracts: [] })),
+          .map(paymentForTenant),
       };
     },
   ],
@@ -208,9 +325,14 @@ const routes = [
       ),
   ],
   [
+    // Receipt by payment id (the gateway's encrypted `data` has no demo form).
     /^api\/checkout\/response\/$/,
-    () => {
-      throw new DemoNotFound();
+    (m, p) => {
+      if (!p.payment_id) throw new DemoNotFound();
+      const pay = findOr404(fx.payments, (x) => x.id === Number(p.payment_id));
+      const out = paymentForTenant(pay);
+      if (p.uid && out.unique_payment_identifier !== p.uid) throw new DemoNotFound();
+      return { status: true, code: 1, message: "Transaction Success", payment: out };
     },
   ],
   [
@@ -271,6 +393,7 @@ const routes = [
   [/^api\/floors\/$/, () => fx.floors],
   [/^api\/unit_types\/$/, () => fx.unitTypes],
   [/^api\/invoice_types\/$/, () => fx.invoiceTypes],
+  [/^api\/invoices\/types\/$/, () => fx.invoiceTypes.map((t, i) => ({ id: i + 1, name: t.value, name_ar: "" }))],
 ];
 
 // Returns the response body for a GET, or throws DemoNotFound.

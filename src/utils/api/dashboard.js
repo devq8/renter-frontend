@@ -6,6 +6,12 @@ export function getLastCollections() {
   return fetchAllPages("/api/dashboard/last_collections/");
 }
 
+// Properties page variant: ?all=true makes the backend return every property
+// for admin users (the flag is ignored for non-admin users).
+export function getAllCollections() {
+  return fetchAllPages("/api/dashboard/last_collections/?all=true");
+}
+
 export function getLastInvoices() {
   return fetchAllPages("/api/dashboard/last_invoices/");
 }

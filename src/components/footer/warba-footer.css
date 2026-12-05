@@ -1,0 +1,35 @@
+/* Ported from the design's shared footer (src/design/Property Management Dashboard/warba/nav.js, `.wf`).
+   The design switches layout via a JS data-device attribute; here the same breakpoints are media queries
+   (tablet < 1024px, mobile < 640px), matching warba-nav.css. */
+.wf{margin-top:auto;background:#1c1f2a;color:#c4beb6;font-size:13px;font-family:var(--font-sans)}
+.wf *{box-sizing:border-box}
+.wf a{text-decoration:none}
+.wf-in{max-width:1360px;margin:0 auto;padding:28px 40px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:16px 32px}
+.wf-logo{display:flex;flex-shrink:0}
+.wf-logo img{height:36px;width:auto;display:block;max-width:none}
+.wf-bot{display:flex;flex-wrap:nowrap;align-items:center;gap:8px 20px;color:#a4a5aa;margin-inline-end:auto;min-width:0;flex:1 1 auto}
+.wf-copy{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.wf-copy svg{flex-shrink:0;display:block}
+.wf-copy>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.wf-legal{display:flex;gap:20px;flex-shrink:0;white-space:nowrap}
+.wf a.wf-l{color:#a4a5aa}
+.wf a.wf-l:hover{color:#fff}
+.wf-soc{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.wf a.wf-s{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:#c4beb6;transition:background .15s cubic-bezier(.2,0,0,1),color .15s}
+.wf a.wf-s svg{display:block}
+.wf a.wf-s:hover{background:rgba(255,255,255,.08);color:#bd9a5f}
+.wf a:focus-visible{outline:3px solid rgba(189,154,95,.45);outline-offset:2px;border-radius:6px}
+
+@media (max-width:1023px){
+  .wf-in{padding:24px;gap:16px}
+  .wf-logo img{height:32px}
+  .wf-bot{gap:12px}
+  .wf-legal{gap:12px}
+  .wf a.wf-s{width:32px;height:32px}
+}
+@media (max-width:639px){
+  .wf-in{padding:16px;flex-direction:column;align-items:flex-start}
+  .wf-bot{flex-direction:column;align-items:flex-start;margin:0;flex:none}
+  .wf-copy{white-space:normal}
+  .wf a.wf-s{width:44px;height:44px}
+}

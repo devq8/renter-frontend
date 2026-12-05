@@ -28,6 +28,7 @@ export function LangProvider({ children }) {
           localStorage.setItem(KEY, next);
         } catch (e) {}
         setLang(next);
+        window.dispatchEvent(new Event(CHANGE));
       },
     };
   }, [lang]);
@@ -35,3 +36,20 @@ export function LangProvider({ children }) {
 }
 
 export const useLang = () => React.useContext(LangContext);
+
+const CHANGE = "warba-lang-change";
+
+// For UI outside any LangProvider (e.g. the app-wide ToastContainer).
+export function useStoredLang() {
+  const [lang, setLang] = React.useState(readLang);
+  React.useEffect(() => {
+    const sync = () => setLang(readLang());
+    window.addEventListener(CHANGE, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(CHANGE, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  return lang;
+}

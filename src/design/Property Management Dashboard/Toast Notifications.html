@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toast notifications · Warba</title>
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/colors.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/typography.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/tokens/base.css">
+<link rel="stylesheet" href="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/styles.css">
+<style>
+body{margin:0;background:var(--bg-page);color:var(--text-body);font-family:var(--font-sans);font-size:15px}
+a{color:var(--accent)}a:hover{color:var(--accent-hover)}
+.pg{max-width:1200px;margin:0 auto;padding:40px 40px 120px;display:flex;flex-direction:column;gap:40px}
+.ov{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+h1{margin:6px 0 0;font-size:32px;font-weight:800;letter-spacing:-.01em;color:var(--text-strong)}
+h2{margin:0;font-size:18px;font-weight:700;color:var(--text-strong)}
+.lead{margin:8px 0 0;max-width:640px;color:var(--text-muted);text-wrap:pretty}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 20px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-lg)}
+.seg{display:flex;padding:3px;gap:2px;background:var(--surface-sunken);border-radius:6px}
+.seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--text-muted);padding:6px 12px;border-radius:4px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface-card);color:var(--text-strong);font-weight:700;box-shadow:var(--elevation-card)}
+.grp{display:flex;align-items:center;gap:10px}.grp>span{font-size:12px;font-weight:700;color:var(--text-muted)}
+.trig{display:flex;flex-wrap:wrap;gap:8px}
+.sec{display:flex;flex-direction:column;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.panel{display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:24px;border-radius:var(--radius-lg);border:1px solid var(--border-hairline);background:var(--bg-page)}
+.panel .ov{margin-bottom:4px}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.spec{padding:16px 18px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-lg);display:flex;flex-direction:column;gap:6px}
+.spec b{font-size:14px;color:var(--text-strong)}.spec span{font-size:13px;color:var(--text-muted);text-wrap:pretty}
+/* toast */
+.wt{--tc:var(--success);--tt:var(--success-tint);position:relative;display:flex;gap:12px;align-items:flex-start;width:380px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:14px 14px 16px 16px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-md);box-shadow:var(--elevation-popover);overflow:hidden;font-family:var(--font-sans);color:var(--text-body);text-align:start}
+.wt[dir="rtl"]{padding:14px 16px 16px 14px}
+.wt[data-tone="danger"]{--tc:var(--error);--tt:var(--error-tint)}.wt[data-tone="warning"]{--tc:var(--warning);--tt:var(--warning-tint)}.wt[data-tone="info"]{--tc:var(--info);--tt:var(--info-tint)}.wt[data-tone="loading"]{--tc:var(--accent);--tt:var(--accent-soft)}.wt[data-tone="neutral"]{--tc:var(--text-strong);--tt:var(--surface-sunken)}
+.wt-ic{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);background:var(--tt);color:var(--tc)}
+.wt-bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:1px}
+.wt-t{font-size:15px;font-weight:700;color:var(--text-strong);line-height:1.35}
+.wt-m{font-size:13px;color:var(--text-muted);line-height:1.5;text-wrap:pretty}
+.wt-m .num{font-variant-numeric:tabular-nums;color:var(--text-body);font-weight:500}
+.wt-acts{display:flex;gap:16px;margin-top:8px}
+.wt-a{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;border-radius:2px}.wt-a:hover{color:var(--accent-hover)}.wt-a.sec2{color:var(--text-muted);font-weight:500}.wt-a.sec2:hover{color:var(--text-strong)}
+.wt-x{width:28px;height:28px;flex:none;margin:-2px -4px 0 0;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:none;color:var(--text-muted);cursor:pointer}.wt[dir="rtl"] .wt-x{margin:-2px 0 0 -4px}
+.wt-x:hover{background:var(--surface-sunken);color:var(--text-strong)}
+.wt button:focus-visible{outline:3px solid var(--ring-focus);outline-offset:2px}
+.wt-pg{position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--surface-sunken)}
+.wt-pg i{display:block;height:100%;background:var(--tc);transform-origin:var(--or,left);transition:transform .2s linear}.wt[dir="rtl"] .wt-pg i{--or:right}
+.wt-up{margin-top:8px;height:4px;border-radius:2px;background:var(--surface-sunken);overflow:hidden}.wt-up i{display:block;height:100%;background:var(--accent);transition:width .3s cubic-bezier(.2,0,0,1)}
+/* inverse (compact) */
+.wt.inv{background:var(--raisin-black,#1C1F2A);border-color:transparent;width:auto;max-width:min(480px,calc(100vw - 32px));align-items:center;padding:10px 10px 10px 16px}.wt.inv[dir="rtl"]{padding:10px 16px 10px 10px}
+.wt.inv .wt-t{color:#fff;font-size:14px;font-weight:500}.wt.inv .wt-ic{width:auto;height:auto;background:none}.wt.inv .wt-a{color:var(--camel,#BD9A5F)}.wt.inv .wt-x{color:#a4a5aa;margin:0}.wt.inv .wt-x:hover{background:rgba(255,255,255,.08);color:#fff}
+[data-theme="dark"] .wt.inv{background:#2A2D38}
+/* stack */
+.stk{position:fixed;z-index:100;display:flex;flex-direction:column;gap:10px;pointer-events:none;padding:16px}
+.stk>*{pointer-events:auto}
+.stk[data-pos="top-end"]{top:0;inset-inline-end:0;align-items:flex-end}
+.stk[data-pos="bottom-end"]{bottom:0;inset-inline-end:0;flex-direction:column-reverse;align-items:flex-end}
+.stk[data-pos="bottom-center"]{bottom:0;left:50%;transform:translateX(-50%);flex-direction:column-reverse;align-items:center}
+.wt.in{animation:wt-in .28s cubic-bezier(.2,0,0,1)}
+.wt.out{animation:wt-out .2s cubic-bezier(.2,0,0,1) forwards}
+@keyframes wt-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes wt-out{to{opacity:0;transform:translateY(4px) scale(.98)}}
+@media (prefers-reduced-motion: reduce){.wt.in,.wt.out{animation-duration:1ms}.wt-pg i{transition:none}}
+@media (max-width:640px){.pg{padding:24px 16px 120px}.stk{padding:12px;left:0;right:0;transform:none!important;align-items:stretch!important}.stk .wt{width:100%;max-width:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds/warba-design-system-e413fad9-b124-4966-abf8-86d08b442d5f/_ds_bundle.js"></script>
+<script type="text/babel">
+const { Icon, Button, Spinner } = window.WarbaDesignSystem_e413fa;
+const IC = { success: "CheckmarkCircle", danger: "Ban", warning: "Flag", info: "InformationCircle", neutral: "InformationCircle" };
+const N = (x) => <span className="num" dir="ltr">{x}</span>;
+
+const COPY = {
+  en: {
+    success: { title: "Payment recorded", msg: <>{N("450.000 KD")} received for invoice {N("№1044")}. A receipt has been sent to the tenant.</>, acts: ["View receipt"] },
+    danger: { title: "Payment failed", msg: "KNET declined the transaction. No amount was deducted.", acts: ["Try again", "Use another card"] },
+    warning: { title: "Contract ends in 30 days", msg: <>Unit 12 · Sharq 22. Renew before {N("30 Dec 2026")} to avoid a gap.</>, acts: ["Renew contract"] },
+    info: { title: "Reminders sent", msg: "3 tenants were notified by SMS and email.", acts: ["Undo"] },
+    loading: { title: "Uploading documents", msg: <>{N("2")} of {N("5")} files · civil ID, contract</> },
+    inv: { title: "Invoice moved to drafts", acts: ["Undo"] },
+    close: "Dismiss", pause: "Paused while hovered",
+  },
+  ar: {
+    success: { title: "تم تسجيل الدفعة", msg: <>تم استلام {N("450.000 د.ك")} للفاتورة {N("№1044")}. أُرسل الإيصال إلى المستأجر.</>, acts: ["عرض الإيصال"] },
+    danger: { title: "تعذّرت عملية الدفع", msg: "رفضت كي نت العملية. لم يتم خصم أي مبلغ.", acts: ["إعادة المحاولة", "استخدام بطاقة أخرى"] },
+    warning: { title: "ينتهي العقد خلال 30 يومًا", msg: <>وحدة 12 · شرق 22. جدّد قبل {N("30 ديسمبر 2026")} لتجنّب الانقطاع.</>, acts: ["تجديد العقد"] },
+    info: { title: "تم إرسال التذكيرات", msg: "تم إشعار 3 مستأجرين عبر الرسائل النصية والبريد الإلكتروني.", acts: ["تراجع"] },
+    loading: { title: "جارٍ رفع المستندات", msg: <>{N("2")} من {N("5")} ملفات · البطاقة المدنية، العقد</> },
+    inv: { title: "نُقلت الفاتورة إلى المسودات", acts: ["تراجع"] },
+    close: "إغلاق", pause: "متوقف أثناء التمرير",
+  },
+};
+const DUR = { success: 5000, info: 5000, warning: 8000, danger: 0, loading: 0, inv: 6000 };
+
+function WToast({ tone = "success", title, msg, acts = [], dir = "ltr", lang = "en", dur = 0, progress, onClose, inverse, cls = "", onAct }) {
+  const [left, setLeft] = React.useState(1), hover = React.useRef(false), t0 = React.useRef(null), rem = React.useRef(dur);
+  React.useEffect(() => {
+    if (!dur) return;
+    let raf, last = performance.now();
+    const tick = (now) => { if (!hover.current) { rem.current -= now - last; setLeft(Math.max(0, rem.current / dur)); if (rem.current <= 0) { onClose && onClose(); return; } } last = now; raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  }, [dur]);
+  const live = tone === "danger" ? { role: "alert", "aria-live": "assertive" } : { role: "status", "aria-live": "polite" };
+  const close = onClose && <button type="button" className="wt-x" aria-label={COPY[lang].close} title={COPY[lang].close} onClick={onClose}><Icon name="Close" size={18} /></button>;
+  if (inverse) return (
+    <div className={"wt inv " + cls} dir={dir} lang={lang} {...live} onMouseEnter={() => hover.current = true} onMouseLeave={() => hover.current = false}>
+      <span className="wt-ic" style={{ color: "var(--success)" }}><Icon name="CheckmarkCircle" size={18} /></span>
+      <span className="wt-t" style={{ flex: 1 }}>{title}</span>
+      {acts.map((a) => <button key={a} type="button" className="wt-a" onClick={onAct}>{a}</button>)}
+      {close}
+    </div>
+  );
+  return (
+    <div className={"wt " + cls} data-tone={tone} dir={dir} lang={lang} {...live} onMouseEnter={() => hover.current = true} onMouseLeave={() => hover.current = false} onFocus={() => hover.current = true} onBlur={() => hover.current = false}>
+      <span className="wt-ic">{tone === "loading" ? <Spinner size={18} thickness={2} color="var(--accent)" /> : <Icon name={IC[tone]} size={20} />}</span>
+      <div className="wt-bd">
+        <span className="wt-t">{title}</span>
+        {msg && <span className="wt-m">{msg}</span>}
+        {progress != null && <div className="wt-up" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: progress * 100 + "%" }}></i></div>}
+        {acts.length > 0 && <div className="wt-acts">{acts.map((a, i) => <button key={a} type="button" className={"wt-a" + (i ? " sec2" : "")} onClick={onAct}>{a}</button>)}</div>}
+      </div>
+      {close}
+      {dur > 0 && <div className="wt-pg" aria-hidden="true"><i style={{ transform: `scaleX(${left})` }}></i></div>}
+    </div>
+  );
+}
+
+function Gallery({ lang, theme }) {
+  const c = COPY[lang], dir = lang === "ar" ? "rtl" : "ltr";
+  return (
+    <div className="panel" data-theme={theme} dir={dir} style={{ background: "var(--bg-page)" }}>
+      <span className="ov">{(theme === "dark" ? "Dark" : "Light") + " · " + (lang === "ar" ? "Arabic (RTL)" : "English (LTR)")}</span>
+      {["success", "danger", "warning", "info"].map((k) => <WToast key={k} tone={k} lang={lang} dir={dir} {...c[k]} onClose={() => {}} />)}
+      <WToast tone="loading" lang={lang} dir={dir} {...c.loading} progress={0.4} />
+      <WToast inverse lang={lang} dir={dir} {...c.inv} onClose={() => {}} />
+    </div>
+  );
+}
+
+let uid = 0;
+function App() {
+  const [lang, setLang] = React.useState(localStorage.getItem("wt-lang") || "en");
+  const [theme, setTheme] = React.useState(localStorage.getItem("wt-theme") || "light");
+  const [pos, setPos] = React.useState(localStorage.getItem("wt-pos") || "top-end");
+  const [list, setList] = React.useState([]);
+  React.useEffect(() => { localStorage.setItem("wt-lang", lang); localStorage.setItem("wt-theme", theme); localStorage.setItem("wt-pos", pos); document.documentElement.dataset.theme = theme; }, [lang, theme, pos]);
+  const dir = lang === "ar" ? "rtl" : "ltr", c = COPY[lang];
+  const drop = (id) => { setList((l) => l.map((x) => x.id === id ? { ...x, out: true } : x)); setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 200); };
+  const push = (k) => {
+    const id = ++uid;
+    setList((l) => [...l.filter((x) => !x.out).slice(-2), { id, k }]);
+    if (k === "loading") { let p = 0.1; const iv = setInterval(() => { p += 0.15; setList((l) => l.map((x) => x.id === id ? { ...x, p: Math.min(p, 1) } : x)); if (p >= 1) { clearInterval(iv); setTimeout(() => { setList((l) => l.map((x) => x.id === id ? { ...x, k: "success", done: true } : x)); }, 300); } }, 500); }
+  };
+  const seg = (val, set, opts) => <div className="seg">{opts.map(([v, l]) => <button key={v} type="button" aria-pressed={val === v ? "true" : "false"} onClick={() => set(v)}>{l}</button>)}</div>;
+  const doneCopy = { en: { title: "Documents uploaded", msg: "5 files attached to contract C-2207.", acts: ["View files"] }, ar: { title: "تم رفع المستندات", msg: "أُرفقت 5 ملفات بالعقد C-2207.", acts: ["عرض الملفات"] } };
+  return (
+    <>
+      <div className="pg">
+        <header>
+          <span className="ov">Warba design system · Feedback</span>
+          <h1>Toast notifications</h1>
+          <p className="lead">Short, non-blocking confirmations that appear after an action and leave on their own. Errors stay until the user dismisses them.</p>
+        </header>
+        <div className="bar">
+          <div className="grp"><span>Language</span>{seg(lang, setLang, [["en", "English"], ["ar", "العربية"]])}</div>
+          <div className="grp"><span>Theme</span>{seg(theme, setTheme, [["light", "Light"], ["dark", "Dark"]])}</div>
+          <div className="grp"><span>Position</span>{seg(pos, setPos, [["top-end", "Top"], ["bottom-end", "Bottom"], ["bottom-center", "Center"]])}</div>
+          <div className="trig" style={{ marginInlineStart: "auto" }}>
+            {[["success", "Success"], ["danger", "Error"], ["warning", "Warning"], ["info", "Info"], ["loading", "Upload"], ["inv", "Undo"]].map(([k, l]) => <Button key={k} size="sm" variant={k === "success" ? "primary" : "outline"} onClick={() => push(k)}>{l}</Button>)}
+          </div>
+        </div>
+        <section className="sec">
+          <h2>Variants</h2>
+          <div className="grid">
+            <Gallery lang="en" theme="light" />
+            <Gallery lang="ar" theme="light" />
+            <Gallery lang="en" theme="dark" />
+            <Gallery lang="ar" theme="dark" />
+          </div>
+        </section>
+        <section className="sec">
+          <h2>Behaviour</h2>
+          <div className="specs">
+            <div className="spec"><b>Duration</b><span>Success and info leave after 5 s, warnings after 8 s. Errors and uploads stay until dismissed or finished.</span></div>
+            <div className="spec"><b>Timer bar</b><span>A 3 px bar in the tone colour shows the time left. It pauses while the toast is hovered or focused.</span></div>
+            <div className="spec"><b>Stacking</b><span>Up to 3 at a time, newest closest to the edge. Top-end on desktop (inline-end follows RTL), full width on mobile.</span></div>
+            <div className="spec"><b>Actions</b><span>At most two text actions. The first is camel and bold; the second is muted.</span></div>
+            <div className="spec"><b>Accessibility</b><span>Errors use role="alert"; everything else is a polite status. The close button has a visible camel focus ring.</span></div>
+            <div className="spec"><b>Motion</b><span>Rises 8 px and fades in over 280 ms; fades out over 200 ms. Reduced motion removes both.</span></div>
+          </div>
+        </section>
+      </div>
+      <div className="stk" data-pos={pos} dir={dir}>
+        {list.map((x) => {
+          const cp = x.done ? doneCopy[lang] : c[x.k];
+          return <WToast key={x.id + (x.done ? "d" : "")} cls={x.out ? "out" : "in"} tone={x.k === "inv" ? "success" : x.k} inverse={x.k === "inv"} lang={lang} dir={dir} {...cp} progress={x.k === "loading" ? x.p || 0.1 : undefined} dur={x.done ? 5000 : DUR[x.k]} onClose={() => drop(x.id)} onAct={() => drop(x.id)} />;
+        })}
+      </div>
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

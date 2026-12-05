@@ -28,14 +28,29 @@ export function getInvoicesPage({
   status = "",
   property = "",
   invoiceType = "",
+  dueMonth = "",
 } = {}) {
-  const params = { page, page_size: pageSize };
+  const params = { page, page_size: pageSize, ...invoiceFilterParams({ search, status, property, invoiceType, dueMonth }) };
+  return instance.get("/api/invoices/", { params }).then((res) => res.data);
+}
+
+// Query params shared by the invoices list and its summary.
+function invoiceFilterParams({ search, status, property, invoiceType, dueMonth }) {
+  const params = {};
   if (search) params.search = search;
   if (status) params.status = status;
   if (property) params.property = property;
   if (invoiceType) params.invoice_type = invoiceType;
+  if (dueMonth) params.due_month = dueMonth;
+  return params;
+}
 
-  return instance.get("/api/invoices/", { params }).then((res) => res.data);
+// Stats and filter options for the invoices page (backend InvoiceSummaryView).
+// The filters only shape `filtered` (count and total of the matching list).
+export function getInvoiceSummary(filters = {}) {
+  return instance
+    .get("/api/invoices/summary/", { params: invoiceFilterParams(filters) })
+    .then((res) => res.data);
 }
 
 export function getInvoiceDetails(invoice_id) {
@@ -55,4 +70,23 @@ export function cancelInvoice(invoice) {
 export function deleteInvoiceDocument(document_id) {
   console.log(`Delete Invoice Document ID: ${document_id}`);
   return instance.delete(`/api/invoices/documents/${document_id}`);
+}
+
+// "New invoice" (see components/invoices/NewInvoiceModal.jsx).
+// Invoice types for the new-invoice form: [{ id, name, name_ar }].
+export function getNewInvoiceTypes() {
+  return instance.get("/api/invoices/types/").then((res) => res.data);
+}
+
+// Creates an invoice; resolves to the saved invoice (with its id).
+export function createInvoice(invoice) {
+  return instance.post("/api/invoices/add/", invoice).then((res) => res.data);
+}
+
+// Attaches a document (PDF/JPG/PNG) to an invoice.
+export function uploadInvoiceDocument(invoiceId, { file, title }) {
+  const body = new FormData();
+  body.append("file", file);
+  if (title) body.append("title", title);
+  return instance.post(`/api/invoices/${invoiceId}/documents/`, body).then((res) => res.data);
 }

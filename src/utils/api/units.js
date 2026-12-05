@@ -27,3 +27,7 @@ export function updateUnit(unit, id) {
     console.log("Error :", error);
   }
 }
+
+export function deleteUnit(id) {
+  return instance.delete(`/api/units/details/${id}/delete/`);
+}
