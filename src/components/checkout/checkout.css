@@ -4,7 +4,9 @@
    .co-page so nothing leaks into the rest of the app. */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap");
 .co-page{--font-sans:"IBM Plex Sans Arabic","Helvetica Neue",Arial,sans-serif;--font-arabic:"IBM Plex Sans Arabic","Helvetica Neue",Arial,sans-serif;--font-brand:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif}
-.co-page{min-height:100vh;background:var(--bg-page);font-family:var(--font-sans);color:var(--text-body);-webkit-font-smoothing:antialiased}
+/* text-align:start: right in Arabic, left in English. The app shell (Layout) wraps every
+   page in text-left unless the URL has a language, which checkout links never do. */
+.co-page{min-height:100vh;background:var(--bg-page);font-family:var(--font-sans);color:var(--text-body);-webkit-font-smoothing:antialiased;text-align:start}
 .co-ct-tt h3,.co-res-tt h2,.co-rc-top h2,.co-total,.co-total-s,.co-res-amt .co-money{font-family:var(--font-brand)}
 .co-page a{color:var(--text-link)}.co-page a:hover{color:var(--accent-hover)}
 .co-page .num{font-variant-numeric:tabular-nums}
@@ -114,7 +116,7 @@
 .co-apple:hover:not(:disabled){background:#222}
 .co-apple:disabled{opacity:.4;cursor:not-allowed}
 .co-warn{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-body-sm);font-weight:500;color:#B5271C}
-.co-sec{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:var(--fs-caption);color:var(--text-muted);text-align:center}
+.co-sec{display:flex;align-items:center;justify-content:flex-start;gap:6px;margin:0;font-size:var(--fs-caption);color:var(--text-muted);text-align:start}
 /* bottom bar */
 .co-bar{display:none}
 .co-bar-bk{display:none}
