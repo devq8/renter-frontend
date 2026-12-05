@@ -360,7 +360,8 @@ function CheckoutPage({ view }) {
         <Receipt
           key={payment.id}
           p={payment}
-          tenantName={tenant ? (en ? tenant.nameEn : tenant.nameAr) : en ? payment.tenantEn : payment.tenantAr}
+          // The party of the paid contract, which may differ from the one being paid now.
+          tenantName={(en ? payment.tenantEn : payment.tenantAr) || (tenant ? (en ? tenant.nameEn : tenant.nameAr) : "")}
           backLabel={fromGateway && upi ? tr("العودة إلى الدفع", "Back to checkout") : tr("سجل المدفوعات", "Payment history")}
           onBack={upi ? back : () => navigate(-1)}
           onRetry={fromGateway && payment.state === "bad" && upi ? back : null}

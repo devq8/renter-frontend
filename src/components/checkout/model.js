@@ -88,6 +88,14 @@ function shapeContract(c) {
   const prop = unit.property_fk || {};
   // AreaSerializer sends an object; some payloads send just the name.
   const area = prop.area && typeof prop.area === "object" ? prop.area : { name: prop.area || "" };
+  // The backend sends the party on the unit's running contract (unit.active_contract).
+  // Only use it when that is this contract: after a tenant leaves, the unit's running
+  // contract belongs to the next tenant.
+  const own = unit.active_contract && unit.active_contract.id === c.id ? unit.active_contract : {};
+  const party = {
+    en: c.party_name_en || own.party_name_en || "",
+    ar: c.party_name_ar || own.party_name_ar || "",
+  };
   const invoices = (c.invoices || [])
     .filter((i) => i && i.id != null)
     .map(shapeInvoice)
@@ -113,6 +121,9 @@ function shapeContract(c) {
     companyId: c.company_id != null ? c.company_id : null,
     companyEn: c.company_name || "",
     companyAr: c.company_name_ar || c.company_name || "",
+    // The contract party (Contract.party_name_*): who the contract and receipts name.
+    partyEn: party.en || party.ar,
+    partyAr: party.ar || party.en,
     invoices,
   };
 }
@@ -177,9 +188,18 @@ export function buildCheckout(data, companyId = null) {
       : ids.length > 0
     : !!d.is_blocked;
 
+  // The name shown is the contract party of the company being paid, in the page
+  // language; the login's account name when the contracts have no party name.
+  const tenant = shapeTenant(d.tenant);
+  const party = contracts.find((c) => c.partyEn) || all.find((c) => c.partyEn);
+  if (party) {
+    tenant.nameEn = party.partyEn;
+    tenant.nameAr = party.partyAr;
+  }
+
   const gw = d.gateway_config || {};
   return {
-    tenant: shapeTenant(d.tenant),
+    tenant,
     companies,
     companyId: company ? company.id : null,
     contracts,
@@ -306,8 +326,13 @@ export function shapePayment(p) {
     contracts,
     count: items.length,
     upi: p.unique_payment_identifier || "",
-    tenantEn: p.tenant_name_company || p.tenant_name || p.tenant_name_company_ar || p.tenant_name_ar || "",
-    tenantAr: p.tenant_name_company_ar || p.tenant_name_ar || p.tenant_name_company || p.tenant_name || "",
+    // The contract party the payment was for; the account name for older responses.
+    tenantEn:
+      (contracts[0] && contracts[0].partyEn) ||
+      p.tenant_name_company || p.tenant_name || p.tenant_name_company_ar || p.tenant_name_ar || "",
+    tenantAr:
+      (contracts[0] && contracts[0].partyAr) ||
+      p.tenant_name_company_ar || p.tenant_name_ar || p.tenant_name_company || p.tenant_name || "",
     refs: {
       token: p.reference_token || "",
       paymentId: p.reference_id || "",

@@ -269,6 +269,50 @@ describe("payments", () => {
   });
 });
 
+describe("contract party name", () => {
+  // As the backend sends it: on the unit's running contract (unit.active_contract).
+  const withParty = (id, en, ar, extra = {}) => ({
+    unit: { ...contract(id, []).unit, active_contract: { id, party_name_en: en, party_name_ar: ar } },
+    ...extra,
+  });
+
+  test("checkout names the party of the company being paid", () => {
+    const multi = {
+      tenant,
+      contracts: [
+        contract(1, [inv(11, "2026-09-05", 450)], withParty(1, "Gulf Trading Co.", "شركة الخليج التجارية")),
+        contract(2, [inv(21, "2026-09-05", 850)], withParty(2, "Other Party", "طرف آخر", { company_id: 2 })),
+      ],
+    };
+    expect(buildCheckout(multi).tenant).toMatchObject({ nameEn: "Gulf Trading Co.", nameAr: "شركة الخليج التجارية" });
+    expect(buildCheckout(multi, 2).tenant).toMatchObject({ nameEn: "Other Party", nameAr: "طرف آخر" });
+  });
+
+  test("ignores the unit's running contract when it belongs to the next tenant", () => {
+    const co = buildCheckout({ tenant, contracts: [contract(1, [inv(11, "2026-09-05", 450)], withParty(9, "Next Tenant", "المستأجر التالي"))] });
+    expect(co.tenant.nameEn).toBe("Abdullah Al-Rashidi");
+    expect(co.tenant.nameAr).toBe("عبدالله الرشيدي");
+  });
+
+  test("keeps the account's English name for the gateway", () => {
+    const co = buildCheckout({ tenant, contracts: [contract(1, [inv(11, "2026-09-05", 450)], withParty(1, "Gulf Trading Co.", ""))] });
+    expect(co.tenant.englishName).toBe("Abdullah Al-Rashidi");
+    // One language falls back to the other.
+    expect(co.tenant.nameAr).toBe("Gulf Trading Co.");
+  });
+
+  test("receipts name the party of the paid contract", () => {
+    const p = shapePayment({
+      id: 1, payment_status: "captured", tenant_name: "Login Name",
+      contracts: [{ ...contract(1, []), ...withParty(1, "Gulf Trading Co.", "شركة الخليج التجارية"), invoices: [] }],
+    });
+    expect(p.tenantEn).toBe("Gulf Trading Co.");
+    expect(p.tenantAr).toBe("شركة الخليج التجارية");
+    const old = shapePayment({ id: 2, payment_status: "captured", tenant_name: "Login Name", tenant_name_ar: "اسم", contracts: [] });
+    expect(old.tenantAr).toBe("اسم");
+  });
+});
+
 describe("invoice text in the page language", () => {
   const [bi, enOnly] = buildCheckout({
     tenant,
