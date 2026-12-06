@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
 import AuthFlow from "./components/auth/flow/AuthFlow";
-import TenantSignup from "./components/auth/TenantSignup";
+import TenantRegister from "./components/auth/tenant/TenantRegister";
 import Layout from "./components/Layout";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -54,7 +54,7 @@ function App() {
             />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/signup" element={<AuthFlow initial="su1" />} />
-            <Route path="/signup/tenant/:uid" element={<TenantSignup />} />
+            <Route path="/signup/tenant/:uid" element={<TenantRegister />} />
             {/* Hesabe and MyFatoorah send the tenant back here after paying. */}
             <Route
               path="/checkout/response"

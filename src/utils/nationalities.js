@@ -132,6 +132,7 @@ export const NATIONALITIES = [
   { value: "OM", en: "Omani",               ar: "عُماني" },
   { value: "PK", en: "Pakistani",           ar: "باكستاني" },
   { value: "PW", en: "Palauan",             ar: "بالاوي" },
+  { value: "PS", en: "Palestinian",         ar: "فلسطيني" },
   { value: "PA", en: "Panamanian",          ar: "بنمي" },
   { value: "PG", en: "Papua New Guinean",   ar: "بابواغيني" },
   { value: "PY", en: "Paraguayan",          ar: "باراغواياني" },
