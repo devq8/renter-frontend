@@ -14,6 +14,7 @@ import { getProfile } from "../../../utils/api/profile";
 import { buildDashboard, fmtKD } from "./model";
 import { useUser } from "../../../utils/auth";
 import { useIsCompanyAccount } from "../../../utils/auth/account";
+import KpiCarousel from "../../../utils/KpiCarousel";
 
 function OccupancyStat({ occ, tr }) {
   return (
@@ -158,9 +159,6 @@ function ActivationCard({ act, tr }) {
             <span style={{ color: "var(--text-muted)", fontSize: 14, textWrap: "pretty" }}>{act.sub}</span>
           </div>
         </div>
-        <Link to="/settings/profile" className="wh-cta">
-          {act.cta}
-        </Link>
       </div>
       <div
         role="progressbar"
@@ -206,6 +204,10 @@ function ActivationCard({ act, tr }) {
           </li>
         ))}
       </ul>
+      {/* After the steps, at the end side; full width on phones (home.css). */}
+      <Link to="/settings/profile" className="wh-cta wh-act-cta">
+        {act.cta}
+      </Link>
     </section>
   );
 }
@@ -574,10 +576,9 @@ function HomeDashboardPage() {
   return (
     <div className="wh-root" dir={dir} lang={lang} style={{ fontFamily: en ? "var(--font-sans)" : "var(--font-arabic)" }}>
       <main className="wh-main">
+        {/* Sits where the other pages have their breadcrumb, so the heading lines up with theirs. */}
+        <span className="wh-overline">{tr("نظرة عامة على المحفظة", "Portfolio overview")}</span>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)" }}>
-            {tr("نظرة عامة على المحفظة", "Portfolio overview")}
-          </span>
           <h1
             className="brand greet"
             style={{ margin: 0, fontSize: 34, lineHeight: 1.2, fontWeight: 700, color: "var(--text-strong)" }}
@@ -591,7 +592,7 @@ function HomeDashboardPage() {
 
         {vm.activation && <ActivationCard act={vm.activation} tr={tr} />}
 
-        <div className="wh-stats">
+        <KpiCarousel className="wh-stats" tr={tr}>
           <div className="wh-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
             <StatCard
               accent
@@ -625,7 +626,7 @@ function HomeDashboardPage() {
           <div className="wh-stat">
             <OccupancyStat occ={s.occupancy} tr={tr} />
           </div>
-        </div>
+        </KpiCarousel>
 
         <div className="wh-content">
           <section className="wh-props">

@@ -46,7 +46,17 @@ function texts(en) {
       };
 }
 
-export function buildProperties({ collections = [], en, now = new Date() }) {
+// Text a property row is searched by (Property column search): name, area,
+// address, status and company in both languages, lower-cased.
+const STATUS_TEXT = { danger: "متأخر late", info: "عقد ينتهي expiring", warning: "مستحق due", success: "منتظم on track" };
+function searchText(c, tone) {
+  return [c.name, c.name_ar, c.address, c.address_ar, c.area?.name, c.area?.name_ar, c.company_name, c.company_name_ar, STATUS_TEXT[tone]]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+export function buildProperties({ collections = [], en, now = new Date(), query = "" }) {
   const t = texts(en);
   const prevMonth = monthName(new Date(now.getFullYear(), now.getMonth() - 1, 1), en);
   const curMonth = monthName(now, en);
@@ -103,23 +113,33 @@ export function buildProperties({ collections = [], en, now = new Date() }) {
       owedSub: od.n ? t.od(od.n) : owed ? t.dueNot : t.none,
       tone,
       status: t.status[tone],
+      billedAmt: billed,
+      search: searchText(c, tone),
     };
   });
 
   // Weakest collection first, as in the design.
   rows.sort((a, b) => a.pct - b.pct);
 
+  // The search narrows the rows and the totals row; the stat cards keep the whole portfolio.
+  const q = query.trim().toLowerCase();
+  const shown = q ? rows.filter((r) => r.search.includes(q)) : rows;
+  const ns = shown.length;
+  const sum = (list, k) => list.reduce((acc, r) => acc + r[k], 0);
+  const shownUnits = sum(shown, "units");
+  const shownOcc = sum(shown, "occupied");
+  const shownColl = sum(shown, "coll");
+  const shownBilled = sum(shown, "billedAmt");
+
   const units = rows.reduce((s, r) => s + r.units, 0);
   const occupied = rows.reduce((s, r) => s + r.occupied, 0);
-  const rent = rows.reduce((s, r) => s + r.rent, 0);
-  let coll = 0, billed = 0, overdueAmt = 0, overdueN = 0, overdueProps = 0, owed = 0;
+  let coll = 0, billed = 0, overdueAmt = 0, overdueN = 0, overdueProps = 0;
   for (const c of collections) {
     const cur = c.last_year_collections?.[0] || {};
     coll += num(cur.collections);
     billed += num(cur.total_rents);
   }
   for (const r of rows) {
-    owed += r.owed;
     if (r.overdueN) {
       overdueN += r.overdueN;
       overdueAmt += r.owed;
@@ -133,7 +153,9 @@ export function buildProperties({ collections = [], en, now = new Date() }) {
 
   return {
     unit: t.unit,
-    rows,
+    rows: shown,
+    allRows: rows,
+    allCount: rows.length,
     sub: en
       ? `${n} ${n === 1 ? "property" : "properties"} · ${units} units`
       : `${n} ${n === 1 ? "عقار" : "عقارات"} · ${units} وحدة`,
@@ -170,14 +192,14 @@ export function buildProperties({ collections = [], en, now = new Date() }) {
       },
     },
     total: {
-      label: en ? `Total · ${n} ${n === 1 ? "property" : "properties"}` : `الإجمالي · ${n} ${n === 1 ? "عقار" : "عقارات"}`,
-      units,
-      occupied,
-      occPct,
-      rent: fmtKD(rent),
-      coll: fmtKD(coll),
-      pct: collPct,
-      owed: fmtKD(owed),
+      label: en ? `Total · ${ns} ${ns === 1 ? "property" : "properties"}` : `الإجمالي · ${ns} ${ns === 1 ? "عقار" : "عقارات"}`,
+      units: shownUnits,
+      occupied: shownOcc,
+      occPct: pctOf(shownOcc, shownUnits),
+      rent: fmtKD(sum(shown, "rent")),
+      coll: fmtKD(shownColl),
+      pct: pctOf(shownColl, shownBilled),
+      owed: fmtKD(sum(shown, "owed")),
     },
   };
 }

@@ -18,7 +18,9 @@
 .wh-root .num{font-variant-numeric:tabular-nums}
 .wh-root .flip{transform:scaleX(-1)}
 
-.wh-main{max-width:1360px;width:100%;margin:0 auto;padding:32px 40px 48px;display:flex;flex-direction:column;gap:24px}
+.wh-main{max-width:1360px;width:100%;margin:0 auto;padding:24px 40px 48px;display:flex;flex-direction:column;gap:24px}
+.wh-overline{display:flex;align-items:center;min-height:20px;font-size:12px;font-weight:700;color:var(--accent)}
+.wh-root .wh-act-cta{align-self:flex-end}
 .wh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .wh-stat{position:relative;display:flex;flex-direction:column}
 .wh-stat>div{flex:1}
@@ -56,5 +58,6 @@
 @media (max-width:640px){
   .wh-main{padding:16px 16px 32px;gap:16px}
   .wh-root .greet{font-size:26px!important}
+  .wh-root .wh-act-cta{align-self:stretch;justify-content:center}
   .wh-stats,.wh-pgrid,.wh-side{grid-template-columns:minmax(0,1fr);gap:12px}
 }

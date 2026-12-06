@@ -7,8 +7,9 @@
 .wp-crumbs [aria-current]{font-weight:var(--weight-bold);color:var(--text-strong)}
 .wp-crumbs .sep{display:flex;color:var(--text-muted)}
 
+.wp-nomatch{padding:24px 16px!important;text-align:center;color:var(--text-muted)}
 .wp-ov{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--text-muted)}
-.wp-bar{height:6px;border-radius:999px;background:var(--surface-sunken);overflow:hidden;display:flex}
+.wp-bar{height:6px;border-radius:999px;background:var(--chart-track);overflow:hidden;display:flex}
 .wp-bar>span{display:block;height:100%;border-radius:999px}
 
 .wp-table-card{display:flex;flex-direction:column;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden}
@@ -58,6 +59,13 @@
 /* Mobile: cards instead of the table */
 @media (max-width:640px){
   .wp-stats{grid-template-columns:minmax(0,1fr);gap:12px}
+  /* Header: title and an icon-only "New property" button side by side. */
+  .wp-head{flex-wrap:nowrap;align-items:center;gap:12px}
+  .wp-head-t{min-width:0}
+  .wp-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wh-root .wp-new{width:44px;height:44px;padding:0;justify-content:center}
+  .wp-new-t{display:none}
+  .wp-new svg{width:20px;height:20px}
   .wp-table-card{display:none}
   .wp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 }

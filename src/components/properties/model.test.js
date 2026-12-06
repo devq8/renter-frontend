@@ -123,3 +123,26 @@ test("collection colour bands", () => {
   expect(pctColor(65)).toBe("var(--warning)");
   expect(pctColor(10)).toBe("var(--error)");
 });
+
+test("the Property search narrows the rows and the totals row, not the stat cards", () => {
+  const collections = [
+    coll({ id: 1, name: "Sharq 22", name_ar: "شرق 22", area: { name: "Sharq", name_ar: "شرق" } }),
+    coll({ id: 2, name: "Shuwaikh 8", name_ar: "الشويخ 8", number_of_units: 5, vacancies: 0, total_rents: "3500.000",
+      last_year_collections: [{ collections: 3500, total_rents: 3500 }, {}] }),
+  ];
+  const all = buildProperties({ collections, en: true, now });
+  const vm = buildProperties({ collections, en: true, now, query: "  الشويخ " });
+  expect(vm.rows.map((r) => r.id)).toEqual([2]);
+  expect(vm.allRows).toHaveLength(2);
+  expect(vm.allCount).toBe(2);
+  expect(vm.total.label).toBe("Total · 1 property");
+  expect(vm.total.units).toBe(5);
+  expect(vm.total.rent).toBe("3,500.000");
+  expect(vm.total.pct).toBe(100);
+  expect(vm.stats).toEqual(all.stats);
+  expect(vm.sub).toBe(all.sub);
+  // Area, status (either language) and no match.
+  expect(buildProperties({ collections, en: true, now, query: "sharq" }).rows.map((r) => r.id)).toEqual([1]);
+  expect(buildProperties({ collections, en: false, now, query: "منتظم" }).rows.map((r) => r.id)).toEqual([2]);
+  expect(buildProperties({ collections, en: true, now, query: "nothing" }).rows).toEqual([]);
+});

@@ -1,0 +1,15 @@
+/* Column-header filter (utils/HeaderFilter.jsx), from the Warba design's ".thf" rules.
+   The input rules carry .thf-pop so they beat the Tailwind forms plugin's [type=search] styles. */
+.thf{position:relative;display:inline-block}
+.thf-s{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+.thf-s:hover,.thf-s[aria-expanded="true"]{background:var(--surface-sunken);color:var(--text-strong)}
+.thf-s:focus-visible{outline:3px solid var(--ring-focus,rgba(189,154,95,.35))}
+.thf-b{display:flex;color:var(--text-muted)}
+.thf-b[data-on="true"]{color:var(--camel,#bd9a5f)}
+.thf-pop{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:4px;min-width:240px;padding:6px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:10px;box-shadow:var(--shadow-lg);font-size:14px;font-weight:500;color:var(--text-body);text-align:start}
+.thf-row{display:flex;align-items:center;gap:4px}
+.thf-pop .thf-in{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--border-hairline);border-radius:6px;background:var(--bg-page);font:inherit;font-size:14px;color:var(--text-strong);outline:none}
+.thf-pop .thf-in::-webkit-search-cancel-button{display:none}
+.thf-pop .thf-in:focus{border-color:var(--camel,#bd9a5f);box-shadow:0 0 0 3px var(--ring-focus,rgba(189,154,95,.35));outline:none}
+.thf-x{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-muted);cursor:pointer}
+.thf-x:hover{background:var(--bg-page);color:var(--text-strong)}

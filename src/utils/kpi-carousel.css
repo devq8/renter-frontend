@@ -1,0 +1,20 @@
+/* KPI cards row (utils/KpiCarousel.jsx). Values from the Warba design's "kc" rules.
+   Desktop keeps the screen's own grid; these rules only apply on tablet and phone. */
+.kc-dots{display:none}
+
+@media (max-width:1024px){
+  .kc{display:flex!important;gap:12px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    margin-inline:calc(-1 * var(--kc-bleed-t,24px));padding-inline:calc(var(--kc-bleed-t,24px) + 20px);scroll-padding-inline:calc(var(--kc-bleed-t,24px) + 20px)}
+  .kc::-webkit-scrollbar{display:none}
+  .kc>*{flex:0 0 calc((100% - 12px) / 2)!important;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;box-sizing:border-box}
+  .kc-dots{display:flex;justify-content:center;gap:6px;margin-top:-4px}
+  /* .kc-dots prefix: Tailwind's base rule for [type=button] would otherwise make the dots transparent. */
+  .kc-dots .kc-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:var(--border-strong,#c8c4bc);cursor:pointer;transition:width .2s,background .2s}
+  .kc-dots .kc-dot[data-on="true"]{width:20px;background:var(--accent,#bd9a5f)}
+  .kc-dots .kc-dot:focus-visible{outline:2px solid var(--accent,#bd9a5f);outline-offset:2px}
+}
+@media (max-width:640px){
+  .kc{gap:10px!important;margin-inline:calc(-1 * var(--kc-bleed-m,16px));padding-inline:10%;scroll-padding-inline:10%}
+  .kc>*{flex:0 0 100%!important;scroll-snap-align:center}
+}
+@media (prefers-reduced-motion:reduce){.kc-dots .kc-dot{transition:none}}

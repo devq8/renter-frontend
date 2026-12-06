@@ -13,6 +13,8 @@ import { Icon, StatCard, ChevronPattern } from "../dashboard/home/parts";
 import { LangProvider, useLang } from "../auth/flow/lang";
 import { getAllCollections } from "../../utils/api/dashboard";
 import { useIsCompanyAccount } from "../../utils/auth/account";
+import KpiCarousel from "../../utils/KpiCarousel";
+import HeaderFilter, { HeaderSearch } from "../../utils/HeaderFilter";
 import { buildProperties } from "./model";
 import NewPropertyModal from "./NewPropertyModal";
 
@@ -210,6 +212,7 @@ function PropertyListPage() {
   const canAdd = useIsCompanyAccount();
   const [params, setParams] = useSearchParams();
   const [npOpen, setNpOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const modalOpen = canAdd && (npOpen || params.get("new") === "1");
   const closeModal = () => {
     setNpOpen(false);
@@ -221,8 +224,8 @@ function PropertyListPage() {
   const collectionsQ = useQuery(["properties"], getAllCollections);
 
   const vm = useMemo(
-    () => buildProperties({ collections: collectionsQ.data || [], en }),
-    [collectionsQ.data, en],
+    () => buildProperties({ collections: collectionsQ.data || [], en, query }),
+    [collectionsQ.data, en, query],
   );
 
   const loading = collectionsQ.isLoading;
@@ -245,7 +248,7 @@ function PropertyListPage() {
         ))}
       </div>
     );
-  } else if (vm.rows.length === 0) {
+  } else if (vm.allCount === 0) {
     body = (
       <div className="wp-empty">
         {tr("لا توجد عقارات بعد.", "No properties yet.")}
@@ -267,7 +270,21 @@ function PropertyListPage() {
             <table className="wp-table">
               <thead>
                 <tr>
-                  {th("العقار", "Property", { className: "c-prop" })}
+                  <th className="c-prop">
+                    <HeaderFilter
+                      label={tr("العقار", "Property")}
+                      title={tr("البحث في العقارات", "Search properties")}
+                      active={!!query.trim()}
+                    >
+                      <HeaderSearch
+                        value={query}
+                        onChange={setQuery}
+                        dir={dir}
+                        placeholder={tr("اسم العقار أو المنطقة", "Property name or area")}
+                        clearLabel={tr("مسح", "Clear")}
+                      />
+                    </HeaderFilter>
+                  </th>
                   {th("الشركة", "Company", { style: { minWidth: 80 } })}
                   {th("الإشغال", "Occupancy", { style: { minWidth: 110 } })}
                   {th("الإيجار الشهري", "Monthly rent", { style: { width: 130 } })}
@@ -279,6 +296,16 @@ function PropertyListPage() {
                 {vm.rows.map((p) => (
                   <PropertyRow key={p.id} p={p} vm={vm} />
                 ))}
+                {vm.rows.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="wp-nomatch">
+                      {tr("لا توجد عقارات مطابقة للبحث.", "No properties match your search.")}{" "}
+                      <button type="button" className="wp-link" onClick={() => setQuery("")}>
+                        {tr("مسح البحث", "Clear search")}
+                      </button>
+                    </td>
+                  </tr>
+                )}
               </tbody>
               <tfoot>
                 <tr>
@@ -304,8 +331,9 @@ function PropertyListPage() {
             </table>
           </div>
         </div>
+        {/* Phones have no search box, so the cards always list every property. */}
         <div className="wp-grid">
-          {vm.rows.map((p) => (
+          {vm.allRows.map((p) => (
             <PropertyCard key={p.id} p={p} vm={vm} tr={tr} />
           ))}
         </div>
@@ -318,24 +346,30 @@ function PropertyListPage() {
       <main className="wh-main">
         <Breadcrumb en={en} tr={tr} />
         <div className="wp-head">
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div className="wp-head-t" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <h1
               className="brand greet"
               style={{ margin: 0, fontSize: 34, lineHeight: 1.2, fontWeight: 700, color: "var(--text-strong)" }}
             >
               {tr("العقارات", "Properties")}
             </h1>
-            <span style={{ color: "var(--text-muted)" }}>{!loading && vm.sub}</span>
+            <span className="wp-sub" style={{ color: "var(--text-muted)" }}>{!loading && vm.sub}</span>
           </div>
           {canAdd && (
-            <button type="button" className="wh-cta" onClick={() => setNpOpen(true)}>
+            <button
+              type="button"
+              className="wh-cta wp-new"
+              aria-label={tr("عقار جديد", "New property")}
+              title={tr("عقار جديد", "New property")}
+              onClick={() => setNpOpen(true)}
+            >
               <Icon name="AddCircle" size={18} />
-              {tr("عقار جديد", "New property")}
+              <span className="wp-new-t">{tr("عقار جديد", "New property")}</span>
             </button>
           )}
         </div>
 
-        <div className="wp-stats">
+        <KpiCarousel className="wp-stats" tr={tr}>
           <div className="wh-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
             <StatCard accent label={s.collected.label} value={s.collected.value} unit={vm.unit} icon="Receipt" delta={s.collected.delta} />
             <ChevronPattern en={en} />
@@ -370,7 +404,7 @@ function PropertyListPage() {
               deltaDir={s.occupancy.dir}
             />
           </div>
-        </div>
+        </KpiCarousel>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>{body}</section>
       </main>

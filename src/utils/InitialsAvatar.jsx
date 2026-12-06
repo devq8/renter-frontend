@@ -6,12 +6,16 @@
 // and the two read as separate letters ("م ت").
 import React from "react";
 
+// First letter of the first name and of the family name (the last word),
+// skipping a leading "ال" / "Al-" on the family name: "فهد المطيري" -> "ف م",
+// "Fahad Al-Mutairi" -> "FM". The Warba design's rule (iniOf in warba/*AR.dc.html).
 export function initialsOf(name = "") {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase());
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const first = [...words[0]][0];
+  if (words.length === 1) return [first.toUpperCase()];
+  const fam = words[words.length - 1].replace(/^ال(?=.{2,})/, "").replace(/^al[-\s]?(?=.{2,})/i, "");
+  return [first, [...fam][0]].map((ch) => ch.toUpperCase());
 }
 
 export default function InitialsAvatar({ name = "", size = 40, square = false, style, ...rest }) {
