@@ -105,3 +105,25 @@ it("sends the manager back to the step a backend error belongs to", async () => 
   expect(await screen.findByText("The move-out date can't be in the future.")).toBeInTheDocument();
   expect(screen.getByText("Waiver and vacating of the leased unit")).toBeInTheDocument();
 });
+
+it("lets an owner-held deposit in the owner's wallet pay invoices, and says the refund waits for the wallet", async () => {
+  getEndingPreview.mockResolvedValue({
+    ...preview,
+    meters: [],
+    deposit: { ...preview.deposit, held_by: "owner", refund_route: "owner_wallet", can_deduct: true },
+  });
+  endContractNow.mockResolvedValue({
+    status: "ended",
+    refund: { status: "approved", refund_amount: "50.000", route: "owner_wallet", waiting_for_balance: true, pending_reason: "owner_balance" },
+  });
+  renderModal();
+  await screen.findByText("Waiver and vacating of the leased unit");
+  fireEvent.click(screen.getByText("Next"));
+  fireEvent.click(screen.getByText("Next"));
+  fireEvent.click(await screen.findByText("Keep them for later payment"));
+  fireEvent.click(screen.getByText("Next"));
+  fireEvent.change(screen.getByLabelText("Security deposit settlement"), { target: { value: "deduct" } });
+  expect(screen.getByText(/owner’s share of their tenants’ next payments/)).toBeInTheDocument();
+  expect(screen.getByText(/stays pending until the wallet holds enough/)).toBeInTheDocument();
+});
+

@@ -103,6 +103,9 @@ describe("deposit", () => {
     expect(depositMode(dep)).toBe("settle");
     expect(canDeduct(dep)).toBe(true);
     expect(canDeduct({ ...dep, held_by: "owner" })).toBe(false);
+    // The backend's flag wins: an owner-held deposit in the owner's MyFatoorah wallet can pay invoices.
+    expect(canDeduct({ ...dep, held_by: "owner", can_deduct: true, refund_route: "owner_wallet" })).toBe(true);
+    expect(canDeduct({ ...dep, can_deduct: false })).toBe(false);
   });
 
   it("deducts what is owed, oldest first, and refunds the rest", () => {

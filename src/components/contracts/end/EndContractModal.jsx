@@ -77,7 +77,9 @@ const T = {
     depOpts: { refund_all: "استرداد كامل للمستأجر", deduct: "خصم من الرصيد المستحق واسترداد الباقي", partial: "استرداد جزئي", keep_all: "مصادرة التأمين" },
     depNone: "لا يوجد مبلغ تأمين على هذا العقد.", depUnpaid: (a) => "فاتورة التأمين (" + a + " د.ك) غير مدفوعة، وستُلغى مع إنهاء العقد.",
     depExisting: "يوجد طلب استرداد لتأمين هذا العقد بالفعل.",
-    depOwnerDeduct: "التأمين لدى المالك، لذا لا يمكن خصم الفواتير منه هنا بعد.",
+    depOwnerDeduct: "التأمين لدى المالك ولم يُدفع إلى محفظته في ماي فاتورة، لذا لا يمكن خصم الفواتير منه.",
+    routeWallet: "التأمين في محفظة المالك في ماي فاتورة. يبقى الاسترداد قيد الانتظار حتى يكفي رصيد المحفظة، ثم يُعاد كاملاً إلى بطاقة المستأجر دفعة واحدة.",
+    walletFees: "رسومنا على الفواتير التي يدفعها التأمين تُخصم من حصة المالك في دفعات مستأجريه القادمة.",
     partAmt: "المبلغ المسترد", partErr: "لا يمكن أن يتجاوز مبلغ التأمين", partReq: "أدخل المبلغ المسترد", partHint: (a) => "من أصل " + a + " د.ك",
     depErr: "اختر ماذا تريد أن تفعل بمبلغ التأمين",
     routeCard: "يُعاد المبلغ إلى بطاقة المستأجر عبر ماي فاتورة فور الإنهاء. إن لم يكفِ الرصيد ينتظر الاسترداد ويُعاد إرساله في اليوم التالي لأول دفعة تصل.",
@@ -90,7 +92,7 @@ const T = {
     back: "السابق", next: "التالي", cancel: "إلغاء", end: "إنهاء العقد", close: "إغلاق",
     loadErr: "تعذّر تحميل بيانات الإنهاء.", retry: "إعادة المحاولة", cantEnd: "لا يمكن إنهاء هذا العقد",
     done: "تم إنهاء العقد", doneRefund: (a) => "أُرسل استرداد " + a + " د.ك إلى بطاقة المستأجر.", doneWait: "الاسترداد بانتظار رصيد ماي فاتورة، وسيُعاد إرساله تلقائياً بعد أول دفعة.",
-    doneRefErr: (e) => "لم يُرسل الاسترداد: " + e, doneManual: (a) => "سجّل استرداد " + a + " د.ك كمدفوع بعد تسليمه للمستأجر.", failed: "تعذّر إنهاء العقد",
+    doneRefErr: (e) => "لم يُرسل الاسترداد: " + e, doneManual: (a) => "سجّل استرداد " + a + " د.ك كمدفوع بعد تسليمه للمستأجر.", doneOwnerWait: (a) => "استرداد " + a + " د.ك قيد الانتظار حتى يكفي رصيد محفظة المالك، ثم يُرسل تلقائياً إلى بطاقة المستأجر.", failed: "تعذّر إنهاء العقد",
     mon: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
   },
   en: {
@@ -125,7 +127,9 @@ const T = {
     depOpts: { refund_all: "Full refund to tenant", deduct: "Deduct from balance, refund the rest", partial: "Partial refund", keep_all: "Forfeit deposit" },
     depNone: "This contract has no security deposit.", depUnpaid: (a) => "The deposit invoice (" + a + " KD) is unpaid and will be cancelled when the contract ends.",
     depExisting: "A deposit refund already exists for this contract.",
-    depOwnerDeduct: "The owner holds this deposit, so it can’t pay invoices here yet.",
+    depOwnerDeduct: "The owner holds this deposit and it wasn’t paid to their MyFatoorah wallet, so it can’t pay invoices.",
+    routeWallet: "The deposit is in the owner’s MyFatoorah wallet. The refund stays pending until the wallet holds enough, then goes back to the tenant’s card in one payment.",
+    walletFees: "Our fees on the invoices the deposit pays come out of the owner’s share of their tenants’ next payments.",
     partAmt: "Refund amount", partErr: "Can’t exceed the deposit amount", partReq: "Enter the refund amount", partHint: (a) => "Out of " + a + " KD",
     depErr: "Choose what to do with the security deposit",
     routeCard: "The refund goes back to the tenant’s card through MyFatoorah right after ending. If the balance isn’t enough, it waits and is sent again the day after the next payment arrives.",
@@ -138,7 +142,7 @@ const T = {
     back: "Back", next: "Next", cancel: "Cancel", end: "End contract", close: "Close",
     loadErr: "Couldn’t load the contract’s ending details.", retry: "Try again", cantEnd: "This contract can’t be ended",
     done: "Contract ended", doneRefund: (a) => "A refund of " + a + " KD was sent to the tenant’s card.", doneWait: "The refund is waiting for MyFatoorah balance and will be sent again after the next payment.",
-    doneRefErr: (e) => "The refund wasn’t sent: " + e, doneManual: (a) => "Record the " + a + " KD refund as paid once the tenant has the money.", failed: "Couldn’t end the contract",
+    doneRefErr: (e) => "The refund wasn’t sent: " + e, doneManual: (a) => "Record the " + a + " KD refund as paid once the tenant has the money.", doneOwnerWait: (a) => "The " + a + " KD refund is pending until the owner’s wallet holds enough, then it goes to the tenant’s card automatically.", failed: "Couldn’t end the contract",
     mon: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   },
 };
@@ -240,6 +244,7 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
         let extra = "";
         if (r && num(r.refund_amount) > 0) {
           if (r.status === "processing" || r.status === "paid") extra = t.doneRefund(kd(r.refund_amount));
+          else if (r.pending_reason === "owner_balance") extra = t.doneOwnerWait(kd(r.refund_amount));
           else if (r.waiting_for_balance) extra = t.doneWait;
           else if (r.error) extra = t.doneRefErr(r.error);
           else if (r.route !== "card") extra = t.doneManual(kd(r.refund_amount));
@@ -676,11 +681,21 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
                 {kv(t.sum.refund, money(dm.refund), { color: dm.refund ? "var(--success)" : "var(--text-muted)" })}
                 {kv(t.sum.after, money(dm.after), { fontSize: 16, color: dm.after ? "var(--error)" : "var(--success)" })}
               </div>
+              {s.dep === "deduct" && dm.applied > 0 && deposit.refund_route === "owner_wallet" && (
+                <div className="ec-note">
+                  <Icon name="InformationCircle" />
+                  <span>{t.walletFees}</span>
+                </div>
+              )}
               {dm.refund > 0 && deposit.refund_route && (
                 <div className="ec-note">
                   <Icon name="InformationCircle" />
                   <span>
-                    {deposit.refund_route === "card" ? t.routeCard : `${pick(deposit.route_reason, deposit.route_reason_ar)} ${t.routeManual}`}
+                    {deposit.refund_route === "card"
+                      ? t.routeCard
+                      : deposit.refund_route === "owner_wallet"
+                      ? t.routeWallet
+                      : `${pick(deposit.route_reason, deposit.route_reason_ar)} ${t.routeManual}`}
                   </span>
                 </div>
               )}

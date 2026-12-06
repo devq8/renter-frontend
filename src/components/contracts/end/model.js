@@ -119,8 +119,10 @@ export function depositMath({ deposit, action, partial, owed }) {
   return { amount, applied, kept, refund, after: r3(Math.max(0, owed - applied)), partialBad: action === "partial" && p > amount };
 }
 
+// The backend says (can_deduct): company-held, or in the owner's MyFatoorah wallet.
 export function canDeduct(deposit) {
-  return !!deposit && deposit.held_by === "company";
+  if (!deposit) return false;
+  return deposit.can_deduct != null ? !!deposit.can_deduct : deposit.held_by === "company";
 }
 
 // The request body for POST /end/. Photos turn it into FormData (meters and
