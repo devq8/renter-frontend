@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { Modal, Button } from "../../auth/flow/ds";
 import { updateProperty, uploadPropertyDocument } from "../../../utils/api/properties";
-import { addUnit, updateUnit, deleteUnit } from "../../../utils/api/units";
+import { addUnit, updateUnit, deleteUnit, archiveUnit, restoreUnit, getArchivedUnits } from "../../../utils/api/units";
 import { getFloors, getUnitTypes, getAreas } from "../../../utils/api/utils";
 import { Icon } from "./parts";
 import { TextField, SelectField, UploadButton, FormGrid2 } from "../../../utils/form/wf";
@@ -17,6 +17,14 @@ const firstError = (err) => {
   if (!data || typeof data !== "object") return null;
   const v = data.detail || Object.values(data)[0];
   return Array.isArray(v) ? v[0] : typeof v === "string" ? v : null;
+};
+// The backend's message in the page language: {error, error_ar} when it sends both.
+const pickError = (err, en) => {
+  const data = err?.response?.data;
+  const one = (v) => (Array.isArray(v) ? v[0] : v);
+  if (data && !en && data.error_ar) return one(data.error_ar);
+  if (data && data.error) return one(data.error);
+  return firstError(err);
 };
 
 function useInvalidate(propertyId) {
@@ -236,7 +244,19 @@ export function SettingsModal({ open, onClose, property, propertyId, en, tr, dir
 
 // ─── Units ───────────────────────────────────────────────────────────────────
 
-export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir }) {
+// A unit that ever had a contract is archived instead of deleted (backend refuses
+// the delete): it leaves the units list but keeps its contracts and invoices.
+const hadContracts = (u) => !!u.raw?.has_contracts;
+const ArchiveIcon = () => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="5" rx="1" />
+    <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4" />
+  </svg>
+);
+
+// focus: { action: "edit" | "remove", unitId } opens the modal straight on that
+// unit (the units table's row menu).
+export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir, focus }) {
   const floorsQ = useQuery(["floors"], () => getFloors(), { enabled: open, staleTime: 600000 });
   const typesQ = useQuery(["unitTypes"], () => getUnitTypes(), { enabled: open, staleTime: 600000 });
   const floorOpts = useMemo(
@@ -249,13 +269,20 @@ export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir }) {
   );
 
   const [form, setForm] = useState(null);
-  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null); // { id, archive }
   const [err, setErr] = useState("");
   useEffect(() => {
     if (!open) { setForm(null); setErr(""); setConfirmDelete(null); }
   }, [open]);
 
   const invalidate = useInvalidate(propertyId);
+  const qc = useQueryClient();
+  const archivedQ = useQuery(["units", propertyId, "archived"], () => getArchivedUnits(propertyId), { enabled: open });
+  const archived = asList(archivedQ.data);
+  const invalidateAll = () => {
+    invalidate();
+    qc.invalidateQueries(["units", propertyId, "archived"]);
+  };
 
   const save = useMutation(
     (v) => {
@@ -286,14 +313,28 @@ export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir }) {
     }
   );
 
-  const del = useMutation((id) => deleteUnit(id), {
-    onSuccess: () => {
-      invalidate();
-      toast.success(tr("تم حذف الوحدة", "Unit deleted"));
+  const del = useMutation((c) => (c.archive ? archiveUnit(c.id) : deleteUnit(c.id)), {
+    onSuccess: (_, c) => {
+      invalidateAll();
+      toast.success(c.archive ? tr("تمت أرشفة الوحدة", "Unit archived") : tr("تم حذف الوحدة", "Unit deleted"));
       setConfirmDelete(null);
     },
-    onError: (e) => toast.error(firstError(e) || tr("تعذّر حذف الوحدة", "Couldn't delete the unit")),
+    onError: (e, c) =>
+      toast.error(
+        pickError(e, en) || (c.archive ? tr("تعذّرت أرشفة الوحدة", "Couldn't archive the unit") : tr("تعذّر حذف الوحدة", "Couldn't delete the unit"))
+      ),
   });
+  const restore = useMutation((id) => restoreUnit(id), {
+    onSuccess: () => {
+      invalidateAll();
+      toast.success(tr("تمت استعادة الوحدة", "Unit restored"));
+    },
+    onError: (e) => toast.error(pickError(e, en) || tr("تعذّرت استعادة الوحدة", "Couldn't restore the unit")),
+  });
+  const askRemove = (u) => {
+    setForm(null);
+    setConfirmDelete({ id: u.id, archive: hadContracts(u) });
+  };
 
   const openAdd = () => {
     setErr("");
@@ -319,6 +360,15 @@ export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir }) {
       area: u.raw.area ? String(u.raw.area) : "",
     });
   };
+  // Open straight on one unit when the row menu asked for it.
+  useEffect(() => {
+    if (!open || !focus) return;
+    const u = units.find((x) => x.id === focus.unitId);
+    if (!u) return;
+    if (focus.action === "edit") openEdit(u);
+    else askRemove(u);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, focus]);
   const setv = (k, clean = (v) => v) => (val) => setForm((s) => ({ ...s, [k]: clean(val) }));
   const edit = form?.mode === "edit";
   const valid = form && form.number.trim() && (edit || (form.unit_type && form.floor));
@@ -340,15 +390,20 @@ export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir }) {
         {confirmDelete && (
           <div className="pd-ufpanel" style={{ borderColor: "var(--error)", background: "color-mix(in srgb,var(--error) 8%,transparent)" }}>
             <span style={{ fontWeight: 700, color: "var(--error)" }}>
-              {tr("تأكيد الحذف", "Confirm deletion")}
+              {confirmDelete.archive ? tr("تأكيد الأرشفة", "Confirm archiving") : tr("تأكيد الحذف", "Confirm deletion")}
             </span>
             <span style={{ fontSize: 14, color: "var(--text-body)" }}>
-              {tr("هل أنت متأكد من حذف هذه الوحدة؟ لا يمكن التراجع عن هذه الخطوة.", "Are you sure you want to delete this unit? This cannot be undone.")}
+              {confirmDelete.archive
+                ? tr(
+                    "لهذه الوحدة عقود سابقة، لذا لا يمكن حذفها. ستتم أرشفتها: تختفي من قائمة الوحدات والإحصاءات، وتبقى عقودها وفواتيرها. يمكنك استعادتها لاحقاً.",
+                    "This unit has past contracts, so it can't be deleted. It will be archived instead: it leaves the units list and the figures, and keeps its contracts and invoices. You can restore it later."
+                  )
+                : tr("هل أنت متأكد من حذف هذه الوحدة؟ لا يمكن التراجع عن هذه الخطوة.", "Are you sure you want to delete this unit? This cannot be undone.")}
             </span>
             <div className="pd-mfoot">
               <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(null)}>{tr("إلغاء", "Cancel")}</Button>
               <Button size="sm" style={{ background: "var(--error)", color: "#fff" }} disabled={del.isLoading} loading={del.isLoading} onClick={() => del.mutate(confirmDelete)}>
-                {tr("حذف الوحدة", "Delete unit")}
+                {confirmDelete.archive ? tr("أرشفة الوحدة", "Archive unit") : tr("حذف الوحدة", "Delete unit")}
               </Button>
             </div>
           </div>
@@ -462,11 +517,16 @@ export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir }) {
                     <button type="button" className="pd-ibtn ghost sm" aria-label={tr("تعديل", "Edit")} title={tr("تعديل", "Edit")} onClick={() => openEdit(u)} disabled={!!form && !edit}>
                       <Icon name="Pencil" size={16} />
                     </button>
-                    {u.k === "vacant" && (
-                      <button type="button" className="pd-ibtn ghost sm" aria-label={tr("حذف", "Delete")} title={tr("حذف الوحدة الشاغرة", "Delete vacant unit")} style={{ color: "var(--error)" }} onClick={() => { setConfirmDelete(u.id); setForm(null); }} disabled={!!form}>
-                        <Icon name="Trash" size={16} />
-                      </button>
-                    )}
+                    {u.k === "vacant" &&
+                      (hadContracts(u) ? (
+                        <button type="button" className="pd-ibtn ghost sm" aria-label={tr("أرشفة", "Archive")} title={tr("أرشفة الوحدة (لها عقود سابقة)", "Archive unit (it has past contracts)")} style={{ color: "var(--error)" }} onClick={() => askRemove(u)} disabled={!!form}>
+                          <ArchiveIcon />
+                        </button>
+                      ) : (
+                        <button type="button" className="pd-ibtn ghost sm" aria-label={tr("حذف", "Delete")} title={tr("حذف الوحدة الشاغرة", "Delete vacant unit")} style={{ color: "var(--error)" }} onClick={() => askRemove(u)} disabled={!!form}>
+                          <Icon name="Trash" size={16} />
+                        </button>
+                      ))}
                   </td>
                 </tr>
               ))}
@@ -480,6 +540,26 @@ export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir }) {
             </tbody>
           </table>
         </div>
+
+        {archived.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <span style={{ fontWeight: 700, color: "var(--text-strong)" }}>
+              {tr("الوحدات المؤرشفة", "Archived units")} <span className="num" style={{ color: "var(--text-muted)", fontWeight: 500 }}>({archived.length})</span>
+            </span>
+            <span style={{ fontSize: 13, color: "var(--text-muted)" }}>
+              {tr("لا تظهر في قائمة الوحدات ولا في الإحصاءات، وتبقى عقودها وفواتيرها.", "Left out of the units list and the figures; their contracts and invoices are kept.")}
+            </span>
+            {archived.map((a) => (
+              <div key={a.id} className="pd-arch">
+                <span style={{ fontWeight: 700, color: "var(--text-strong)" }}>{en ? a.number : a.number_ar || a.number}</span>
+                <span style={{ color: "var(--text-muted)", fontSize: 13 }}>{pick(en, a.floor?.name, a.floor?.name_ar) || a.floor?.short_name || ""}</span>
+                <Button variant="outline" size="sm" style={{ marginInlineStart: "auto" }} disabled={restore.isLoading} onClick={() => restore.mutate(a.id)}>
+                  {tr("استعادة", "Restore")}
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </Modal>
   );

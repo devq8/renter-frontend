@@ -13,3 +13,18 @@
 .thf-pop .thf-in:focus{border-color:var(--camel,#bd9a5f);box-shadow:0 0 0 3px var(--ring-focus,rgba(189,154,95,.35));outline:none}
 .thf-x{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-muted);cursor:pointer}
 .thf-x:hover{background:var(--bg-page);color:var(--text-strong)}
+/* Options, labels and dividers inside a popover; the row menu (⋮). */
+.thf-pop .thf-o{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:6px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:start;width:100%}
+.thf-pop .thf-o:hover{background:var(--bg-page)}
+.thf-pop .thf-o[aria-checked="true"]{color:var(--text-strong);font-weight:700}
+.thf-pop .thf-o[data-dis="true"]{opacity:.45;cursor:default}
+.thf-pop .thf-o[data-dis="true"]:hover{background:none}
+.thf-r{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border-strong);box-sizing:border-box}
+.thf-o[aria-checked="true"] .thf-r{border:5px solid var(--camel,#bd9a5f)}
+.thf-n{font-size:12px;color:var(--text-muted);font-weight:500}
+.thf-lbl{font-size:12px;font-weight:700;color:var(--text-muted);padding:2px 4px 0}
+.thf-div{height:1px;background:var(--border-hairline);margin:4px 0}
+.thf-list{display:flex;flex-direction:column;max-height:320px;overflow-y:auto}
+.rmenu .rmenu-b{width:28px;height:28px;justify-content:center;padding:0;margin:0;color:var(--text-muted)}
+.rmenu-pop{min-width:190px}
+.thf-pop .rm-del{color:var(--error)}

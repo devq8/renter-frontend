@@ -14,11 +14,15 @@ import { Button } from "../../auth/flow/ds";
 import { getPropertyOverview, getUnitsList } from "../../../utils/api/properties";
 import { getInvoicesPage } from "../../../utils/api/invoices";
 import { buildPropertyDetails, filterRows } from "./model";
-import { Icon, Badge, Card, Tabs, Avatar, Money } from "./parts";
+import { Icon, Badge, Card, Avatar, Money } from "./parts";
+import KpiCarousel from "../../../utils/KpiCarousel";
+import { RowMenu } from "../../../utils/HeaderFilter";
 import { SettingsModal, UnitsModal } from "./modals";
 import NewInvoiceModal from "../../invoices/NewInvoiceModal";
 import { PLAN_TIER, PLAN_LABEL, PlanIcon, UpgradeBand, PlanUpgradeModal } from "./plan";
 import { ContractModal } from "./ContractModal";
+
+const fmt3 = (n) => (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 const S = {
   strong: { fontWeight: 700, color: "var(--text-strong)" },
@@ -169,7 +173,9 @@ function Header({ vm, en, tr, onSettings, onUnits, onNewContract, onNewInvoice, 
             <Icon name="AddCircle" size={20} />
             <span className="lbl">{tr("جديد", "New")}</span>
             <span className="caret">
-              <Icon name="CaretDown" size={14} />
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </span>
           </summary>
           <div className="pd-menu">
@@ -190,7 +196,7 @@ function Stats({ vm, en, tr }) {
   const s = vm.stats;
   const kd = tr("د.ك", "KD");
   return (
-    <div className="pd-stats">
+    <KpiCarousel className="pd-stats" tr={tr}>
       <div className="pd-stat accent" style={{ borderRadius: 14, "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#ffffff" }}>
         <StatCard accent label={tr(`المحصل في ${s.monthName}`, `Collected in ${s.monthName}`)} value={s.coll} unit={kd} icon="Receipt" delta={s.totLine} arrow={false} />
         <ChevronPattern en={en} />
@@ -204,7 +210,7 @@ function Stats({ vm, en, tr }) {
       <div className="pd-stat">
         <StatCard label={tr("نسبة الإشغال", "Occupancy rate")} value={s.occ} unit={s.occUnit} icon="Business" delta={s.occDelta} arrow={false} />
       </div>
-    </div>
+    </KpiCarousel>
   );
 }
 
@@ -236,10 +242,47 @@ function Owed({ r, kd }) {
   );
 }
 
-function UnitsSection({ vm, en, tr, navigate }) {
+// Row options (⋮) for one unit, from the design's row menu.
+function unitActions(r, tr, act) {
+  const vacant = r.k === "vacant";
+  const archive = !!r.raw?.has_contracts;
+  return [
+    { key: "edit", icon: <Icon name="Pencil" size={16} />, label: tr("تعديل الوحدة", "Edit unit"), onClick: () => act("edit", r) },
+    {
+      key: "contract",
+      icon: <Icon name="DocumentText" size={16} />,
+      label: tr("عقد جديد", "New contract"),
+      disabled: !vacant,
+      title: vacant ? undefined : tr("هذه الوحدة لديها عقد ساري", "This unit already has an active contract"),
+      onClick: () => act("contract", r),
+    },
+    !vacant && { key: "invoice", icon: <Icon name="Receipt" size={16} />, label: tr("فاتورة جديدة", "New invoice"), onClick: () => act("invoice", r) },
+    !vacant && { key: "end", icon: <Icon name="Ban" size={16} />, label: tr("إنهاء العقد", "End contract"), onClick: () => act("end", r) },
+    { key: "div", divider: true },
+    {
+      key: "remove",
+      danger: true,
+      icon: <Icon name="Trash" size={16} />,
+      label: archive ? tr("أرشفة الوحدة", "Archive unit") : tr("حذف الوحدة", "Delete unit"),
+      disabled: !vacant,
+      title: vacant
+        ? archive
+          ? tr("لها عقود سابقة، لذا تتم أرشفتها بدلاً من حذفها", "It has past contracts, so it is archived instead of deleted")
+          : undefined
+        : tr("لا يمكن حذف أو أرشفة وحدة لها عقد ساري", "A unit with a running contract can't be deleted or archived"),
+      onClick: () => act("remove", r),
+    },
+  ];
+}
+
+function UnitsSection({ vm, en, tr, navigate, onAction }) {
   const [filter, setFilter] = useState("all");
   const kd = tr("د.ك", "KD");
   const rows = filterRows(vm.rows, filter).map((r) => ({ ...r, owedTxt: r.owed.toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) }));
+  // Totals of the units shown (the filter narrows them).
+  const rentShown = rows.reduce((a, r) => a + (r.rent || 0), 0);
+  const owedShown = rows.reduce((a, r) => a + (r.owed || 0), 0);
+  const shownTxt = en ? `Showing ${rows.length} of ${vm.rows.length} units` : `عرض ${rows.length} من ${vm.rows.length} وحدة`;
   const c = vm.counts;
   const items = [
     ["all", tr("الكل", "All"), c.all],
@@ -256,7 +299,6 @@ function UnitsSection({ vm, en, tr, navigate }) {
     <section>
       <div className="pd-units-head">
         <h2 className="brand pd-h2">{tr("الوحدات", "Units")}</h2>
-        <Tabs items={items.map(([key, label, n]) => ({ key, label: `${label} (${n})` }))} active={filter} onSelect={setFilter} label={tr("تصفية الوحدات", "Filter units")} />
         <details className="pd-dd pd-fdd">
           <summary aria-label={tr("تصفية الوحدات", "Filter units")}>
             <span className="pd-fbtn">
@@ -291,12 +333,13 @@ function UnitsSection({ vm, en, tr, navigate }) {
             <table className="pd-table" style={{ tableLayout: "fixed" }}>
               <colgroup>
                 <col style={{ width: "15%" }} />
-                <col style={{ width: "24%" }} />
+                <col style={{ width: "21%" }} />
                 <col style={{ width: "9%" }} />
                 <col style={{ width: "12%" }} />
                 <col style={{ width: "12%" }} />
-                <col style={{ width: "15%" }} />
-                <col style={{ width: "13%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "5%" }} />
               </colgroup>
               <thead>
                 <tr>
@@ -306,7 +349,10 @@ function UnitsSection({ vm, en, tr, navigate }) {
                   <th>{tr("الإيجار الشهري", "Monthly rent")}</th>
                   <th>{tr("المبلغ المتأخر", "Overdue amount")}</th>
                   <th>{tr("نهاية العقد", "Contract ends")}</th>
-                  <th className="c-last">{tr("الحالة", "Status")}</th>
+                  <th>{tr("الحالة", "Status")}</th>
+                  <th className="c-last">
+                    <span className="sr-only">{tr("خيارات", "Options")}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -335,15 +381,34 @@ function UnitsSection({ vm, en, tr, navigate }) {
                     <td style={{ whiteSpace: "nowrap", color: r.endSoon ? "var(--warning)" : r.end ? "var(--text-body)" : "var(--text-muted)", fontWeight: r.endSoon ? 700 : 400 }}>
                       {r.k === "vacant" ? "—" : r.endTxt}
                     </td>
-                    <td className="c-last">
+                    <td>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4, whiteSpace: "nowrap" }}>
                         <Badge tone={r.tone}>{r.status}</Badge>
                         {r.sub && <span style={{ fontSize: 12, color: r.k === "overdue" ? "var(--error)" : "var(--text-muted)" }}>{r.sub}</span>}
                       </div>
                     </td>
+                    <td className="c-last pd-rm">
+                      <RowMenu label={tr("خيارات الوحدة", "Unit options")} items={unitActions(r, tr, onAction)} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={3} className="c-first">{shownTxt}</td>
+                  <td className="num">
+                    <b style={S.strong}>
+                      <span dir="ltr">{fmt3(rentShown)}</span> {kd}
+                    </b>
+                  </td>
+                  <td className="num">
+                    <b style={{ color: "var(--error)" }}>
+                      <span dir="ltr">{fmt3(owedShown)}</span> {kd}
+                    </b>
+                  </td>
+                  <td colSpan={3} />
+                </tr>
+              </tfoot>
             </table>
           </div>
         )}
@@ -392,10 +457,16 @@ function UnitsSection({ vm, en, tr, navigate }) {
           </div>
         )}
         {!rows.length && <div className="pd-empty">{vm.rows.length ? tr("لا توجد وحدات بهذا التصنيف.", "No units match this filter.") : tr("لا توجد وحدات في هذا العقار بعد.", "This property has no units yet.")}</div>}
+        {/* Phones: the cards' footer. Wider screens use the table's totals row. */}
         <div className="pd-foot">
-          <span>{en ? `Showing ${rows.length} of ${vm.rows.length} units` : `عرض ${rows.length} من ${vm.rows.length} وحدة`}</span>
-          <span className="num" style={S.strong}>
-            {tr("الإيجار الشهري", "Monthly rent")} <span dir="ltr">{vm.rentTotal}</span> {kd}
+          <span>{shownTxt}</span>
+          <span className="num" style={{ display: "flex", gap: 14 }}>
+            <b style={S.strong}>
+              <span dir="ltr">{fmt3(rentShown)}</span> {kd}
+            </b>
+            <b style={{ color: "var(--error)" }}>
+              <span dir="ltr">{fmt3(owedShown)}</span> {kd}
+            </b>
           </span>
         </div>
       </div>
@@ -618,6 +689,7 @@ function Page() {
   const root = useRef(null);
   useCloseMenus(root);
   const [modal, setModal] = useState(null); // "settings" | "units"
+  const [focus, setFocus] = useState(null); // the unit a row-menu action is about
 
   const propertyQ = useQuery(["propertyOverview", id], () => getPropertyOverview(id));
   const unitsQ = useQuery(["units", id], () => getUnitsList(id));
@@ -636,6 +708,17 @@ function Page() {
     [propertyQ.data, unitsQ.data, overdueQ.data, en]
   );
 
+  const closeModal = () => {
+    setModal(null);
+    setFocus(null);
+  };
+  // The units table's row menu.
+  const onRowAction = (action, r) => {
+    if (action === "end") return navigate(`/contracts/${r.contractId}/end`);
+    setFocus({ action, unitId: r.id, contractId: r.contractId });
+    setModal(action === "edit" || action === "remove" ? "units" : action);
+  };
+
   let body;
   if (propertyQ.isLoading) {
     body = <div className="pd-empty">{tr("جارٍ التحميل…", "Loading…")}</div>;
@@ -647,7 +730,7 @@ function Page() {
         <Header vm={vm} en={en} tr={tr} onSettings={() => setModal("settings")} onUnits={() => setModal("units")} onNewContract={() => setModal("contract")} onNewInvoice={() => setModal("invoice")} onUpgrade={() => setModal("plan")} />
         <Stats vm={vm} en={en} tr={tr} />
         <div className="pd-cols">
-          <UnitsSection vm={vm} en={en} tr={tr} navigate={navigate} />
+          <UnitsSection vm={vm} en={en} tr={tr} navigate={navigate} onAction={onRowAction} />
           <aside className="pd-side">
             <InfoCard vm={vm} en={en} tr={tr} onUpgrade={() => setModal("plan")} />
             <OverdueCard vm={vm} tr={tr} onUpgrade={() => setModal("plan")} />
@@ -656,10 +739,15 @@ function Page() {
           </aside>
         </div>
         <SettingsModal open={modal === "settings"} onClose={() => setModal(null)} property={propertyQ.data} propertyId={id} en={en} tr={tr} dir={dir} />
-        <UnitsModal open={modal === "units"} onClose={() => setModal(null)} propertyId={id} units={vm.rows} en={en} tr={tr} dir={dir} />
+        <UnitsModal open={modal === "units"} onClose={closeModal} propertyId={id} units={vm.rows} en={en} tr={tr} dir={dir} focus={focus && (focus.action === "edit" || focus.action === "remove") ? focus : null} />
         <PlanUpgradeModal open={modal === "plan"} onClose={() => setModal(null)} propertyId={id} vm={vm} en={en} dir={dir} />
         <ContractModal open={modal === "contract"} onClose={() => setModal(null)} propertyId={id} units={vm.rows} en={en} dir={dir} />
-        {modal === "invoice" && <NewInvoiceModal open onClose={() => setModal(null)} propertyId={id} en={en} tr={tr} dir={dir} />}
+        {modal === "invoice" &&
+          (focus?.contractId ? (
+            <NewInvoiceModal open onClose={closeModal} propertyId={id} contractId={focus.contractId} lockContract en={en} tr={tr} dir={dir} />
+          ) : (
+            <NewInvoiceModal open onClose={closeModal} propertyId={id} en={en} tr={tr} dir={dir} />
+          ))}
       </>
     );
   }

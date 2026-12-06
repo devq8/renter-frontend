@@ -78,12 +78,7 @@
 @keyframes wcCpy{from{opacity:0;transform:translate(-50%,3px)}}
 
 /* Invoice filter tabs (design system Tabs, underline variant) */
-.wc-tabs{display:flex;align-self:flex-end;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
-.wc-root .wc-tabs button{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--text-muted);cursor:pointer;white-space:nowrap}
-.wc-root .wc-tabs button:hover{color:var(--text-strong)}
-.wc-root .wc-tabs button.on{color:var(--text-strong);font-weight:700;border-bottom-color:var(--accent)}
-.wc-tabs button>span{min-width:20px;padding:0 6px;border-radius:999px;background:var(--surface-sunken);font-size:12px;line-height:20px;text-align:center}
-.wc-tabs button.on>span{background:var(--accent-soft);color:var(--accent-press)}
+.wc-invfl{display:none;align-self:center}
 
 /* Invoice table */
 .wc-invt{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -145,5 +140,6 @@
   .wc-side{order:1}
   .wc-mcol>.wc-card:last-child{order:2}
   .wc-invt{display:none}
+  .wc-invfl{display:inline-flex}
   .wc-invcards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
 }

@@ -31,3 +31,23 @@ export function updateUnit(unit, id) {
 export function deleteUnit(id) {
   return instance.delete(`/api/units/details/${id}/delete/`);
 }
+
+// A unit that had contracts can't be deleted; it is archived instead (kept with
+// its old contracts, left out of the property's units). Backend: UnitArchiveView.
+export function archiveUnit(id) {
+  return instance.post(`/api/units/details/${id}/archive/`);
+}
+
+export function restoreUnit(id) {
+  return instance.post(`/api/units/details/${id}/restore/`);
+}
+
+// Only rows with archived_at: a backend without archiving ignores ?archived=1
+// and would return every unit.
+export function getArchivedUnits(propertyId) {
+  return instance.get(`/api/properties/${propertyId}/units/?archived=1`).then((res) => {
+    const d = res.data;
+    const rows = Array.isArray(d) ? d : d?.results || [];
+    return rows.filter((u) => u.archived_at);
+  });
+}

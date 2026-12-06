@@ -23,13 +23,14 @@ const ClearGlyph = () => (
   </svg>
 );
 
-export default function HeaderFilter({ label, title, icon = "search", active = false, children }) {
+// Open / close and placement shared by the header filter and the row menu.
+function usePopover() {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const btn = useRef(null);
   const pop = useRef(null);
 
-  // Place the popover under the header, at its start side, inside the viewport.
+  // Place the popover under its button, at the start side, inside the viewport.
   useLayoutEffect(() => {
     if (!open || !pop.current || !btn.current) return;
     const b = btn.current.getBoundingClientRect();
@@ -68,6 +69,11 @@ export default function HeaderFilter({ label, title, icon = "search", active = f
     };
   }, [open]);
 
+  return { open, setOpen, root, btn, pop, close: () => setOpen(false) };
+}
+
+export default function HeaderFilter({ label, title, icon = "search", active = false, children }) {
+  const { open, setOpen, root, btn, pop, close } = usePopover();
   return (
     <span className="thf" ref={root}>
       <button
@@ -86,10 +92,67 @@ export default function HeaderFilter({ label, title, icon = "search", active = f
       </button>
       {open && (
         <div className="thf-pop" ref={pop} role="dialog" aria-label={title}>
-          {typeof children === "function" ? children(() => setOpen(false)) : children}
+          {typeof children === "function" ? children(close) : children}
         </div>
       )}
     </span>
+  );
+}
+
+// Row options menu (⋮) in a table's last column. items: [{ key, label, icon,
+// onClick, disabled, title, danger, divider }]; a falsy item is skipped. Clicks
+// don't reach the row (rows open their record on click).
+export function RowMenu({ label, items }) {
+  const { open, setOpen, root, btn, pop, close } = usePopover();
+  const stop = (e) => e.stopPropagation();
+  return (
+    <span className="thf rmenu" ref={root} onClick={stop} onKeyDown={stop}>
+      <button type="button" ref={btn} className="thf-s rmenu-b" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="12" cy="19" r="2" />
+        </svg>
+      </button>
+      {open && (
+        <div className="thf-pop rmenu-pop" ref={pop} role="menu">
+          {items.filter(Boolean).map((it) =>
+            it.divider ? (
+              <div key={it.key} className="thf-div" role="separator" />
+            ) : (
+              <button
+                key={it.key}
+                type="button"
+                role="menuitem"
+                className={`thf-o${it.danger ? " rm-del" : ""}`}
+                data-dis={it.disabled ? "true" : "false"}
+                aria-disabled={it.disabled ? "true" : undefined}
+                title={it.title}
+                onClick={() => {
+                  if (it.disabled) return;
+                  close();
+                  it.onClick();
+                }}
+              >
+                {it.icon}
+                <span>{it.label}</span>
+              </button>
+            )
+          )}
+        </div>
+      )}
+    </span>
+  );
+}
+
+// A radio option inside a filter popover, with an optional count.
+export function FilterOption({ checked, onSelect, children, count }) {
+  return (
+    <button type="button" role="menuitemradio" aria-checked={checked ? "true" : "false"} className="thf-o" onClick={onSelect}>
+      <span className="thf-r" aria-hidden="true" />
+      <span style={{ flex: 1 }}>{children}</span>
+      {count != null && <span className="thf-n num">({count})</span>}
+    </button>
   );
 }
 

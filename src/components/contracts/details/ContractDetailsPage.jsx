@@ -14,6 +14,8 @@ import "./contract-details.css";
 import { StatCard, ChevronPattern } from "../../dashboard/home/parts";
 import { Alert, Button } from "../../auth/flow/ds";
 import InitialsAvatar from "../../../utils/InitialsAvatar";
+import KpiCarousel from "../../../utils/KpiCarousel";
+import HeaderFilter, { FilterOption } from "../../../utils/HeaderFilter";
 import { LangProvider, useLang } from "../../auth/flow/lang";
 import { getContractDetails } from "../../../utils/api/contracts";
 import { getInvoices } from "../../../utils/api/invoices";
@@ -275,7 +277,7 @@ function TermsCard({ vm, tr }) {
           </b>
         </div>
         <div className="wc-fact">
-          <span className="wc-ov">{tr("رقم الإشعار", "Notification mobile")}</span>
+          <span className="wc-ov">{tr("هاتف الإشعار", "Notification mobile")}</span>
           <span className="wc-vrow">
             {n.phone && <CopyButton value={n.phone.replace(/\s/g, "")} tr={tr} />}
             <b className="num" dir="ltr">
@@ -326,6 +328,13 @@ function InvoicesCard({ vm, en, tr, loading, error }) {
   };
   const kd = tr("د.ك", "KD");
   const go = (id) => navigate(`/invoices/${id}`);
+  // The Status column's filter (All / Unpaid / Paid); picking closes the popover.
+  const statusOptions = (close) =>
+    tabs.map(([k, label, count]) => (
+      <FilterOption key={k} checked={filter === k} count={count} onSelect={() => (pick(k), close())}>
+        {label}
+      </FilterOption>
+    ));
 
   return (
     <div className="wc-card">
@@ -333,14 +342,12 @@ function InvoicesCard({ vm, en, tr, loading, error }) {
         <h2 className="brand" style={{ padding: "16px 0" }}>
           {tr("الفواتير", "Invoices")}
         </h2>
-        <div className="wc-tabs" role="tablist" aria-label={tr("تصفية الفواتير", "Filter invoices")}>
-          {tabs.map(([k, label, count]) => (
-            <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? "on" : ""} onClick={() => pick(k)}>
-              {label}
-              <span className="num">{count}</span>
-            </button>
-          ))}
-        </div>
+        {/* Phones (cards, no table header): the same filter as a funnel in the card header. */}
+        <span className="wc-invfl">
+          <HeaderFilter label="" title={tr("تصفية الفواتير", "Filter invoices")} icon="funnel" active={filter !== "all"}>
+            {statusOptions}
+          </HeaderFilter>
+        </span>
       </div>
       {loading ? (
         <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 10 }} aria-busy="true">
@@ -351,7 +358,18 @@ function InvoicesCard({ vm, en, tr, loading, error }) {
       ) : error ? (
         <p style={{ margin: 0, padding: 20, color: "var(--error)" }}>{tr("تعذّر تحميل الفواتير.", "Could not load the invoices.")}</p>
       ) : list.length === 0 ? (
-        <p style={{ margin: 0, padding: 20, color: "var(--text-muted)" }}>{tr("لا توجد فواتير.", "No invoices.")}</p>
+        <p style={{ margin: 0, padding: 20, color: "var(--text-muted)" }}>
+          {filter === "all" ? (
+            tr("لا توجد فواتير.", "No invoices.")
+          ) : (
+            <>
+              {tr("لا توجد فواتير بهذه الحالة.", "No invoices with this status.")}{" "}
+              <button type="button" className="wp-link" onClick={() => pick("all")}>
+                {tr("عرض كل الفواتير", "Show all invoices")}
+              </button>
+            </>
+          )}
+        </p>
       ) : (
         <>
           <div style={{ overflowX: "auto" }}>
@@ -362,7 +380,11 @@ function InvoicesCard({ vm, en, tr, loading, error }) {
                   <th>{tr("البيان", "Description")}</th>
                   <th className="c-due">{tr("تاريخ الاستحقاق", "Due date")}</th>
                   <th>{tr("المبلغ", "Amount")}</th>
-                  <th>{tr("الحالة", "Status")}</th>
+                  <th>
+                    <HeaderFilter label={tr("الحالة", "Status")} title={tr("تصفية الفواتير", "Filter invoices")} icon="funnel" active={filter !== "all"}>
+                      {statusOptions}
+                    </HeaderFilter>
+                  </th>
                   <th className="c-r" aria-hidden="true" />
                 </tr>
               </thead>
@@ -669,7 +691,7 @@ function ContractDetailsView() {
             {vm.alert.body}
           </Alert>
         )}
-        <div className="wc-stats">
+        <KpiCarousel className="wc-stats" tr={tr}>
           <div className="wh-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#ffffff" }}>
             <StatCard accent arrow={false} label={tr("الإيجار الشهري", "Monthly rent")} value={s.rent} unit={kd} icon="Receipt" delta={s.rentD} />
             <ChevronPattern en={en} />
@@ -706,7 +728,7 @@ function ContractDetailsView() {
               deltaDir={s.leftDir}
             />
           </div>
-        </div>
+        </KpiCarousel>
         <div className="wc-cols">
           <section className="wc-mcol">
             <TermsCard vm={vm} tr={tr} />
