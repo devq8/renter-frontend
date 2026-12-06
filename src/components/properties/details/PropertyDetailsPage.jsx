@@ -21,6 +21,7 @@ import { SettingsModal, UnitsModal } from "./modals";
 import NewInvoiceModal from "../../invoices/NewInvoiceModal";
 import { PLAN_TIER, PLAN_LABEL, PlanIcon, UpgradeBand, PlanUpgradeModal } from "./plan";
 import { ContractModal } from "./ContractModal";
+import EndContractModal from "../../contracts/end/EndContractModal";
 
 const fmt3 = (n) => (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
@@ -689,6 +690,7 @@ function Page() {
   const root = useRef(null);
   useCloseMenus(root);
   const [modal, setModal] = useState(null); // "settings" | "units"
+  const [endId, setEndId] = useState(null); // contract being ended from a unit row
   const [focus, setFocus] = useState(null); // the unit a row-menu action is about
 
   const propertyQ = useQuery(["propertyOverview", id], () => getPropertyOverview(id));
@@ -714,7 +716,7 @@ function Page() {
   };
   // The units table's row menu.
   const onRowAction = (action, r) => {
-    if (action === "end") return navigate(`/contracts/${r.contractId}/end`);
+    if (action === "end") return setEndId(r.contractId);
     setFocus({ action, unitId: r.id, contractId: r.contractId });
     setModal(action === "edit" || action === "remove" ? "units" : action);
   };
@@ -742,6 +744,7 @@ function Page() {
         <UnitsModal open={modal === "units"} onClose={closeModal} propertyId={id} units={vm.rows} en={en} tr={tr} dir={dir} focus={focus && (focus.action === "edit" || focus.action === "remove") ? focus : null} />
         <PlanUpgradeModal open={modal === "plan"} onClose={() => setModal(null)} propertyId={id} vm={vm} en={en} dir={dir} />
         <ContractModal open={modal === "contract"} onClose={() => setModal(null)} propertyId={id} units={vm.rows} en={en} dir={dir} />
+        <EndContractModal open={!!endId} contractId={endId} onClose={() => setEndId(null)} onDone={() => setEndId(null)} en={en} dir={dir} />
         {modal === "invoice" &&
           (focus?.contractId ? (
             <NewInvoiceModal open onClose={closeModal} propertyId={id} contractId={focus.contractId} lockContract en={en} tr={tr} dir={dir} />

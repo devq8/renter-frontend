@@ -16,8 +16,20 @@ export function addContract(contract) {
   return instance.post(`/api/contracts/add/`, contract);
 }
 
-export function endContract(contract, data) {
-  return instance.post(`/api/contracts/${contract}/ending/`, data);
+// End contract (backend rentals/ending.py). The preview is everything the modal
+// shows for a move-out date (yyyy-mm-dd): meters, unpaid and upcoming invoices,
+// the deposit and where its refund would go.
+export function getEndingPreview(contractId, date) {
+  return instance
+    .get(`/api/contracts/${contractId}/end/preview/`, { params: date ? { date } : undefined })
+    .then((res) => res.data);
+}
+
+// Ends the contract in one step. `body` is a plain object, or FormData when meter
+// photos are attached (photo_<meter id>). A refused request is a 400 with
+// {code, error, error_ar, field} and nothing saved.
+export function endContractNow(contractId, body) {
+  return instance.post(`/api/contracts/${contractId}/end/`, body).then((res) => res.data);
 }
 
 // export default { getContracts, getContractDetails, addContract };

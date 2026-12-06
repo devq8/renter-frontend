@@ -10,6 +10,7 @@ import {
   useNavigate,
   useParams,
   useLocation,
+  Navigate,
 } from "react-router";
 import WarbaNav from "./navbar/WarbaNav";
 import { LangProvider } from "./auth/flow/lang";
@@ -29,7 +30,6 @@ import Receipt from "./invoices/Receipt";
 import Checkout, { CheckoutView } from "./checkout/Checkout";
 import MetersList from "./meters/MetersList";
 import MeterBulkReadings from "./meters/MeterBulkReadings";
-import ContractEnd from "./contracts/ContractEnd";
 import PaymentList from "./payments/PaymentList";
 import PaymentDetail from "./payments/PaymentDetails";
 import { useEffect } from "react";
@@ -103,7 +103,7 @@ export default function Layout() {
                   path="/contracts/:id/new_invoice"
                   element={<InvoiceNew />}
                 />
-                <Route path="/contracts/:id/end" element={<ContractEnd />} />
+                <Route path="/contracts/:id/end" element={<EndContractRedirect />} />
                 <Route
                   path="/contracts/new_contract"
                   element={<ContractNew />}
@@ -152,4 +152,10 @@ export default function Layout() {
       </div>
     </LangProvider>
   );
+}
+
+// The old End contract page is now a modal on the contract details page.
+function EndContractRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/contracts/${id}?end=1`} replace />;
 }

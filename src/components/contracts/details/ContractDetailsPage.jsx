@@ -5,7 +5,7 @@
 // The design's renew, edit, change-status and send-reminder dialogs are not
 // here: the backend has no endpoints for them yet (rentals/APIs/urls.py).
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import "../../../assets/warba/tokens.css";
 import "../../dashboard/home/home.css";
@@ -21,6 +21,7 @@ import { getContractDetails } from "../../../utils/api/contracts";
 import { getInvoices } from "../../../utils/api/invoices";
 import { fmtKD } from "../../dashboard/home/model";
 import { buildContract, waNumber } from "./model";
+import EndContractModal from "../end/EndContractModal";
 import icons from "./icons";
 
 const PAGE = 10;
@@ -629,6 +630,16 @@ function ContractDetailsView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { en, dir, lang, tr } = useLang();
+  // ?end=1 opens the End contract modal (the old /contracts/:id/end route lands here).
+  const [params, setParams] = useSearchParams();
+  const [ending, setEnding] = useState(params.get("end") === "1");
+  const closeEnd = () => {
+    setEnding(false);
+    if (params.has("end")) {
+      params.delete("end");
+      setParams(params, { replace: true });
+    }
+  };
 
   const contractQ = useQuery(["contract", id], () => getContractDetails(id).then((r) => r.data));
   const invoicesQ = useQuery(["invoices", id], () => getInvoices({ contract_id: id }));
@@ -683,7 +694,7 @@ function ContractDetailsView() {
           en={en}
           tr={tr}
           onNewInvoice={() => navigate(`/contracts/${vm.id}/new_invoice`)}
-          onEnd={() => navigate(`/contracts/${vm.id}/end`)}
+          onEnd={() => setEnding(true)}
           onPayLink={() => navigate(`/checkout/${vm.payId}`)}
         />
         {vm.alert && (
@@ -751,6 +762,7 @@ function ContractDetailsView() {
         {crumbs}
         {body}
       </main>
+      <EndContractModal open={ending} contractId={id} onClose={closeEnd} onDone={() => { closeEnd(); invoicesQ.refetch(); }} en={en} dir={dir} />
     </div>
   );
 }
