@@ -15,15 +15,20 @@ export function PayStatus({ state }) {
   return <Badge tone="danger">{tr("فشلت", "Failed")}</Badge>;
 }
 
-// Print only the receipt card.
+// Print only the receipt card. It prints in the light theme: in dark mode the
+// text is white, and printers drop the dark background.
 export function printEl(el) {
   if (!el) return;
+  const html = document.documentElement;
+  const theme = html.getAttribute("data-theme");
+  html.setAttribute("data-theme", "light");
   el.classList.add("co-printable");
   document.body.classList.add("co-printing");
   setTimeout(() => {
     window.print();
     el.classList.remove("co-printable");
     document.body.classList.remove("co-printing");
+    if (theme) html.setAttribute("data-theme", theme);
   }, 30);
 }
 
@@ -36,6 +41,8 @@ export async function downloadPdf(el, name) {
   // An off-screen copy at print width, inside .co-page so the page styles apply.
   const wrap = document.createElement("div");
   wrap.className = "co-page co-pdf-wrap";
+  // A receipt prints on white paper, so it is drawn in the light theme even in dark mode.
+  wrap.setAttribute("data-theme", "light");
   wrap.dir = el.closest("[dir]")?.getAttribute("dir") || document.documentElement.dir || "ltr";
   const clone = el.cloneNode(true);
   clone.querySelectorAll(".co-noprint").forEach((n) => n.remove());

@@ -54,7 +54,7 @@
    Crisp, sharp, professional. Navy + camel-gold on off-white.
    ============================================================ */
 
-:root {
+:root, [data-theme="light"] {
   /* ---- Brand primitives ---- */
   --raisin-black: #1C1F2A;   /* headers, headings, body text */
   --camel:        #BD9A5F;   /* accent — buttons, links, dividers, status */

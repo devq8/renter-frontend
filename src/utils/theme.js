@@ -36,6 +36,10 @@ const DARK_ROUTES = [
   /^\/signup\/?$/,
   /^\/forget-password\/?$/,
   /^\/reset-password\//,
+  /^\/signup\/tenant\/[^/]+\/?$/,
+  // Tenant checkout, the gateway's return page, and payment history and receipts.
+  /^\/checkout\//,
+  /^\/payments\//,
 ];
 export const supportsDark = (pathname) => DARK_ROUTES.some((re) => re.test(pathname || ""));
 

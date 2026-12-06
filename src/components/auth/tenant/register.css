@@ -76,7 +76,7 @@
 .tr-lnk:hover{color:var(--accent-hover)}
 .tr-lnk:disabled{color:var(--text-muted);cursor:not-allowed}
 .tr-lnk:focus-visible{outline:none;box-shadow:var(--ring-focus)}
-.tr-verified{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--radius-md);background:var(--success-tint);color:#2F7D1B;font-weight:700;font-size:14px}
+.tr-verified{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--radius-md);background:var(--success-tint);color:var(--success-fg);font-weight:700;font-size:14px}
 .tr-eye{border:0;background:transparent;display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin-inline-end:-8px;color:var(--text-muted);cursor:pointer;border-radius:var(--radius-sm)}
 .tr-eye:hover{color:var(--text-strong);background:var(--surface-sunken)}
 

@@ -4,7 +4,8 @@ import { ThemeRoot, supportsDark, useTheme } from "./theme";
 
 describe("supportsDark", () => {
   it("allows the pages built on the Warba tokens", () => {
-    ["/dashboard", "/properties", "/properties/12", "/contracts", "/contracts/7", "/invoices", "/signin"].forEach((p) =>
+    ["/dashboard", "/properties", "/properties/12", "/contracts", "/contracts/7", "/invoices", "/signin",
+      "/signup/tenant/abc123", "/checkout/Rf7Dci", "/checkout/response", "/payments/Rf7Dci", "/payments/Rf7Dci/12"].forEach((p) =>
       expect(supportsDark(p)).toBe(true),
     );
   });

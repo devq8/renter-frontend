@@ -69,9 +69,9 @@ export function DateTime({ d }) {
 
 const BADGE = {
   neutral: ["var(--fill-soft)", "var(--text-muted)", "var(--raisin-60)"],
-  success: ["var(--success-tint)", "#2F7D1B", "var(--success)"],
-  warning: ["var(--warning-tint)", "#9A6A14", "var(--warning)"],
-  danger: ["var(--error-tint)", "#B5271C", "var(--error)"],
+  success: ["var(--success-tint)", "var(--success-fg)", "var(--success)"],
+  warning: ["var(--warning-tint)", "var(--warning-fg)", "var(--warning)"],
+  danger: ["var(--error-tint)", "var(--error-fg)", "var(--error)"],
   info: ["var(--info-tint)", "var(--info)", "var(--info)"],
 };
 export function Badge({ tone = "neutral", dot = true, children }) {
