@@ -67,3 +67,17 @@ export function getAllPaymentsList({
 export function getCheckoutDetails(unique_payment_identifier) {
   return instance.get(`/api/checkout/${unique_payment_identifier}/`);
 }
+
+// Owner wallet top-up (backend rentals/owner_topups.py): the public page an owner
+// opens from /checkout/op-<token>/. `code` is "op-<token>". `returned` asks the
+// backend to check MyFatoorah first (back from the payment page).
+export function getOwnerTopUp(code, returned = false) {
+  return instance
+    .get(`/api/owner-pay/${encodeURIComponent(code)}/`, { params: returned ? { paid: 1 } : undefined })
+    .then((res) => res.data);
+}
+
+// Starts a MyFatoorah payment for the link; answers {payment_url}.
+export function payOwnerTopUp(code, lang) {
+  return instance.post(`/api/owner-pay/${encodeURIComponent(code)}/`, { lang }).then((res) => res.data);
+}

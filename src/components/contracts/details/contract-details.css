@@ -153,3 +153,8 @@
 .wc-dpf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--text-strong)}
 .wc-sel{height:36px;padding:0 10px;border:var(--border-width) solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--surface-card);color:var(--text-strong);font:inherit;font-weight:400}
 .wc-sel:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
+.wc-dpq{display:flex;flex-direction:column;gap:2px}
+.wc-dpn{margin:6px 0;font-size:12px;color:var(--text-muted);line-height:1.5}
+.wc-dptu{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:var(--radius-md);background:var(--surface-sunken);font-size:13px;color:var(--text-muted)}
+.wc-dptu b{color:var(--text-strong);font-size:14px}
+.wc-dptu.paid{background:var(--success-tint)}

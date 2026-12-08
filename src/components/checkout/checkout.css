@@ -364,3 +364,10 @@ body.co-printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .co-rc-hero.wait{background:var(--warning-tint);border-color:rgba(232,164,50,.35)}
 .co-rc-hero.wait .mk{background:var(--warning)}
 .co-rc-hero.wait .st{color:var(--warning-fg)}
+
+/* Owner wallet top-up page (OwnerPay.jsx) */
+.co-op-sum{display:flex;flex-direction:column;border-top:1px solid var(--border-hairline)}
+.co-op-sum>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-hairline);color:var(--text-muted)}
+.co-op-sum>div .co-money{color:var(--text-strong);font-weight:600}
+.co-op-sum>.tot{border-bottom:0;color:var(--text-strong);font-weight:700}
+.co-op-sum>.tot .co-money{color:var(--accent-press);font-weight:700;font-size:var(--fs-h4)}

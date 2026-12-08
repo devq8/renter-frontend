@@ -59,6 +59,11 @@ function texts(en) {
         markPaid: "Mark paid",
         check: "Check status",
         approve: "Approve refund",
+        topup: "Send the owner a payment link",
+        tuPending: (amt) => `Payment link sent to the owner: ${amt}`,
+        tuSent: (d) => `Sent ${d}`,
+        tuPaid: (amt, d) => `The owner paid ${amt}${d ? ` on ${d}` : ""}`,
+        tuPaidS: "It's in their wallet; the refund goes as soon as MyFatoorah shows it.",
       }
     : {
         money,
@@ -101,6 +106,11 @@ function texts(en) {
         markPaid: "تسجيل كمدفوع",
         check: "تحديث الحالة",
         approve: "اعتماد الاسترداد",
+        topup: "إرسال رابط دفع للمالك",
+        tuPending: (amt) => `أُرسل رابط دفع للمالك: ${amt}`,
+        tuSent: (d) => `أُرسل ${d}`,
+        tuPaid: (amt, d) => `دفع المالك ${amt}${d ? ` بتاريخ ${d}` : ""}`,
+        tuPaidS: "المبلغ في محفظته، ويُرسل الاسترداد فور ظهوره في ماي فاتورة.",
       };
 }
 
@@ -151,13 +161,21 @@ export function buildDeposit({ deposit, en, isAdmin = false, now = new Date() })
   const f = r.owner_fees;
   const fees = f && num(f.total) > 0 ? { k: t.fees, n: fmtKD(f.left), s: t.feesS(t.money(f.collected)), done: num(f.left) <= 0 } : null;
 
+  // The owner's wallet top-up link (staff only field, backend rentals/owner_topups.py).
+  const tu = r.topup;
+  let topup = null;
+  if (tu && tu.status === "pending") topup = { status: "pending", title: t.tuPending(t.money(tu.amount)), sub: tu.sent_at ? t.tuSent(fmtDate(tu.sent_at)) : "", link: tu.link };
+  else if (tu && tu.status === "paid" && approved) topup = { status: "paid", title: t.tuPaid(t.money(tu.amount), tu.paid_at ? fmtDate(tu.paid_at) : ""), sub: t.tuPaidS };
+
   const actions = [];
   if (isAdmin) {
     if (st === "draft") actions.push({ key: "approve", label: t.approve, variant: "primary" });
+    if (approved && r.pending_reason === "owner_balance" && !(tu && tu.status === "pending"))
+      actions.push({ key: "topup_quote", label: t.topup, variant: "primary" });
     if (approved && r.can_gateway_refund) actions.push({ key: "gateway_refund", label: r.pending_reason ? t.retry : t.send, variant: r.pending_reason ? "outline" : "primary" });
     if (approved) actions.push({ key: "mark_paid", label: t.markPaid, variant: r.can_gateway_refund ? "outline" : "primary" });
     if (st === "processing") actions.push({ key: "check_gateway", label: t.check, variant: "outline" });
   }
 
-  return { status: st, tone, label, rows, note, fees, actions };
+  return { status: st, tone, label, rows, note, fees, topup, actions };
 }

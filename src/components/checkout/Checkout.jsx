@@ -37,6 +37,7 @@ import {
 import { Icon, X, Ltr, Money, Tabs, EmptyState, Dl } from "./ui";
 import { ContractCard, Breakdown, PayButtons, PayTo, Skeleton } from "./parts";
 import { History, Receipt } from "./history";
+import OwnerPay from "./OwnerPay";
 
 function useApplePay() {
   const [ok, setOk] = useState(false);
@@ -53,7 +54,7 @@ function useApplePay() {
 
 // ---------- header ----------
 
-function Header({ tenant, tab, onTab, count, showTabs }) {
+export function Header({ tenant, tab, onTab, count, showTabs }) {
   const { tr, en, toggle } = useLang();
   const [open, setOpen] = useState(false);
   const name = tenant ? (en ? tenant.nameEn : tenant.nameAr) : "";
@@ -403,6 +404,16 @@ export function CheckoutView({ view = "checkout" }) {
   );
 }
 
+// /checkout/op-<token>/ is an owner's wallet top-up link, not a tenant's
+// (the WhatsApp template's button only allows /checkout/{{5}}/).
 export default function Checkout() {
+  const { unique_payment_identifier: code = "" } = useParams();
+  if (code.startsWith("op-")) {
+    return (
+      <WithLang>
+        <OwnerPay code={code} />
+      </WithLang>
+    );
+  }
   return <CheckoutView view="checkout" />;
 }

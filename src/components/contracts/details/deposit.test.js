@@ -37,9 +37,20 @@ test("owner-held refund waiting for the wallet: days waiting, retry and mark pai
   expect(vm.rows.find((r) => r.k === "Held by").v).toBe("The owner");
   expect(vm.rows.find((r) => r.k === "Kept").items).toEqual([{ id: 1, label: "Rent 11/2026", n: "250.000" }]);
   expect(vm.actions.map((a) => [a.key, a.label])).toEqual([
+    ["topup_quote", "Send the owner a payment link"],
     ["gateway_refund", "Try again now"],
     ["mark_paid", "Mark paid"],
   ]);
+});
+
+test("owner's payment link: waiting, then paid", () => {
+  const tu = { id: 3, status: "pending", amount: "181.000", link: "https://wuc.com.kw/checkout/op-abc/", sent_at: "2026-12-08T10:00:00Z" };
+  const vm = buildDeposit({ deposit: dep({ pending_reason: "owner_balance", topup: tu }), en: true, isAdmin: true, now: NOW });
+  expect(vm.topup).toMatchObject({ status: "pending", title: "Payment link sent to the owner: 181.000 KD", sub: "Sent 08/12/2026" });
+  expect(vm.actions.map((a) => a.key)).not.toContain("topup_quote");
+  const paid = buildDeposit({ deposit: dep({ pending_reason: "owner_balance", topup: { ...tu, status: "paid", paid_at: "2026-12-09" } }), en: true, isAdmin: true });
+  expect(paid.topup.title).toBe("The owner paid 181.000 KD on 09/12/2026");
+  expect(paid.actions.map((a) => a.key)).toContain("topup_quote");
 });
 
 test("Arabic wording", () => {
