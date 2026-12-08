@@ -46,22 +46,32 @@ export function getPaymentsList(uid) {
   return instance.get(`/api/payments/?uid=${uid}`);
 }
 
-// Server-side paginated fetch for the payments table. Returns the raw DRF page
-// body: { count, next, previous, results }. Filters applied on the backend
-// (see AllPaymentsListView).
-export function getAllPaymentsList({
-  page = 1,
-  pageSize = 20,
-  search = "",
-  status = "",
-  paymentMethod = "",
-} = {}) {
+// One page of the Payments page table: { count, next, previous, results }.
+// Filters (backend rentals/APIs/views.py filter_payments): search, no (payment
+// no.), id, who (tenant name, unit or property), invoice (invoice no.), status
+// (paid | pending | failed | expired | cancelled), method, range (month | d7 |
+// last); ordering "payment_date" for oldest first.
+export function getAllPaymentsList({ page = 1, pageSize = 20, search, no, id, who, invoice, status, method, range, ordering } = {}) {
   const params = { page, page_size: pageSize };
-  if (search) params.search = search;
-  if (status) params.status = status;
-  if (paymentMethod) params.payment_method = paymentMethod;
-
+  const add = (key, v) => {
+    if (v !== undefined && v !== null && String(v).trim() !== "") params[key] = String(v).trim();
+  };
+  add("search", search);
+  add("no", no);
+  add("id", id);
+  add("who", who);
+  add("invoice", invoice);
+  add("status", status);
+  add("payment_method", method);
+  add("range", range);
+  add("ordering", ordering);
   return instance.get(`/api/payments/all/`, { params }).then((res) => res.data);
+}
+
+// The Payments page cards: { collected: {month, amount, count, previous,
+// change_pct}, overdue: {amount, count}, total }.
+export function getPaymentSummary() {
+  return instance.get(`/api/payments/summary/`).then((res) => res.data);
 }
 
 export function getCheckoutDetails(unique_payment_identifier) {

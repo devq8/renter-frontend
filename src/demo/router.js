@@ -1,5 +1,6 @@
 // Answers the GET requests of src/utils/api/* from the demo fixtures, in the
 // same shape the Django API returns, so components need no demo branches.
+import dayjs from "dayjs";
 import * as fx from "./fixtures";
 
 export class DemoNotFound extends Error {}
@@ -135,6 +136,100 @@ const invoicesOfPayment = (payment) =>
 
 function paymentWithInvoices(payment) {
   return { ...strip(payment), invoices: invoicesOfPayment(payment) };
+}
+
+// A payment as the web Payments page receives it (AllPaymentSerializer with
+// PaymentListInvoiceSerializer invoices).
+function paymentForPage(payment) {
+  const invoices = fx.invoices
+    .filter((inv) => payment.invoiceIds.includes(inv.id))
+    .map((inv) => {
+      const c = fx.contracts.find((x) => x.id === inv.contractId) || {};
+      const user = c.tenant?.user || {};
+      const unit = c.unit || {};
+      const prop = unit.property_fk || {};
+      return {
+        id: inv.id,
+        invoice_title: inv.invoice_title,
+        invoice_title_ar: inv.invoice_title_ar || "",
+        invoice_type: inv.invoice_type,
+        invoice_type_ar: inv.invoice_type_ar || "",
+        invoice_amount: inv.invoice_amount,
+        discount_value: inv.discount_value,
+        payable_amount: inv.payable_amount,
+        due_date: inv.due_date,
+        contract: {
+          id: c.id,
+          tenant: {
+            english_name: user.english_name || "",
+            arabic_name: user.arabic_name || "",
+            mobile: user.mobile || "",
+            unique_payment_identifier: c.tenant?.unique_payment_identifier || "",
+          },
+          unit: {
+            id: unit.id,
+            number: unit.number,
+            unit_type: unit.unit_type?.name || "",
+            property: { id: prop.id, name: prop.name, name_ar: prop.name_ar || "" },
+          },
+        },
+      };
+    });
+  return { ...strip(payment), gateway: "myfatoorah", notification_sent: true, invoices };
+}
+
+const PAY_STATUS = { paid: ["captured"], pending: ["pending", "attempted"] };
+
+function inPayRange(iso, range) {
+  if (!range) return true;
+  const d = dayjs(iso);
+  const now = dayjs();
+  if (range === "month") return d.isSame(now, "month");
+  if (range === "d7") return !d.isBefore(now.startOf("day").subtract(6, "day"));
+  if (range === "last") return d.isSame(now.subtract(1, "month"), "month");
+  return true;
+}
+
+function filterPayments(p) {
+  const list = fx.payments.map(paymentForPage).filter((pay) => {
+    const t = pay.invoices[0]?.contract || {};
+    return (
+      (!p.status || (PAY_STATUS[p.status] || [p.status]).includes(pay.payment_status)) &&
+      (!p.payment_method || pay.payment_method === p.payment_method) &&
+      (!p.id || String(pay.id) === String(p.id)) &&
+      (!p.no || String(pay.id).includes(p.no)) &&
+      (!p.invoice || pay.invoices.some((i) => String(i.id).includes(p.invoice))) &&
+      matches(p.who, t.tenant?.english_name, t.tenant?.arabic_name, t.unit?.number, t.unit?.property?.name) &&
+      matches(p.search, pay.reference_token, pay.reference_id, pay.id, t.tenant?.english_name, t.tenant?.mobile) &&
+      inPayRange(pay.payment_date, p.range)
+    );
+  });
+  return p.ordering === "payment_date" ? list.reverse() : list;
+}
+
+function paymentSummary() {
+  const now = dayjs();
+  const paid = fx.payments.filter((pay) => pay.payment_status === "captured");
+  const sum = (xs) => xs.reduce((a, x) => a + Number(x.payment_amount), 0);
+  const month = paid.filter((pay) => dayjs(pay.payment_date).isSame(now, "month"));
+  const prevStart = now.subtract(1, "month").startOf("month");
+  const prevEnd = prevStart.add(now.diff(now.startOf("month")), "ms");
+  const prev = paid.filter((pay) => !dayjs(pay.payment_date).isBefore(prevStart) && dayjs(pay.payment_date).isBefore(prevEnd));
+  const overdue = filterInvoices({ status: "overdue" });
+  const amount = sum(month);
+  const before = sum(prev);
+  return {
+    today: now.format("YYYY-MM-DD"),
+    collected: {
+      month: now.format("YYYY-MM"),
+      amount: amount.toFixed(3),
+      count: month.length,
+      previous: before.toFixed(3),
+      change_pct: before > 0 ? Math.round(((amount - before) / before) * 1000) / 10 : null,
+    },
+    overdue: { amount: overdue.reduce((a, i) => a + Number(i.remaining_amount || 0), 0).toFixed(3), count: overdue.length },
+    total: fx.payments.length,
+  };
 }
 
 function tenantByUpi(upi) {
@@ -284,18 +379,8 @@ const routes = [
   ],
 
   // Payments
-  [
-    /^api\/payments\/all\/$/,
-    (m, p, ctx) => {
-      const list = fx.payments.filter(
-        (pay) =>
-          (!p.status || pay.payment_status === p.status) &&
-          (!p.payment_method || pay.payment_method === p.payment_method) &&
-          matches(p.search, pay.reference_token, pay.reference_id, pay.id),
-      );
-      return paginate(list.map(paymentWithInvoices), p, ctx);
-    },
-  ],
+  [/^api\/payments\/all\/$/, (m, p, ctx) => paginate(filterPayments(p), p, ctx)],
+  [/^api\/payments\/summary\/$/, () => paymentSummary()],
   [
     /^api\/payments\/$/,
     (m, p) => {

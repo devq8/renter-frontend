@@ -15,7 +15,6 @@ import ContractDetails from "../components/contracts/ContractDetails";
 import InvoiceList from "../components/invoices/InvoiceList";
 import InvoiceDetails from "../components/invoices/InvoiceDetails";
 import PaymentList from "../components/payments/PaymentList";
-import PaymentDetail from "../components/payments/PaymentDetails";
 import MetersList from "../components/meters/MetersList";
 import LatePaymentPolicy from "../components/settings/LatePaymentPolicy";
 import ContractNew from "../components/contracts/ContractNew";
@@ -112,13 +111,13 @@ const cases = [
     "/payment",
     "/payment",
     PaymentList,
-    `of ${fx.payments.length}`,
-  ], // DataGrid rows don't render in jsdom; its pager does
+    `${fx.payments.length} دفعة من مستأجريك`,
+  ],
   [
     "payment details",
     "/payment/:id",
     `/payment/${fx.payments[0].id}`,
-    PaymentDetail,
+    PaymentList,
     fx.payments[0].reference_token,
   ],
   ["meters", "/meters", "/meters", MetersList, fx.meters[0].meter_number],

@@ -1,0 +1,211 @@
+// Turns the Payments page API responses into what the page shows. Pure, so it
+// is tested without rendering (see model.test.js). Design: pay/app.jsx in
+// src/design/Property Management Dashboard.
+//
+// Inputs:
+//   payment: one row of /api/payments/all/ (AllPaymentSerializer, invoices
+//            from PaymentListInvoiceSerializer).
+//   summary: /api/payments/summary/ (PaymentSummaryView).
+import { fmtDate, fmtKD } from "../invoices/model";
+
+export { fmtKD };
+
+const num = (v) => Number(v) || 0;
+const pick = (en, english, arabic) => (en ? english || arabic : arabic || english) || "";
+
+// Backend status → badge. "attempted" is a payment still on the gateway page.
+export const STATUS = {
+  captured: { tone: "success", en: "Paid", ar: "مدفوع" },
+  pending: { tone: "warning", en: "Pending", ar: "قيد الانتظار" },
+  attempted: { tone: "warning", en: "Pending", ar: "قيد الانتظار" },
+  failed: { tone: "danger", en: "Failed", ar: "فشل" },
+  expired: { tone: "neutral", en: "Expired", ar: "منتهي" },
+  cancelled: { tone: "neutral", en: "Cancelled", ar: "ملغي" },
+};
+
+// Status filter values (backend groups paid = captured, pending = pending + attempted).
+export const STATUS_FILTERS = [
+  ["paid", "Paid", "مدفوع"],
+  ["pending", "Pending", "قيد الانتظار"],
+  ["failed", "Failed", "فشل"],
+  ["expired", "Expired", "منتهي"],
+  ["cancelled", "Cancelled", "ملغي"],
+];
+
+export const METHODS = {
+  KNET: { en: "KNET", ar: "كي نت", mark: "knet" },
+  CREDITCARD: { en: "Credit card", ar: "بطاقة ائتمان", mark: "card" },
+  APPLE_PAY: { en: "Apple Pay", ar: "أبل باي", mark: "apple" },
+  CASH: { en: "Cash", ar: "نقداً", mark: "cash" },
+  DEPOSIT: { en: "Paid from deposit", ar: "مدفوع من التأمين", mark: "deposit" },
+};
+
+export const RANGES = [
+  ["month", "This month", "هذا الشهر"],
+  ["d7", "Last 7 days", "آخر 7 أيام"],
+  ["last", "Last month", "الشهر الماضي"],
+];
+
+export const EMPTY_FILTERS = { search: "", no: "", who: "", invoice: "", status: "", method: "", range: "" };
+
+// The invoice kinds that get their own icon; anything else shows a receipt.
+const KIND_ICON = { Rent: "Receipt", Water: "Water", Electricity: "Flash" };
+
+export function fmtTime(d, en) {
+  if (!d) return "";
+  const h = d.getHours();
+  const am = h < 12;
+  return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${en ? (am ? "AM" : "PM") : am ? "ص" : "م"}`;
+}
+
+export function invoiceCount(n, en) {
+  if (en) return `${n} ${n === 1 ? "invoice" : "invoices"}`;
+  if (n === 1) return "فاتورة واحدة";
+  if (n === 2) return "فاتورتان";
+  return n >= 3 && n <= 10 ? `${n} فواتير` : `${n} فاتورة`;
+}
+
+export const countLabel = (n, en) => (en ? `${n} ${n === 1 ? "payment" : "payments"}` : `${n} دفعة`);
+
+// "+965 9981 2244" for an 8-digit Kuwaiti mobile; anything else as stored.
+export function fmtMobile(mobile) {
+  const m = String(mobile || "").replace(/\s/g, "");
+  if (!m) return "";
+  const local = m.replace(/^(\+?965)/, "");
+  return /^\d{8}$/.test(local) ? `+965 ${local.slice(0, 4)} ${local.slice(4)}` : m;
+}
+
+function unitLabel(unit, en) {
+  if (!unit) return "";
+  const kind = pick(en, unit.unit_type, unit.unit_type_ar);
+  const no = (en ? unit.number : unit.number_ar || unit.number) || "";
+  const name = kind ? `${kind} ${no}`.trim() : en ? `Unit ${no}`.trim() : `وحدة ${no}`.trim();
+  const prop = unit.property ? pick(en, unit.property.name, unit.property.name_ar) : "";
+  return [name, prop].filter(Boolean).join(" · ");
+}
+
+// The alert at the top of the details window, by status.
+function statusNote(status, en) {
+  const t = (ar, english) => (en ? english : ar);
+  if (status === "failed")
+    return { tone: "danger", title: t("رفض البنك عملية الدفع هذه.", "The bank declined this payment."), body: t("الفواتير أدناه لا تزال غير مدفوعة.", "The invoices below are still unpaid.") };
+  if (status === "pending" || status === "attempted")
+    return {
+      tone: "warning",
+      title: t("بانتظار تأكيد بوابة الدفع.", "Awaiting confirmation from the payment gateway."),
+      body: t("سيتم تسجيل الفواتير كمدفوعة عند تأكيد الدفع.", "The invoices will be marked paid once the payment is confirmed."),
+    };
+  if (status === "expired")
+    return { tone: "info", title: t("انتهت صلاحية رابط الدفع قبل إتمام المستأجر للدفع.", "The payment link expired before the tenant completed payment."), body: null };
+  if (status === "cancelled") return { tone: "info", title: t("ألغى المستأجر عملية الدفع هذه.", "The tenant cancelled this payment."), body: null };
+  return null;
+}
+
+export function buildRow(p, { en }) {
+  const t = (ar, english) => (en ? english : ar);
+  const st = STATUS[p.payment_status] || STATUS.pending;
+  const method = METHODS[p.payment_method] || null;
+  const date = p.payment_date ? new Date(p.payment_date) : null;
+  const invoices = (p.invoices || []).map((inv) => {
+    const kind = inv.invoice_type || "";
+    return {
+      id: inv.id,
+      href: `/invoices/${inv.id}`,
+      title: pick(en, inv.invoice_title, inv.invoice_title_ar) || pick(en, inv.invoice_type, inv.invoice_type_ar) || t("فاتورة", "Invoice"),
+      kindTxt: pick(en, inv.invoice_type, inv.invoice_type_ar),
+      icon: KIND_ICON[kind] || "Receipt",
+      amount: num(inv.payable_amount),
+      amtTxt: fmtKD(inv.payable_amount),
+    };
+  });
+  // A payment covers one tenant's invoices; take the first that names one.
+  const contract = (p.invoices || []).map((i) => i.contract).find((c) => c && c.tenant) || {};
+  const tenant = contract.tenant || {};
+  const units = [...new Set((p.invoices || []).map((i) => unitLabel(i.contract?.unit, en)).filter(Boolean))];
+  const uid = tenant.unique_payment_identifier;
+  const live = ["captured", "pending", "attempted"].includes(p.payment_status);
+  const manual = !p.reference_token;
+
+  return {
+    id: p.id,
+    no: String(p.id),
+    date,
+    dateTxt: fmtDate(date, en),
+    timeTxt: fmtTime(date, en),
+    status: p.payment_status,
+    tone: st.tone,
+    stLabel: en ? st.en : st.ar,
+    off: !live,
+    method: p.payment_method || "",
+    methodTxt: method ? (en ? method.en : method.ar) : p.payment_method || "—",
+    mark: method ? method.mark : null,
+    amount: num(p.payment_amount),
+    amtTxt: fmtKD(p.payment_amount),
+    tenant: pick(en, tenant.english_name, tenant.arabic_name) || "—",
+    avatarName: tenant.english_name || tenant.arabic_name || "",
+    mobile: fmtMobile(tenant.mobile),
+    unitTxt: units.join("، "),
+    invoices,
+    invCount: invoiceCount(invoices.length, en),
+    invTotal: fmtKD(invoices.reduce((s, i) => s + i.amount, 0)),
+    refs: {
+      token: p.reference_token || "",
+      transaction: p.transaction_id || "",
+      bank: p.bank_reference || "",
+      auth: p.authorization_id || "",
+    },
+    refShort: p.reference_token ? `${p.reference_token.slice(0, 12)}${p.reference_token.length > 12 ? "…" : ""}` : "",
+    manual,
+    manualNote: manual
+      ? p.payment_method === "DEPOSIT"
+        ? t("دُفعت من مبلغ تأمين المستأجر. لا يوجد مرجع لبوابة الدفع.", "Paid from the tenant's deposit. There is no gateway reference.")
+        : p.payment_method === "CASH"
+          ? t("سُجّلت يدوياً كدفعة نقدية. لا يوجد مرجع لبوابة الدفع.", "Recorded manually as a cash payment. There is no gateway reference.")
+          : t("لا يوجد مرجع لبوابة الدفع.", "There is no gateway reference.")
+      : "",
+    emailSent: !!p.notification_sent,
+    // The tenant's own receipt page (public, by their payment link).
+    receiptHref: p.payment_status === "captured" && uid ? `/payments/${uid}/${p.id}` : null,
+    note: statusNote(p.payment_status, en),
+  };
+}
+
+// Stat cards from the summary.
+export function buildSummary(summary, en) {
+  const s = summary || {};
+  const t = (ar, english) => (en ? english : ar);
+  const coll = s.collected || {};
+  const over = s.overdue || {};
+  const pct = coll.change_pct;
+  let delta;
+  if (pct === null || pct === undefined) delta = t(`${num(coll.count)} دفعة هذا الشهر`, `${num(coll.count)} ${num(coll.count) === 1 ? "payment" : "payments"} this month`);
+  else {
+    const sign = pct > 0 ? "+" : pct < 0 ? "−" : "";
+    const v = `${sign}${Math.abs(pct)}%`;
+    delta = t(`${v} عن نفس الأيام من الشهر الماضي`, `${v} vs the same days last month`);
+  }
+  return {
+    total: num(s.total),
+    collected: { value: fmtKD(coll.amount), delta, dir: pct < 0 ? "down" : "up" },
+    overdue: {
+      value: fmtKD(over.amount),
+      delta: t(`${num(over.count)} فاتورة مستحقة لم تُدفع بعد`, `${num(over.count)} overdue ${num(over.count) === 1 ? "invoice" : "invoices"}`),
+    },
+  };
+}
+
+// Removable tags for the filters in use: [[key, label]].
+export function filterTags(f, en) {
+  const t = (ar, english) => (en ? english : ar);
+  const tags = [];
+  if (f.no) tags.push(["no", t("الرقم: ", "No.: ") + f.no]);
+  if (f.who) tags.push(["who", t("المستأجر / الوحدة: ", "Tenant / unit: ") + f.who]);
+  if (f.invoice) tags.push(["invoice", t("الفاتورة: ", "Invoice: ") + f.invoice]);
+  const st = STATUS_FILTERS.find(([v]) => v === f.status);
+  if (st) tags.push(["status", t("الحالة: ", "Status: ") + (en ? st[1] : st[2])]);
+  const m = METHODS[f.method];
+  if (m) tags.push(["method", t("الطريقة: ", "Method: ") + (en ? m.en : m.ar)]);
+  const r = RANGES.find(([v]) => v === f.range);
+  if (r) tags.push(["range", t("التاريخ: ", "Date: ") + (en ? r[1] : r[2])]);
+  return tags;
+}
