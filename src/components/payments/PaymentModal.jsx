@@ -4,7 +4,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button, Modal } from "../auth/flow/ds";
-import { Badge, Icon, Method, Money, kd } from "./parts";
+import { Badge, Icon, Method, Money, kd, useClosing } from "./parts";
 
 function Kv({ k, children }) {
   return (
@@ -17,10 +17,11 @@ function Kv({ k, children }) {
 
 const Ref = ({ v }) => (v ? <span className="ltr num">{v}</span> : <span className="muted">—</span>);
 
-export default function PaymentModal({ row, en, dir, tr, mode, onClose }) {
+export default function PaymentModal({ row, en, dir, tr, mode, onClose: done }) {
   const unit = tr("د.ك", "KD");
+  const [closing, onClose] = useClosing(done);
   return (
-    <div className={`pay-modal${mode === "mobile" ? " bsheet-w" : ""}`}>
+    <div className={`pay-modal${mode === "mobile" ? " bsheet-w" : ""}${closing ? " is-closing" : ""}`}>
       <Modal
         open
         dir={dir}
@@ -102,7 +103,7 @@ export default function PaymentModal({ row, en, dir, tr, mode, onClose }) {
                     <Icon name={i.icon} size={18} />
                   </span>
                   <span className="stack pd-in">
-                    <Link to={i.href} className="strong" onClick={onClose}>
+                    <Link to={i.href} className="strong">
                       {i.title}
                     </Link>
                     <small className="num">

@@ -1,7 +1,7 @@
 // Small pieces of the Payments page, as the design draws them (pay/app.jsx:
 // PStatus, PMethod, PAmt; ten/parts.jsx: Money; the Warba DS Badge and Tag).
 // Styles in payments.css.
-import React from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import icons from "./icons";
 import KnetMark from "../../assets/images/knet.png";
 import CardMark from "../../assets/images/pay-visa.svg";
@@ -103,4 +103,20 @@ export function Method({ row, mark = true }) {
       {row.methodTxt}
     </span>
   );
+}
+
+// Closing a window: fade the dim out and drop the sheet (payments.css
+// .is-closing), then call onClose. Returns [closing, close].
+export function useClosing(onClose, ms = 200) {
+  const [closing, setClosing] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const close = useCallback(() => {
+    if (timer.current) return;
+    const reduce = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || process.env.NODE_ENV === "test") return onClose();
+    setClosing(true);
+    timer.current = setTimeout(onClose, ms);
+  }, [onClose, ms]);
+  return [closing, close];
 }

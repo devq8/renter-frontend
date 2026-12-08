@@ -18,7 +18,7 @@ import { StatCard, ChevronPattern } from "../dashboard/home/parts";
 import KpiCarousel from "../../utils/KpiCarousel";
 import { getAllPaymentsList, getPaymentSummary } from "../../utils/api/payment";
 import { buildRow, buildSummary, filterTags, EMPTY_FILTERS, METHODS, RANGES, STATUS_FILTERS } from "./model";
-import { Badge, Icon, Method, Money, Tag } from "./parts";
+import { Badge, Icon, Method, Money, Tag, useClosing } from "./parts";
 import { GCard, WTable } from "./table";
 import PaymentModal from "./PaymentModal";
 
@@ -70,10 +70,12 @@ function Select({ label, value, onChange, options }) {
 }
 
 // Phones: status, method and date in a bottom sheet (design FilterSheet).
-function FilterSheet({ f, onApply, onClose, en, dir, tr }) {
+function FilterSheet({ f, onApply, onClose: done, en, dir, tr }) {
   const [v, setV] = useState(f);
+  const [closing, onClose] = useClosing(done);
+  const [applying, apply] = useClosing(() => onApply(v));
   return (
-    <div className="pay-modal bsheet-w">
+    <div className={`pay-modal bsheet-w${closing || applying ? " is-closing" : ""}`}>
       <Modal
         open
         dir={dir}
@@ -86,7 +88,7 @@ function FilterSheet({ f, onApply, onClose, en, dir, tr }) {
             <Button variant="outline" onClick={() => setV({ ...v, status: "", method: "", range: "" })}>
               {tr("مسح", "Clear")}
             </Button>
-            <Button onClick={() => onApply(v)}>{tr("عرض المدفوعات", "Show payments")}</Button>
+            <Button onClick={apply}>{tr("عرض المدفوعات", "Show payments")}</Button>
           </>
         }
       >

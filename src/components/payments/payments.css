@@ -222,8 +222,15 @@
 .pay .bsheet-w [role="dialog"]{align-items:flex-end!important;padding:0!important}
 .pay .bsheet-w [role="dialog"]>div{width:100%!important;max-width:100%!important;border-radius:14px 14px 0 0!important;max-height:calc(100% - 40px)!important;animation:pay-shup .24s cubic-bezier(.2,0,0,1)}
 .pay .bsheet-w [role="dialog"]>div>div:last-child button{flex:1;min-height:48px}
+/* Closing (useClosing): the dim fades out and the sheet drops, like it opened. */
+.pay .pay-modal.is-closing [role="dialog"]{animation:pay-fadeout .2s ease forwards!important;pointer-events:none}
+.pay .pay-modal.is-closing [role="dialog"]>div{animation:pay-shrink .2s ease forwards!important}
+.pay .bsheet-w.is-closing [role="dialog"]>div{animation:pay-shdown .2s cubic-bezier(.4,0,1,1) forwards!important}
+@keyframes pay-fadeout{to{opacity:0}}
+@keyframes pay-shrink{to{transform:translateY(8px) scale(.98);opacity:0}}
+@keyframes pay-shdown{to{transform:translateY(100%)}}
 @keyframes pay-shup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.pay .bsheet-w [role="dialog"]>div,.pay .skel,.pay .th-ar{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.pay .pay-modal [role="dialog"],.pay .pay-modal [role="dialog"]>div,.pay .bsheet-w [role="dialog"]>div,.pay .skel,.pay .th-ar{animation:none!important;transition:none!important}}
 
 /* Breadcrumb (DS Breadcrumb) */
 .pay .wp-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--fs-body-sm)}
