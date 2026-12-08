@@ -22,6 +22,8 @@ import { getInvoices } from "../../../utils/api/invoices";
 import { fmtKD } from "../../dashboard/home/model";
 import { buildContract, waNumber } from "./model";
 import EndContractModal from "../end/EndContractModal";
+import DepositCard from "./DepositCard";
+import { useAccount } from "../../../utils/auth/account";
 import icons from "./icons";
 
 const PAGE = 10;
@@ -630,6 +632,7 @@ function ContractDetailsView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { en, dir, lang, tr } = useLang();
+  const isAdmin = !!useAccount().data?.is_admin;
   // ?end=1 opens the End contract modal (the old /contracts/:id/end route lands here).
   const [params, setParams] = useSearchParams();
   const [ending, setEnding] = useState(params.get("end") === "1");
@@ -746,6 +749,7 @@ function ContractDetailsView() {
             <InvoicesCard key={`${vm.id}-${lang}`} vm={vm} en={en} tr={tr} loading={invoicesQ.isLoading} error={invoicesQ.isError} />
           </section>
           <aside className="wc-side">
+            <DepositCard contractId={id} deposit={contractQ.data.deposit} en={en} tr={tr} isAdmin={isAdmin} Badge={Badge} />
             <TenantCard vm={vm} tr={tr} />
             <UnitCard vm={vm} tr={tr} />
             <DocsCard vm={vm} tr={tr} />
@@ -762,7 +766,7 @@ function ContractDetailsView() {
         {crumbs}
         {body}
       </main>
-      <EndContractModal open={ending} contractId={id} onClose={closeEnd} onDone={() => { closeEnd(); invoicesQ.refetch(); }} en={en} dir={dir} />
+      <EndContractModal open={ending} contractId={id} onClose={closeEnd} onDone={() => { closeEnd(); invoicesQ.refetch(); contractQ.refetch(); }} en={en} dir={dir} />
     </div>
   );
 }

@@ -32,6 +32,14 @@ export function endContractNow(contractId, body) {
   return instance.post(`/api/contracts/${contractId}/end/`, body).then((res) => res.data);
 }
 
+// Deposit refund actions (staff only; backend ContractDepositRefundView):
+// {action: "approve" | "gateway_refund" | "check_gateway" | "mark_paid", ...}.
+// mark_paid also takes refund_method, reference, refund_date (yyyy-mm-dd).
+// Answers the new deposit summary; a refused action is a 400 with {error}.
+export function depositAction(contractId, body) {
+  return instance.post(`/api/contracts/${contractId}/deposit/`, body).then((res) => res.data);
+}
+
 // export default { getContracts, getContractDetails, addContract };
 
 export function uploadContractDocument(contractId, { file, document_type, title }) {

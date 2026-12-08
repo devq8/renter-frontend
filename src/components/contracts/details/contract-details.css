@@ -143,3 +143,13 @@
   .wc-invfl{display:inline-flex}
   .wc-invcards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
 }
+/* Security deposit card (DepositCard.jsx) */
+.wc-dpd{list-style:none;margin:0;padding:6px 0 8px;border-bottom:1px solid var(--border-hairline);display:flex;flex-direction:column;gap:4px}
+.wc-dpd li{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-muted);padding-inline-start:12px}
+.wc-dpfee{flex-wrap:wrap}
+.wc-dpfee small{flex-basis:100%;font-size:12px;color:var(--text-muted);margin-top:-6px}
+.wc-dpa{display:flex;flex-wrap:wrap;gap:8px}
+.wc-dpf{display:flex;flex-direction:column;gap:10px}
+.wc-dpf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--text-strong)}
+.wc-sel{height:36px;padding:0 10px;border:var(--border-width) solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--surface-card);color:var(--text-strong);font:inherit;font-weight:400}
+.wc-sel:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
