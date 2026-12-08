@@ -1,26 +1,26 @@
-// The details window of one payment (design pay/app.jsx PaymentModal): the
-// amount, a note for unfinished payments, who paid, the gateway references and
-// the invoices it paid. A bottom sheet on phones (payments.css).
+// The details window of one payment, ported from the design's PaymentModal
+// (pay/app.jsx): the amount, a note for unfinished payments, who paid, the
+// gateway references and the invoices it paid. A bottom sheet on phones.
 import React from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button, Modal } from "../auth/flow/ds";
-import { Badge, Icon, Method, Money } from "./parts";
+import { Badge, Icon, Method, Money, kd } from "./parts";
 
 function Kv({ k, children }) {
   return (
-    <div className="wpay-kv">
+    <div className="kv">
       <span>{k}</span>
       <b>{children}</b>
     </div>
   );
 }
 
-const Ref = ({ v }) => (v ? <span dir="ltr" className="num wpay-ref">{v}</span> : <span className="wpay-mut">—</span>);
+const Ref = ({ v }) => (v ? <span className="ltr num">{v}</span> : <span className="muted">—</span>);
 
-export default function PaymentModal({ row, en, dir, tr, onClose }) {
+export default function PaymentModal({ row, en, dir, tr, mode, onClose }) {
   const unit = tr("د.ك", "KD");
   return (
-    <div className="wpay-modal">
+    <div className={`pay-modal${mode === "mobile" ? " bsheet-w" : ""}`}>
       <Modal
         open
         dir={dir}
@@ -28,7 +28,7 @@ export default function PaymentModal({ row, en, dir, tr, onClose }) {
         onClose={onClose}
         closeLabel={tr("إغلاق", "Close")}
         title={
-          <span className="wpay-mt">
+          <span className="pd-t">
             <span className="brand">
               {tr("الدفعة", "Payment")} <bdi dir="ltr">№{row.no}</bdi>
             </span>
@@ -37,21 +37,15 @@ export default function PaymentModal({ row, en, dir, tr, onClose }) {
         }
         footer={<Button onClick={onClose}>{tr("إغلاق", "Close")}</Button>}
       >
-        <div className="wpay-pd">
-          <div className="wpay-hero">
-            <span className="wp-ov">{tr("المبلغ", "Amount")}</span>
-            <span className="wpay-amt num">
-              <span dir="ltr">{row.amtTxt}</span>
+        <div className="pd">
+          <div className="pd-hero">
+            <span className="ov">{tr("المبلغ", "Amount")}</span>
+            <span className="pd-amt">
+              <span dir="ltr">{kd(row.amount)}</span>
               <small>{unit}</small>
             </span>
-            <span className="wpay-sub">
-              <span className="num">
-                {row.dateTxt}
-                {en ? ", " : "، "}
-                {row.timeTxt}
-              </span>
-              <span aria-hidden="true">·</span>
-              <Method row={row} />
+            <span className="pd-sub">
+              <span className="num">{row.dateTimeTxt}</span> · <Method row={row} />
             </span>
           </div>
 
@@ -61,24 +55,28 @@ export default function PaymentModal({ row, en, dir, tr, onClose }) {
             </Alert>
           )}
 
-          <section className="wpay-s">
-            <h3 className="wp-ov">{tr("التفاصيل", "Details")}</h3>
-            <div className="wpay-kvs">
+          <section className="pd-s">
+            <h3 className="ov">{tr("التفاصيل", "Details")}</h3>
+            <div className="kvs pd-kv">
               <Kv k={tr("المستأجر", "Tenant")}>{row.tenant}</Kv>
               <Kv k={tr("الوحدة", "Unit")}>{row.unitTxt || "—"}</Kv>
-              <Kv k={tr("الهاتف", "Mobile")}>{row.mobile ? <span dir="ltr" className="num">{row.mobile}</span> : "—"}</Kv>
-              <Kv k={tr("إيصال البريد", "Receipt email")}>
-                {row.emailSent ? tr("تم الإرسال", "Sent") : <span className="wpay-mut">{tr("لم يُرسل", "Not sent")}</span>}
+              <Kv k={tr("الهاتف", "Mobile")}>{row.mobile ? <span className="ltr num">{row.mobile}</span> : "—"}</Kv>
+              <Kv k={tr("إيصال البريد", "Receipt email")}>{row.emailSent ? tr("تم الإرسال", "Sent") : <span className="muted">{tr("لم يُرسل", "Not sent")}</span>}</Kv>
+              <Kv k={tr("التحويل", "Transfer")}>
+                <div className="stack">
+                  <span className="muted">—</span>
+                  {row.transferWhy && <small>{row.transferWhy}</small>}
+                </div>
               </Kv>
             </div>
           </section>
 
-          <section className="wpay-s">
-            <h3 className="wp-ov">{tr("مراجع بوابة الدفع", "Gateway references")}</h3>
+          <section className="pd-s">
+            <h3 className="ov">{tr("مراجع بوابة الدفع", "Gateway references")}</h3>
             {row.manual ? (
-              <p className="wpay-help">{row.manualNote}</p>
+              <p className="help">{row.manualNote}</p>
             ) : (
-              <div className="wpay-kvs">
+              <div className="kvs pd-kv">
                 <Kv k={tr("رمز المرجع", "Reference token")}>
                   <Ref v={row.refs.token} />
                 </Kv>
@@ -95,18 +93,16 @@ export default function PaymentModal({ row, en, dir, tr, onClose }) {
             )}
           </section>
 
-          <section className="wpay-s">
-            <h3 className="wp-ov">
-              {tr("الفواتير", "Invoices")} (<span className="num">{row.invoices.length}</span>)
-            </h3>
-            <div className="wpay-inv">
+          <section className="pd-s">
+            <h3 className="ov">{tr(`الفواتير (${row.invoices.length})`, `Invoices (${row.invoices.length})`)}</h3>
+            <div className="pd-inv">
               {row.invoices.map((i) => (
-                <div key={i.id} className="wpay-ir">
-                  <span className="wpay-tile">
+                <div key={i.id} className="pd-ir">
+                  <span className="dd-tile">
                     <Icon name={i.icon} size={18} />
                   </span>
-                  <span className="wpay-in">
-                    <Link to={i.href} className="wpay-strong" onClick={onClose}>
+                  <span className="stack pd-in">
+                    <Link to={i.href} className="strong" onClick={onClose}>
                       {i.title}
                     </Link>
                     <small className="num">
@@ -114,22 +110,15 @@ export default function PaymentModal({ row, en, dir, tr, onClose }) {
                       {i.kindTxt ? ` · ${i.kindTxt}` : ""}
                     </small>
                   </span>
-                  <Money value={i.amtTxt} unit={unit} strong />
+                  <Money v={i.amount} unit={unit} />
                 </div>
               ))}
-              <div className="wpay-tot">
+              <div className="pd-tot">
                 <span>{tr("الإجمالي", "Total")}</span>
-                <Money value={row.invTotal} unit={unit} strong />
+                <Money v={row.invoices.reduce((s, i) => s + i.amount, 0)} unit={unit} />
               </div>
             </div>
           </section>
-
-          {row.receiptHref && (
-            <a className="wpay-rcpt" href={row.receiptHref} target="_blank" rel="noopener noreferrer">
-              {tr("فتح إيصال المستأجر", "Open the tenant's receipt")}
-              <Icon name={en ? "ChevronForward" : "ChevronBack"} size={16} />
-            </a>
-          )}
         </div>
       </Modal>
     </div>

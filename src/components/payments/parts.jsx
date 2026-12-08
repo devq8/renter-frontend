@@ -1,12 +1,13 @@
-// Small pieces of the Payments page (design pay/app.jsx: PStatus, PMethod,
-// Money). Styles in payments.css; badge styles shared with the properties page.
+// Small pieces of the Payments page, as the design draws them (pay/app.jsx:
+// PStatus, PMethod, PAmt; ten/parts.jsx: Money; the Warba DS Badge and Tag).
+// Styles in payments.css.
 import React from "react";
 import icons from "./icons";
 import KnetMark from "../../assets/images/knet.png";
-import CardMark from "../../assets/images/visa.png";
-import { X } from "../checkout/ui";
+import CardMark from "../../assets/images/pay-visa.svg";
+import AppleMark from "../../assets/images/pay-applepay.svg";
 
-export function Icon({ name, size = 20, style, ...rest }) {
+export function Icon({ name, size = 18, style, ...rest }) {
   const d = icons[name];
   if (!d) return null;
   return (
@@ -23,50 +24,69 @@ export function Icon({ name, size = 20, style, ...rest }) {
   );
 }
 
-export function Badge({ tone, children }) {
+// Warba DS Badge (components/display/Badge.jsx), with a dot.
+const TONES = {
+  neutral: { bg: "var(--fill-soft)", fg: "var(--text-muted)", dot: "var(--raisin-60)" },
+  success: { bg: "var(--success-tint)", fg: "#2F7D1B", dot: "var(--success)" },
+  warning: { bg: "var(--warning-tint)", fg: "#9A6A14", dot: "var(--warning)" },
+  danger: { bg: "var(--error-tint)", fg: "#B5271C", dot: "var(--error)" },
+  info: { bg: "var(--info-tint)", fg: "var(--info)", dot: "var(--info)" },
+};
+export function Badge({ tone = "neutral", children }) {
+  const t = TONES[tone] || TONES.neutral;
   return (
-    <span className={`wp-badge ${tone}`}>
-      <i />
+    <span className="ds-badge" style={{ background: t.bg, color: t.fg }}>
+      <span className="ds-dot" style={{ background: t.dot }} />
       {children}
     </span>
   );
 }
 
-export function Money({ value, unit, className = "", strong }) {
+// Warba DS Tag, selected, with a remove button.
+export function Tag({ children, onRemove, removeLabel }) {
   return (
-    <span className={`num wpay-money${strong ? " strong" : ""} ${className}`}>
-      <span dir="ltr">{value}</span> {unit}
+    <span className="ds-tag">
+      {children}
+      <button type="button" aria-label={removeLabel} onClick={onRemove}>
+        <Icon name="Close" size={15} />
+      </button>
     </span>
   );
 }
 
-const IMAGES = { knet: KnetMark, card: CardMark };
+// ten/parts.jsx Money: "1,250.000 KD".
+export const kd = (n) => {
+  const [i, f] = (Number(n) || 0).toFixed(3).split(".");
+  return `${i.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${f}`;
+};
+export function Money({ v, unit, off }) {
+  return (
+    <span className={`num money${off ? " off" : ""}`}>
+      <span dir="ltr">{kd(v)}</span> {unit}
+    </span>
+  );
+}
+
+const IMAGES = { knet: KnetMark, card: CardMark, apple: AppleMark };
 
 export function MethodMark({ mark }) {
   if (IMAGES[mark])
     return (
-      <span className="wpay-pm-ic">
+      <span className="pm-ic">
         <img src={IMAGES[mark]} alt="" />
-      </span>
-    );
-  if (mark === "apple")
-    return (
-      <span className="wpay-pm-ic apple" aria-hidden="true">
-        <X name="apple" size={15} />
       </span>
     );
   if (mark === "deposit")
     return (
-      <span className="wpay-pm-ic dep" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-          <rect x="4.5" y="10.5" width="15" height="10" rx="1.5" />
-          <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+      <span className="pm-ic pm-dep" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" fillRule="evenodd" d="M7 9.5V7a5 5 0 0 1 10 0v2.5h2.5v12h-15v-12Zm1.75 0h6.5V7a3.25 3.25 0 0 0-6.5 0Z" />
         </svg>
       </span>
     );
   if (mark === "cash")
     return (
-      <span className="wpay-pm-ic cash" aria-hidden="true">
+      <span className="pm-ic pm-cash" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
           <rect x="2.5" y="6" width="19" height="12" rx="1.5" />
           <circle cx="12" cy="12" r="2.75" />
@@ -78,9 +98,9 @@ export function MethodMark({ mark }) {
 
 export function Method({ row, mark = true }) {
   return (
-    <span className="wpay-pm">
+    <span className="pm">
       {mark && <MethodMark mark={row.mark} />}
-      <span>{row.methodTxt}</span>
+      {row.methodTxt}
     </span>
   );
 }

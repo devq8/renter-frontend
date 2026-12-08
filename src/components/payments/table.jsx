@@ -1,0 +1,203 @@
+// The design's table pieces (ten/parts.jsx in src/design/Property Management
+// Dashboard): WTable with ColFilter / ColSearch in the headers and the sort
+// arrow, GCard for phones. Styles in payments.css (.wt, .cf, .th-s, .gcard).
+import React, { useEffect, useRef } from "react";
+import { Icon } from "./parts";
+
+// The popover is position:fixed so the table's scroll box can't clip it.
+function placePop(d) {
+  const pop = d && d.querySelector(".cf-pop");
+  const sm = d && d.querySelector("summary");
+  if (!pop || !sm) return;
+  const r = sm.getBoundingClientRect();
+  const rtl = getComputedStyle(d).direction === "rtl";
+  const vw = document.documentElement.clientWidth;
+  Object.assign(pop.style, { position: "fixed", top: `${Math.round(r.bottom + 6)}px`, insetInlineStart: "auto", insetInlineEnd: "auto", right: "auto", zIndex: 1000 });
+  const w = pop.offsetWidth;
+  const x = Math.max(8, Math.min(rtl ? r.left : r.right - w, vw - w - 8));
+  pop.style.left = `${Math.round(x)}px`;
+}
+
+function usePopClose(ref) {
+  useEffect(() => {
+    const down = (e) => {
+      if (ref.current && ref.current.open && !ref.current.contains(e.target)) ref.current.open = false;
+    };
+    const move = (e) => {
+      const d = ref.current;
+      if (d && d.open && !(e.target && e.target.nodeType === 1 && d.contains(e.target))) placePop(d);
+    };
+    const key = (e) => {
+      if (e.key === "Escape" && ref.current && ref.current.open) ref.current.open = false;
+    };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    window.addEventListener("scroll", move, true);
+    window.addEventListener("resize", move);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("scroll", move, true);
+      window.removeEventListener("resize", move);
+    };
+  }, [ref]);
+}
+
+export function ColFilter({ label, opts, value, onChange, tr }) {
+  const ref = useRef(null);
+  usePopClose(ref);
+  const pick = (v) => {
+    onChange(v);
+    ref.current.open = false;
+  };
+  const t = tr("تصفية حسب ", "Filter by ") + label;
+  return (
+    <details className="cf" ref={ref} onToggle={(e) => e.currentTarget.open && placePop(e.currentTarget)}>
+      <summary className={`cf-b${value ? " on" : ""}`} aria-label={t} title={t}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" fill={value ? "currentColor" : "none"} />
+        </svg>
+      </summary>
+      <div className="cf-pop" role="listbox">
+        {[["", tr("الكل", "All")], ...opts].map(([v, l]) => (
+          <button key={v || "all"} type="button" role="option" aria-selected={value === v} className={`cf-o${value === v ? " on" : ""}`} onClick={() => pick(v)}>
+            <span className="cf-ck">{value === v && <Icon name="Checkmark" size={14} />}</span>
+            {l}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+// `text`: free text; otherwise digits only (numbers).
+export function ColSearch({ label, value, onChange, placeholder, text, tr, dir }) {
+  const ref = useRef(null);
+  usePopClose(ref);
+  const t = tr("البحث في ", "Search ") + label;
+  return (
+    <details
+      className="cf"
+      ref={ref}
+      onToggle={(e) => {
+        if (!e.currentTarget.open) return;
+        placePop(e.currentTarget);
+        setTimeout(() => ref.current?.querySelector("input")?.focus(), 0);
+      }}
+    >
+      <summary className={`cf-b${value ? " on" : ""}`} aria-label={t} title={t}>
+        <Icon name="Search" size={12} />
+      </summary>
+      <div className="cf-pop cf-s">
+        <div className="sbox sm">
+          <Icon name="Search" size={16} />
+          <input
+            type="search"
+            dir={dir}
+            value={value}
+            placeholder={placeholder}
+            aria-label={t}
+            onChange={(e) => onChange(text ? e.target.value : e.target.value.replace(/[^\d]/g, ""))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === "Escape") ref.current.open = false;
+            }}
+          />
+          {value && (
+            <button type="button" aria-label={tr("مسح", "Clear")} onClick={() => onChange("")}>
+              <Icon name="Close" size={14} />
+            </button>
+          )}
+        </div>
+      </div>
+    </details>
+  );
+}
+
+// cols: [{ key, header, w, align, nowrap, sort, search: {ph, text}, filter: {opts}, render }]
+export function WTable({ cols, rows, onRow, className = "", sort, onSort, filters, onFilter, tr, dir }) {
+  return (
+    <div className="pwt-s">
+      <table className={`pwt ${className}`}>
+        <thead>
+          <tr>
+            {cols.map((c) => {
+              const on = sort && sort.key === c.key;
+              let head = c.header;
+              if (c.search && onFilter)
+                head = (
+                  <span className="th-f">
+                    {c.header}
+                    <ColSearch text={c.search.text} label={c.header} placeholder={c.search.ph} value={filters[c.key] || ""} onChange={(v) => onFilter(c.key, v)} tr={tr} dir={dir} />
+                  </span>
+                );
+              else if (c.filter && onFilter)
+                head = (
+                  <span className="th-f">
+                    {c.header}
+                    <ColFilter label={c.header} opts={c.filter.opts} value={filters[c.key] || ""} onChange={(v) => onFilter(c.key, v)} tr={tr} />
+                  </span>
+                );
+              else if (c.sort && onSort)
+                head = (
+                  <button type="button" className={`th-s${on ? " on" : ""}`} onClick={() => onSort(c.key)}>
+                    {c.header}
+                    <span className={`th-ar${on && sort.dir === "asc" ? " up" : ""}`}>
+                      <Icon name="ArrowDown" size={13} />
+                    </span>
+                  </button>
+                );
+              return (
+                <th
+                  key={c.key}
+                  style={{ width: c.w, textAlign: c.align === "end" ? "end" : "start" }}
+                  aria-sort={c.sort ? (on ? (sort.dir === "asc" ? "ascending" : "descending") : "none") : undefined}
+                >
+                  {head}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr
+              key={r.id}
+              className={onRow ? "prow" : undefined}
+              tabIndex={onRow ? 0 : undefined}
+              onClick={onRow ? () => onRow(r) : undefined}
+              onKeyDown={onRow ? (e) => e.key === "Enter" && e.target === e.currentTarget && onRow(r) : undefined}
+            >
+              {cols.map((c) => (
+                <td key={c.key} style={{ textAlign: c.align === "end" ? "end" : "start", whiteSpace: c.nowrap ? "nowrap" : undefined }}>
+                  {c.render(r)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function GCard({ head, facts, onClick }) {
+  return (
+    <div
+      className="gcard flat link"
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onClick()}
+    >
+      <div className="gc-h">{head}</div>
+      <div className="gc-b">
+        {facts.map(([k, v, cls], i) => (
+          <div key={i} className={`fact ${cls || ""}`}>
+            <span className="ov">{k}</span>
+            <b>{v}</b>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

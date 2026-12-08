@@ -132,6 +132,7 @@ export function buildRow(p, { en }) {
     date,
     dateTxt: fmtDate(date, en),
     timeTxt: fmtTime(date, en),
+    dateTimeTxt: date ? `${fmtDate(date, en)}${en ? ", " : "، "}${fmtTime(date, en)}` : "",
     status: p.payment_status,
     tone: st.tone,
     stLabel: en ? st.en : st.ar,
@@ -167,6 +168,16 @@ export function buildRow(p, { en }) {
     // The tenant's own receipt page (public, by their payment link).
     receiptHref: p.payment_status === "captured" && uid ? `/payments/${uid}/${p.id}` : null,
     note: statusNote(p.payment_status, en),
+    // Transfer column (design PTransfer). Online payments get their transfer
+    // from MyFatoorah's deposits in the next step; until then a dash.
+    transferWhy:
+      p.payment_method === "CASH"
+        ? t("محصّل نقداً", "Collected in cash")
+        : p.payment_method === "DEPOSIT"
+          ? t("من مبلغ التأمين", "Held in deposit")
+          : p.payment_status === "captured"
+            ? ""
+            : t("لا ينطبق", "Not applicable"),
   };
 }
 

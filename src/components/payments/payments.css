@@ -1,142 +1,233 @@
-/* Payments page, ported from src/design/Property Management Dashboard/pay/pay.css.
-   Builds on the .wh-root shell (home.css) and the properties table and badges
-   (properties.css). Desktop: full table. Tablet (<=1024px): date under the
-   number, method under the tenant, no Paid on / Method / Invoices columns.
-   Phone (<=640px): search + Filters sheet and cards. */
-.wpay .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.wpay-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+/* Payments page. Ported rule for rule from the Claude Design files
+   src/design/Property Management Dashboard/ten/ten.css (shared table, cards,
+   filters) and pay/pay.css, scoped under .pay. The layout classes is-desktop /
+   is-tablet / is-mobile come from the page width, as in the design. */
 
-.wpay-strong{font-weight:700;color:var(--text-strong)}
-.wpay-mut{color:var(--text-muted)}
-.wpay-col{display:flex;flex-direction:column;min-width:0;line-height:1.4}
-.wpay-col small,.wpay small{font-size:12px;color:var(--text-muted)}
-.wpay-ell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wpay-money{white-space:nowrap;font-variant-numeric:tabular-nums}
-.wpay-money.strong{font-weight:700;color:var(--text-strong)}
-.wpay-money.off{font-weight:500;color:var(--text-muted)}
-.wpay-tab-only{display:none}
+/* Fonts (pay.css): Helvetica Neue / Geeza Pro for the page, IBM Plex for the
+   breadcrumb and title, Loew Next Arabic for the KPI cards. */
+.wh-root.pay{--font-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--font-arabic:"Geeza Pro","SF Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;--font-head:"Loew Next Arabic","Helvetica Neue",Arial,sans-serif;font-family:var(--font-sans);font-size:15px;line-height:1.6;color:var(--text-body)}
+.wh-root.pay[dir="rtl"]{--font-sans:var(--font-arabic)}
+.pay .page>nav,.pay .phd{--font-sans:"IBM Plex Sans Arabic","Helvetica Neue",Arial,sans-serif;--font-arabic:"IBM Plex Sans Arabic",Tahoma,sans-serif;--font-head:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif;font-family:var(--font-sans);font-size:15px;line-height:1.6}
+.pay.is-mobile{font-size:14px}
+.pay a{color:var(--text-link)}.pay a:hover{color:var(--accent-hover)}
+.pay .brand{font-family:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif}
 
-/* Method: brand mark + name */
-.wpay-pm{display:inline-flex;align-items:center;gap:8px;max-width:100%;white-space:nowrap}
-.wpay-pm-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:24px;flex:none;border:1px solid var(--border-hairline);border-radius:4px;background:#fff;color:var(--text-muted);overflow:hidden}
-.wpay-pm-ic img{max-width:30px;max-height:18px;display:block}
-.wpay-pm-ic.dep{color:var(--accent-press);background:var(--accent-soft);border-color:transparent}
-.wpay-pm-ic.cash{background:var(--surface-card)}
-.wpay-pm-ic.apple{background:#000;color:#fff;border-color:#000}
+/* Helpers (ten.css) */
+.pay .num{font-variant-numeric:tabular-nums}
+.pay .muted{color:var(--text-muted)}
+.pay .strong{font-weight:700;color:var(--text-strong)}
+.pay .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pay .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.pay .stack{display:flex;flex-direction:column;line-height:1.45;min-width:0}
+.pay .stack small{font-size:12px;color:var(--text-muted)}
+.pay .ell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pay .money{font-weight:700;color:var(--text-strong);white-space:nowrap}
+.pay .money.off{color:var(--text-muted);font-weight:500}
+.pay .ov{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--text-muted)}
+.pay .help{margin:0;font-size:14px;color:var(--text-muted)}
+.pay .skel{display:block;background:var(--surface-sunken);animation:wh-pulse 1.4s ease-in-out infinite}
+.pay :is(button,a,[tabindex],summary):focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring-focus)!important}
 
-/* Table (own box: the properties page hides .wp-table-card on phones) */
-.wpay-box{display:flex;flex-direction:column;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden}
-.wpay .wp-badge.neutral{background:var(--fill-soft,var(--surface-sunken));color:var(--text-muted)}.wpay .wp-badge.neutral>i{background:var(--raisin-60,#8a8a8a)}
-.wpay-tablewrap{overflow-x:auto}
-.wpay-table{table-layout:fixed}
-.wpay-table thead th{white-space:nowrap}
-.wpay-table td{overflow:hidden}
-.wpay-table .c-no{width:110px;padding-inline-start:20px}
-.wpay-table .c-dt{width:132px}
-.wpay-table th.c-dt{display:table-cell}
-.wpay-table th.c-dt .thf{display:inline-flex;vertical-align:middle}
-.wpay-table .c-who{width:auto}
-.wpay-table .c-me{width:176px}
-.wpay-table .c-inv{width:140px}
-.wpay-table .c-am{width:128px;text-align:end}
-.wpay-table .c-st{width:126px}
-.wpay-table .c-go{width:48px;padding-inline-end:16px;text-align:end}
-.wpay-sort{display:inline-flex;vertical-align:middle;margin-inline-start:4px;padding:4px;border:0;border-radius:4px;background:transparent;color:var(--text-muted);cursor:pointer}
-.wpay-sort:hover{color:var(--text-strong);background:var(--surface-sunken)}
-.wpay-sort:focus-visible{outline:3px solid rgba(189,154,95,.35)}
-.wpay-who{display:flex;align-items:center;gap:10px;min-width:0}
-.wpay-invn{display:flex;flex-wrap:wrap;gap:0 4px;font-size:12px}
-.wpay-invn a{font-weight:700}
-.wpay-go{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-sm);color:var(--text-muted)}
-.wp-row:hover .wpay-go{color:var(--accent-press)}
+/* Page */
+.pay .page{max-width:1360px;width:100%;margin:0 auto;padding:24px 40px 48px;display:flex;flex-direction:column;gap:24px}
+.pay.is-tablet .page{padding:24px 24px 40px}
+.pay.is-mobile .page{padding:16px 16px 32px;gap:16px}
+.pay .phd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.pay .phd-l{display:flex;align-items:center;gap:16px;min-width:0}
+.pay .phd-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pay .phd h1{margin:0;font-size:34px;line-height:1.2;font-weight:700;color:var(--text-strong)}
+.pay.is-mobile .phd h1{font-size:26px}
+.pay .phd-s{color:var(--text-muted)}
+.pay .sec{display:flex;flex-direction:column;gap:16px}
 
-.wpay-loading{display:flex;flex-direction:column;gap:8px;padding:14px 20px;color:var(--text-muted);font-size:14px}
-.wpay-more{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border-hairline)}
-.wpay-foot{padding:12px 20px;border-top:1px solid var(--border-hairline);font-size:13px;color:var(--text-muted);background:var(--surface-sunken)}
-.wpay .wi-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--border-hairline);border-top-color:var(--accent);animation:wpay-spin .8s linear infinite;display:inline-block;flex:none}
-@keyframes wpay-spin{to{transform:rotate(360deg)}}
+/* KPI cards */
+.pay .stats{--font-sans:"Loew Next Arabic","Poppins","Helvetica Neue",Helvetica,Arial,sans-serif;font-family:var(--font-sans);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;--kc-bleed-t:24px;--kc-bleed-m:16px}
+.pay.is-tablet .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pay.is-mobile .stats{grid-template-columns:minmax(0,1fr);gap:12px}
+.pay .accent-stat{--surface-inverse:#1c1f2a;--text-on-inverse:#ffffff}
+.pay .stats .wh-stat>div>div:last-child>svg:first-child{display:none}
+/* The design's StatCard sizes inside .stats (Payments.html page styles). */
+.pay .stats [style*="--fs-caption"]{font-size:15px!important;letter-spacing:.02em!important}
+.pay .stats [style*="font-size: 34px"]{font-size:clamp(24px,2.4vw,38px)!important;min-width:0}
+.pay .stats [style*="font-size: 34px"]+*{min-width:0}
+.pay .stats [style*="font-size: var(--fs-body);"]{font-size:17px!important}
+.pay .stats [style*="--fs-body-sm"]{font-size:14.5px!important}
+.pay .stats .wh-stat>div>div:last-child{white-space:nowrap;min-width:0}
+.pay .stats .wh-stat>div>div:last-child>span{overflow:hidden;text-overflow:ellipsis}
 
-.wpay-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px 24px;text-align:center;color:var(--text-muted)}
-.wpay-empty b{font-size:var(--fs-h4);color:var(--text-strong)}
-.wpay-empty-ic{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:var(--radius-lg);background:var(--surface-sunken);color:var(--accent)}
+/* Card around the table / cards */
+.pay .wcard{display:flex;flex-direction:column;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden}
+.pay .wcard:has(.cf[open]){overflow:visible!important;position:relative;z-index:30}
 
-/* Active filters */
-.wpay-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.wpay-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:var(--radius-xs);background:var(--accent-soft);color:var(--accent-press);font-size:13px;font-weight:700}
-.wpay[dir="rtl"] .wpay-tag{padding:4px 10px 4px 6px}
-.wpay-tag button{display:inline-flex;padding:3px;border:0;border-radius:3px;background:transparent;color:inherit;cursor:pointer}
-.wpay-tag button:hover{background:rgba(0,0,0,.06)}
+/* Table (WTable) */
+.pay .pwt-s{overflow-x:auto}
+.pay .pwt-s:has(.cf[open]){overflow:visible}
+.pay .pwt{width:100%;border-collapse:collapse}
+.pay .pwt th{font-size:12px;font-weight:700;color:var(--text-muted);padding:14px 12px;border-bottom:1px solid var(--border-hairline);text-align:start;white-space:nowrap}
+.pay .pwt td{font-size:14px;padding:14px 12px;border-bottom:1px solid var(--border-hairline);vertical-align:middle}
+.pay .pwt th:first-child,.pay .pwt td:first-child{padding-inline-start:16px}
+.pay .pwt th:last-child,.pay .pwt td:last-child{padding-inline-end:16px}
+.pay .pwt.in-card th,.pay .pwt.in-card td{padding-block:12px}
+.pay .pwt.in-card th:first-child,.pay .pwt.in-card td:first-child{padding-inline-start:20px}
+.pay .pwt.in-card th:last-child,.pay .pwt.in-card td:last-child{padding-inline-end:20px}
+.pay.is-tablet .pwt th,.pay.is-tablet .pwt td{padding-inline:8px}
+.pay.is-tablet .pwt td{font-size:13px}
+.pay.is-tablet .pwt th:first-child,.pay.is-tablet .pwt td:first-child{padding-inline-start:14px}
+.pay.is-tablet .pwt th:last-child,.pay.is-tablet .pwt td:last-child{padding-inline-end:14px}
+.pay .pwt.pwt-fixed{table-layout:fixed}
+.pay .pwt.pwt-fixed th{overflow:visible}
+.pay .pwt.pwt-fixed td{overflow:hidden;text-overflow:ellipsis}
+.pay .pwt.pwt-fixed td:last-child{overflow:visible;text-overflow:clip}
+.pay .pwt.pwt-fixed td:has(.inv-nos){white-space:normal;overflow:visible;text-overflow:clip}
+.pay.is-tablet .pwt.pwt-fixed{min-width:720px}
+.pay .pwt thead th:has(.cf[open]){position:relative;z-index:40}
+.pay .prow{cursor:pointer;transition:background .15s cubic-bezier(.2,0,0,1)}
+.pay .prow:hover{background:var(--surface-sunken)}
+.pay .p2-tn{min-width:0;max-width:100%}
+.pay .inv-a{color:var(--text-link);font-weight:700;text-decoration:none;border-radius:2px}
+.pay .inv-a:hover{color:var(--accent-hover);text-decoration:underline}
 
-/* Phone search + Filters button (hidden on larger screens, like the design) */
-.wpay-pf{display:none;align-items:center;gap:10px}
-.wpay-q{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-sm);color:var(--text-muted)}
-.wpay-q:focus-within{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
-.wpay-q input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:inherit;font-size:var(--fs-body);color:var(--text-body)}
-.wpay-fbtn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:var(--radius-sm);background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;flex:none}
-.wpay-fn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:2px;background:var(--accent);color:var(--text-on-accent);font-size:12px}
+/* Sort arrow */
+.pay .th-s{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:4px 6px;margin:-4px -6px;border-radius:4px;font:inherit;color:inherit;cursor:pointer;text-transform:inherit;letter-spacing:inherit}
+.pay .th-s svg{opacity:.45;transition:opacity .15s}
+.pay .th-s:hover{background:var(--surface-sunken)}
+.pay .th-s:hover svg,.pay .th-s.on svg{opacity:1}
+.pay .th-s.on{color:var(--text-strong)}
+.pay .th-s.on svg{color:var(--accent-press)}
+.pay .th-ar{display:inline-flex;transition:transform .42s cubic-bezier(.34,1.56,.64,1),color .2s;transform-origin:50% 50%}
+.pay .th-ar.up{transform:rotate(180deg)}
+.pay .th-s:active .th-ar{scale:.8}
 
-/* Phone cards */
-.wpay-cards{display:none;flex-direction:column}
-.wpay-card{display:flex;flex-direction:column;width:100%;padding:0;border:0;border-bottom:1px solid var(--border-hairline);background:transparent;font:inherit;color:inherit;text-align:start;cursor:pointer}
-.wpay-card:last-child{border-bottom:0}
-.wpay-card:hover{background:color-mix(in srgb,var(--accent) 6%,var(--surface-card))}
-.wpay-card-h{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
-.wpay-card-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 14px}
-.wpay-card-b .w2{grid-column:1/-1}
-.wpay-card .wpay-pm{white-space:normal}
+/* Column filters (ColFilter / ColSearch) */
+.pay .th-f{display:inline-flex;align-items:center;gap:6px}
+.pay .cf{position:relative;display:inline-flex}
+.pay .cf>summary{list-style:none}
+.pay .cf>summary::-webkit-details-marker{display:none}
+.pay .cf-b{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;color:var(--text-muted);cursor:pointer;opacity:.7}
+.pay .cf-b:hover,.pay .cf[open] .cf-b{background:var(--surface-sunken);opacity:1;color:var(--text-strong)}
+.pay .cf-b.on{opacity:1;color:var(--accent-press)}
+.pay .cf-pop{position:absolute;top:30px;inset-inline-end:0;z-index:60;min-width:180px;max-height:min(360px,60vh);overflow-y:auto;overscroll-behavior:contain;padding:6px;display:flex;flex-direction:column;gap:2px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:10px;box-shadow:var(--shadow-lg);text-transform:none;letter-spacing:normal;font-weight:400}
+.pay .cf-o{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:0;background:transparent;border-radius:6px;font:inherit;font-size:14px;color:var(--text-body);cursor:pointer;text-align:start;white-space:nowrap}
+.pay .cf-o:hover{background:var(--bg-page)}
+.pay .cf-o.on{color:var(--text-strong);font-weight:700}
+.pay .cf-ck{width:14px;display:inline-flex;color:var(--accent-press)}
+.pay .cf-s{min-width:220px;padding:8px}
 
-/* Details window and filter sheet (the shared Modal, restyled) */
-.wpay-mt{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
-.wpay-pd{display:flex;flex-direction:column;gap:20px;min-width:0}
-.wpay-hero .wp-ov{text-transform:uppercase}
-.wpay-hero{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:var(--radius-md);background:var(--surface-sunken);border:1px solid var(--border-hairline)}
-.wpay-amt{font-family:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif;font-weight:800;font-size:30px;letter-spacing:-0.02em;color:var(--text-strong);line-height:1.15}
-.wpay-amt small{font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--text-muted);margin-inline-start:6px}
-.wpay-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--text-body)}
-.wpay-s{display:flex;flex-direction:column;gap:8px}
-.wpay-s h3{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}
-.wpay-kvs{padding:0 16px;border:1px solid var(--border-hairline);border-radius:var(--radius-md)}
-.wpay-kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-hairline);font-size:14px}
-.wpay-kv:last-child{border-bottom:0}
-.wpay-kv>span{flex:none;color:var(--text-muted)}
-.wpay-kv>b{min-width:0;font-weight:700;color:var(--text-strong);text-align:end;overflow-wrap:anywhere}
-.wpay-ref{white-space:normal;overflow-wrap:anywhere}
-.wpay-help{margin:0;font-size:14px;color:var(--text-muted)}
-.wpay-inv{border:1px solid var(--border-hairline);border-radius:var(--radius-md);overflow:hidden}
-.wpay-ir{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border-hairline);min-width:0}
-.wpay-in{flex:1;min-width:0;display:flex;flex-direction:column}
-.wpay-in a.wpay-strong{color:var(--text-strong)}
-.wpay-in a.wpay-strong:hover{color:var(--accent-press)}
-.wpay-tile{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent-press);flex:none}
-.wpay-tot{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface-sunken);font-weight:700;color:var(--text-strong)}
-.wpay-rcpt{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-weight:700}
-.wpay-sheet{display:flex;flex-direction:column;gap:16px}
-.wpay-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:var(--text-strong)}
-.wpay-sel{position:relative;display:flex}
-.wpay-sel select{appearance:none;-webkit-appearance:none;width:100%;height:48px;padding-inline:12px 36px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-sm);font:inherit;font-weight:400;color:var(--text-body)}
-.wpay-sel::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:7px;height:7px;border-inline-end:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-.wpay-sel select:focus{outline:0;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
+/* DS SearchBox */
+.pay .sbox{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:var(--surface-card);border:var(--border-width,1px) solid var(--border-hairline);border-radius:var(--radius-sm);color:var(--text-muted);min-width:200px;transition:border-color var(--duration) var(--ease-standard),box-shadow var(--duration) var(--ease-standard)}
+.pay .sbox.sm{height:36px}
+.pay .sbox:focus-within{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
+.pay .sbox input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font-family:var(--font-sans);font-size:var(--fs-body);color:var(--text-body)}
+.pay .sbox button{display:flex;padding:0;border:0;background:transparent;color:var(--text-muted);cursor:pointer}
 
-/* Tablet */
-@media (max-width:1024px){
-  .wpay-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .wpay-table .c-dt,.wpay-table .c-me,.wpay-table .c-inv{display:none}
-  .wpay-table th.c-dt{display:none}
-  .wpay-table .c-no{width:120px;padding-inline-start:16px}
-  .wpay-table .c-no .wpay-tab-only{display:block}
-  .wpay-table .c-who .wpay-tab-only{display:block}
-  .wpay-table tbody td,.wpay-table thead th{padding-inline:10px}
-}
-/* Phone */
-@media (max-width:640px){
-  .wpay-stats{grid-template-columns:minmax(0,1fr);gap:12px}
-  .wpay-pf{display:flex}
-  .wpay-tablewrap{display:none}
-  .wpay-cards{display:flex}
-  .wpay-modal [role="dialog"]{align-items:flex-end!important;padding:0!important}
-  .wpay-modal [role="dialog"]>div{width:100%!important;max-width:100%!important;border-radius:14px 14px 0 0!important;max-height:92vh!important}
-  .wpay-modal.sheet [role="dialog"]>div>div:last-child button{flex:1;min-height:48px}
-  .wpay-kv{flex-direction:column;align-items:flex-start;gap:2px}
-  .wpay-kv>b{text-align:start}
-}
-@media (prefers-reduced-motion:reduce){.wpay .wi-spin{animation:none}}
+/* Method mark */
+.pay .pm{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pay .pwt td .pm{max-width:100%}
+.pay .pm-ic{width:40px;height:26px;flex:none;display:inline-flex;overflow:hidden;align-items:center;justify-content:center;border:1px solid var(--border-hairline);border-radius:4px;background:#fff;padding:2px 4px;box-sizing:border-box}
+.pay .pm .pm-ic{width:36px;height:24px}
+.pay .pm-ic img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;display:block;flex:none}
+.pay .pm-cash{color:var(--success);background:var(--success-tint);border-color:transparent}
+.pay .pm-dep{color:var(--accent-press);background:var(--accent-soft);border-color:transparent}
+
+/* DS Badge and Tag */
+.pay .ds-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--radius-xs);font-family:var(--font-sans);font-size:var(--fs-body-sm);font-weight:var(--weight-bold);line-height:1.3;white-space:nowrap}
+.pay .ds-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.pay .pf-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pay .ds-tag{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:var(--radius-xs);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--camel-40);color:var(--accent-press);font-family:var(--font-sans);font-size:var(--fs-caption);font-weight:var(--weight-bold);line-height:1.3;white-space:nowrap}
+.pay .ds-tag button{border:none;background:transparent;padding:0;margin:0;display:flex;cursor:pointer;color:inherit}
+.pay .lnk-b{border:0;background:transparent;padding:4px 2px;font:inherit;font-size:14px;font-weight:700;color:var(--text-link);cursor:pointer;border-radius:4px}
+.pay .lnk-b:hover{color:var(--accent-hover)}
+
+/* Row link to the tenant's confirmation (DS IconButton sm) */
+.pay .ib{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--radius-sm);color:var(--text-muted)}
+.pay .ib:hover{background:var(--surface-sunken);color:var(--text-strong)}
+
+/* Loading more, footer, skeleton, empty */
+.pay .more{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:13px;color:var(--text-muted)}
+.pay .more.in-t{border-bottom:1px solid var(--border-hairline)}
+.pay .more:empty{min-height:1px;border:0}
+.pay .tfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;border-top:1px solid var(--border-hairline);background:var(--surface-sunken);font-size:13px;color:var(--text-muted);margin-top:-1px}
+.pay .tfoot.tf-c{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.pay .tf-c .tf-m{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.pay .tf-done{display:inline-flex;align-items:center;gap:6px;margin-inline-start:12px;color:var(--text-muted);line-height:1}
+.pay .tf-done svg{color:var(--success)}
+.pay .sk-t{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border-hairline);font-size:14px;color:var(--text-muted)}
+.pay .sk-r{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border-hairline)}
+.pay .err-w{display:flex;flex-direction:column;gap:16px}
+.pay .empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px 24px;text-align:center;color:var(--text-muted)}
+.pay .empty .hd{font-size:var(--fs-h4);color:var(--text-strong)}
+.pay .empty-ic{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:var(--radius-lg);background:var(--surface-sunken);color:var(--accent)}
+
+/* Phones: search + Filters button, cards */
+.pay .pf{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.pay .pf-q{flex:1 1 320px;min-width:0}
+.pay.is-mobile .pf{flex-wrap:nowrap}
+.pay.is-mobile .pf-q{flex:1 1 auto}
+.pay .pf-btn{position:relative;flex:none}
+.pay .pf-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:2px;background:var(--accent);color:var(--text-on-accent);font-size:12px;font-weight:700}
+.pay .tab-cards{display:flex;flex-direction:column;gap:10px;padding:12px}
+.pay .gcard{display:flex;flex-direction:column;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden;color:inherit;transition:transform 180ms cubic-bezier(.2,0,0,1),box-shadow 180ms cubic-bezier(.2,0,0,1)}
+.pay .gcard.link{cursor:pointer}
+.pay .gcard.flat{box-shadow:none}
+.pay .gcard.flat.link:hover{transform:none;background:var(--bg-page)}
+.pay .gc-h{padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border-hairline)}
+.pay .gc-b{padding:14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pay .gc-b .w2{grid-column:1/-1}
+.pay .fact{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pay .fact b{font-size:14px;color:var(--text-strong);font-weight:700;overflow-wrap:anywhere}
+.pay .gcard .pm{white-space:normal}
+.pay .pmore{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px;font-size:13px;color:var(--text-muted)}
+.pay .pmore button{width:100%;min-height:48px}
+
+/* DS form field (filter sheet) */
+.pay .sh-f{display:flex;flex-direction:column;gap:16px}
+.pay .ds-field{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-body-sm);font-weight:var(--weight-bold);color:var(--text-strong)}
+.pay .ds-sel{position:relative;display:flex}
+.pay .ds-sel select{appearance:none;-webkit-appearance:none;width:100%;height:52px;padding-inline:12px 36px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:var(--fs-body);font-weight:400;color:var(--text-body)}
+.pay .ds-sel::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:7px;height:7px;border-inline-end:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.pay .ds-sel select:focus{outline:0;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
+
+/* Payment details window (PaymentModal) */
+.pay .pay-modal [role="dialog"]>div>div:nth-child(2){overflow-x:hidden}
+.pay .pd-t{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pay .pd{display:flex;flex-direction:column;gap:20px;min-width:0;max-width:100%}
+.pay .pd-hero{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:var(--radius-md);background:var(--fill-soft);border:1px solid var(--border-hairline)}
+.pay .pd-amt{font-family:var(--font-head);font-weight:800;font-size:30px;letter-spacing:-0.02em;color:var(--text-strong);font-variant-numeric:tabular-nums;line-height:1.15}
+.pay .pd-amt small{font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--text-muted);margin-inline-start:6px}
+.pay .pd-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--text-body)}
+.pay .pd-s{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pay .pd-s h3{margin:0}
+.pay .kv{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-hairline);font-size:14px;min-width:0}
+.pay .kvs>.kv:last-child{border-bottom:none}
+.pay .kv>span:first-child{color:var(--text-muted);flex:none}
+.pay .kv>b{color:var(--text-strong);font-weight:700;text-align:end;min-width:0;overflow-wrap:anywhere}
+.pay .kv .ltr{white-space:normal;overflow-wrap:anywhere}
+.pay .pd-kv{display:block;padding:0 16px;border:1px solid var(--border-hairline);border-radius:var(--radius-md)}
+.pay .pd-kv .kv .stack{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:6px}
+.pay .pd-kv .kv .stack>.muted:first-child{display:none}
+.pay .pd-inv{border:1px solid var(--border-hairline);border-radius:var(--radius-md);min-width:0}
+.pay .pd-ir{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border-hairline);min-width:0}
+.pay .pd-ir>.money{flex:none}
+.pay .pd-in{flex:1;min-width:0}
+.pay .pd-in small{font-size:13px;color:var(--text-muted)}
+.pay .pd-in a.strong{color:var(--text-strong)}
+.pay .pd-in a.strong:hover{color:var(--accent-press)}
+.pay .pd-tot{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--fill-soft);font-weight:700;color:var(--text-strong);border-radius:0 0 var(--radius-md) var(--radius-md)}
+.pay .dd-tile{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent-soft);color:var(--camel);flex-shrink:0}
+.pay.is-mobile .pd-kv .kv{flex-direction:column;gap:2px}
+.pay.is-mobile .pd-kv .kv>b{text-align:start}
+.pay.is-mobile .pd-kv .kv .stack{justify-content:flex-start}
+
+/* Bottom sheet on phones (design .bsheet) */
+.pay .bsheet-w [role="dialog"]{align-items:flex-end!important;padding:0!important}
+.pay .bsheet-w [role="dialog"]>div{width:100%!important;max-width:100%!important;border-radius:14px 14px 0 0!important;max-height:calc(100% - 40px)!important;animation:pay-shup .24s cubic-bezier(.2,0,0,1)}
+.pay .bsheet-w [role="dialog"]>div>div:last-child button{flex:1;min-height:48px}
+@keyframes pay-shup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pay .bsheet-w [role="dialog"]>div,.pay .skel,.pay .th-ar{animation:none!important;transition:none!important}}
+
+/* Breadcrumb (DS Breadcrumb) */
+.pay .wp-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--fs-body-sm)}
+.pay .wp-crumbs a{font-weight:var(--weight-medium);color:var(--text-muted)}
+.pay .wp-crumbs a:hover{color:var(--text-strong)}
+.pay .wp-crumbs [aria-current]{font-weight:var(--weight-bold);color:var(--text-strong)}
+.pay .wp-crumbs .sep{display:flex;color:var(--text-muted)}

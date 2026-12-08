@@ -45,6 +45,7 @@ jest.mock("../../utils/api/payment", () => ({
 
 function setup(url = "/payment") {
   localStorage.setItem("lang", "en");
+  window.innerWidth = 1440; // the design's desktop layout (jsdom defaults to 1024, a tablet)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -58,7 +59,7 @@ function setup(url = "/payment") {
   );
 }
 
-const table = () => screen.getByRole("table");
+const table = () => screen.getByRole("table").querySelector("tbody");
 
 test("lists payments with the cards", async () => {
   setup();
@@ -71,18 +72,19 @@ test("lists payments with the cards", async () => {
   expect(t.getAllByText("Fatma Al-Rashidi").length).toBeGreaterThan(0);
   expect(t.getByText("2 invoices")).toBeInTheDocument();
   expect(t.getByText("Failed")).toBeInTheDocument();
+  expect(t.getByText("Collected in cash")).toBeInTheDocument();
+  expect(t.getByLabelText("Open confirmation for payment №1286")).toHaveAttribute("href", "/payments/upi-66054190/1286");
   expect(screen.getByText("Showing 3 of 3")).toBeInTheDocument();
 });
 
 test("a row opens its details, with the gateway references and invoices", async () => {
   setup();
-  fireEvent.click(within(await screen.findByRole("table")).getByText("№1286"));
+  fireEvent.click(within((await screen.findByRole("table")).querySelector("tbody")).getByText("№1286"));
   const dialog = await screen.findByRole("dialog");
   const d = within(dialog);
   expect(d.getByText("c19e7a03b2f4d851")).toBeInTheDocument();
   expect(d.getByText("+965 6605 4190")).toBeInTheDocument();
   expect(d.getByText("Water · October")).toBeInTheDocument();
-  expect(d.getByText("Open the tenant's receipt").closest("a")).toHaveAttribute("href", "/payments/upi-66054190/1286");
   fireEvent.click(d.getAllByText("Close").pop());
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
@@ -95,8 +97,8 @@ test("a cash payment says there is no gateway reference", async () => {
 test("the status filter in the column header", async () => {
   setup();
   await screen.findByRole("table");
-  fireEvent.click(screen.getByRole("button", { name: "Filter by status" }));
-  fireEvent.click(screen.getByRole("menuitemradio", { name: "Failed" }));
+  fireEvent.click(screen.getByTitle("Filter by Status"));
+  fireEvent.click(screen.getByRole("option", { name: "Failed" }));
   await waitFor(() => expect(within(table()).queryByText("№1286")).not.toBeInTheDocument());
   expect(mockCalls[mockCalls.length - 1]).toMatchObject({ status: "failed" });
   expect(screen.getByText("Status: Failed")).toBeInTheDocument();
