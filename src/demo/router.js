@@ -207,6 +207,43 @@ function filterPayments(p) {
   return p.ordering === "payment_date" ? list.reverse() : list;
 }
 
+// Demo bank account and weekly transfers of the captured online payments.
+const DEMO_ACCOUNT = {
+  supplier_code: 1,
+  holder: "Demo Owner",
+  owner: { en: "Demo Owner", ar: "مالك تجريبي" },
+  bank: { en: "Kuwait Finance House", ar: "بيت التمويل الكويتي" },
+  iban_last4: "4756",
+  iban_masked: "KW81 •••• •••• 4756",
+  since: "2025-03-02",
+  status: "verified",
+  properties: [],
+};
+
+function demoTransfers() {
+  const online = fx.payments.filter((pay) => pay.payment_status === "captured" && pay.payment_method !== "CASH");
+  const weeks = new Map();
+  online.forEach((pay) => {
+    const monday = dayjs(pay.payment_date).startOf("week").add(8, "day");
+    if (monday.isAfter(dayjs())) return; // not transferred yet
+    const key = monday.format("YYYY-MM-DD");
+    if (!weeks.has(key)) weeks.set(key, []);
+    weeks.get(key).push(pay);
+  });
+  return [...weeks.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, items], i) => ({
+      id: i + 1,
+      reference: `2026${String(900 - i).padStart(6, "0")}`,
+      date,
+      amount: items.reduce((a, x) => a + Number(x.payment_amount), 0).toFixed(3),
+      payments: items.length,
+      complete: true,
+      account: DEMO_ACCOUNT,
+      items,
+    }));
+}
+
 function paymentSummary() {
   const now = dayjs();
   const paid = fx.payments.filter((pay) => pay.payment_status === "captured");
@@ -228,6 +265,15 @@ function paymentSummary() {
       change_pct: before > 0 ? Math.round(((amount - before) / before) * 1000) / 10 : null,
     },
     overdue: { amount: overdue.reduce((a, i) => a + Number(i.remaining_amount || 0), 0).toFixed(3), count: overdue.length },
+    to_transfer: { amount: "0.000", count: 0 },
+    transferred: (() => {
+      const month = demoTransfers().filter((t) => dayjs(t.date).isSame(now, "month"));
+      return {
+        amount: month.reduce((a, t) => a + Number(t.amount), 0).toFixed(3),
+        transfers: month.length,
+        payments: month.reduce((a, t) => a + t.payments, 0),
+      };
+    })(),
     total: fx.payments.length,
   };
 }
@@ -381,6 +427,21 @@ const routes = [
   // Payments
   [/^api\/payments\/all\/$/, (m, p, ctx) => paginate(filterPayments(p), p, ctx)],
   [/^api\/payments\/summary\/$/, () => paymentSummary()],
+  [/^api\/payments\/transfers\/$/, (m, p, ctx) => paginate(demoTransfers().map(({ items, ...t }) => t), p, ctx)],
+  [
+    /^api\/payments\/transfers\/(\d+)\/$/,
+    (m) => {
+      const t = findOr404(demoTransfers(), (x) => x.id === Number(m[1]));
+      const pays = t.items.map((pay) => paymentForPage(pay));
+      const dates = pays.map((x) => x.payment_date).sort();
+      return {
+        ...t,
+        items: pays.map((pay) => ({ mf_invoice_id: String(pay.id), amount: pay.payment_amount, payment: pay })),
+        period: { from: dates[0]?.slice(0, 10) || null, to: dates[dates.length - 1]?.slice(0, 10) || null },
+      };
+    },
+  ],
+  [/^api\/payments\/bank-accounts\/$/, () => ({ results: [DEMO_ACCOUNT] })],
   [
     /^api\/payments\/$/,
     (m, p) => {

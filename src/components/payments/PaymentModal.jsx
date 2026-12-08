@@ -4,7 +4,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button, Modal } from "../auth/flow/ds";
-import { Badge, Icon, Method, Money, kd, useClosing } from "./parts";
+import { Badge, Icon, Method, Money, TransferCell, kd, useClosing } from "./parts";
 
 function Kv({ k, children }) {
   return (
@@ -64,10 +64,7 @@ export default function PaymentModal({ row, en, dir, tr, mode, onClose: done }) 
               <Kv k={tr("الهاتف", "Mobile")}>{row.mobile ? <span className="ltr num">{row.mobile}</span> : "—"}</Kv>
               <Kv k={tr("إيصال البريد", "Receipt email")}>{row.emailSent ? tr("تم الإرسال", "Sent") : <span className="muted">{tr("لم يُرسل", "Not sent")}</span>}</Kv>
               <Kv k={tr("التحويل", "Transfer")}>
-                <div className="stack">
-                  <span className="muted">—</span>
-                  {row.transferWhy && <small>{row.transferWhy}</small>}
-                </div>
+                <TransferCell cell={row.transfer} />
               </Kv>
             </div>
           </section>

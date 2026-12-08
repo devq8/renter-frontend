@@ -120,3 +120,22 @@ export function useClosing(onClose, ms = 200) {
   }, [onClose, ms]);
   return [closing, close];
 }
+
+// The Transfer column (design PTransfer): the transfer date and "Transferred ·
+// reference", or a dash with why there is none (model.transferCell).
+export function TransferCell({ cell }) {
+  if (!cell) return <span className="muted">—</span>;
+  return cell.done ? (
+    <div className="stack">
+      <span className="num strong">{cell.main}</span>
+      <small className="num">
+        {cell.sub} · <bdi dir="ltr">{cell.refs}</bdi>
+      </small>
+    </div>
+  ) : (
+    <div className="stack">
+      <span className="muted">—</span>
+      {cell.sub && <small>{cell.sub}</small>}
+    </div>
+  );
+}

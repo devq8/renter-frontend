@@ -238,3 +238,59 @@
 .pay .wp-crumbs a:hover{color:var(--text-strong)}
 .pay .wp-crumbs [aria-current]{font-weight:var(--weight-bold);color:var(--text-strong)}
 .pay .wp-crumbs .sep{display:flex;color:var(--text-muted)}
+
+/* Part 2: header action, tabs, transfers, bank accounts (pay.css / ten.css) */
+.pay .phd-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;margin-inline-start:auto}
+.pay.is-mobile .phd{flex-wrap:nowrap;align-items:center}
+.pay.is-mobile .phd-a{width:auto;flex:0 0 auto;margin-inline-start:auto}
+.pay .phd-ico{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;border:0;border-radius:var(--radius-md,8px);background:var(--accent,#bd9a5f);color:#fff;cursor:pointer;box-shadow:var(--shadow-sm)}
+.pay .phd-ico:hover{background:var(--accent-press,#a9863f)}
+.pay .bank-alert>div>div{min-width:0}
+
+.pay .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border-hairline)}
+.pay .tabs-h{padding-block:0;overflow:hidden}
+.pay .tabs-h>*{flex:1 1 auto;min-width:0}
+.pay.is-mobile .tabs-h{padding-inline:12px}
+.pay .ds-tabs{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;font-family:var(--font-sans)}
+.pay .ds-tab{position:relative;display:inline-flex;align-items:center;gap:7px;padding:12px 4px;margin-bottom:-1px;line-height:normal;border:none;background:transparent;cursor:pointer;font-family:var(--font-sans);font-size:var(--fs-body);font-weight:var(--weight-medium);color:var(--text-muted)}
+.pay .ds-tab.on{font-weight:var(--weight-bold);color:var(--text-strong)}
+.pay .ds-tab-n{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--fill-soft);color:var(--text-muted)}
+.pay .ds-tab.on .ds-tab-n{background:var(--accent-soft);color:var(--accent-press)}
+.pay .ds-tab-u{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:transparent}
+.pay .ds-tab.on .ds-tab-u{background:var(--accent)}
+.pay.is-mobile .ds-tabs{flex-wrap:nowrap}
+.pay.is-mobile .ds-tab{flex:1 1 auto;justify-content:center}
+
+.pay .trf-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--border-hairline);background:var(--bg-raised)}
+.pay .trf-h h2{margin:0;font-size:17px;font-weight:700;color:var(--text-strong)}
+.pay.is-mobile .trf-h{padding:14px 16px}
+.pay .trf-h small{font-size:13px;color:var(--text-muted)}
+.pay .trf-m{display:flex;flex-direction:column}
+.pay .trf-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--border-hairline);min-height:56px;cursor:pointer}
+.pay .trf-r:first-child{border-top:0}
+.pay .trf-r:hover{background:var(--fill-soft)}
+.pay .trf-e{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+
+.pay .td-scroll{max-height:360px;overflow-y:auto;overflow-x:hidden;border-radius:var(--radius-md) var(--radius-md) 0 0}
+.pay .td-scroll table{width:100%;table-layout:fixed}
+.pay .td-scroll thead th{position:sticky;top:0;z-index:1;background:var(--surface-card)}
+.pay .td-list{max-height:340px;overflow-y:auto}
+.pay .td-r{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 16px;border:0;border-bottom:1px solid var(--border-hairline);background:transparent;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.pay .td-r>svg{color:var(--text-muted);flex:none}
+.pay .td-inv{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px}
+
+.pay .bk{display:flex;flex-direction:column;gap:16px}
+.pay .bk-a{display:flex;flex-direction:column;gap:12px}
+.pay .bk-a+.bk-a{padding-top:16px;border-top:1px solid var(--border-hairline)}
+.pay .bk-h{display:flex;align-items:center;gap:12px}
+.pay .bk-h>.stack{flex:1;min-width:0}
+.pay .bk-h b{color:var(--text-strong);font-size:15px}
+.pay .bk-h small{font-size:13px;color:var(--text-muted)}
+.pay .bk-kv{display:block;padding:0 16px;border:1px solid var(--border-hairline);border-radius:var(--radius-md)}
+.pay .bk-iban{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pay .bk-iban .ltr{white-space:nowrap}
+.pay.is-mobile .bk-kv .kv{flex-direction:column;gap:2px}
+.pay.is-mobile .bk-kv .kv>b{text-align:start}
+.pay.is-mobile .bk-iban{justify-content:flex-start}
+.pay .empty.compact{padding:24px 8px}
+.pay .bk .help{color:var(--text-body)}

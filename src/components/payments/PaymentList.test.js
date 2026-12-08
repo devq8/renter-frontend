@@ -14,6 +14,7 @@ const mockPayments = [
   {
     id: 1286, payment_date: "2026-11-27T11:05:00+03:00", payment_status: "captured", payment_amount: "392.500", payment_method: "KNET",
     reference_token: "c19e7a03b2f4d851", transaction_id: "202633118902", bank_reference: "633118902447", authorization_id: "B30C94", notification_sent: true,
+    transfer: { state: "transferred", transfers: [{ id: 7, reference: "2026000047", date: "2026-11-24", amount: "380.000" }] },
     invoices: [inv(1095, "November rent", "380.000", contract("Fatma Al-Rashidi", "66054190")), inv(1094, "Water · October", "12.500", contract("Fatma Al-Rashidi", "66054190"))],
   },
   {
@@ -39,7 +40,25 @@ jest.mock("../../utils/api/payment", () => ({
   getPaymentSummary: async () => ({
     collected: { month: "2026-11", amount: "692.500", count: 2, previous: "554.000", change_pct: 25 },
     overdue: { amount: "3940.000", count: 11 },
+    to_transfer: { amount: "380.000", count: 1 },
+    transferred: { amount: "1250.000", transfers: 3, payments: 85 },
     total: 3,
+  }),
+  getPaymentTransfers: async () => ({
+    count: 1, next: null, previous: null,
+    results: [{ id: 7, reference: "2026000047", date: "2026-11-24", amount: "13420.000", payments: 31, complete: true,
+      account: { supplier_code: 1, holder: "Khaled Abdullah", owner: { en: "Khaled Abdullah", ar: "" }, bank: { en: "KFH", ar: "بيتك" }, iban_last4: "4756" } }],
+  }),
+  getPaymentTransfer: async () => ({
+    id: 7, reference: "2026000047", date: "2026-11-24", amount: "380.000", payments: 1, complete: true,
+    account: { supplier_code: 1, holder: "Khaled Abdullah", owner: { en: "Khaled Abdullah", ar: "" }, bank: { en: "KFH", ar: "بيتك" }, iban_last4: "4756" },
+    period: { from: "2026-11-21", to: "2026-11-21" },
+    items: [{ mf_invoice_id: "555", amount: "380.000", payment: mockPayments[0] }],
+  }),
+  getBankAccounts: async () => ({
+    results: [{ supplier_code: 1, holder: "Khaled Abdullah", owner: { en: "Khaled Abdullah", ar: "" }, bank: { en: "Kuwait Finance House", ar: "بيت التمويل الكويتي" },
+      iban_last4: "4756", iban_masked: "KW81 •••• •••• 4756", since: "2025-03-02", status: "verified",
+      properties: [{ id: 2, name: "Hawalli Residence", name_ar: "" }] }],
   }),
 }));
 
@@ -73,6 +92,10 @@ test("lists payments with the cards", async () => {
   expect(t.getByText("2 invoices")).toBeInTheDocument();
   expect(t.getByText("Failed")).toBeInTheDocument();
   expect(t.getByText("Collected in cash")).toBeInTheDocument();
+  expect(t.getByText("24/11/2026")).toBeInTheDocument();
+  expect(t.getByText("2026000047")).toBeInTheDocument();
+  expect(screen.getByText("1 payment")).toBeInTheDocument();
+  expect(screen.getByText("85 payments in 3 transfers")).toBeInTheDocument();
   expect(t.getByLabelText("Open confirmation for payment №1286")).toHaveAttribute("href", "/payments/upi-66054190/1286");
   expect(screen.getByText("Showing 3 of 3")).toBeInTheDocument();
 });
@@ -109,4 +132,26 @@ test("the status filter in the column header", async () => {
 test("a link to a payment that isn't there", async () => {
   setup("/payment/999");
   expect(await screen.findByText("Payment not found")).toBeInTheDocument();
+});
+
+test("the Bank transfers tab and a transfer's details", async () => {
+  setup();
+  await screen.findByRole("table");
+  fireEvent.click(screen.getByRole("tab", { name: /Bank transfers/ }));
+  expect(await screen.findByText("Transfers to your bank account")).toBeInTheDocument();
+  expect(screen.getByText(/Online payments are transferred daily to your account at/)).toBeInTheDocument();
+  fireEvent.click(await screen.findByText("2026000047"));
+  const dialog = await screen.findByRole("dialog");
+  expect(await within(dialog).findByText("Amount transferred")).toBeInTheDocument();
+  expect(within(dialog).getByText("Fatma Al-Rashidi")).toBeInTheDocument();
+});
+
+test("the Bank account window lists the owners' accounts", async () => {
+  setup();
+  fireEvent.click(await screen.findByRole("button", { name: /Bank account/ }));
+  const dialog = await screen.findByRole("dialog");
+  expect(await within(dialog).findByText("Kuwait Finance House")).toBeInTheDocument();
+  expect(within(dialog).getByText("KW81 •••• •••• 4756")).toBeInTheDocument();
+  expect(within(dialog).getByText("Verified")).toBeInTheDocument();
+  expect(within(dialog).getByText("Hawalli Residence")).toBeInTheDocument();
 });

@@ -69,9 +69,30 @@ export function getAllPaymentsList({ page = 1, pageSize = 20, search, no, id, wh
 }
 
 // The Payments page cards: { collected: {month, amount, count, previous,
-// change_pct}, overdue: {amount, count}, total }.
+// change_pct}, overdue: {amount, count}, to_transfer: {amount, count},
+// transferred: {amount, transfers, payments}, total }.
 export function getPaymentSummary() {
   return instance.get(`/api/payments/summary/`).then((res) => res.data);
+}
+
+// Transfers to owners' banks (MyFatoorah deposits; backend
+// rentals/supplier_transfers.py): one page of { count, next, results }.
+// q: deposit reference contains; ordering "deposit_date" for oldest first.
+export function getPaymentTransfers({ page = 1, pageSize = 20, q, ordering } = {}) {
+  const params = { page, page_size: pageSize };
+  if (q && String(q).trim()) params.q = String(q).trim();
+  if (ordering) params.ordering = ordering;
+  return instance.get(`/api/payments/transfers/`, { params }).then((res) => res.data);
+}
+
+// One transfer with the payments it carried.
+export function getPaymentTransfer(id) {
+  return instance.get(`/api/payments/transfers/${id}/`).then((res) => res.data);
+}
+
+// The owners' bank accounts of the properties the user sees: { results }.
+export function getBankAccounts() {
+  return instance.get(`/api/payments/bank-accounts/`).then((res) => res.data);
 }
 
 export function getCheckoutDetails(unique_payment_identifier) {

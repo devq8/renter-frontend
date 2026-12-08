@@ -1,4 +1,4 @@
-import { buildRow, buildSummary, filterTags, fmtMobile, invoiceCount, EMPTY_FILTERS } from "./model";
+import { buildAccount, buildRow, buildSummary, buildTransfer, filterTags, fmtMobile, invoiceCount, transferCell, EMPTY_FILTERS } from "./model";
 
 // A KNET payment of two invoices (rent + water) by one tenant, as
 // /api/payments/all/ sends it.
@@ -101,4 +101,25 @@ test("helpers", () => {
   expect(invoiceCount(1, false)).toBe("فاتورة واحدة");
   expect(invoiceCount(3, false)).toBe("3 فواتير");
   expect(invoiceCount(11, false)).toBe("11 فاتورة");
+});
+
+test("transfer cell", () => {
+  const done = transferCell({ transfer: { state: "transferred", transfers: [{ id: 1, reference: "2026000034", date: "2026-11-24" }] } }, true);
+  expect(done).toMatchObject({ done: true, main: "24/11/2026", sub: "Transferred", refs: "2026000034" });
+  expect(transferCell({ transfer: { state: "waiting", transfers: [] } }, true)).toMatchObject({ done: false, main: "—", sub: "Not transferred yet" });
+  expect(transferCell({ transfer: { state: "company", transfers: [] } }, false).sub).toBe("يبقى لدى الشركة");
+  expect(transferCell({ transfer: { state: "untracked", transfers: [] } }, true).sub).toBe("");
+  expect(transferCell({ payment_method: "CASH" }, true).sub).toBe("Collected in cash");   // without the backend field
+});
+
+test("transfers, accounts and their cards", () => {
+  const t = buildTransfer({ id: 7, reference: "2026000047", date: "2026-11-24", amount: "13420", payments: 31,
+    account: { supplier_code: 1, holder: "Khaled", iban_last4: "4756" } }, true);
+  expect(t).toMatchObject({ dateTxt: "24/11/2026", amtTxt: "13,420.000", paymentsTxt: "31 payments", account: "Khaled · •••• 4756" });
+  const a = buildAccount({ supplier_code: 1, holder: "", owner: { en: "Owner", ar: "مالك" }, bank: { en: "KFH", ar: "بيتك" },
+    iban_last4: "4756", since: "2025-03-02", status: "pending", properties: [{ name: "A", name_ar: "أ" }, { name: "B" }] }, false);
+  expect(a).toMatchObject({ holder: "مالك", bank: "بيتك", iban: "•••• 4756", status: "pending", properties: "أ، B" });
+  const s = buildSummary({ to_transfer: { amount: "6180.25", count: 14 }, transferred: { amount: "36676.25", transfers: 3, payments: 85 } }, true);
+  expect(s.toTransfer).toEqual({ value: "6,180.250", delta: "14 payments" });
+  expect(s.transferred).toEqual({ value: "36,676.250", delta: "85 payments in 3 transfers" });
 });

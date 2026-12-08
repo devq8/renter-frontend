@@ -5,9 +5,9 @@
 // filters in the headers and sorting on "Paid on". Phones: search, a filter
 // sheet and cards. A row opens PaymentModal (/payment/:id opens it straight
 // away); the last column opens the tenant's payment confirmation. See model.js.
-// Bank transfers (tab, transfer details, two cards) come in a later step.
+// The Bank transfers tab, transfer details and bank accounts: transfers.jsx.
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import "../../assets/warba/tokens.css";
 import "../dashboard/home/home.css";
@@ -16,11 +16,12 @@ import { LangProvider, useLang } from "../auth/flow/lang";
 import { Alert, Button, Modal, Spinner } from "../auth/flow/ds";
 import { StatCard, ChevronPattern } from "../dashboard/home/parts";
 import KpiCarousel from "../../utils/KpiCarousel";
-import { getAllPaymentsList, getPaymentSummary } from "../../utils/api/payment";
-import { buildRow, buildSummary, filterTags, EMPTY_FILTERS, METHODS, RANGES, STATUS_FILTERS } from "./model";
-import { Badge, Icon, Method, Money, Tag, useClosing } from "./parts";
+import { getAllPaymentsList, getBankAccounts, getPaymentSummary, getPaymentTransfers } from "../../utils/api/payment";
+import { buildAccount, buildRow, buildSummary, filterTags, EMPTY_FILTERS, METHODS, RANGES, STATUS_FILTERS } from "./model";
+import { Badge, Icon, Method, Money, Tag, TransferCell, useClosing } from "./parts";
 import { GCard, WTable } from "./table";
 import PaymentModal from "./PaymentModal";
+import { BankModal, Tabs, TransferModal, TransfersPanel } from "./transfers";
 
 const PAGE_SIZE = 10;
 const TEXT_KEYS = ["search", "no", "who", "invoice"];
@@ -123,6 +124,13 @@ function PaymentListPage() {
   const tablet = mode === "tablet";
   const navigate = useNavigate();
   const { id: openId } = useParams();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "transfers" ? "transfers" : "payments";
+  const setTab = (t) => setParams(t === "transfers" ? { tab: t } : {}, { replace: true });
+  const [trfId, setTrfId] = useState(null);
+  const [bankOpen, setBankOpen] = useState(false);
+  const accountsQ = useQuery(["payments", "bank-accounts"], getBankAccounts, { staleTime: 60 * 1000 });
+  const trfCountQ = useQuery(["payments", "transfers", "count"], () => getPaymentTransfers({ pageSize: 1 }));
   const unit = tr("د.ك", "KD");
 
   // What the inputs show vs what reaches the backend (text filters wait 350 ms).
@@ -157,6 +165,7 @@ function PaymentListPage() {
     [listQ.data, en],
   );
   const vm = useMemo(() => buildSummary(summaryQ.data, en), [summaryQ.data, en]);
+  const accounts = useMemo(() => (accountsQ.data ? (accountsQ.data.results || []).map((a) => buildAccount(a, en)) : null), [accountsQ.data, en]);
   const count = listQ.data?.pages?.[0]?.count ?? 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = listQ;
 
@@ -175,8 +184,8 @@ function PaymentListPage() {
     enabled: !!openId && !loaded && !listQ.isLoading,
   });
   const opened = loaded || (oneQ.data?.results?.[0] ? buildRow(oneQ.data.results[0], { en }) : null);
-  const open = (row) => navigate(`/payment/${row.id}`);
-  const closeModal = () => navigate("/payment");
+  const open = (row) => navigate({ pathname: `/payment/${row.id}`, search: params.toString() ? `?${params}` : "" });
+  const closeModal = () => navigate({ pathname: "/payment", search: params.toString() ? `?${params}` : "" });
 
   const tags = filterTags(f, en);
   const nActive = ["no", "who", "invoice", "status", "method", "range"].filter((k) => f[k]).length;
@@ -211,12 +220,7 @@ function PaymentListPage() {
       </small>
     </div>
   );
-  const trf = (r) => (
-    <div className="stack">
-      <span className="muted">—</span>
-      {r.transferWhy && <small>{r.transferWhy}</small>}
-    </div>
-  );
+  const trf = (r) => <TransferCell cell={r.transfer} />;
   const status = (r) => <Badge tone={r.tone}>{r.stLabel}</Badge>;
   const rc = (r) =>
     r.receiptHref ? (
@@ -298,7 +302,7 @@ function PaymentListPage() {
     );
   } else if (listQ.isLoading) {
     body = (
-      <div className="wcard" aria-busy="true">
+      <div className="pbody" aria-busy="true">
         <div className="sk-t">
           <Spinner size={18} />
           {tr("جارٍ تحميل المدفوعات…", "Loading payments…")}
@@ -312,7 +316,7 @@ function PaymentListPage() {
     );
   } else if (!rows.length) {
     body = (
-      <div className="wcard">
+      <div className="pbody">
         <div className="empty">
           <span className="empty-ic">
             <Icon name="Search" size={28} />
@@ -333,7 +337,7 @@ function PaymentListPage() {
     );
   } else if (mode === "mobile") {
     body = (
-      <div className="wcard">
+      <div className="pbody">
         <div className="tab-cards">
           {rows.map((r) => (
             <GCard
@@ -370,7 +374,7 @@ function PaymentListPage() {
     );
   } else {
     body = (
-      <div className="wcard">
+      <div className="pbody">
         <WTable
           cols={cols}
           rows={rows}
@@ -421,11 +425,38 @@ function PaymentListPage() {
               </span>
             </div>
           </div>
+          <div className="phd-a">
+            {mode === "mobile" ? (
+              <button type="button" className="phd-ico" onClick={() => setBankOpen(true)} aria-label={tr("الحساب البنكي", "Bank account")} title={tr("الحساب البنكي", "Bank account")}>
+                <Icon name="Business" size={20} />
+              </button>
+            ) : (
+              <Button onClick={() => setBankOpen(true)}>
+                <Icon name="Business" size={18} />
+                {tr("الحساب البنكي", "Bank account")}
+              </Button>
+            )}
+          </div>
         </div>
+
+        {accounts && accounts.length === 0 && (
+          <div className="bank-alert">
+            <Alert tone="warning" title={tr("لا يوجد حساب بنكي مرتبط", "No bank account linked")}>
+              {tr("تُحتجز المدفوعات الإلكترونية حتى يتم ربط حساب بنكي.", "Online payments are held until a bank account is linked.")}
+            </Alert>
+          </div>
+        )}
+        {accounts && accounts.some((a) => a.status === "pending") && (
+          <div className="bank-alert">
+            <Alert tone="warning" title={tr("حساب بنكي قيد المراجعة", "A bank account is under review")}>
+              {tr("تُحتجز المدفوعات الإلكترونية لهذا الحساب حتى يتم التحقق منه.", "Online payments to it are held until the account is verified.")}
+            </Alert>
+          </div>
+        )}
 
         {statsLoading ? (
           <div className="stats" aria-hidden="true">
-            {[0, 1].map((i) => (
+            {[0, 1, 2, 3].map((i) => (
               <span key={i} className="skel" style={{ height: 128, borderRadius: 14 }} />
             ))}
           </div>
@@ -436,13 +467,19 @@ function PaymentListPage() {
               <ChevronPattern en={en} />
             </div>
             <div className="wh-stat">
+              <StatCard label={tr("بانتظار التحويل", "To be transferred")} value={vm.toTransfer.value} unit={unit} iconNode={<Icon name="Calendar" size={20} />} delta={vm.toTransfer.delta} deltaDir="up" arrow={false} />
+            </div>
+            <div className="wh-stat">
+              <StatCard label={tr("المحوّل هذا الشهر", "Transferred this month")} value={vm.transferred.value} unit={unit} iconNode={<Icon name="CheckmarkCircle" size={20} />} delta={vm.transferred.delta} deltaDir="up" arrow={false} />
+            </div>
+            <div className="wh-stat">
               <StatCard label={tr("مبالغ مستحقة الدفع", "Overdue to be paid")} value={vm.overdue.value} unit={unit} iconNode={<Icon name="Flag" size={20} />} delta={vm.overdue.delta} deltaDir="down" arrow={false} />
             </div>
           </KpiCarousel>
         )}
 
         <section className="sec">
-          {!listQ.isError && mode === "mobile" && (
+          {tab === "payments" && !listQ.isError && mode === "mobile" && (
             <div className="pf">
               <div className="pf-q">
                 <div className="sbox">
@@ -473,7 +510,7 @@ function PaymentListPage() {
               </span>
             </div>
           )}
-          {!listQ.isError && tags.length > 0 && (
+          {tab === "payments" && !listQ.isError && tags.length > 0 && (
             <div className="pf-tags">
               {tags.map(([k, l]) => (
                 <Tag key={k} removeLabel={tr(`إزالة ${l}`, `Remove ${l}`)} onRemove={() => choose({ [k]: "" })}>
@@ -485,7 +522,24 @@ function PaymentListPage() {
               </button>
             </div>
           )}
-          {body}
+          {tab === "payments" && listQ.isError ? (
+            body
+          ) : (
+            <div className="wcard">
+              <div className="card-h tabs-h">
+                <Tabs
+                  label={tr("المدفوعات والتحويلات", "Payments and transfers")}
+                  active={tab}
+                  onSelect={setTab}
+                  items={[
+                    { key: "payments", label: tr("المدفوعات", "Payments"), count: statsLoading ? null : vm.total },
+                    { key: "transfers", label: tr("التحويلات البنكية", "Bank transfers"), count: trfCountQ.data ? trfCountQ.data.count : null },
+                  ]}
+                />
+              </div>
+              {tab === "payments" ? body : <TransfersPanel tr={tr} en={en} dir={dir} mode={mode} accounts={accounts} onOpen={(t) => setTrfId(t.id)} />}
+            </div>
+          )}
         </section>
       </main>
 
@@ -502,6 +556,8 @@ function PaymentListPage() {
           }}
         />
       )}
+      {bankOpen && <BankModal accounts={accounts || []} loading={accountsQ.isLoading} tr={tr} dir={dir} mode={mode} onClose={() => setBankOpen(false)} />}
+      {trfId && !openId && <TransferModal id={trfId} tr={tr} en={en} dir={dir} mode={mode} onClose={() => setTrfId(null)} onPayment={open} />}
       {openId && opened && <PaymentModal row={opened} en={en} dir={dir} tr={tr} mode={mode} onClose={closeModal} />}
       {openId && !opened && oneQ.isFetched && (
         <div className="pay-modal">

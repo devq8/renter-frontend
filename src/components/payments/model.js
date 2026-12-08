@@ -6,7 +6,7 @@
 //   payment: one row of /api/payments/all/ (AllPaymentSerializer, invoices
 //            from PaymentListInvoiceSerializer).
 //   summary: /api/payments/summary/ (PaymentSummaryView).
-import { fmtDate, fmtKD } from "../invoices/model";
+import { fmtDate, fmtKD, parseDay } from "../invoices/model";
 
 export { fmtKD };
 
@@ -177,16 +177,7 @@ export function buildRow(p, { en }) {
     // The tenant's own receipt page (public, by their payment link).
     receiptHref: p.payment_status === "captured" && uid ? `/payments/${uid}/${p.id}` : null,
     note: statusNote(p.payment_status, en),
-    // Transfer column (design PTransfer). Online payments get their transfer
-    // from MyFatoorah's deposits in the next step; until then a dash.
-    transferWhy:
-      p.payment_method === "CASH"
-        ? t("محصّل نقداً", "Collected in cash")
-        : p.payment_method === "DEPOSIT"
-          ? t("من مبلغ التأمين", "Held in deposit")
-          : p.payment_status === "captured"
-            ? ""
-            : t("لا ينطبق", "Not applicable"),
+    transfer: transferCell(p, en),
   };
 }
 
@@ -204,8 +195,19 @@ export function buildSummary(summary, en) {
     const v = `${sign}${Math.abs(pct)}%`;
     delta = t(`${v} عن نفس الأيام من الشهر الماضي`, `${v} vs the same days last month`);
   }
+  const wait = s.to_transfer || {};
+  const sent = s.transferred || {};
+  const nP = (n) => t(`${num(n)} دفعة`, `${num(n)} ${num(n) === 1 ? "payment" : "payments"}`);
   return {
     total: num(s.total),
+    toTransfer: { value: fmtKD(wait.amount), delta: nP(wait.count) },
+    transferred: {
+      value: fmtKD(sent.amount),
+      delta: t(
+        `${num(sent.payments)} دفعة في ${num(sent.transfers)} ${num(sent.transfers) === 1 ? "تحويل" : "تحويلات"}`,
+        `${nP(sent.payments)} in ${num(sent.transfers)} ${num(sent.transfers) === 1 ? "transfer" : "transfers"}`,
+      ),
+    },
     collected: { value: fmtKD(coll.amount), delta, dir: pct < 0 ? "down" : "up" },
     overdue: {
       value: fmtKD(over.amount),
@@ -228,4 +230,66 @@ export function filterTags(f, en) {
   const r = RANGES.find(([v]) => v === f.range);
   if (r) tags.push(["range", t("التاريخ: ", "Date: ") + (en ? r[1] : r[2])]);
   return tags;
+}
+
+// Transfer column and the details window's Transfer row (design PTransfer),
+// from the backend's payment.transfer (rentals/supplier_transfers.py):
+// { main, sub, done, ids }. `main` is the transfer date when it was
+// transferred, otherwise a dash with the reason under it.
+export function transferCell(p, en) {
+  const t = (ar, english) => (en ? english : ar);
+  const info = p.transfer || {};
+  const list = info.transfers || [];
+  if (info.state === "transferred" && list.length) {
+    const last = list[list.length - 1];
+    const refs = list.map((x) => x.reference).join(", ");
+    return { done: true, main: fmtDate(parseDay(last.date), en) || "—", sub: t("تم التحويل", "Transferred"), refs, ids: list.map((x) => x.id) };
+  }
+  const why = {
+    waiting: t("لم يُحوَّل بعد", "Not transferred yet"),
+    company: t("يبقى لدى الشركة", "Stays with the company"),
+    cash: t("محصّل نقداً", "Collected in cash"),
+    deposit: t("من مبلغ التأمين", "Held in deposit"),
+    na: t("لا ينطبق", "Not applicable"),
+  };
+  // Older rows without the backend's field: the reasons the page can tell itself.
+  const state = info.state || (p.payment_method === "CASH" ? "cash" : p.payment_method === "DEPOSIT" ? "deposit" : p.payment_status !== "captured" ? "na" : "");
+  return { done: false, main: "—", sub: why[state] || "", refs: "", ids: [] };
+}
+
+// One transfer (a MyFatoorah deposit to an owner's bank) for the Bank transfers tab.
+export function buildTransfer(x, en) {
+  const t = (ar, english) => (en ? english : ar);
+  const a = x.account || {};
+  return {
+    id: x.id,
+    reference: x.reference,
+    dateTxt: fmtDate(parseDay(x.date), en) || "—",
+    amount: num(x.amount),
+    amtTxt: fmtKD(x.amount),
+    payments: num(x.payments),
+    paymentsTxt: t(`${num(x.payments)} دفعة`, `${num(x.payments)} ${num(x.payments) === 1 ? "payment" : "payments"}`),
+    account: a.supplier_code ? accountLabel(a, en) : "—",
+    holder: a.holder || pick(en, a.owner?.en, a.owner?.ar) || "",
+    last4: a.iban_last4 || "",
+  };
+}
+
+const accountLabel = (a, en) =>
+  [a.holder || pick(en, a.owner?.en, a.owner?.ar), a.iban_last4 ? `•••• ${a.iban_last4}` : ""].filter(Boolean).join(" · ");
+
+// One owner's bank account for the Bank account window.
+export function buildAccount(a, en) {
+  const t = (ar, english) => (en ? english : ar);
+  return {
+    code: a.supplier_code,
+    holder: a.holder || pick(en, a.owner?.en, a.owner?.ar) || "—",
+    owner: pick(en, a.owner?.en, a.owner?.ar),
+    bank: pick(en, a.bank?.en, a.bank?.ar) || t("البنك", "Bank"),
+    iban: a.iban_masked || (a.iban_last4 ? `•••• ${a.iban_last4}` : "—"),
+    last4: a.iban_last4 || "",
+    since: a.since ? fmtDate(parseDay(a.since), en) : "",
+    status: a.status, // "verified" | "pending" | null (MyFatoorah didn't answer)
+    properties: (a.properties || []).map((p) => pick(en, p.name, p.name_ar)).join(t("، ", ", ")),
+  };
 }
