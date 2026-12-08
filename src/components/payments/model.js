@@ -17,16 +17,19 @@ const pick = (en, english, arabic) => (en ? english || arabic : arabic || englis
 export const STATUS = {
   captured: { tone: "success", en: "Paid", ar: "مدفوع" },
   pending: { tone: "warning", en: "Pending", ar: "قيد الانتظار" },
-  attempted: { tone: "warning", en: "Pending", ar: "قيد الانتظار" },
+  // The tenant opened the payment page and didn't finish; often another
+  // payment paid the same invoices afterwards.
+  attempted: { tone: "neutral", en: "Attempted", ar: "محاولة" },
   failed: { tone: "danger", en: "Failed", ar: "فشل" },
   expired: { tone: "neutral", en: "Expired", ar: "منتهي" },
   cancelled: { tone: "neutral", en: "Cancelled", ar: "ملغي" },
 };
 
-// Status filter values (backend groups paid = captured, pending = pending + attempted).
+// Status filter values (backend: paid = captured; the others match exactly).
 export const STATUS_FILTERS = [
   ["paid", "Paid", "مدفوع"],
   ["pending", "Pending", "قيد الانتظار"],
+  ["attempted", "Attempted", "محاولة"],
   ["failed", "Failed", "فشل"],
   ["expired", "Expired", "منتهي"],
   ["cancelled", "Cancelled", "ملغي"],
@@ -89,7 +92,13 @@ function statusNote(status, en) {
   const t = (ar, english) => (en ? english : ar);
   if (status === "failed")
     return { tone: "danger", title: t("رفض البنك عملية الدفع هذه.", "The bank declined this payment."), body: t("الفواتير أدناه لا تزال غير مدفوعة.", "The invoices below are still unpaid.") };
-  if (status === "pending" || status === "attempted")
+  if (status === "attempted")
+    return {
+      tone: "info",
+      title: t("فتح المستأجر صفحة الدفع ولم يُكمل الدفع.", "The tenant opened the payment page but didn't finish."),
+      body: t("لم يُخصم أي مبلغ في هذه المحاولة.", "Nothing was charged in this attempt."),
+    };
+  if (status === "pending")
     return {
       tone: "warning",
       title: t("بانتظار تأكيد بوابة الدفع.", "Awaiting confirmation from the payment gateway."),
@@ -123,7 +132,7 @@ export function buildRow(p, { en }) {
   const tenant = contract.tenant || {};
   const units = [...new Set((p.invoices || []).map((i) => unitLabel(i.contract?.unit, en)).filter(Boolean))];
   const uid = tenant.unique_payment_identifier;
-  const live = ["captured", "pending", "attempted"].includes(p.payment_status);
+  const live = ["captured", "pending"].includes(p.payment_status);
   const manual = !p.reference_token;
 
   return {

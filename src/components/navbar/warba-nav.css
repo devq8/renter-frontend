@@ -61,7 +61,7 @@
 .wn a.wn-mitem{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:8px;font-size:15px;font-weight:500;color:var(--text-body)}
 .wn a.wn-mitem:hover{background:var(--bg-page)}.wn a.wn-mitem.on{background:var(--accent-soft);color:var(--accent-press);font-weight:700}
 /* Narrower desktops: drop the link icons (as the design does on tablet) so every link fits. */
-@media (max-width:1499px){.wn-in{gap:24px}.wn a.wn-link>svg{display:none}}
+@media (max-width:1499px){.wn-in{gap:24px}}
 @media (max-width:1279px){.wn-name{max-width:132px}.wn-name small{display:none}.wn-in{gap:16px}.wn-nav{gap:14px}}
 @media (max-width:1179px){.wn-in{padding:0 24px;gap:12px}.wn-nav{gap:10px}}
 @media (max-width:1099px){.wn-name{max-width:110px}.wn-nav{gap:8px}}

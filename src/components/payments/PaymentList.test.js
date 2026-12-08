@@ -32,7 +32,7 @@ const mockCalls = [];
 jest.mock("../../utils/api/payment", () => ({
   getAllPaymentsList: async (q = {}) => {
     mockCalls.push(q);
-    const groups = { paid: ["captured"], pending: ["pending", "attempted"] };
+    const groups = { paid: ["captured"] };
     const rows = mockPayments.filter((p) => (!q.status || (groups[q.status] || [q.status]).includes(p.payment_status)) && (!q.id || String(p.id) === String(q.id)));
     return { count: rows.length, next: null, previous: null, results: rows };
   },

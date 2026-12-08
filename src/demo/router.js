@@ -178,7 +178,7 @@ function paymentForPage(payment) {
   return { ...strip(payment), gateway: "myfatoorah", notification_sent: true, invoices };
 }
 
-const PAY_STATUS = { paid: ["captured"], pending: ["pending", "attempted"] };
+const PAY_STATUS = { paid: ["captured"] };
 
 function inPayRange(iso, range) {
   if (!range) return true;

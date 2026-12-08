@@ -68,7 +68,10 @@ describe("buildRow", () => {
     const cash = buildRow({ ...payment, payment_method: "CASH", reference_token: "" }, { en: true });
     expect(cash.manual).toBe(true);
     expect(cash.manualNote).toMatch(/cash payment/);
-    expect(buildRow({ ...payment, payment_status: "attempted" }, { en: true }).stLabel).toBe("Pending");
+    const tried = buildRow({ ...payment, payment_status: "attempted" }, { en: true });
+    expect(tried).toMatchObject({ stLabel: "Attempted", tone: "neutral", off: true });
+    expect(tried.note.title).toMatch(/didn't finish/);
+    expect(buildRow({ ...payment, payment_status: "pending" }, { en: true }).stLabel).toBe("Pending");
   });
 });
 
