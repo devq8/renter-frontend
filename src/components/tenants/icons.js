@@ -1,4 +1,4 @@
-// Icon glyphs for the Tenants pages: the Warba Design System bundle (src/design/Property
+// Icon glyphs for the Tenants and Meters pages: the Warba Design System bundle (src/design/Property
 // Management Dashboard/_ds) plus the extra glyphs of ten/parts.jsx (WhatsApp, Refresh,
 // Warning, and the invoice-type line icons). Generated.
 const icons = {
@@ -145,6 +145,18 @@ const icons = {
   "Sparkles": {
     "viewBox": "0 0 24 24",
     "body": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 3.5 11.6 8l4.4 1.6-4.4 1.6L10 15.7l-1.6-4.5L4 9.6 8.4 8 10 3.5Z\"/><path d=\"M17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z\"/></g>"
+  },
+  "StatsChart": {
+    "viewBox": "0 0 24 24",
+    "body": "<path d=\"M 3.75 22.5 L 0 22.5 L 0 13.5 L 3.75 13.5 L 3.75 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/><path d=\"M 14.25 22.5 L 10.5 22.5 L 10.5 9 L 14.25 9 L 14.25 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/><path d=\"M 19.5 22.5 L 15.75 22.5 L 15.75 3.75 L 19.5 3.75 L 19.5 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/><path d=\"M 9 22.5 L 5.25 22.5 L 5.25 0 L 9 0 L 9 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/>"
+  },
+  "AddCircle": {
+    "viewBox": "0 0 24 24",
+    "body": "<path d=\"M 9.75 0 C 4.374 0 0 4.374 0 9.75 C 0 15.126 4.374 19.5 9.75 19.5 C 15.126 19.5 19.5 15.126 19.5 9.75 C 19.5 4.374 15.126 0 9.75 0 Z M 14.25 10.5 L 10.5 10.5 L 10.5 14.25 L 9 14.25 L 9 10.5 L 5.25 10.5 L 5.25 9 L 9 9 L 9 5.25 L 10.5 5.25 L 10.5 9 L 14.25 9 L 14.25 10.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 2.250)\"/>"
+  },
+  "CaretDown": {
+    "viewBox": "0 0 24 24",
+    "body": "<path d=\"M 0 0 L 9 10.5 L 18 0 L 0 0 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3 6.750)\"/>"
   }
 };
 

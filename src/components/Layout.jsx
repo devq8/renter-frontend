@@ -28,8 +28,8 @@ import InvoiceNew from "./invoices/InvoiceNew";
 import ConnectionChecker from "../utils/ConnectionChecker";
 import Receipt from "./invoices/Receipt";
 import Checkout, { CheckoutView } from "./checkout/Checkout";
-import MetersList from "./meters/MetersList";
-import MeterBulkReadings from "./meters/MeterBulkReadings";
+import MetersPage from "./meters/MetersPage";
+import MeterPage from "./meters/MeterPage";
 import PaymentList from "./payments/PaymentList";
 import OwnerTransfers from "./payments/owners/OwnerTransfers";
 import OwnerTransfer from "./payments/owners/OwnerTransfer";
@@ -132,15 +132,13 @@ export default function Layout() {
                 <Route path="/payment/owners" element={<OwnerTransfers />} />
                 <Route path="/payment/owners/:code" element={<OwnerTransfer />} />
                 <Route path="/payment/:id" element={<PaymentList />} />
-                <Route path="/meters" element={<MetersList />} />
+                <Route path="/meters" element={<MetersPage />} />
+                <Route path="/meters/bulk_readings" element={<MetersPage />} />
+                <Route path="/meters/:id" element={<MeterPage />} />
                 <Route path="/settings/profile" element={<Profile />} />
                 <Route
                   path="/settings/late-payment"
                   element={<LatePaymentPolicy />}
-                />
-                <Route
-                  path="/meters/bulk_readings"
-                  element={<MeterBulkReadings />}
                 />
               </Routes>
             </ConnectionChecker>

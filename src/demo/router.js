@@ -402,6 +402,30 @@ function paymentForTenant(payment) {
   };
 }
 
+// A meter as the Meters page gets it (backend meters/overview.py meter_json).
+function meterRow(mt) {
+  const water = mt.get_meter_type_display === "Water";
+  const gal = mt.get_water_unit_display === "Imperial Gallon";
+  const c = fx.contracts.find((x) => x.id === mt.contract);
+  const prop = fx.properties.find((p) => p.name === mt.property_fk) || {};
+  return {
+    id: mt.id,
+    number: mt.meter_number,
+    type: water ? "water" : "electric",
+    water_unit: water ? (gal ? "imperial_gallon" : "cubic_meter") : null,
+    unit: water ? (gal ? { en: "gal", ar: "غالون" } : { en: "m³", ar: "م³" }) : { en: "kWh", ar: "ك.و.س" },
+    property: { id: prop.id ?? null, en: mt.property_fk, ar: prop.name_ar || mt.property_fk },
+    created_at: mt.last_reading_date,
+    initial: { value: 0, date: null },
+    last: { value: Number(mt.last_reading), date: mt.last_reading_date, usage: null },
+    avg_per_day: null,
+    readings_count: 1,
+    share_total: c ? 100 : 0,
+    links: c ? [{ id: mt.id, percentage: 100, contract: { id: c.id, status: c.status, running: c.status !== "EXPIRED", unit: { id: c.unit.id, number: c.unit.number, type: "", type_ar: "" }, tenant: { en: c.tenant.user.english_name, ar: c.tenant.user.arabic_name } } }] : [],
+    can_delete: false,
+  };
+}
+
 // A tenant with the Tenants page figures (backend rentals/tenant_overview.py).
 function tenantRow(t) {
   const today = new Date().toISOString().slice(0, 10);
@@ -477,6 +501,9 @@ const routes = [
   [/^api\/late-payment-policy\/$/, () => fx.latePaymentPolicy],
 
   // Meters
+  [/^api\/meters\/all\/$/, () => ({ results: fx.meters.map(meterRow), can_edit: true })],
+  [/^api\/meters\/options\/$/, () => ({ properties: fx.properties.map((p) => ({ id: p.id, en: p.name, ar: p.name_ar || p.name, contracts: [] })) })],
+  [/^api\/meters\/(\d+)\/$/, (m) => ({ ...meterRow(findOr404(fx.meters, (mt) => mt.id === Number(m[1]))), readings: [], invoices: [], can_edit: true })],
   [
     /^api\/meters\/list\/$/,
     (m, p, ctx) => {

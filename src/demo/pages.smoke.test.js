@@ -16,7 +16,8 @@ import ContractDetails from "../components/contracts/ContractDetails";
 import InvoiceList from "../components/invoices/InvoiceList";
 import InvoiceDetails from "../components/invoices/InvoiceDetails";
 import PaymentList from "../components/payments/PaymentList";
-import MetersList from "../components/meters/MetersList";
+import MetersPage from "../components/meters/MetersPage";
+import MeterPage from "../components/meters/MeterPage";
 import LatePaymentPolicy from "../components/settings/LatePaymentPolicy";
 import ContractNew from "../components/contracts/ContractNew";
 import Checkout, { CheckoutView } from "../components/checkout/Checkout";
@@ -129,7 +130,8 @@ const cases = [
     PaymentList,
     fx.payments[0].reference_token,
   ],
-  ["meters", "/meters", "/meters", MetersList, fx.meters[0].meter_number],
+  ["meters", "/meters", "/meters", MetersPage, fx.meters[0].meter_number],
+  ["meter details", "/meters/:id", `/meters/${fx.meters[0].id}`, MeterPage, fx.meters[0].property_fk],
   [
     "late payment",
     "/settings/late-payment",
