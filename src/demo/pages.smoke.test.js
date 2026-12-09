@@ -9,7 +9,8 @@ import * as fx from "./fixtures";
 import Dashboard from "../components/dashboard/home/HomeDashboard";
 import PropertyList from "../components/properties/PropertyList";
 import PropertyDetails from "../components/properties/PropertyDetails";
-import TenantList from "../components/tenants/TenantList";
+import TenantsPage from "../components/tenants/TenantsPage";
+import TenantPage from "../components/tenants/TenantPage";
 import ContractList from "../components/contracts/ContractList";
 import ContractDetails from "../components/contracts/ContractDetails";
 import InvoiceList from "../components/invoices/InvoiceList";
@@ -73,8 +74,16 @@ const cases = [
     "tenant list",
     "/tenants",
     "/tenants",
-    TenantList,
-    fx.tenants[0].user.english_name,
+    TenantsPage,
+    // Arabic by default.
+    fx.tenants[0].user.arabic_name || fx.tenants[0].user.english_name,
+  ],
+  [
+    "tenant details",
+    "/tenants/:id",
+    `/tenants/${blocked.tenant.user.id}`,
+    TenantPage,
+    blocked.tenant.user.arabic_name || blocked.tenant.user.english_name,
   ],
   [
     "contract list",

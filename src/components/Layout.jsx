@@ -1,5 +1,5 @@
-import TenantList from "./tenants/TenantList";
-import TenantNewUpdate from "./tenants/TenentNewUpdate";
+import TenantsPage from "./tenants/TenantsPage";
+import TenantPage from "./tenants/TenantPage";
 import PropertyList from "./properties/PropertyList";
 import ContractList from "./contracts/ContractList";
 import InvoiceList from "./invoices/InvoiceList";
@@ -79,15 +79,10 @@ export default function Layout() {
             <ConnectionChecker>
               <Routes>
                 <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/tenants" element={<TenantList />} />
-                <Route
-                  path="/tenants/:id/update"
-                  element={<TenantNewUpdate />}
-                />
-                <Route
-                  path="/tenants/new_tenant"
-                  element={<TenantNewUpdate />}
-                />
+                <Route path="/tenants" element={<TenantsPage />} />
+                <Route path="/tenants/new_tenant" element={<Navigate to="/tenants" replace />} />
+                <Route path="/tenants/:id" element={<TenantPage />} />
+                <Route path="/tenants/:id/update" element={<TenantUpdateRedirect />} />
                 <Route path="/properties" element={<PropertyList />} />
                 <Route path="/properties/:id" element={<PropertyDetails />} />
                 <Route
@@ -158,6 +153,12 @@ export default function Layout() {
 }
 
 // The old End contract page is now a modal on the contract details page.
+// The old tenant edit page: tenants are edited from their page now (admins).
+function TenantUpdateRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/tenants/${id}`} replace />;
+}
+
 function EndContractRedirect() {
   const { id } = useParams();
   return <Navigate to={`/contracts/${id}?end=1`} replace />;

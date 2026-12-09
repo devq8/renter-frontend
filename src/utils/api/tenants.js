@@ -11,16 +11,9 @@ export function getTenants(tenant_id) {
   }
 }
 
+// Admins only (a tenant's profile is shared by every company they rent from).
 export function updateTenant(tenant, id) {
-  console.log("Im inside updateTenant function");
-  console.log("New tenant data:", tenant);
-
-  try {
-    console.log("Update tenant", tenant);
-    return instance.patch(`/api/tenants/${id}/update/`, tenant);
-  } catch (error) {
-    console.log("error", error);
-  }
+  return instance.patch(`/api/tenants/${id}/update/`, tenant);
 }
 
 export function addTenant(formData, uid) {
@@ -54,4 +47,37 @@ export function sendTenantInvite(mobile, lang, property, force = false) {
 
 export function getTenantInviteUid(property) {
   return instance.get("/api/tenants/invite-link/", { params: property ? { property } : {} }).then((res) => res.data.uid);
+}
+
+// ---------- Tenants page (rentals/tenant_overview.py) ----------
+// Every tenant the caller works with, with the caller's figures (their own
+// contracts only for a company; all companies for an admin).
+export function getTenantRows() {
+  return fetchAllPages("/api/tenants/", { params: { page_size: 200 } });
+}
+
+export function getTenant(id) {
+  return instance.get(`/api/tenants/${id}/`).then((res) => res.data);
+}
+
+// The caller's contracts, invoices and payments with this tenant.
+export function getTenantContracts(id) {
+  return fetchAllPages("/api/contracts/", { params: { tenant: id } });
+}
+export function getTenantInvoices(id) {
+  return fetchAllPages("/api/invoices/", { params: { tenant: id, page_size: 200 } });
+}
+export function getTenantPayments(id) {
+  return fetchAllPages("/api/payments/all/", { params: { tenant: id, page_size: 200 } });
+}
+
+// What the tenant uploaded at signup: { results: [{ id, name, description, ext, size, created_at, url }] }.
+export function getTenantDocuments(id) {
+  return instance.get(`/api/tenants/${id}/documents/`).then((res) => res.data.results || []);
+}
+
+// WhatsApp payment reminder for the caller's contracts. 200 { sent, sent_at };
+// 429 { code: "recently_sent", sent_at }; 400 { code: "nothing_to_send" }.
+export function remindTenant(id) {
+  return instance.post(`/api/tenants/${id}/remind/`).then((res) => res.data);
 }

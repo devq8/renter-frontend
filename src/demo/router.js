@@ -41,6 +41,7 @@ function filterInvoices(p) {
   return fx.invoices.filter(
     (inv) =>
       (!p.contract || inv.contractId === Number(p.contract)) &&
+      (!p.tenant || inv.contract.tenant.user.id === Number(p.tenant)) &&
       (!p.status ||
         inv.invoice_status.toLowerCase() === String(p.status).toLowerCase()) &&
       (!p.property || inv.propertyId === Number(p.property)) &&
@@ -224,8 +225,11 @@ function placedTransfers(p) {
     .filter((t) => t.payments > 0);
 }
 
+const invoiceTenant = (id) => fx.invoices.find((i) => i.id === id)?.contract.tenant.user.id;
+
 function filterPayments(p) {
-  const list = fx.payments.map(paymentForPage).filter((pay) => {
+  const mine = (raw) => !p.tenant || raw.invoiceIds.some((id) => invoiceTenant(id) === Number(p.tenant));
+  const list = fx.payments.filter(mine).map(paymentForPage).filter((pay) => {
     const t = pay.invoices[0]?.contract || {};
     return (
       (!p.status || (PAY_STATUS[p.status] || [p.status]).includes(pay.payment_status)) &&
@@ -398,11 +402,43 @@ function paymentForTenant(payment) {
   };
 }
 
+// A tenant with the Tenants page figures (backend rentals/tenant_overview.py).
+function tenantRow(t) {
+  const today = new Date().toISOString().slice(0, 10);
+  const mine = fx.contracts.filter((c) => c.tenant.user.id === t.user.id);
+  const running = mine.filter((c) => ["ACTIVE", "BLOCKED"].includes(c.status));
+  const open = fx.invoices.filter((i) => i.contract.tenant.user.id === t.user.id && !i.cancelled && i.invoice_status !== "Paid" && String(i.due_date) <= today);
+  const sum = (list, f) => list.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+  const due = sum(open, (i) => i.remaining_amount);
+  const starts = mine.map((c) => c.start_date).filter(Boolean).sort();
+  return {
+    ...t,
+    nationality: t.nationality || "KW",
+    amount_due: money3(due),
+    all_contracts: mine.length,
+    active_contracts: running.length,
+    figures: {
+      contracts: mine.length,
+      active: running.length,
+      rent: money3(sum(running, (c) => c.rent)),
+      due: money3(due),
+      overdue: money3(sum(open.filter((i) => i.invoice_status === "Overdue"), (i) => i.remaining_amount)),
+      since: starts[0] || null,
+      status: running.length ? "active" : "inactive",
+      last_reminder: null,
+    },
+    companies: [],
+    verified: { mobile: true, email: false },
+    is_company: false,
+    linked_companies: 1,
+  };
+}
+
 // [pattern, handler(match, params, ctx)]. First match wins, so specific paths
 // come before their catch-all neighbours.
 const routes = [
   // Contracts
-  [/^api\/contracts\/$/, (m, p, ctx) => paginate(fx.contracts, p, ctx)],
+  [/^api\/contracts\/$/, (m, p, ctx) => paginate(fx.contracts.filter((c) => !p.tenant || c.tenant.user.id === Number(p.tenant)), p, ctx)],
   [
     /^api\/contracts\/(\d+)\/$/,
     (m) => findOr404(fx.contracts, (c) => c.id === Number(m[1])),
@@ -560,10 +596,11 @@ const routes = [
   ],
 
   // Tenants
-  [/^api\/tenants\/$/, (m, p, ctx) => paginate(fx.tenants, p, ctx)],
+  [/^api\/tenants\/$/, (m, p, ctx) => paginate(fx.tenants.map(tenantRow), p, ctx)],
+  [/^api\/tenants\/(\d+)\/documents\/$/, () => ({ results: [] })],
   [
     /^api\/tenants\/(\d+)\/$/,
-    (m) => findOr404(fx.tenants, (t) => t.user.id === Number(m[1])),
+    (m) => ({ ...tenantRow(findOr404(fx.tenants, (t) => t.user.id === Number(m[1]))), documents: 0 }),
   ],
 
   // Companies, owners and lookups
