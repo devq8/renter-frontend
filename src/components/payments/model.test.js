@@ -1,4 +1,4 @@
-import { buildAccount, buildRow, buildSummary, buildTransfer, filterTags, fmtMobile, invoiceCount, transferCell, EMPTY_FILTERS } from "./model";
+import { buildAccount, buildPlaces, buildRow, buildSummary, buildTransfer, filterTags, fmtMobile, invoiceCount, transferCell, EMPTY_FILTERS } from "./model";
 
 // A KNET payment of two invoices (rent + water) by one tenant, as
 // /api/payments/all/ sends it.
@@ -122,4 +122,26 @@ test("transfers, accounts and their cards", () => {
   const s = buildSummary({ to_transfer: { amount: "6180.25", count: 14 }, transferred: { amount: "36676.25", transfers: 3, payments: 85 } }, true);
   expect(s.toTransfer).toEqual({ value: "6,180.250", delta: "14 payments" });
   expect(s.transferred).toEqual({ value: "36,676.250", delta: "85 payments in 3 transfers" });
+});
+
+test("property and unit choices", () => {
+  const list = [
+    { id: 2, name: "Hawalli Residence", name_ar: "مجمع حولي", units: [{ id: 9, number: "4B", number_ar: "", type: "Flat", type_ar: "شقة" }] },
+    { id: 3, name: "Salmiya Tower", name_ar: "", units: [{ id: 12, number: "1A", type: "Shop", type_ar: "" }] },
+  ];
+  const en = buildPlaces(list, true);
+  expect(en.propOpts).toEqual([["2", "Hawalli Residence"], ["3", "Salmiya Tower"]]);
+  expect(en.unitOpts("2")).toEqual([["9", "Flat 4B"]]);
+  expect(en.unitOpts("")).toEqual([["9", "Flat 4B · Hawalli Residence"], ["12", "Shop 1A · Salmiya Tower"]]);
+  expect(en.unitProp("12")).toBe("3");
+  const ar = buildPlaces(list, false);
+  expect(ar.propOpts[0]).toEqual(["2", "مجمع حولي"]);
+  expect(ar.unitOpts("2")).toEqual([["9", "شقة 4B"]]);
+  expect(filterTags({ ...EMPTY_FILTERS, property: "2", unit: "9" }, true, en)).toEqual([
+    ["property", "Property: Hawalli Residence"],
+    ["unit", "Unit: Flat 4B · Hawalli Residence"],
+  ]);
+  const part = buildTransfer({ id: 1, amount: "380", total: "13420", payments: 1 }, true);
+  expect(part).toMatchObject({ part: true, totalTxt: "13,420.000" });
+  expect(buildTransfer({ id: 1, amount: "380", total: "380" }, true).part).toBe(false);
 });

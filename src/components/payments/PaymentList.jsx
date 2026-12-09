@@ -17,10 +17,11 @@ import { Alert, Button, Modal, Spinner } from "../auth/flow/ds";
 import { StatCard, ChevronPattern } from "../dashboard/home/parts";
 import KpiCarousel from "../../utils/KpiCarousel";
 import { getAllPaymentsList, getBankAccounts, getPaymentSummary, getPaymentTransfers } from "../../utils/api/payment";
-import { buildAccount, buildRow, buildSummary, filterTags, EMPTY_FILTERS, METHODS, RANGES, STATUS_FILTERS } from "./model";
+import { buildAccount, buildPlaces, buildRow, buildSummary, filterTags, EMPTY_FILTERS, METHODS, RANGES, STATUS_FILTERS } from "./model";
 import { Badge, Icon, Method, Money, Tag, TransferCell, useClosing } from "./parts";
-import { GCard, WTable } from "./table";
+import { GCard, PlaceFields, Select, WTable } from "./table";
 import PaymentModal from "./PaymentModal";
+import { useAccount } from "../../utils/auth/account";
 import { BankModal, Tabs, TransferModal, TransfersPanel } from "./transfers";
 
 const PAGE_SIZE = 10;
@@ -53,25 +54,9 @@ function Breadcrumb({ en, tr }) {
   );
 }
 
-function Select({ label, value, onChange, options }) {
-  return (
-    <label className="ds-field">
-      <span>{label}</span>
-      <span className="ds-sel">
-        <select value={value} onChange={(e) => onChange(e.target.value)}>
-          {options.map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </select>
-      </span>
-    </label>
-  );
-}
-
-// Phones: status, method and date in a bottom sheet (design FilterSheet).
-function FilterSheet({ f, onApply, onClose: done, en, dir, tr }) {
+// Phones: status, method and date in a bottom sheet (design FilterSheet), and
+// property and unit. `placesOnly`: the Bank transfers tab's sheet.
+function FilterSheet({ f, onApply, onClose: done, en, dir, tr, places, placesOnly }) {
   const [v, setV] = useState(f);
   const [closing, onClose] = useClosing(done);
   const [applying, apply] = useClosing(() => onApply(v));
@@ -83,17 +68,20 @@ function FilterSheet({ f, onApply, onClose: done, en, dir, tr }) {
         width={520}
         onClose={onClose}
         closeLabel={tr("إغلاق", "Close")}
-        title={<span className="brand">{tr("تصفية المدفوعات", "Filter payments")}</span>}
+        title={<span className="brand">{placesOnly ? tr("تصفية التحويلات", "Filter transfers") : tr("تصفية المدفوعات", "Filter payments")}</span>}
         footer={
           <>
-            <Button variant="outline" onClick={() => setV({ ...v, status: "", method: "", range: "" })}>
+            <Button variant="outline" onClick={() => setV({ ...v, status: "", method: "", range: "", property: "", unit: "" })}>
               {tr("مسح", "Clear")}
             </Button>
-            <Button onClick={apply}>{tr("عرض المدفوعات", "Show payments")}</Button>
+            <Button onClick={apply}>{placesOnly ? tr("عرض التحويلات", "Show transfers") : tr("عرض المدفوعات", "Show payments")}</Button>
           </>
         }
       >
         <div className="sh-f">
+          <PlaceFields value={v} onChange={(x) => setV({ ...v, ...x })} places={places} tr={tr} />
+          {!placesOnly && (
+            <>
           <Select
             label={tr("الحالة", "Status")}
             value={v.status}
@@ -112,6 +100,8 @@ function FilterSheet({ f, onApply, onClose: done, en, dir, tr }) {
             onChange={(x) => setV({ ...v, range: x })}
             options={[["", tr("أي تاريخ", "Any date")], ...RANGES.map(([k, e, a]) => [k, en ? e : a])]}
           />
+            </>
+          )}
         </div>
       </Modal>
     </div>
@@ -132,6 +122,7 @@ function PaymentListPage() {
   const accountsQ = useQuery(["payments", "bank-accounts"], getBankAccounts, { staleTime: 60 * 1000 });
   const trfCountQ = useQuery(["payments", "transfers", "count"], () => getPaymentTransfers({ pageSize: 1 }));
   const unit = tr("د.ك", "KD");
+  const isAdmin = !!useAccount().data?.is_admin;
 
   // What the inputs show vs what reaches the backend (text filters wait 350 ms).
   const [input, setInput] = useState(EMPTY_FILTERS);
@@ -165,6 +156,8 @@ function PaymentListPage() {
     [listQ.data, en],
   );
   const vm = useMemo(() => buildSummary(summaryQ.data, en), [summaryQ.data, en]);
+  const places = useMemo(() => buildPlaces(summaryQ.data?.properties, en), [summaryQ.data, en]);
+  const place = { property: f.property, unit: f.unit };
   const accounts = useMemo(() => (accountsQ.data ? (accountsQ.data.results || []).map((a) => buildAccount(a, en)) : null), [accountsQ.data, en]);
   const count = listQ.data?.pages?.[0]?.count ?? 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = listQ;
@@ -187,8 +180,12 @@ function PaymentListPage() {
   const open = (row) => navigate({ pathname: `/payment/${row.id}`, search: params.toString() ? `?${params}` : "" });
   const closeModal = () => navigate({ pathname: "/payment", search: params.toString() ? `?${params}` : "" });
 
-  const tags = filterTags(f, en);
-  const nActive = ["no", "who", "invoice", "status", "method", "range"].filter((k) => f[k]).length;
+  const allTags = filterTags(f, en, places);
+  // The Bank transfers tab follows only the property and unit filters.
+  const tags = tab === "payments" ? allTags : allTags.filter(([k]) => k === "property" || k === "unit");
+  const nActive = ["no", "who", "property", "unit", "invoice", "status", "method", "range"].filter((k) => f[k]).length;
+  const nPlace = ["property", "unit"].filter((k) => f[k]).length;
+  const placeFields = <PlaceFields value={place} onChange={choose} places={places} tr={tr} />;
   const filtered = nActive > 0 || !!f.search.trim();
   const statsLoading = summaryQ.isLoading;
 
@@ -272,7 +269,7 @@ function PaymentListPage() {
             ),
           },
         ]),
-    { key: "who", search: { ph: tr("الاسم أو الوحدة", "Name or unit"), text: true }, header: tr("المستأجر / الوحدة", "Tenant / unit"), render: who },
+    { key: "who", search: { ph: tr("الاسم أو الوحدة", "Name or unit"), text: true, extra: placeFields, active: nPlace > 0 }, header: tr("المستأجر / الوحدة", "Tenant / unit"), render: who },
     ...(tablet
       ? []
       : [
@@ -426,6 +423,17 @@ function PaymentListPage() {
             </div>
           </div>
           <div className="phd-a">
+            {isAdmin &&
+              (mode === "mobile" ? (
+                <Link className="phd-ico" to="/payment/owners" aria-label={tr("تحويلات الملاك", "Owner transfers")} title={tr("تحويلات الملاك", "Owner transfers")}>
+                  <Icon name="Person" size={20} />
+                </Link>
+              ) : (
+                <Link className="phd-lnk" to="/payment/owners">
+                  <Icon name="Person" size={18} />
+                  {tr("تحويلات الملاك", "Owner transfers")}
+                </Link>
+              ))}
             {mode === "mobile" ? (
               <button type="button" className="phd-ico" onClick={() => setBankOpen(true)} aria-label={tr("الحساب البنكي", "Bank account")} title={tr("الحساب البنكي", "Bank account")}>
                 <Icon name="Business" size={20} />
@@ -510,14 +518,27 @@ function PaymentListPage() {
               </span>
             </div>
           )}
-          {tab === "payments" && !listQ.isError && tags.length > 0 && (
+          {tab === "transfers" && mode === "mobile" && (
+            <div className="pf pf-t">
+              <span className="pf-btn">
+                <Button variant="outline" onClick={() => setSheet(true)} style={{ height: 44 }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                  </svg>
+                  {tr("التصفية", "Filters")}
+                  {nPlace > 0 && <span className="pf-n">{nPlace}</span>}
+                </Button>
+              </span>
+            </div>
+          )}
+          {(tab === "transfers" || !listQ.isError) && tags.length > 0 && (
             <div className="pf-tags">
               {tags.map(([k, l]) => (
                 <Tag key={k} removeLabel={tr(`إزالة ${l}`, `Remove ${l}`)} onRemove={() => choose({ [k]: "" })}>
                   {l}
                 </Tag>
               ))}
-              <button type="button" className="lnk-b" onClick={clear}>
+              <button type="button" className="lnk-b" onClick={() => (tab === "payments" ? clear() : choose({ property: "", unit: "" }))}>
                 {tr("مسح عوامل التصفية", "Clear filters")}
               </button>
             </div>
@@ -537,7 +558,7 @@ function PaymentListPage() {
                   ]}
                 />
               </div>
-              {tab === "payments" ? body : <TransfersPanel tr={tr} en={en} dir={dir} mode={mode} accounts={accounts} onOpen={(t) => setTrfId(t.id)} />}
+              {tab === "payments" ? body : <TransfersPanel tr={tr} en={en} dir={dir} mode={mode} accounts={accounts} onOpen={(t) => setTrfId(t.id)} place={place} placeFields={placeFields} />}
             </div>
           )}
         </section>
@@ -549,15 +570,17 @@ function PaymentListPage() {
           en={en}
           dir={dir}
           tr={tr}
+          places={places}
+          placesOnly={tab === "transfers"}
           onClose={() => setSheet(false)}
           onApply={(v) => {
-            choose({ status: v.status, method: v.method, range: v.range });
+            choose(tab === "transfers" ? { property: v.property, unit: v.unit } : { status: v.status, method: v.method, range: v.range, property: v.property, unit: v.unit });
             setSheet(false);
           }}
         />
       )}
       {bankOpen && <BankModal accounts={accounts || []} loading={accountsQ.isLoading} tr={tr} dir={dir} mode={mode} onClose={() => setBankOpen(false)} />}
-      {trfId && !openId && <TransferModal id={trfId} tr={tr} en={en} dir={dir} mode={mode} onClose={() => setTrfId(null)} onPayment={open} />}
+      {trfId && !openId && <TransferModal id={trfId} place={place} places={places} tr={tr} en={en} dir={dir} mode={mode} onClose={() => setTrfId(null)} onPayment={open} />}
       {openId && opened && <PaymentModal row={opened} en={en} dir={dir} tr={tr} mode={mode} onClose={closeModal} />}
       {openId && !opened && oneQ.isFetched && (
         <div className="pay-modal">

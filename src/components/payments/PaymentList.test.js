@@ -43,10 +43,14 @@ jest.mock("../../utils/api/payment", () => ({
     to_transfer: { amount: "380.000", count: 1 },
     transferred: { amount: "1250.000", transfers: 3, payments: 85 },
     total: 3,
+    properties: [
+      { id: 2, name: "Hawalli Residence", name_ar: "مجمع حولي", units: [{ id: 9, number: "4B", number_ar: "", type: "Flat", type_ar: "شقة" }] },
+      { id: 3, name: "Salmiya Tower", name_ar: "", units: [{ id: 12, number: "1A", number_ar: "", type: "Shop", type_ar: "محل" }] },
+    ],
   }),
-  getPaymentTransfers: async () => ({
+  getPaymentTransfers: async (q = {}) => ({
     count: 1, next: null, previous: null,
-    results: [{ id: 7, reference: "2026000047", date: "2026-11-24", amount: "13420.000", payments: 31, complete: true,
+    results: [{ id: 7, reference: "2026000047", date: "2026-11-24", amount: q.property ? "380.000" : "13420.000", total: "13420.000", payments: q.property ? 1 : 31, complete: true,
       account: { supplier_code: 1, holder: "Khaled Abdullah", owner: { en: "Khaled Abdullah", ar: "" }, bank: { en: "KFH", ar: "بيتك" }, iban_last4: "4756" } }],
   }),
   getPaymentTransfer: async () => ({
@@ -154,4 +158,32 @@ test("the Bank account window lists the owners' accounts", async () => {
   expect(within(dialog).getByText("KW81 •••• •••• 4756")).toBeInTheDocument();
   expect(within(dialog).getByText("Verified")).toBeInTheDocument();
   expect(within(dialog).getByText("Hawalli Residence")).toBeInTheDocument();
+});
+
+test("the property and unit filters in the Tenant / unit popover", async () => {
+  setup();
+  await screen.findByRole("table");
+  fireEvent.click(screen.getByTitle("Search Tenant / unit"));
+  fireEvent.change(screen.getByLabelText("Property"), { target: { value: "2" } });
+  await waitFor(() => expect(mockCalls[mockCalls.length - 1]).toMatchObject({ property: "2", unit: "" }));
+  expect(screen.getByText("Property: Hawalli Residence")).toBeInTheDocument();
+  // Only that property's units.
+  expect(within(screen.getByLabelText("Unit")).queryByText(/Shop 1A/)).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "9" } });
+  await waitFor(() => expect(mockCalls[mockCalls.length - 1]).toMatchObject({ property: "2", unit: "9" }));
+  expect(screen.getByText("Unit: Flat 4B · Hawalli Residence")).toBeInTheDocument();
+  // Another property drops a unit that isn't one of its own.
+  fireEvent.change(screen.getByLabelText("Property"), { target: { value: "3" } });
+  await waitFor(() => expect(mockCalls[mockCalls.length - 1]).toMatchObject({ property: "3", unit: "" }));
+});
+
+test("the Bank transfers tab shows a property's part of each transfer", async () => {
+  setup();
+  await screen.findByRole("table");
+  fireEvent.click(screen.getByRole("tab", { name: /Bank transfers/ }));
+  await screen.findByText("2026000047");
+  fireEvent.click(screen.getByTitle("Filter by Payments"));
+  fireEvent.change(screen.getByLabelText("Property"), { target: { value: "2" } });
+  expect(await screen.findByText("of 13,420.000")).toBeInTheDocument();
+  expect(screen.getByText("Property: Hawalli Residence")).toBeInTheDocument();
 });

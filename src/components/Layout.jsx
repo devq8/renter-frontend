@@ -31,6 +31,8 @@ import Checkout, { CheckoutView } from "./checkout/Checkout";
 import MetersList from "./meters/MetersList";
 import MeterBulkReadings from "./meters/MeterBulkReadings";
 import PaymentList from "./payments/PaymentList";
+import OwnerTransfers from "./payments/owners/OwnerTransfers";
+import OwnerTransfer from "./payments/owners/OwnerTransfer";
 import { useEffect } from "react";
 import PrivacyPolicy from "./privacypolicy/PrivacyPolicy";
 import LatePaymentPolicy from "./settings/LatePaymentPolicy";
@@ -132,6 +134,8 @@ export default function Layout() {
                   element={<Receipt />}
                 />
                 <Route path="/payment" element={<PaymentList />} />
+                <Route path="/payment/owners" element={<OwnerTransfers />} />
+                <Route path="/payment/owners/:code" element={<OwnerTransfer />} />
                 <Route path="/payment/:id" element={<PaymentList />} />
                 <Route path="/meters" element={<MetersList />} />
                 <Route path="/settings/profile" element={<Profile />} />

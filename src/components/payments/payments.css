@@ -184,7 +184,7 @@
 .pay .ds-field{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-body-sm);font-weight:var(--weight-bold);color:var(--text-strong)}
 .pay .ds-sel{position:relative;display:flex}
 .pay .ds-sel select{appearance:none;-webkit-appearance:none;width:100%;height:52px;padding-inline:12px 36px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:var(--fs-body);font-weight:400;color:var(--text-body)}
-.pay .ds-sel::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:7px;height:7px;border-inline-end:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.pay .ds-sel::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .pay .ds-sel select:focus{outline:0;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
 
 /* Payment details window (PaymentModal) */
@@ -294,3 +294,17 @@
 .pay.is-mobile .bk-iban{justify-content:flex-start}
 .pay .empty.compact{padding:24px 8px}
 .pay .bk .help{color:var(--text-body)}
+/* Property and Unit filters: in the Tenant / unit popover, the transfers popover and the phone sheets */
+.pay .pl-f{display:flex;flex-direction:column;gap:16px}
+.pay .cf-x{min-width:260px;max-width:320px;gap:12px;overflow-y:visible;max-height:none}
+.pay .cf-x .pl-f{gap:10px;padding:2px}
+.pay .cf-x .ds-field{font-size:13px}
+.pay .cf-x .ds-sel select{height:40px;font-size:14px}
+.pay .trf-part{align-items:flex-end}
+.pay .trf-part small{color:var(--text-muted)}
+.pay .pf-t{justify-content:flex-end}
+
+/* Owner transfers link (admins) */
+.pay .phd-lnk{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--surface-card);font-family:var(--font-sans);font-size:15px;font-weight:700;color:var(--text-strong)!important;text-decoration:none}
+.pay .phd-lnk:hover{background:var(--surface-sunken)}
+.pay a.phd-ico{color:#fff!important}

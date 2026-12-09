@@ -49,7 +49,31 @@ export const RANGES = [
   ["last", "Last month", "الشهر الماضي"],
 ];
 
-export const EMPTY_FILTERS = { search: "", no: "", who: "", invoice: "", status: "", method: "", range: "" };
+export const EMPTY_FILTERS = { search: "", no: "", who: "", property: "", unit: "", invoice: "", status: "", method: "", range: "" };
+
+// The Property and Unit filter choices, from the summary's `properties`
+// (the properties and units the user's payments are for). Without a property,
+// the unit list has every unit, each with its property's name.
+export function buildPlaces(list, en) {
+  const props = (list || []).map((p) => ({
+    id: String(p.id),
+    name: pick(en, p.name, p.name_ar) || "—",
+    units: (p.units || []).map((u) => ({
+      id: String(u.id),
+      name: [pick(en, u.type, u.type_ar), (!en && u.number_ar) || u.number].filter(Boolean).join(" "),
+    })),
+  }));
+  const byProp = Object.fromEntries(props.map((p) => [p.id, p]));
+  const allUnits = props.flatMap((p) => p.units.map((u) => ({ ...u, prop: p.id, full: `${u.name} · ${p.name}` })));
+  const byUnit = Object.fromEntries(allUnits.map((u) => [u.id, u]));
+  return {
+    propOpts: props.map((p) => [p.id, p.name]),
+    unitOpts: (propId) => (propId ? (byProp[propId]?.units || []).map((u) => [u.id, u.name]) : allUnits.map((u) => [u.id, u.full])),
+    propName: (id) => byProp[id]?.name || "",
+    unitName: (id) => byUnit[id]?.full || "",
+    unitProp: (id) => byUnit[id]?.prop || "",
+  };
+}
 
 // The invoice kinds that get their own icon; anything else shows a receipt.
 const KIND_ICON = { Rent: "Receipt", Water: "Water", Electricity: "Flash" };
@@ -217,11 +241,13 @@ export function buildSummary(summary, en) {
 }
 
 // Removable tags for the filters in use: [[key, label]].
-export function filterTags(f, en) {
+export function filterTags(f, en, places) {
   const t = (ar, english) => (en ? english : ar);
   const tags = [];
   if (f.no) tags.push(["no", t("الرقم: ", "No.: ") + f.no]);
   if (f.who) tags.push(["who", t("المستأجر / الوحدة: ", "Tenant / unit: ") + f.who]);
+  if (f.property) tags.push(["property", t("العقار: ", "Property: ") + (places?.propName(f.property) || "…")]);
+  if (f.unit) tags.push(["unit", t("الوحدة: ", "Unit: ") + (places?.unitName(f.unit) || "…")]);
   if (f.invoice) tags.push(["invoice", t("الفاتورة: ", "Invoice: ") + f.invoice]);
   const st = STATUS_FILTERS.find(([v]) => v === f.status);
   if (st) tags.push(["status", t("الحالة: ", "Status: ") + (en ? st[1] : st[2])]);
@@ -267,6 +293,9 @@ export function buildTransfer(x, en) {
     dateTxt: fmtDate(parseDay(x.date), en) || "—",
     amount: num(x.amount),
     amtTxt: fmtKD(x.amount),
+    // Filtered by property / unit: `amount` is only its part of the transfer.
+    part: x.total != null && num(x.total) > num(x.amount),
+    totalTxt: fmtKD(x.total),
     payments: num(x.payments),
     paymentsTxt: t(`${num(x.payments)} دفعة`, `${num(x.payments)} ${num(x.payments) === 1 ? "payment" : "payments"}`),
     account: a.supplier_code ? accountLabel(a, en) : "—",

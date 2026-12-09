@@ -1,0 +1,34 @@
+/* Owner transfers pages (admin). Builds on payments.css (.pay); only what the
+   design adds: the filter bar, the owner cell, the account strip and totals. */
+.pay .ot-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border-hairline)}
+.pay .ot-bar h2{margin:0 auto 0 0;font-size:17px;font-weight:700;color:var(--text-strong);align-self:center}
+.pay[dir="rtl"] .ot-bar h2{margin:0 0 0 auto}
+.pay .ot-bar .sbox{height:40px;min-width:300px}
+.pay .ot-bar .ds-field{gap:0;min-width:170px}
+.pay .ot-bar .ds-field>span:first-child,.pay .ot-period .ds-field>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pay .ot-bar .ds-sel select,.pay .ot-period .ds-sel select{height:40px;font-size:14px}
+.pay .ot-period{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pay .ot-period .ds-field{gap:0;min-width:160px}
+.pay .ot-date{height:40px;padding:0 10px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--surface-card);font:inherit;font-size:14px;color:var(--text-body)}
+.pay .ot-date:focus{outline:0;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--ring-focus)}
+.pay .ot-who{display:flex;align-items:center;gap:12px;min-width:0}
+.pay .ot-av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--camel-20,#f2ebd8);color:var(--accent-press,#957435);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.pay .ot-av.lg{width:56px;height:56px;font-size:18px}
+.pay .ot-name{font-weight:700;color:var(--text-strong)}
+.pay .ot-wait{color:#8a5a00;font-weight:700}
+.pay .pwt .pwt-total td{font-weight:700;color:var(--text-strong);background:var(--surface-sunken);border-bottom:0}
+.pay .ot-acct{display:flex;flex-wrap:wrap;align-items:center;gap:24px 32px;padding:16px 20px}
+.pay .ot-acct>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pay .ot-acct b{font-size:15px;color:var(--text-strong)}
+.pay .ot-note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--info-tint,#e2eff3);color:#1f566b;font-size:14px}
+.pay .ot-note b{color:#163f4f}
+.pay .ot-note svg{flex:none;margin-top:2px}
+.pay .ot-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:14px 20px;font-size:13px;color:var(--text-muted)}
+.pay .ot-empty{padding:40px 20px;text-align:center;color:var(--text-muted)}
+.pay.is-mobile .ot-bar{padding:12px}
+.pay.is-mobile .ot-bar .sbox,.pay.is-mobile .ot-bar .ds-field{min-width:0;flex:1 1 100%}
+.pay.is-mobile .ot-cards{display:flex;flex-direction:column;gap:12px;padding:12px}
+.pay .ot-st{align-items:flex-start}
+.pay.is-mobile.ot-page .phd{flex-wrap:wrap}
+.pay.is-mobile.ot-page .phd-a{width:100%;justify-content:flex-start}
+.pay.is-mobile.ot-page .ot-period,.pay.is-mobile.ot-page .ot-period .ds-field{flex:1 1 auto}

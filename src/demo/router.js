@@ -190,6 +190,40 @@ function inPayRange(iso, range) {
   return true;
 }
 
+// ?property / ?unit (ids): a payment with an invoice of it.
+const inPlace = (pay, p) =>
+  (!p.property && !p.unit) ||
+  pay.invoices.some(
+    (i) => (!p.property || String(i.contract?.unit?.property?.id) === String(p.property)) && (!p.unit || String(i.contract?.unit?.id) === String(p.unit)),
+  );
+
+// The summary's `properties`: the properties and units payments are for.
+function paymentPlaces() {
+  const props = new Map();
+  fx.payments.map(paymentForPage).forEach((pay) =>
+    pay.invoices.forEach(({ contract }) => {
+      const u = contract?.unit;
+      if (!u?.property) return;
+      if (!props.has(u.property.id)) props.set(u.property.id, { id: u.property.id, name: u.property.name, name_ar: u.property.name_ar, units: new Map() });
+      props.get(u.property.id).units.set(u.id, { id: u.id, number: u.number, number_ar: u.number_ar || "", type: u.unit_type, type_ar: u.unit_type_ar });
+    }),
+  );
+  return [...props.values()]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((x) => ({ ...x, units: [...x.units.values()].sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true })) }));
+}
+
+// Transfers with ?property / ?unit: only those carrying its payments, with its part.
+function placedTransfers(p) {
+  return demoTransfers()
+    .map((t) => {
+      if (!p.property && !p.unit) return { ...t, total: t.amount };
+      const mine = t.items.filter((pay) => inPlace(paymentForPage(pay), p));
+      return { ...t, items: mine, payments: mine.length, total: t.amount, amount: mine.reduce((a, x) => a + Number(x.payment_amount), 0).toFixed(3) };
+    })
+    .filter((t) => t.payments > 0);
+}
+
 function filterPayments(p) {
   const list = fx.payments.map(paymentForPage).filter((pay) => {
     const t = pay.invoices[0]?.contract || {};
@@ -200,6 +234,7 @@ function filterPayments(p) {
       (!p.no || String(pay.id).includes(p.no)) &&
       (!p.invoice || pay.invoices.some((i) => String(i.id).includes(p.invoice))) &&
       matches(p.who, t.tenant?.english_name, t.tenant?.arabic_name, t.unit?.number, t.unit?.property?.name) &&
+      inPlace(pay, p) &&
       matches(p.search, pay.reference_token, pay.reference_id, pay.id, t.tenant?.english_name, t.tenant?.mobile) &&
       inPayRange(pay.payment_date, p.range)
     );
@@ -275,6 +310,7 @@ function paymentSummary() {
       };
     })(),
     total: fx.payments.length,
+    properties: paymentPlaces(),
   };
 }
 
@@ -427,11 +463,11 @@ const routes = [
   // Payments
   [/^api\/payments\/all\/$/, (m, p, ctx) => paginate(filterPayments(p), p, ctx)],
   [/^api\/payments\/summary\/$/, () => paymentSummary()],
-  [/^api\/payments\/transfers\/$/, (m, p, ctx) => paginate(demoTransfers().map(({ items, ...t }) => t), p, ctx)],
+  [/^api\/payments\/transfers\/$/, (m, p, ctx) => paginate(placedTransfers(p).map(({ items, ...t }) => t), p, ctx)],
   [
     /^api\/payments\/transfers\/(\d+)\/$/,
-    (m) => {
-      const t = findOr404(demoTransfers(), (x) => x.id === Number(m[1]));
+    (m, p) => {
+      const t = findOr404(placedTransfers(p), (x) => x.id === Number(m[1]));
       const pays = t.items.map((pay) => paymentForPage(pay));
       const dates = pays.map((x) => x.payment_date).sort();
       return {

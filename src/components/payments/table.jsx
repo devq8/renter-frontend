@@ -70,8 +70,10 @@ export function ColFilter({ label, opts, value, onChange, tr }) {
   );
 }
 
-// `text`: free text; otherwise digits only (numbers).
-export function ColSearch({ label, value, onChange, placeholder, text, tr, dir }) {
+// `text`: free text; otherwise digits only (numbers). `extra`: more fields
+// under the search box (the Property and Unit dropdowns); `active` lights the
+// button when they are set.
+export function ColSearch({ label, value, onChange, placeholder, text, tr, dir, extra, active }) {
   const ref = useRef(null);
   usePopClose(ref);
   const t = tr("البحث في ", "Search ") + label;
@@ -85,10 +87,10 @@ export function ColSearch({ label, value, onChange, placeholder, text, tr, dir }
         setTimeout(() => ref.current?.querySelector("input")?.focus(), 0);
       }}
     >
-      <summary className={`cf-b${value ? " on" : ""}`} aria-label={t} title={t}>
+      <summary className={`cf-b${value || active ? " on" : ""}`} aria-label={t} title={t}>
         <Icon name="Search" size={12} />
       </summary>
-      <div className="cf-pop cf-s">
+      <div className={`cf-pop cf-s${extra ? " cf-x" : ""}`}>
         <div className="sbox sm">
           <Icon name="Search" size={16} />
           <input
@@ -108,13 +110,32 @@ export function ColSearch({ label, value, onChange, placeholder, text, tr, dir }
             </button>
           )}
         </div>
+        {extra}
       </div>
     </details>
   );
 }
 
-// cols: [{ key, header, w, align, nowrap, sort, search: {ph, text}, filter: {opts}, render }]
-export function WTable({ cols, rows, onRow, className = "", sort, onSort, filters, onFilter, tr, dir }) {
+// A filter button whose popover holds the given fields (`content`).
+export function ColPop({ label, active, content, tr }) {
+  const ref = useRef(null);
+  usePopClose(ref);
+  const t = tr("تصفية حسب ", "Filter by ") + label;
+  return (
+    <details className="cf" ref={ref} onToggle={(e) => e.currentTarget.open && placePop(e.currentTarget)}>
+      <summary className={`cf-b${active ? " on" : ""}`} aria-label={t} title={t}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" fill={active ? "currentColor" : "none"} />
+        </svg>
+      </summary>
+      <div className="cf-pop cf-s cf-x">{content}</div>
+    </details>
+  );
+}
+
+// cols: [{ key, header, w, align, nowrap, sort, search: {ph, text, extra, active}, filter: {opts}, pop: {active, content}, render }]
+// `foot`: a totals row, { [column key]: content }.
+export function WTable({ cols, rows, onRow, className = "", sort, onSort, filters, onFilter, tr, dir, foot }) {
   return (
     <div className="pwt-s">
       <table className={`pwt ${className}`}>
@@ -127,7 +148,14 @@ export function WTable({ cols, rows, onRow, className = "", sort, onSort, filter
                 head = (
                   <span className="th-f">
                     {c.header}
-                    <ColSearch text={c.search.text} label={c.header} placeholder={c.search.ph} value={filters[c.key] || ""} onChange={(v) => onFilter(c.key, v)} tr={tr} dir={dir} />
+                    <ColSearch text={c.search.text} label={c.header} placeholder={c.search.ph} value={filters[c.key] || ""} onChange={(v) => onFilter(c.key, v)} tr={tr} dir={dir} extra={c.search.extra} active={c.search.active} />
+                  </span>
+                );
+              else if (c.pop)
+                head = (
+                  <span className="th-f">
+                    {c.header}
+                    <ColPop label={c.header} active={c.pop.active} content={c.pop.content} tr={tr} />
                   </span>
                 );
               else if (c.filter && onFilter)
@@ -175,6 +203,17 @@ export function WTable({ cols, rows, onRow, className = "", sort, onSort, filter
             </tr>
           ))}
         </tbody>
+        {foot && (
+          <tfoot>
+            <tr className="pwt-total">
+              {cols.map((c) => (
+                <td key={c.key} style={{ textAlign: c.align === "end" ? "end" : "start", whiteSpace: "nowrap" }}>
+                  {foot[c.key] ?? null}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   );
@@ -198,6 +237,35 @@ export function GCard({ head, facts, onClick }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function Select({ label, value, onChange, options, disabled }) {
+  return (
+    <label className="ds-field">
+      <span>{label}</span>
+      <span className="ds-sel">
+        <select value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
+          {options.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </span>
+    </label>
+  );
+}
+
+// The Property and Unit dropdowns (places: model.js buildPlaces). Picking a
+// property keeps the unit only if it is one of its units.
+export function PlaceFields({ value, onChange, places, tr }) {
+  const pickProp = (property) => onChange({ property, unit: value.unit && property && places.unitProp(value.unit) !== property ? "" : value.unit });
+  return (
+    <div className="pl-f">
+      <Select label={tr("العقار", "Property")} value={value.property} onChange={pickProp} options={[["", tr("كل العقارات", "All properties")], ...places.propOpts]} />
+      <Select label={tr("الوحدة", "Unit")} value={value.unit} onChange={(unit) => onChange({ unit })} options={[["", tr("كل الوحدات", "All units")], ...places.unitOpts(value.property)]} />
     </div>
   );
 }

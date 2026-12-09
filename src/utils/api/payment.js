@@ -50,8 +50,8 @@ export function getPaymentsList(uid) {
 // Filters (backend rentals/APIs/views.py filter_payments): search, no (payment
 // no.), id, who (tenant name, unit or property), invoice (invoice no.), status
 // (paid | pending | failed | expired | cancelled), method, range (month | d7 |
-// last); ordering "payment_date" for oldest first.
-export function getAllPaymentsList({ page = 1, pageSize = 20, search, no, id, who, invoice, status, method, range, ordering } = {}) {
+// last), property / unit (ids); ordering "payment_date" for oldest first.
+export function getAllPaymentsList({ page = 1, pageSize = 20, search, no, id, who, property, unit, invoice, status, method, range, ordering } = {}) {
   const params = { page, page_size: pageSize };
   const add = (key, v) => {
     if (v !== undefined && v !== null && String(v).trim() !== "") params[key] = String(v).trim();
@@ -60,6 +60,8 @@ export function getAllPaymentsList({ page = 1, pageSize = 20, search, no, id, wh
   add("no", no);
   add("id", id);
   add("who", who);
+  add("property", property);
+  add("unit", unit);
   add("invoice", invoice);
   add("status", status);
   add("payment_method", method);
@@ -77,22 +79,65 @@ export function getPaymentSummary() {
 
 // Transfers to owners' banks (MyFatoorah deposits; backend
 // rentals/supplier_transfers.py): one page of { count, next, results }.
-// q: deposit reference contains; ordering "deposit_date" for oldest first.
-export function getPaymentTransfers({ page = 1, pageSize = 20, q, ordering } = {}) {
-  const params = { page, page_size: pageSize };
+// q: deposit reference contains; ordering "deposit_date" for oldest first;
+// property / unit (ids): transfers carrying its payments, `amount` and
+// `payments` then only its part (`total`: the whole transfer).
+export function getPaymentTransfers({ page = 1, pageSize = 20, q, ordering, property, unit } = {}) {
+  const params = { page, page_size: pageSize, ...place({ property, unit }) };
   if (q && String(q).trim()) params.q = String(q).trim();
   if (ordering) params.ordering = ordering;
   return instance.get(`/api/payments/transfers/`, { params }).then((res) => res.data);
 }
 
-// One transfer with the payments it carried.
-export function getPaymentTransfer(id) {
-  return instance.get(`/api/payments/transfers/${id}/`).then((res) => res.data);
+// One transfer with the payments it carried (with property / unit: only theirs).
+export function getPaymentTransfer(id, { property, unit } = {}) {
+  return instance.get(`/api/payments/transfers/${id}/`, { params: place({ property, unit }) }).then((res) => res.data);
 }
+
+const place = ({ property, unit }) => ({ ...(property ? { property } : {}), ...(unit ? { unit } : {}) });
 
 // The owners' bank accounts of the properties the user sees: { results }.
 export function getBankAccounts() {
   return instance.get(`/api/payments/bank-accounts/`).then((res) => res.data);
+}
+
+// Owner transfers (admin only; backend rentals/owner_transfers.py). Filters:
+// range (d30 | month | last_month | d90 | year | all | custom with from / to),
+// q, property (id), show (waiting | review).
+const ownerParams = ({ range, from, to, q, property, show } = {}) => {
+  const params = {};
+  const add = (key, v) => {
+    if (v !== undefined && v !== null && String(v).trim() !== "") params[key] = String(v).trim();
+  };
+  add("range", range);
+  if (range === "custom") {
+    add("from", from);
+    add("to", to);
+  }
+  add("q", q);
+  add("property", property);
+  add("show", show);
+  return params;
+};
+
+// { period, summary, owners, properties }
+export function getOwnerTransfers(filters) {
+  return instance.get(`/api/payments/owners/`, { params: ownerParams(filters) }).then((res) => res.data);
+}
+
+// One owner: { period, account, totals, payments, transfers }.
+export function getOwnerTransfer(code, filters) {
+  return instance.get(`/api/payments/owners/${code}/`, { params: ownerParams(filters) }).then((res) => res.data);
+}
+
+// The owner's statement PDF for the period: { blob, filename }.
+export function getOwnerStatement(code, filters, lang) {
+  return instance
+    .get(`/api/payments/owners/${code}/statement/`, { params: { ...ownerParams(filters), lang }, responseType: "blob" })
+    .then((res) => {
+      const m = /filename="?([^";]+)"?/.exec(res.headers?.["content-disposition"] || "");
+      return { blob: res.data, filename: m ? m[1] : `owner-statement-${code}.pdf` };
+    });
 }
 
 export function getCheckoutDetails(unique_payment_identifier) {

@@ -36,6 +36,17 @@ export function Tabs({ items, active, onSelect, label }) {
 
 const TransferBadge = ({ tr }) => <Badge tone="success">{tr("تم التحويل", "Transferred")}</Badge>;
 
+// Filtered by property / unit: its part, and the whole transfer under it.
+function TrfAmount({ t, unit, tr }) {
+  if (!t.part) return <Money v={t.amount} unit={unit} />;
+  return (
+    <span className="stack trf-part">
+      <Money v={t.amount} unit={unit} />
+      <small className="num">{tr(`من ${t.totalTxt}`, `of ${t.totalTxt}`)}</small>
+    </span>
+  );
+}
+
 // Where online payments go, under the tab's title.
 function accountsLine(accounts, tr, en) {
   if (!accounts) return "";
@@ -56,7 +67,7 @@ function accountsLine(accounts, tr, en) {
   );
 }
 
-export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen }) {
+export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}, placeFields }) {
   const [q, setQ] = useState("");
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState({ key: "date", dir: "desc" });
@@ -64,7 +75,8 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen }) {
     const t = setTimeout(() => setTerm(q.trim()), 350);
     return () => clearTimeout(t);
   }, [q]);
-  const query = { q: term, ordering: sort.dir === "asc" ? "deposit_date" : undefined };
+  const query = { q: term, ordering: sort.dir === "asc" ? "deposit_date" : undefined, property: place.property || undefined, unit: place.unit || undefined };
+  const placed = !!(place.property || place.unit);
   const listQ = useInfiniteQuery(
     ["payments", "transfers", query],
     ({ pageParam = 1 }) => getPaymentTransfers({ ...query, page: pageParam, pageSize: PAGE_SIZE }),
@@ -96,7 +108,13 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen }) {
       ),
     },
     { key: "date", sort: true, header: tr("تاريخ التحويل", "Transfer date"), nowrap: true, w: 150, render: (t) => <span className="num">{t.dateTxt}</span> },
-    { key: "n", header: tr("المدفوعات", "Payments"), nowrap: true, render: (t) => <span className="num">{t.paymentsTxt}</span> },
+    {
+      key: "n",
+      header: tr("المدفوعات", "Payments"),
+      nowrap: true,
+      pop: placeFields ? { active: placed, content: placeFields } : undefined,
+      render: (t) => <span className="num">{t.paymentsTxt}</span>,
+    },
     ...(tablet
       ? []
       : [
@@ -111,7 +129,7 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen }) {
             ),
           },
         ]),
-    { key: "amt", header: tr("المبلغ", "Amount"), align: "end", nowrap: true, w: 140, render: (t) => <Money v={t.amount} unit={unit} /> },
+    { key: "amt", header: tr("المبلغ", "Amount"), align: "end", nowrap: true, w: 140, render: (t) => <TrfAmount t={t} unit={unit} tr={tr} /> },
     { key: "st", header: tr("الحالة", "Status"), nowrap: true, w: 140, render: () => <TransferBadge tr={tr} /> },
   ];
 
@@ -139,10 +157,10 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen }) {
         <span className="empty-ic">
           <Icon name="Business" size={28} />
         </span>
-        <b className="hd">{term ? tr("لا توجد تحويلات مطابقة", "No transfers match") : tr("لا توجد تحويلات بعد", "No transfers yet")}</b>
+        <b className="hd">{term || placed ? tr("لا توجد تحويلات مطابقة", "No transfers match") : tr("لا توجد تحويلات بعد", "No transfers yet")}</b>
         <span>
-          {term
-            ? tr("جرّب رقم تحويل مختلفاً.", "Try a different transfer number.")
+          {term || placed
+            ? tr("جرّب رقم تحويل أو عقاراً أو وحدة مختلفة.", "Try a different transfer number, property or unit.")
             : tr("تظهر هنا التحويلات إلى الحسابات البنكية عند إيداعها.", "Transfers to the bank accounts show here once they are made.")}
         </span>
       </div>
@@ -162,7 +180,7 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen }) {
               {t.holder && <small>{t.holder}</small>}
             </span>
             <span className="trf-e">
-              <Money v={t.amount} unit={unit} />
+              <TrfAmount t={t} unit={unit} tr={tr} />
               <TransferBadge tr={tr} />
             </span>
           </div>
@@ -213,9 +231,11 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen }) {
   );
 }
 
-export function TransferModal({ id, tr, en, dir, mode, onClose: done, onPayment }) {
+export function TransferModal({ id, place = {}, places, tr, en, dir, mode, onClose: done, onPayment }) {
   const [closing, onClose] = useClosing(done);
-  const q = useQuery(["payments", "transfer", id], () => getPaymentTransfer(id));
+  const where = { property: place.property || undefined, unit: place.unit || undefined };
+  const q = useQuery(["payments", "transfer", id, where], () => getPaymentTransfer(id, where));
+  const scope = places && (where.unit ? places.unitName(where.unit) : where.property ? places.propName(where.property) : "");
   const d = q.data;
   const unit = tr("د.ك", "KD");
   const items = (d?.items || []).map((it) => ({ ...it, row: it.payment ? buildRow(it.payment, { en }) : null }));
@@ -277,13 +297,19 @@ export function TransferModal({ id, tr, en, dir, mode, onClose: done, onPayment 
         ) : (
           <div className="pd">
             <div className="pd-hero">
-              <span className="ov">{tr("المبلغ المحوّل", "Amount transferred")}</span>
+              <span className="ov">{scope ? tr(`المبلغ المحوّل · ${scope}`, `Amount transferred · ${scope}`) : tr("المبلغ المحوّل", "Amount transferred")}</span>
               <span className="pd-amt">
                 <span dir="ltr">{kd(d.amount)}</span>
                 <small>{unit}</small>
               </span>
               <span className="pd-sub">
                 <span className="num">{buildTransfer(d, en).dateTxt}</span> · <span className="num">{nP(d.payments)}</span>
+                {buildTransfer(d, en).part && (
+                  <>
+                    {" · "}
+                    <span className="num">{tr(`من تحويل بقيمة ${buildTransfer(d, en).totalTxt} ${unit}`, `of a ${buildTransfer(d, en).totalTxt} ${unit} transfer`)}</span>
+                  </>
+                )}
               </span>
             </div>
             <section className="pd-s">
