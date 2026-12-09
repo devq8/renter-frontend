@@ -402,6 +402,28 @@ function paymentForTenant(payment) {
   };
 }
 
+// One invoice as the Invoice details page gets it (backend rentals/invoice_page.py).
+function invoicePage(inv) {
+  const c = inv.contract;
+  const unit = c.unit || {};
+  const prop = unit.property_fk || {};
+  const user = c.tenant.user;
+  const state = { Paid: "paid", Overdue: "overdue", Cancelled: "cancelled" }[inv.invoice_status] || "upcoming";
+  const line = (i) => ({ id: i.id, title: i.invoice_title, title_ar: i.invoice_title_ar || "", type: i.invoice_type, type_ar: i.invoice_type_ar || "", date: i.invoice_date, from: i.from_date, to: i.to_date, due: i.due_date, amount: i.payable_amount, description: i.description || "", contract: c.id });
+  const recent = fx.invoices.filter((i) => i.contract.tenant.user.id === user.id && i.id !== inv.id).slice(0, 10)
+    .map((i) => ({ ...line(i), status: { Paid: "paid", Overdue: "overdue", Cancelled: "cancelled" }[i.invoice_status] || "upcoming", paid_on: null, method: "" }));
+  return {
+    invoice: { ...line(inv), amount: inv.invoice_amount, discount: inv.discount_value || "0.000", payable: inv.payable_amount, paid: money3(Number(inv.payable_amount) - Number(inv.remaining_amount)), remaining: inv.remaining_amount, description_ar: "", status: state, cancelled_at: null, cancelled_by: null },
+    contract: { id: c.id, status: c.status, start: c.start_date, end: c.end_date, rent: c.rent, deposit: c.deposit_amount || "0.000", notify: "wap", notify_mobile: c.notification_mobile || user.mobile, notify_email: user.email,
+      property: { id: prop.id, en: prop.name, ar: prop.name_ar || prop.name, address: "", address_ar: "" }, unit: { number: unit.number, type: "", type_ar: "", floor: "", floor_ar: "" }, overdue: c.total_overdue_amount || "0.000", overdue_count: 0 },
+    tenant: { id: user.id, en: user.english_name, ar: user.arabic_name, mobile: user.mobile, email: user.email, cid: c.tenant.cid || "", nationality: "KW", upi: c.tenant.unique_payment_identifier, avg_pay_day: null },
+    payment: null, attempts: [], documents: [], recent,
+    events: [{ type: "created", at: `${inv.invoice_date}T07:00:00Z`, actor: null }],
+    last_reminder: null,
+    can: { edit: state !== "paid" && state !== "cancelled", cancel: state !== "paid" && state !== "cancelled", reactivate: state === "cancelled", remind: state === "overdue" || state === "upcoming", lock: state === "paid" ? "paid" : null, mine: true },
+  };
+}
+
 // A meter as the Meters page gets it (backend meters/overview.py meter_json).
 function meterRow(mt) {
   const water = mt.get_meter_type_display === "Water";
@@ -492,6 +514,7 @@ const routes = [
     (m, p, ctx) => paginate(filterInvoices(p).map(strip), p, ctx),
   ],
   [/^api\/invoices\/summary\/$/, (m, p) => invoiceSummary(p)],
+  [/^api\/invoices\/(\d+)\/page\/$/, (m) => invoicePage(findOr404(fx.invoices, (inv) => inv.id === Number(m[1])))],
   [
     /^api\/invoices\/(\d+)\/$/,
     (m) => strip(findOr404(fx.invoices, (inv) => inv.id === Number(m[1]))),

@@ -90,3 +90,22 @@ export function uploadInvoiceDocument(invoiceId, { file, title }) {
   if (title) body.append("title", title);
   return instance.post(`/api/invoices/${invoiceId}/documents/`, body).then((res) => res.data);
 }
+
+// ---------- Invoice details page (backend rentals/invoice_page.py) ----------
+// Everything the page shows: invoice, contract, tenant, payment, attempts,
+// documents, recent invoices, the timeline (events) and what the caller may do (can).
+export function getInvoicePage(id) {
+  return instance.get(`/api/invoices/${id}/page/`).then((res) => res.data);
+}
+
+// Unpaid invoices only. 400 { errors: { field: message } }; 409 { code: "paid" | "cancelled" }.
+// Each returns the page data again.
+export function editInvoice(id, body) {
+  return instance.patch(`/api/invoices/${id}/edit/`, body).then((res) => res.data);
+}
+export function cancelInvoiceNow(id, reason) {
+  return instance.post(`/api/invoices/${id}/cancel/`, { reason }).then((res) => res.data);
+}
+export function reactivateInvoice(id) {
+  return instance.post(`/api/invoices/${id}/reactivate/`).then((res) => res.data);
+}

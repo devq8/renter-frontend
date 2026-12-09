@@ -17,7 +17,7 @@ import { LangProvider } from "./auth/flow/lang";
 import { useUser } from "../utils/auth";
 import PropertyDetails from "./properties/PropertyDetails";
 import ContractDetails from "./contracts/ContractDetails";
-import InvoiceDetails from "./invoices/InvoiceDetails";
+import InvoiceDetails from "./invoices/details/InvoiceDetailsPage";
 import InvoiceView from "./mobile/InvoiceView";
 import WarbaFooter from "./footer/WarbaFooter";
 import ContractNew from "./contracts/ContractNew";

@@ -14,7 +14,7 @@ import TenantPage from "../components/tenants/TenantPage";
 import ContractList from "../components/contracts/ContractList";
 import ContractDetails from "../components/contracts/ContractDetails";
 import InvoiceList from "../components/invoices/InvoiceList";
-import InvoiceDetails from "../components/invoices/InvoiceDetails";
+import InvoiceDetails from "../components/invoices/details/InvoiceDetailsPage";
 import PaymentList from "../components/payments/PaymentList";
 import MetersPage from "../components/meters/MetersPage";
 import MeterPage from "../components/meters/MeterPage";
@@ -114,7 +114,8 @@ const cases = [
     "/invoices/:id",
     `/invoices/${paidInvoice.id}`,
     InvoiceDetails,
-    paidInvoice.invoice_title,
+    // Arabic by default.
+    paidInvoice.invoice_title_ar || paidInvoice.invoice_title,
   ],
   [
     "payment list",
