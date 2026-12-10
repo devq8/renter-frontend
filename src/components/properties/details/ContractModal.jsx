@@ -1,12 +1,16 @@
 // "New contract" modal on the property details page (design: PropertyDetailsAR.dc.html,
-// cOpen / ccOpen). Steps: pick a vacant unit, find the tenant by civil ID (or send the
+// cOpen / ccOpen; also the Contracts page, ContractsAR.dc.html). Steps: pick a unit, find the tenant by civil ID (or send the
 // company registration link), set the terms, attach documents, review, create.
 // Contracts are created Active; documents upload right after the contract exists.
 import React, { useEffect, useMemo, useState } from "react";
+import "../../../assets/warba/tokens.css";
+import "../../dashboard/home/home.css";
+import "./property-details.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { Modal, Button } from "../../auth/flow/ds";
 import { addContract, uploadContractDocument } from "../../../utils/api/contracts";
+import { listUnit } from "../../../utils/api/units";
 import { lookupTenantByCid, getTenantInviteUid, sendTenantInvite, updateTenant } from "../../../utils/api/tenants";
 import { Field, TextField, SelectField, DateField, UploadButton, FormGrid2, AffixField, ToggleRow } from "../../../utils/form/wf";
 import { Icon, Avatar, Badge } from "./parts";
@@ -31,7 +35,7 @@ const DOC_TYPES = [
 
 const T = {
   en: {
-    title: "New contract", secUnit: "UNIT AND TENANT", unit: "Unit no.", unitPh: "Select a unit", noVacant: "No vacant units in this property.",
+    title: "New contract", secUnit: "UNIT AND TENANT", unit: "Unit no.", unitPh: "Select a unit", noUnits: "No units in this property.", noUnitsAll: "You have no units yet.", vacTag: "vacant", letTag: "let",
     civil: "Tenant civil ID", civilPh: "12-digit civil ID", find: "Find tenant", idErr: "Civil ID must be 12 digits",
     civilHint: "Tenants register through a link, so their details come from their profile.",
     reg: "Registered", since: (d) => `Registered since ${d}`, change: "Change", edit: "Edit details", saveInfo: "Save details", cancel: "Cancel",
@@ -59,7 +63,7 @@ const T = {
     saved: "Tenant details saved", saveFailed: "Couldn't save the tenant details", lookupFailed: "Couldn't search for the tenant",
   },
   ar: {
-    title: "عقد جديد", secUnit: "الوحدة والمستأجر", unit: "رقم الوحدة", unitPh: "اختر الوحدة", noVacant: "لا توجد وحدات شاغرة في هذا العقار.",
+    title: "عقد جديد", secUnit: "الوحدة والمستأجر", unit: "رقم الوحدة", unitPh: "اختر الوحدة", noUnits: "لا توجد وحدات في هذا العقار.", noUnitsAll: "لا توجد لديك وحدات بعد.", vacTag: "شاغرة", letTag: "مؤجّرة",
     civil: "الرقم المدني للمستأجر", civilPh: "الرقم المدني من 12 رقماً", find: "بحث", idErr: "الرقم المدني يتكون من 12 رقماً",
     civilHint: "يسجّل المستأجر عبر رابط، لذلك تُجلب بياناته من ملفه في النظام.",
     reg: "مسجّل", since: (d) => `مسجّل منذ ${d}`, change: "تغيير", edit: "تعديل البيانات", saveInfo: "حفظ البيانات", cancel: "إلغاء",
@@ -144,13 +148,38 @@ const blankTerms = () => {
   return { contract_date: today, start: "", end: "", first: "", rent: "", flexible: false, block: true };
 };
 
+// The units the picker offers, vacant first, then let ones (a renewal or the next
+// tenant can be set up before the current contract ends). `rows` are the Property
+// page's unit rows; without them (Contracts page) every unit from /api/units/.
+export function unitChoices(rows, apiUnits, propertyId, en) {
+  const pick = (a, b) => (en ? a || b : b || a) || "";
+  const list = rows
+    ? rows.map((u) => ({ id: u.id, unit: u.unit, where: u.where, vacant: u.k === "vacant", property: propertyId }))
+    : (apiUnits || []).map((u) => ({
+        id: u.id,
+        unit: `${en ? "Unit" : "وحدة"} ${pick(u.number, u.number_ar)}`,
+        where: pick(u.property_fk?.name, u.property_fk?.name_ar),
+        vacant: !!u.vacant,
+        property: u.property_fk?.id,
+      }));
+  return list.filter((u) => u.id != null).sort((a, b) => b.vacant - a.vacant);
+}
+
 export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
   const t = en ? T.en : T.ar;
   const qc = useQueryClient();
-  const vacant = useMemo(() => units.filter((u) => u.k === "vacant"), [units]);
-  const unitOpts = vacant.map((u) => ({ value: String(u.id), label: `${u.unit} · ${u.where}` }));
+  const allQ = useQuery(["units", "all"], () => listUnit(), { enabled: open && !units });
+  const choices = useMemo(() => unitChoices(units, allQ.data, propertyId, en), [units, allQ.data, propertyId, en]);
+  const vacant = useMemo(() => choices.filter((u) => u.vacant), [choices]);
+  const unitOpts = choices.map((u) => ({
+    value: String(u.id),
+    label: [u.unit, u.where, u.vacant ? t.vacTag : t.letTag].filter(Boolean).join(" · "),
+  }));
 
   const [unit, setUnit] = useState("");
+  // The property of the chosen unit (the Contracts page has no property of its own).
+  const unitRow = choices.find((u) => String(u.id) === unit);
+  const pid = propertyId ?? unitRow?.property;
   const [cid, setCid] = useState("");
   const [cidErr, setCidErr] = useState("");
   const [look, setLook] = useState("idle"); // idle | found | none
@@ -170,17 +199,17 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
 
   useEffect(() => {
     if (!open) return;
-    setUnit(vacant.length === 1 ? String(vacant[0].id) : "");
+    setUnit(units && vacant.length === 1 ? String(vacant[0].id) : "");
     setCid(""); setCidErr(""); setLook("idle"); setTenant(null); setEditing(null);
     setPhone(""); setPhoneCc("+965"); setPhoneTouched(false); setConfirmSend(false); setSent(false); setCopied(false);
     setTerms(blankTerms()); setDocs([]); setDocType("CONTRACT_SIGNED"); setErrs({}); setConfirming(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const uidQ = useQuery(["tenantInviteUid", propertyId], () => getTenantInviteUid(propertyId), { enabled: open && look === "none", staleTime: Infinity });
+  const uidQ = useQuery(["tenantInviteUid", pid], () => getTenantInviteUid(pid), { enabled: open && look === "none", staleTime: Infinity });
   const link = uidQ.data ? `${window.location.origin}/signup/tenant/${uidQ.data}` : "";
 
-  const lookup = useMutation((id) => lookupTenantByCid(id, propertyId), {
+  const lookup = useMutation((id) => lookupTenantByCid(id, pid), {
     onSuccess: (data) => { setTenant(data); setLook("found"); },
     onError: (e) => {
       if (e?.response?.status === 404) { setLook("none"); setTenant(null); }
@@ -193,7 +222,7 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
   };
   const phoneErr = phoneError(phone, phoneCc, (ar, e) => (en ? e : ar));
   // force: send to a number that already has a Warba account (they may forward it).
-  const invite = useMutation((force) => sendTenantInvite(phoneCc + phone, en ? "en" : "ar", propertyId, force), {
+  const invite = useMutation((force) => sendTenantInvite(phoneCc + phone, en ? "en" : "ar", pid, force), {
     onSuccess: () => { setConfirmSend(false); setSent(true); },
     onError: (e) => {
       const res = e?.response;
@@ -267,8 +296,8 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
     },
     {
       onSuccess: (failed) => {
-        qc.invalidateQueries(["units", propertyId]);
-        qc.invalidateQueries(["propertyOverview", propertyId]);
+        qc.invalidateQueries(["units"]);
+        qc.invalidateQueries(["propertyOverview", pid]);
         qc.invalidateQueries(["contracts"]);
         qc.invalidateQueries(["invoices"]);
         if (failed) toast.warning(t.docFailed(failed));
@@ -288,7 +317,6 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
     const d = DOC_TYPES.find((x) => x[0] === k);
     return d ? (en ? d[2] : d[1]) : k;
   };
-  const unitRow = vacant.find((u) => String(u.id) === unit);
 
   if (confirming) {
     const rows = [
@@ -335,7 +363,10 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
     );
   }
 
+  // .wh-root carries the page font and start alignment, so the modal looks the same
+  // on the Contracts page as inside the Property page.
   return (
+    <div className="wh-root" style={{ background: "none" }}>
     <Modal open={open} onClose={onClose} title={t.title} width={820} dir={dir} closeLabel={en ? "Close" : "إغلاق"}
       footer={
         <>
@@ -350,7 +381,7 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
           <span className="pd-ov" style={{ fontSize: 12 }}>{t.secUnit}</span>
           <FormGrid2>
             <SelectField id="nc-unit" label={t.unit} required value={unit} onChange={setUnit} options={unitOpts} placeholder={t.unitPh}
-              hint={vacant.length ? undefined : t.noVacant} />
+              hint={choices.length || (!units && allQ.isLoading) ? undefined : units ? t.noUnits : t.noUnitsAll} />
             {look !== "found" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <div className="pd-uprow top">
@@ -556,5 +587,6 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
         </div>
       </div>
     </Modal>
+    </div>
   );
 }

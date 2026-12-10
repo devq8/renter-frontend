@@ -6,6 +6,7 @@ import { getContracts } from "../../utils/api/contracts";
 import InitialsAvatar from "../../utils/InitialsAvatar";
 import Spinner from "../../utils/Spinner";
 import { useLang } from "../auth/flow/lang";
+import { ContractModal } from "../properties/details/ContractModal";
 
 // KWD: 3 decimal places per CLAUDE.md
 function kd(n) {
@@ -261,6 +262,7 @@ function ContractList() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [propFilter, setPropFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
 
   const { data: contracts = [], isLoading } = useQuery(["contracts"], getContracts);
 
@@ -354,7 +356,7 @@ function ContractList() {
             </span>
           </div>
           <button
-            onClick={() => navigate("/contracts/new_contract")}
+            onClick={() => setNewOpen(true)}
             style={{
               display: "inline-flex", alignItems: "center", gap: 8,
               height: 44, padding: "0 20px", borderRadius: 8,
@@ -711,6 +713,7 @@ function ContractList() {
           )}
         </section>
       </main>
+      <ContractModal open={newOpen} onClose={() => setNewOpen(false)} en={en} dir={dir} />
     </div>
   );
 }

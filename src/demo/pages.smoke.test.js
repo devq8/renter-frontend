@@ -19,7 +19,6 @@ import PaymentList from "../components/payments/PaymentList";
 import MetersPage from "../components/meters/MetersPage";
 import MeterPage from "../components/meters/MeterPage";
 import SettingsPage from "../components/settings/SettingsPage";
-import ContractNew from "../components/contracts/ContractNew";
 import Checkout, { CheckoutView } from "../components/checkout/Checkout";
 import { LangProvider } from "../components/auth/flow/lang";
 
@@ -138,13 +137,6 @@ const cases = [
     "/settings/:tab",
     "/settings/late-payment",
     SettingsPage,
-    null,
-  ],
-  [
-    "new contract",
-    "/contracts/new_contract",
-    "/contracts/new_contract",
-    ContractNew,
     null,
   ],
   [

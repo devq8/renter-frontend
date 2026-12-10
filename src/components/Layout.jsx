@@ -20,7 +20,6 @@ import ContractDetails from "./contracts/ContractDetails";
 import InvoiceDetails from "./invoices/details/InvoiceDetailsPage";
 import InvoiceView from "./mobile/InvoiceView";
 import WarbaFooter from "./footer/WarbaFooter";
-import ContractNew from "./contracts/ContractNew";
 import PaymentForm from "./invoices/PaymentForm";
 import PaymentReturn from "./invoices/PaymentReturn";
 import UnitNewUpdate from "./unit/UnitNewUpdate";
@@ -99,10 +98,7 @@ export default function Layout() {
                   element={<InvoiceNew />}
                 />
                 <Route path="/contracts/:id/end" element={<EndContractRedirect />} />
-                <Route
-                  path="/contracts/new_contract"
-                  element={<ContractNew />}
-                />
+                <Route path="/contracts/new_contract" element={<Navigate to="/contracts" replace />} />
                 <Route
                   path="/checkout/:unique_payment_identifier"
                   element={<Checkout />}
