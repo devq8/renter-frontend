@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
@@ -12,11 +12,8 @@ import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import {
   changePassword,
-  deleteProfileDocument,
-  getPayoutBanks,
   getProfile,
   updateProfile,
-  uploadProfileDocument,
 } from "../../utils/api/profile";
 
 const PROFILE_KEY = ["profile"];
@@ -105,88 +102,31 @@ function Input({ formik, name, label, helperText, ...props }) {
   );
 }
 
-// ---------- Onboarding status ----------
-
-function StepRow({ done, current, title, detail }) {
-  return (
-    <li className="flex gap-3 py-2">
-      <span
-        className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full text-xs font-bold ${
-          done
-            ? "bg-green-600 text-white"
-            : current
-              ? "bg-[#BD9A5F] text-white"
-              : "bg-gray-200 text-gray-500"
-        }`}
-      >
-        {done ? "✓" : ""}
-      </span>
-      <div>
-        <p
-          className={`font-medium ${done ? "text-gray-700" : "text-[#1C1F2A]"}`}
-        >
-          {title}
-        </p>
-        {detail && <div className="text-sm text-gray-500">{detail}</div>}
-      </div>
-    </li>
-  );
-}
-
-function OnboardingStatus({ profile }) {
-  const o = profile.onboarding;
-  const steps = [
-    {
-      done: o.profile_complete,
-      title: "Complete your profile / أكمل ملفك",
-      detail: o.profile_complete ? null : (
-        <ul className="list-disc ms-5">
-          {o.missing.map((m, i) => (
-            <li key={`${m.key}-${i}`}>
-              {m.en} <span className="text-gray-400">/ {m.ar}</span>
-            </li>
-          ))}
-        </ul>
-      ),
-    },
-    {
-      done: o.supplier_created,
-      title: "Warba creates your MyFatoorah payout account / إنشاء حساب الدفع",
-      detail: o.supplier_created
-        ? null
-        : "We do this after reviewing your details and documents.",
-    },
-    {
-      done: o.supplier_active,
-      title: "MyFatoorah approves the payout account / موافقة ماي فاتورة",
-      detail:
-        o.supplier_created && !o.supplier_active
-          ? `Status: ${o.supplier_status || "under review"}`
-          : null,
-    },
-    {
-      done: o.approved,
-      title: "Warba activates your account / تفعيل الحساب",
-      detail: o.approved
-        ? null
-        : "Until then you see sample data and saving is turned off.",
-    },
-  ];
-  const current = steps.findIndex((s) => !s.done);
+// Company details, IBAN and documents moved to the Account activation page.
+function ActivationLink({ profile }) {
+  const navigate = useNavigate();
+  const o = profile.onboarding || {};
+  const status = o.approved
+    ? "Active / مفعّل"
+    : o.submitted
+      ? "Under review / قيد المراجعة"
+      : "Incomplete / غير مكتمل";
   return (
     <Section
       title="Account activation / تفعيل الحساب"
-      subtitle={`Status: ${profile.company.status_display}. Plan: ${profile.company.default_plan_display || "—"}.`}
+      subtitle={`Status: ${status}. Plan: ${profile.company.default_plan_display || "—"}.`}
     >
-      {o.approved ? (
-        <Alert severity="success">Your account is active. / حسابك مفعّل.</Alert>
-      ) : (
-        <ol>
-          {steps.map((s, i) => (
-            <StepRow key={s.title} {...s} current={i === current} />
-          ))}
-        </ol>
-      )}
+      <p className="text-sm text-gray-600 mb-3">
+        Company details, bank account and documents. / بيانات الشركة والحساب
+        البنكي والمستندات.
+      </p>
+      <button
+        type="button"
+        className={secondaryButton}
+        onClick={() => navigate("/settings/activation")}
+      >
+        Open account activation / فتح تفعيل الحساب
+      </button>
     </Section>
   );
 }
@@ -249,293 +189,6 @@ function AccountForm({ profile }) {
           </button>
         </div>
       </form>
-    </Section>
-  );
-}
-
-function CompanyForm({ profile }) {
-  const c = profile.company;
-  const readOnly = !profile.can_edit_company;
-  const [formik, mutation] = useProfileForm(
-    {
-      legal_name: c.legal_name,
-      legal_name_ar: c.legal_name_ar,
-      address: c.address,
-      address_ar: c.address_ar,
-      company_mobile: c.mobile,
-    },
-    Yup.object({
-      legal_name: Yup.string().required("Required"),
-      legal_name_ar: Yup.string().required("Required"),
-      address: Yup.string().required("Required"),
-      company_mobile: Yup.string().matches(
-        /^(\d{8}|\+\d{8,15})?$/,
-        "8-digit Kuwaiti number",
-      ),
-    }),
-    (v) => v,
-    "Company details saved",
-  );
-  return (
-    <Section
-      title="Company / الشركة"
-      subtitle={
-        readOnly ? "Only the general manager can change company details." : null
-      }
-    >
-      <form
-        onSubmit={formik.handleSubmit}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-      >
-        <Input
-          formik={formik}
-          name="legal_name"
-          label="Company name (English)"
-          disabled={readOnly}
-        />
-        <Input
-          formik={formik}
-          name="legal_name_ar"
-          label="اسم الشركة (عربي)"
-          disabled={readOnly}
-          inputProps={{ dir: "rtl" }}
-        />
-        <Input
-          formik={formik}
-          name="address"
-          label="Address (English)"
-          disabled={readOnly}
-        />
-        <Input
-          formik={formik}
-          name="address_ar"
-          label="العنوان (عربي)"
-          disabled={readOnly}
-          inputProps={{ dir: "rtl" }}
-        />
-        <Input
-          formik={formik}
-          name="company_mobile"
-          label="Company mobile"
-          disabled={readOnly}
-        />
-        {!readOnly && (
-          <div className="sm:col-span-2">
-            <button
-              type="submit"
-              className={primaryButton}
-              disabled={mutation.isLoading}
-            >
-              {mutation.isLoading ? "Saving..." : "Save"}
-            </button>
-          </div>
-        )}
-      </form>
-    </Section>
-  );
-}
-
-function PayoutForm({ profile }) {
-  const c = profile.company;
-  const locked = c.payout_locked || !profile.can_edit_company;
-  const { data: banks = [], isLoading: banksLoading } = useQuery(
-    ["payoutBanks"],
-    getPayoutBanks,
-    {
-      enabled: !locked,
-      staleTime: 60 * 60 * 1000,
-    },
-  );
-  const [formik, mutation] = useProfileForm(
-    {
-      payout_holder: c.payout_holder,
-      payout_iban: c.payout_iban,
-      payout_bank_id: c.payout_bank_id ?? "",
-    },
-    Yup.object({
-      payout_holder: Yup.string()
-        .matches(/^[\p{L}\s]*$/u, "Letters only, no numbers or symbols")
-        .required("Required"),
-      payout_iban: Yup.string()
-        .transform((v) => (v || "").replace(/\s/g, "").toUpperCase())
-        .matches(/^KW[0-9A-Z]{28}$/, "KW followed by 28 letters and digits")
-        .required("Required"),
-      payout_bank_id: Yup.number()
-        .typeError("Choose a bank")
-        .required("Choose a bank"),
-    }),
-    (v) => ({ ...v, payout_bank_id: Number(v.payout_bank_id) }),
-    "Bank details saved",
-  );
-  return (
-    <Section
-      title="Payout bank account / الحساب البنكي"
-      subtitle="Your tenants' payments are paid out to this account through MyFatoorah."
-    >
-      {c.payout_locked && (
-        <Alert severity="info" className="mb-4">
-          These details were sent to MyFatoorah. Contact us to change them. / تم
-          إرسال البيانات إلى ماي فاتورة، تواصل معنا لتعديلها.
-        </Alert>
-      )}
-      <form
-        onSubmit={formik.handleSubmit}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-      >
-        <Input
-          formik={formik}
-          name="payout_holder"
-          label="Account holder name"
-          disabled={locked}
-          helperText="As written on the bank account, letters only."
-        />
-        <Input
-          formik={formik}
-          name="payout_iban"
-          label="IBAN"
-          disabled={locked}
-          placeholder="KW00XXXX0000000000000000000000"
-        />
-        {locked ? (
-          <TextField
-            label="Bank"
-            size="small"
-            fullWidth
-            disabled
-            value={c.payout_bank_name || "—"}
-          />
-        ) : (
-          <Input
-            formik={formik}
-            name="payout_bank_id"
-            label="Bank"
-            select
-            disabled={banksLoading}
-          >
-            {banks.map((b) => (
-              <MenuItem key={b.id} value={b.id}>
-                {b.name}
-              </MenuItem>
-            ))}
-          </Input>
-        )}
-        {!locked && (
-          <div className="sm:col-span-2">
-            <button
-              type="submit"
-              className={primaryButton}
-              disabled={mutation.isLoading}
-            >
-              {mutation.isLoading ? "Saving..." : "Save"}
-            </button>
-          </div>
-        )}
-      </form>
-    </Section>
-  );
-}
-
-function DocumentRow({ type, label, documents, canEdit }) {
-  const queryClient = useQueryClient();
-  const fileInput = useRef(null);
-  const [expireDate, setExpireDate] = useState("");
-  const current = documents.find((d) => d.document_type === type);
-  const refresh = () => queryClient.invalidateQueries(PROFILE_KEY);
-
-  const upload = useMutation(uploadProfileDocument, {
-    onSuccess: () => {
-      toast.success("Document uploaded");
-      setExpireDate("");
-      refresh();
-    },
-    onError: (error) => {
-      const { fields, message } = apiErrors(error);
-      toast.error(fields?.file || fields?.expire_date || message);
-    },
-  });
-  const remove = useMutation(deleteProfileDocument, {
-    onSuccess: refresh,
-    onError: (error) => toast.error(apiErrors(error).message),
-  });
-  const [en, ar] = label.split(" / ");
-  const locked = current?.sent_to_myfatoorah;
-
-  return (
-    <li className="flex flex-col sm:flex-row sm:items-center gap-3 py-3 border-b last:border-b-0">
-      <div className="flex-1">
-        <p className="font-medium text-[#1C1F2A]">
-          {en} <span className="text-gray-400 font-normal">/ {ar}</span>
-        </p>
-        <p className="text-sm text-gray-500">
-          {current
-            ? `${current.file_name}${current.expire_date ? ` · expires ${current.expire_date}` : ""}${
-                locked ? " · sent to MyFatoorah" : ""
-              }`
-            : "Not uploaded yet"}
-        </p>
-      </div>
-      {canEdit && !locked && (
-        <div className="flex items-center gap-2">
-          <TextField
-            type="date"
-            size="small"
-            label="Expiry (optional)"
-            InputLabelProps={{ shrink: true }}
-            value={expireDate}
-            onChange={(e) => setExpireDate(e.target.value)}
-          />
-          <input
-            ref={fileInput}
-            type="file"
-            className="hidden"
-            accept=".pdf,.jpg,.jpeg,.png,.bmp,.gif,.doc,.docx,.xls,.xlsx"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (file) upload.mutate({ documentType: type, file, expireDate });
-            }}
-          />
-          <button
-            type="button"
-            className={secondaryButton}
-            disabled={upload.isLoading}
-            onClick={() => fileInput.current?.click()}
-          >
-            {upload.isLoading ? "Uploading..." : current ? "Replace" : "Upload"}
-          </button>
-          {current && (
-            <button
-              type="button"
-              className={secondaryButton}
-              disabled={remove.isLoading}
-              onClick={() => remove.mutate(current.id)}
-            >
-              Remove
-            </button>
-          )}
-        </div>
-      )}
-    </li>
-  );
-}
-
-function Documents({ profile }) {
-  return (
-    <Section
-      title="Documents / المستندات"
-      subtitle="Required by MyFatoorah to open your payout account. PDF or image, up to 3 MB each."
-    >
-      <ul>
-        {profile.required_documents.map((d) => (
-          <DocumentRow
-            key={d.type}
-            type={d.type}
-            label={d.label}
-            documents={profile.documents}
-            canEdit={profile.can_edit_company}
-          />
-        ))}
-      </ul>
     </Section>
   );
 }
@@ -643,11 +296,8 @@ export default function Profile() {
           </>
         ) : (
           <>
-            <OnboardingStatus profile={profile} />
+            <ActivationLink profile={profile} />
             <AccountForm profile={profile} />
-            <CompanyForm profile={profile} />
-            <PayoutForm profile={profile} />
-            <Documents profile={profile} />
             <PasswordForm />
             <Section title="Other settings / إعدادات أخرى">
               <button

@@ -25,7 +25,7 @@ jest.mock("../../utils/api/profile", () => ({
       default_plan_display: "Basic Plan / الباقة الأساسية",
       role: mockRole,
     },
-    onboarding: { approved: false, profile_complete: true, missing: [] },
+    onboarding: { approved: false, profile_complete: true, submitted: true, missing: [] },
   }),
 }));
 jest.mock("../../utils/api/dashboard", () => ({

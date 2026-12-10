@@ -123,8 +123,11 @@ export function buildActivation(profile, en) {
       label: t("الاسم القانوني", "Legal name"),
       done: !missing.has("legal_name") && !missing.has("legal_name_ar"),
     },
-    { label: t("بيانات الشركة", "Company details"), done: !missing.has("address") },
-    { label: t("الحساب البنكي", "Bank account"), done: !missing.has("payout") },
+    {
+      label: profile.company?.account_type === "personal" ? t("العنوان", "Address") : t("بيانات الشركة", "Company details"),
+      done: !missing.has("address") && !missing.has("trade_name"),
+    },
+    { label: t("الحساب البنكي", "Bank account"), done: !missing.has("iban") },
     {
       label: en
         ? `Documents (${docsDone} of ${required.length})`
@@ -135,7 +138,18 @@ export function buildActivation(profile, en) {
   const pct = o.profile_complete
     ? 100
     : Math.round((steps.filter((s) => s.done).length / steps.length) * 100);
-  return o.profile_complete
+  if (o.profile_complete && !o.submitted)
+    return {
+      pct,
+      steps,
+      title: t("جاهز لإرسال طلب التفعيل", "Ready to submit for activation"),
+      sub: t(
+        "اكتملت بياناتك. أرسل طلب التفعيل لتراجعه وربة وتفعّل حسابك.",
+        "Your details are complete. Submit the activation request so Warba can review and activate your account.",
+      ),
+      cta: t("إرسال الطلب", "Submit request"),
+    };
+  return o.submitted
     ? {
         pct,
         steps,
@@ -144,7 +158,7 @@ export function buildActivation(profile, en) {
           "اكتملت بياناتك، وتراجعها وربة الآن لتفعيل حسابك.",
           "Your details are complete. Warba is reviewing them to activate your account.",
         ),
-        cta: t("عرض الملف", "View profile"),
+        cta: t("عرض الطلب", "View request"),
       }
     : {
         pct,

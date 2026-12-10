@@ -37,6 +37,7 @@ import { useEffect } from "react";
 import PrivacyPolicy from "./privacypolicy/PrivacyPolicy";
 import LatePaymentPolicy from "./settings/LatePaymentPolicy";
 import Profile from "./settings/Profile";
+import ActivationPage from "./activation/ActivationPage";
 import DemoProvider from "../demo/DemoProvider";
 
 export default function Layout() {
@@ -136,6 +137,7 @@ export default function Layout() {
                 <Route path="/meters/bulk_readings" element={<MetersPage />} />
                 <Route path="/meters/:id" element={<MeterPage />} />
                 <Route path="/settings/profile" element={<Profile />} />
+                <Route path="/settings/activation" element={<ActivationPage />} />
                 <Route
                   path="/settings/late-payment"
                   element={<LatePaymentPolicy />}

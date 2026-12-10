@@ -205,7 +205,7 @@ function ActivationCard({ act, tr }) {
         ))}
       </ul>
       {/* After the steps, at the end side; full width on phones (home.css). */}
-      <Link to="/settings/profile" className="wh-cta wh-act-cta">
+      <Link to="/settings/activation" className="wh-cta wh-act-cta">
         {act.cta}
       </Link>
     </section>

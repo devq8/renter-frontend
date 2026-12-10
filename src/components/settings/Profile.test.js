@@ -65,68 +65,37 @@ function renderProfile() {
 
 beforeEach(() => {
   jest.resetAllMocks();
-  api.getPayoutBanks.mockResolvedValue([{ id: 7, name: "Sample Bank" }]);
 });
 
-test("a pending manager sees what is missing and the activation steps", async () => {
+test("company details live on the Account activation page", async () => {
   api.getProfile.mockResolvedValue(profile());
   renderProfile();
-  expect(await screen.findByText(/Company address/)).toBeInTheDocument();
+  expect(await screen.findByText(/Status: Incomplete/)).toBeInTheDocument();
   expect(
-    screen.getByText(/Warba creates your MyFatoorah payout account/),
+    screen.getByRole("button", { name: /Open account activation/ }),
   ).toBeInTheDocument();
-  expect(screen.getAllByText("Not uploaded yet")).toHaveLength(2);
+  expect(screen.queryByLabelText("IBAN")).not.toBeInTheDocument();
 });
 
-test("saving the company sends only its fields", async () => {
+test("saving the account sends the account fields", async () => {
   api.getProfile.mockResolvedValue(profile());
   api.updateProfile.mockImplementation(async () => profile());
   renderProfile();
-  const address = await screen.findByLabelText("Address (English)");
-  fireEvent.change(address, { target: { value: "Salmiya" } });
-  fireEvent.click(screen.getAllByRole("button", { name: "Save" })[1]);
+  const name = await screen.findByLabelText("Name (English)");
+  fireEvent.change(name, { target: { value: "Renamed" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(api.updateProfile).toHaveBeenCalled());
-  expect(api.updateProfile.mock.calls[0][0]).toEqual({
-    legal_name: "New Co",
-    legal_name_ar: "شركة",
-    address: "Salmiya",
-    address_ar: "",
-    company_mobile: "51234567",
+  expect(api.updateProfile.mock.calls[0][0]).toMatchObject({
+    english_name: "Renamed",
   });
 });
 
-test("bank details are read-only once sent to MyFatoorah", async () => {
+test("activation status follows the request", async () => {
   api.getProfile.mockResolvedValue(
-    profile({
-      company: {
-        payout_locked: true,
-        payout_holder: "New Co",
-        payout_iban: "KW81CBKU0000000000001234560101",
-        payout_bank_name: "Sample Bank",
-      },
-      onboarding: {
-        supplier_created: true,
-        supplier_status: "Pending",
-        profile_complete: true,
-        missing: [],
-      },
-      documents: [
-        {
-          id: 1,
-          document_type: "cid",
-          file_name: "cid.pdf",
-          sent_to_myfatoorah: true,
-        },
-      ],
-    }),
+    profile({ onboarding: { submitted: true, profile_complete: true, missing: [] } }),
   );
   renderProfile();
-  expect(
-    await screen.findByText(/These details were sent to MyFatoorah/),
-  ).toBeInTheDocument();
-  expect(screen.getByLabelText("IBAN")).toBeDisabled();
-  expect(screen.getByText(/cid.pdf · sent to MyFatoorah/)).toBeInTheDocument();
-  expect(screen.getByText("Status: Pending")).toBeInTheDocument();
+  expect(await screen.findByText(/Status: Under review/)).toBeInTheDocument();
 });
 
 test("an approved account shows as active", async () => {
@@ -136,5 +105,5 @@ test("an approved account shows as active", async () => {
     }),
   );
   renderProfile();
-  expect(await screen.findByText(/Your account is active/)).toBeInTheDocument();
+  expect(await screen.findByText(/Status: Active/)).toBeInTheDocument();
 });

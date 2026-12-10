@@ -22,6 +22,7 @@ function renderProvider() {
   return qc;
 }
 
+beforeEach(() => localStorage.setItem("lang", "en"));
 afterEach(() => setDemoMode(false));
 
 test("a pending company gets the banner, demo mode and a clean cache", async () => {
@@ -33,6 +34,9 @@ test("a pending company gets the banner, demo mode and a clean cache", async () 
   const qc = renderProvider();
   expect(await screen.findByText("page content")).toBeInTheDocument();
   expect(screen.getByText(/You are viewing sample data/)).toBeInTheDocument();
+  // One language at a time: the selected one (English here).
+  expect(screen.queryByText(/أنت تشاهد بيانات تجريبية/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Complete account activation" })).toBeInTheDocument();
   expect(isDemoMode()).toBe(true);
   expect(qc.getQueryData(["properties"])).toBeUndefined();
 });

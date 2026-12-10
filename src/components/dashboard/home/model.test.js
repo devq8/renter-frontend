@@ -110,7 +110,7 @@ describe("activation", () => {
           profile_complete: false,
           missing: [
             { key: "legal_name_ar" },
-            { key: "payout" },
+            { key: "iban" },
             { key: "document:cid" },
             { key: "document:sig" },
           ],
@@ -123,12 +123,12 @@ describe("activation", () => {
     expect(a.pct).toBe(40);
   });
 
-  test("under review when the profile is complete", () => {
-    const a = buildActivation(
-      { required_documents: required, onboarding: { approved: false, profile_complete: true, missing: [] } },
-      true,
-    );
-    expect(a.pct).toBe(100);
-    expect(a.title).toBe("Your account is under review");
+  test("ready to submit when complete, under review once submitted", () => {
+    const o = { approved: false, profile_complete: true, missing: [] };
+    const ready = buildActivation({ required_documents: required, onboarding: o }, true);
+    expect(ready.pct).toBe(100);
+    expect(ready.title).toBe("Ready to submit for activation");
+    const sent = buildActivation({ required_documents: required, onboarding: { ...o, submitted: true } }, true);
+    expect(sent.title).toBe("Your account is under review");
   });
 });

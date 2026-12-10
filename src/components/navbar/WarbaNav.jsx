@@ -17,6 +17,7 @@ import { useLang } from "../auth/flow/lang";
 import { useLogout, useUser } from "../../utils/auth";
 import { useAccount } from "../../utils/auth/account";
 import { getProfile } from "../../utils/api/profile";
+import { activationTag } from "../activation/model";
 import { getExpiringContracts, getOverdueInvoicesPage } from "../../utils/api/dashboard";
 import { useDemoReady } from "../../demo/DemoProvider";
 import { planName, accountLabel } from "../../utils/labels";
@@ -137,14 +138,7 @@ export default function WarbaNav() {
   const plan = planName(company.default_plan, en, company.default_plan_display);
   const acctType = accountLabel({ isAdmin: account?.is_admin, role: company.role }, en);
 
-  const onboarding = profile?.onboarding;
-  const act = !onboarding
-    ? null
-    : onboarding.approved
-    ? [tr("مفعّل", "Active"), "on"]
-    : onboarding.profile_complete
-    ? [tr("قيد المراجعة", "Under review"), "sent"]
-    : [tr("غير مكتمل", "Incomplete"), "todo"];
+  const act = activationTag(profile?.onboarding, tr);
 
   const count = (overdue?.count || 0) + (expiring?.count || 0);
   const alerts = en
@@ -220,11 +214,16 @@ export default function WarbaNav() {
   );
 
   const onSettings = pathname === "/settings/profile";
+  const onActivation = pathname === "/settings/activation";
   const acctItems = (
     <>
       <div className="wn-g bt">
         {act && (
-          <Link to="/settings/profile" className="wn-item">
+          <Link
+            to="/settings/activation"
+            className={`wn-item${onActivation ? " cur" : ""}`}
+            aria-current={onActivation ? "page" : undefined}
+          >
             <span className="ic">
               <Ic name="Person" size={18} />
             </span>

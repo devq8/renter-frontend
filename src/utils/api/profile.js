@@ -22,12 +22,23 @@ export const uploadProfileDocument = async ({
   documentType,
   file,
   expireDate,
+  onProgress,
 }) => {
   const form = new FormData();
   form.append("document_type", documentType);
   form.append("file", file);
   if (expireDate) form.append("expire_date", expireDate);
-  const res = await instance.post("/api/profile/documents/", form);
+  const res = await instance.post("/api/profile/documents/", form, {
+    onUploadProgress: onProgress
+      ? (e) => e.total && onProgress(Math.round((e.loaded / e.total) * 100))
+      : undefined,
+  });
+  return res.data;
+};
+
+// Account activation: locks the company details and tells Warba staff.
+export const submitActivation = async () => {
+  const res = await instance.post("/api/profile/activation/submit/");
   return res.data;
 };
 
