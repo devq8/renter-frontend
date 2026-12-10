@@ -31,12 +31,12 @@ import {
   usesMyFatoorah,
   paymentRequest,
   shapePayment,
-  fmtPhone,
   initials,
 } from "./model";
-import { Icon, X, Ltr, Money, Tabs, EmptyState, Dl } from "./ui";
+import { Icon, X, Ltr, Money, Tabs, EmptyState } from "./ui";
 import { ContractCard, Breakdown, PayButtons, PayTo, Skeleton } from "./parts";
 import { History, Receipt } from "./history";
+import { useUser } from "../../utils/auth";
 
 function useApplePay() {
   const [ok, setOk] = useState(false);
@@ -55,7 +55,7 @@ function useApplePay() {
 
 function Header({ tenant, tab, onTab, count, showTabs }) {
   const { tr, en, toggle } = useLang();
-  const [open, setOpen] = useState(false);
+  // Names only: the page is public, so no civil ID, phone or email here.
   const name = tenant ? (en ? tenant.nameEn : tenant.nameAr) : "";
   return (
     <header className="co-hd">
@@ -74,7 +74,7 @@ function Header({ tenant, tab, onTab, count, showTabs }) {
         </button>
       </div>
       {tenant && (
-        <div className={"co-wrap co-tenant" + (open ? " open" : "")}>
+        <div className="co-wrap co-tenant">
           <span className="co-av" aria-hidden="true">
             <span style={{ width: 40, height: 40, borderRadius: "50%", background: "var(--accent-soft)" }} />
             <span>{initials(name, en)}</span>
@@ -83,25 +83,6 @@ function Header({ tenant, tab, onTab, count, showTabs }) {
             <span className="ov">{tr("المستأجر", "Tenant")}</span>
             <b title={name}>{name}</b>
           </div>
-          <button
-            type="button"
-            className="co-tn-tg"
-            aria-expanded={open}
-            aria-controls="co-tn-dl"
-            aria-label={open ? tr("إخفاء بيانات المستأجر", "Hide tenant details") : tr("عرض بيانات المستأجر", "Show tenant details")}
-            onClick={() => setOpen(!open)}
-          >
-            <Icon name="CaretDown" size={14} />
-          </button>
-          <Dl
-            className="co-tn-dl"
-            id="co-tn-dl"
-            rows={[
-              tenant.civilId && [tr("الرقم المدني", "Civil ID"), <Ltr>{tenant.civilId}</Ltr>],
-              tenant.mobile && [tr("رقم الهاتف", "Phone"), <Ltr>{fmtPhone(tenant.mobile)}</Ltr>],
-              tenant.email && [tr("البريد الإلكتروني", "Email"), <Ltr>{tenant.email}</Ltr>],
-            ]}
-          />
         </div>
       )}
       {showTabs && (
@@ -131,6 +112,45 @@ function BadLink() {
         message={tr(
           "تأكد من فتح الرابط كما وصلك، أو تواصل مع إدارة العقار للحصول على رابط جديد.",
           "Open the link exactly as you received it, or ask your property manager for a new one."
+        )}
+      />
+    </div>
+  );
+}
+
+// Payment history needs a login (the payment link alone opens only checkout and receipts).
+function SignInForHistory({ upi }) {
+  const { tr } = useLang();
+  const navigate = useNavigate();
+  return (
+    <div className="co-card">
+      <EmptyState
+        icon="List"
+        title={tr("سجّل الدخول لعرض سجل المدفوعات", "Sign in to see your payment history")}
+        message={tr(
+          "لحماية بياناتك، يظهر سجل المدفوعات بعد تسجيل الدخول إلى حسابك.",
+          "To keep your details safe, your payment history shows after you sign in to your account."
+        )}
+        action={
+          <Button onClick={() => navigate(`/signin?next=${encodeURIComponent(`/payments/${upi}`)}`)}>
+            {tr("تسجيل الدخول", "Sign in")}
+          </Button>
+        }
+      />
+    </div>
+  );
+}
+
+function NotYourHistory() {
+  const { tr } = useLang();
+  return (
+    <div className="co-card">
+      <EmptyState
+        icon="Ban"
+        title={tr("لا يمكنك عرض هذا السجل", "You can't view this history")}
+        message={tr(
+          "سجل المدفوعات هذا لحساب آخر. سجّل الدخول بالحساب الصحيح أو تواصل مع إدارة العقار.",
+          "This payment history belongs to another account. Sign in with the right account, or ask your property manager."
         )}
       />
     </div>
@@ -304,8 +324,10 @@ function CheckoutPage({ view }) {
   const upi = params.unique_payment_identifier || search.get("uid") || (payment && payment.upi) || "";
 
   const checkoutQ = useQuery(["CheckoutItems", upi], () => getCheckoutDetails(upi), { enabled: !!upi, retry: false });
-  const historyQ = useQuery(["payments", upi], () => getPaymentsList(upi), {
-    enabled: !!upi && view === "history",
+  const userQ = useUser();
+  const signedIn = !!userQ.data;
+  const historyQ = useQuery(["payments", upi, userQ.data && userQ.data.user_id], () => getPaymentsList(upi), {
+    enabled: !!upi && view === "history" && signedIn,
     retry: false,
   });
 
@@ -369,8 +391,13 @@ function CheckoutPage({ view }) {
       );
     }
   } else if (view === "history") {
-    body = historyQ.isError ? (
-      <BadLink />
+    const st = historyQ.error && historyQ.error.response && historyQ.error.response.status;
+    body = userQ.isLoading ? (
+      <History list={[]} loading onOpen={() => {}} />
+    ) : !signedIn ? (
+      <SignInForHistory upi={upi} />
+    ) : historyQ.isError ? (
+      st === 404 || st === 403 ? <NotYourHistory /> : <BadLink />
     ) : (
       <History list={history} loading={historyQ.isLoading} onOpen={(p) => navigate(`/payments/${upi}/${p.id}`)} />
     );

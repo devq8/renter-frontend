@@ -52,6 +52,10 @@ const paidInvoice = fx.invoices.find((i) => i.invoice_status === "Paid");
 const payment = fx.payments[0];
 const payerUpi = fx.invoices.find((i) => payment.invoiceIds.includes(i.id))
   .contract.tenant.unique_payment_identifier;
+const fakeJwt = () => {
+  const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  return `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ user_id: 1, exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
+};
 const PaymentHistory = () => <CheckoutView view="history" />;
 const PaymentReceipt = () => <CheckoutView view="receipt" />;
 const cases = [
@@ -171,6 +175,9 @@ test.each(cases)(
     const qc = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
+    // Payment history needs a signed-in user: an unsigned, unexpired JWT is enough here.
+    localStorage.removeItem("token");
+    if (name === "payment history") localStorage.setItem("token", JSON.stringify(fakeJwt()));
     render(
       <QueryClientProvider client={qc}>
         <LocalizationProvider dateAdapter={AdapterDayjs}>

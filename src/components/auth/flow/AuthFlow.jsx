@@ -9,7 +9,7 @@ import "../../../assets/warba/tokens.css";
 import "./auth.css";
 import { Button, Modal } from "./ds";
 import { LangProvider, useLang } from "./lang";
-import { TermsContext } from "./parts";
+import { TermsContext, nextPath } from "./parts";
 import { Done, Forgot, NewPass, OtpScreen, Review, SignIn, Su1, Su2, Su3, Su4, TermsBody } from "./screens";
 
 // Screens that have their own URL.
@@ -43,7 +43,7 @@ function Flow({ initial }) {
   React.useEffect(() => {
     if (sessionChecked.current || user.isLoading) return;
     sessionChecked.current = true;
-    if (user.data && (initial === "signin" || initial === "su1")) navigate("/dashboard", { replace: true });
+    if (user.data && (initial === "signin" || initial === "su1")) navigate(nextPath(), { replace: true });
   }, [user.isLoading, user.data, initial, navigate]);
 
   React.useEffect(() => {

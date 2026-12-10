@@ -549,3 +549,10 @@ export function SsoButtons() {
     </React.Fragment>
   );
 }
+
+// Where to go after signing in: ?next=/some/path (e.g. the payment history page
+// that asked the tenant to sign in), else the dashboard. Only same-site paths.
+export function nextPath(search = typeof window !== "undefined" ? window.location.search : "") {
+  const next = new URLSearchParams(search || "").get("next") || "";
+  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard";
+}

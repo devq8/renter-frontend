@@ -10,7 +10,7 @@ import { useLogin, useRegister } from "../../../utils/auth";
 import { confirmPasswordReset, sendResetCode, sendSignupCode, verifyResetCode, verifySignupCode } from "../../../utils/api/auth";
 import { Alert, Button, Checkbox, Icon, Input } from "./ds";
 import { useLang } from "./lang";
-import { Choice, Countdown, Err, Field, Head, Ltr, Otp, PassField, PhoneField, Rules, Shell, SsoButtons, TermsContext, UsernameField, WHATSAPP_URL, XIcon, e164, fmtPhone, passOk, phoneError, savePassword } from "./parts";
+import { Choice, Countdown, Err, Field, Head, Ltr, Otp, PassField, PhoneField, Rules, Shell, SsoButtons, TermsContext, UsernameField, WHATSAPP_URL, XIcon, e164, fmtPhone, passOk, phoneError, savePassword, nextPath } from "./parts";
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || "");
 const statusOf = (error) => error?.response?.status;
@@ -75,7 +75,7 @@ export function SignIn({ a }) {
       {
         onSuccess: () => {
           if (remember) savePassword(f.id, f.pass);
-          navigate("/dashboard");
+          navigate(nextPath());
         },
         onError: (error) => {
           const st = statusOf(error);

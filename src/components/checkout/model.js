@@ -137,9 +137,6 @@ export function shapeTenant(t) {
     nameEn: u.company_name_en || u.english_name || u.company_name_ar || u.arabic_name || "",
     nameAr: u.company_name_ar || u.arabic_name || u.company_name_en || u.english_name || "",
     englishName: u.english_name || "",
-    civilId: (t && t.cid) || "",
-    mobile: u.mobile || "",
-    email: u.email || "",
   };
 }
 
