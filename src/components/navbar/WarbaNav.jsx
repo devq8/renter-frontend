@@ -18,6 +18,8 @@ import { useLogout, useUser } from "../../utils/auth";
 import { useAccount } from "../../utils/auth/account";
 import { getProfile } from "../../utils/api/profile";
 import { activationTag } from "../activation/model";
+import { wantsInApp } from "../settings/model";
+import { getNotificationSettings } from "../../utils/api/settings";
 import { getExpiringContracts, getOverdueInvoicesPage } from "../../utils/api/dashboard";
 import { useDemoReady } from "../../demo/DemoProvider";
 import { planName, accountLabel } from "../../utils/labels";
@@ -83,6 +85,14 @@ export default function WarbaNav() {
 
   // Wait until demo mode is settled: switching mode clears the query cache.
   const { data: profile } = useQuery(["profile"], getProfile, { enabled: ready, retry: 1 });
+  // Settings → Notifications, in-app column: which alerts the menu lists.
+  const { data: notifySettings } = useQuery(["notificationSettings"], getNotificationSettings, {
+    enabled: ready,
+    retry: 0,
+    staleTime: 5 * 60 * 1000,
+  });
+  const showOverdue = wantsInApp(notifySettings, "overdue");
+  const showExpiring = wantsInApp(notifySettings, "expiring");
   const { data: overdue } = useQuery(
     ["nav", "overdueInvoices"],
     () => getOverdueInvoicesPage({ pageSize: 3 }),
@@ -140,14 +150,14 @@ export default function WarbaNav() {
 
   const act = activationTag(profile?.onboarding, tr);
 
-  const count = (overdue?.count || 0) + (expiring?.count || 0);
+  const count = (showOverdue ? overdue?.count || 0 : 0) + (showExpiring ? expiring?.count || 0 : 0);
   const alerts = en
     ? `${count} ${count === 1 ? "alert needs" : "alerts need"} your attention`
     : `${count} تنبيهات تحتاج انتباهك`;
 
   const endLabel = (d) =>
     new Date(`${d}T00:00:00`).toLocaleDateString(en ? "en-GB" : "ar-KW-u-nu-latn", { day: "numeric", month: "short" });
-  const expiringList = (expiring?.results || []).slice(0, 3).map((c) => {
+  const expiringList = (showExpiring ? expiring?.results || [] : []).slice(0, 3).map((c) => {
     const tenant = (en ? c.tenant_name || c.tenant_name_ar : c.tenant_name_ar || c.tenant_name) || "";
     const prop = (en ? c.property_name : c.property_name_ar || c.property_name) || "";
     const where = [prop, c.unit_number && `${tr("وحدة", "Unit")} ${c.unit_number}`].filter(Boolean).join(" · ");
@@ -167,7 +177,7 @@ export default function WarbaNav() {
       </Link>
     );
   });
-  const ntfList = (overdue?.results || []).map((inv) => {
+  const ntfList = (showOverdue ? overdue?.results || [] : []).map((inv) => {
     const c = inv.contract || {};
     const tu = c.tenant?.user || {};
     const tenant = (en ? tu.english_name || tu.arabic_name : tu.arabic_name || tu.english_name) || "";
@@ -213,7 +223,7 @@ export default function WarbaNav() {
     </div>
   );
 
-  const onSettings = pathname === "/settings/profile";
+  const onSettings = pathname.startsWith("/settings") && pathname !== "/settings/activation";
   const onActivation = pathname === "/settings/activation";
   const acctItems = (
     <>
@@ -232,7 +242,7 @@ export default function WarbaNav() {
           </Link>
         )}
         <Link
-          to="/settings/profile"
+          to="/settings/account"
           className={`wn-item${onSettings ? " cur" : ""}`}
           aria-current={onSettings ? "page" : undefined}
         >

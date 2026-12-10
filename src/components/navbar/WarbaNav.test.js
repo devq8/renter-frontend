@@ -28,6 +28,9 @@ jest.mock("../../utils/api/profile", () => ({
     onboarding: { approved: false, profile_complete: true, submitted: true, missing: [] },
   }),
 }));
+jest.mock("../../utils/api/settings", () => ({
+  getNotificationSettings: async () => null,
+}));
 jest.mock("../../utils/api/dashboard", () => ({
   getExpiringContracts: async () => ({
     count: 1,

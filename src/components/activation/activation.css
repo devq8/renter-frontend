@@ -2,7 +2,7 @@
    src/design/Property Management Dashboard/act/act.css, scoped under .acp (the
    page root, which also carries .au-root for the shared auth parts: fields,
    choices, document rows). Left out: the design shell (body, links, tweaks). */
-.au-root.acp{min-height:0;background:var(--bg-page)}
+.au-root.acp{min-height:0;background:var(--bg-page);text-align:start}
 .acp a{color:var(--text-link)}.acp a:hover{color:var(--accent-hover)}
 .acp .ac-main{max-width:1200px;margin:0 auto;padding:28px 40px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
 .acp .ac-back{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;font-size:var(--fs-body-sm);font-weight:500;color:var(--text-muted)}

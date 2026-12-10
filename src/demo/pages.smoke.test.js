@@ -18,7 +18,7 @@ import InvoiceDetails from "../components/invoices/details/InvoiceDetailsPage";
 import PaymentList from "../components/payments/PaymentList";
 import MetersPage from "../components/meters/MetersPage";
 import MeterPage from "../components/meters/MeterPage";
-import LatePaymentPolicy from "../components/settings/LatePaymentPolicy";
+import SettingsPage from "../components/settings/SettingsPage";
 import ContractNew from "../components/contracts/ContractNew";
 import Checkout, { CheckoutView } from "../components/checkout/Checkout";
 import { LangProvider } from "../components/auth/flow/lang";
@@ -134,10 +134,10 @@ const cases = [
   ["meters", "/meters", "/meters", MetersPage, fx.meters[0].meter_number],
   ["meter details", "/meters/:id", `/meters/${fx.meters[0].id}`, MeterPage, fx.meters[0].property_fk],
   [
-    "late payment",
+    "settings: late payment",
+    "/settings/:tab",
     "/settings/late-payment",
-    "/settings/late-payment",
-    LatePaymentPolicy,
+    SettingsPage,
     null,
   ],
   [

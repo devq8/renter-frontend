@@ -579,12 +579,14 @@ function Form({ profile }) {
   );
 }
 
-function ActivationView() {
+// The Settings page shows this as its Account activation tab (`embed`):
+// no back link, title or page wrapper (design act/app.jsx embed mode).
+export function ActivationView({ embed = false }) {
   const { tr, en, dir, lang } = useLang();
   const { data: profile, isLoading, error } = useQuery(KEY, getProfile, { retry: false });
   useEffect(() => {
-    document.title = tr("تفعيل الحساب · وربة المتحدة العقارية", "Account activation · Warba United Co.");
-  }, [tr]);
+    if (!embed) document.title = tr("تفعيل الحساب · وربة المتحدة العقارية", "Account activation · Warba United Co.");
+  }, [tr, embed]);
   const state = useMemo(() => (profile && profile.company ? pageState(profile) : null), [profile]);
 
   let body;
@@ -597,16 +599,7 @@ function ActivationView() {
     );
   else body = state === "form" ? <Form profile={profile} /> : <Locked profile={profile} state={state} />;
 
-  return (
-    <div className="au-root acp" dir={dir} lang={lang}>
-      <main className="ac-main">
-        <Link className="ac-back" to="/">
-          <Icon name={en ? "ChevronBack" : "ChevronForward"} size={16} />
-          {tr("لوحة التحكم", "Dashboard")}
-        </Link>
-        <div className="ac-hd">
-          <h1>{tr("تفعيل الحساب", "Account activation")}</h1>
-          {state && (
+  const intro = state && (
             <p>
               {state === "active"
                 ? tr("حسابك مفعّل. بياناتك أدناه للاطلاع فقط.", "Your account is active. Your details below are view-only.")
@@ -616,7 +609,24 @@ function ActivationView() {
                 ? tr("يكمل المدير العام بيانات التفعيل ويرسلها لتراجعها وربة.", "The general manager completes and submits these details for Warba to review.")
                 : tr("أكمل البيانات التالية لتراجعها وربة وتفعّل حسابك. تُحفظ التغييرات تلقائياً.", "Complete the details below so Warba can review and activate your account. Changes are saved automatically.")}
             </p>
-          )}
+  );
+  if (embed)
+    return (
+      <div className="ac-embed">
+        {intro && <div className="ac-hd">{intro}</div>}
+        {body}
+      </div>
+    );
+  return (
+    <div className="au-root acp" dir={dir} lang={lang}>
+      <main className="ac-main">
+        <Link className="ac-back" to="/">
+          <Icon name={en ? "ChevronBack" : "ChevronForward"} size={16} />
+          {tr("لوحة التحكم", "Dashboard")}
+        </Link>
+        <div className="ac-hd">
+          <h1>{tr("تفعيل الحساب", "Account activation")}</h1>
+          {intro}
         </div>
         {body}
       </main>

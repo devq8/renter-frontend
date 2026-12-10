@@ -35,9 +35,7 @@ import OwnerTransfers from "./payments/owners/OwnerTransfers";
 import OwnerTransfer from "./payments/owners/OwnerTransfer";
 import { useEffect } from "react";
 import PrivacyPolicy from "./privacypolicy/PrivacyPolicy";
-import LatePaymentPolicy from "./settings/LatePaymentPolicy";
-import Profile from "./settings/Profile";
-import ActivationPage from "./activation/ActivationPage";
+import SettingsPage from "./settings/SettingsPage";
 import DemoProvider from "../demo/DemoProvider";
 
 export default function Layout() {
@@ -136,12 +134,9 @@ export default function Layout() {
                 <Route path="/meters" element={<MetersPage />} />
                 <Route path="/meters/bulk_readings" element={<MetersPage />} />
                 <Route path="/meters/:id" element={<MeterPage />} />
-                <Route path="/settings/profile" element={<Profile />} />
-                <Route path="/settings/activation" element={<ActivationPage />} />
-                <Route
-                  path="/settings/late-payment"
-                  element={<LatePaymentPolicy />}
-                />
+                <Route path="/settings" element={<Navigate to="/settings/account" replace />} />
+                <Route path="/settings/profile" element={<Navigate to="/settings/account" replace />} />
+                <Route path="/settings/:tab" element={<SettingsPage />} />
               </Routes>
             </ConnectionChecker>
           </DemoProvider>

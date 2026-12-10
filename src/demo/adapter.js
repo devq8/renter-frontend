@@ -26,6 +26,7 @@ const PASSTHROUGH = [
   /^\/?api\/contact\//,
   /^\/?api\/profile\//,
   /^\/?api\/late-payment-policy\//,
+  /^\/?api\/settings\//,
   /^\/?api\/site\//,
 ];
 export const shouldUseDemoAdapter = (url = "") =>

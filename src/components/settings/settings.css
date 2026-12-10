@@ -1,0 +1,100 @@
+/* Settings page. Ported rule for rule from the Claude Design file
+   src/design/Property Management Dashboard/set/set.css, scoped under .stp (the
+   page root, which also carries .au-root and .acp for the shared auth and
+   activation styles). Left out: the design's device preview (.st-stage, .st-dev). */
+.stp .st-main{max-width:1200px}
+.stp .st-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.stp .st-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px;padding:8px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs)}
+.stp .st-tab{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:var(--fs-body-sm);font-weight:500;color:var(--text-body);cursor:pointer;text-align:start}
+.stp a.st-tab{text-decoration:none}
+.stp a.st-tab:hover{color:var(--text-strong)}
+.stp .st-grow{flex:1;min-width:0}
+.stp .st-tab .wn-acttag{flex:none;font-size:11px;font-weight:700;line-height:1.5;padding:1px 8px;border-radius:2px;white-space:nowrap}
+.stp .st-tab .wn-acttag.todo{background:var(--warning-tint);color:#9a6a12}
+.stp .st-tab .wn-acttag.sent{background:var(--accent-soft);color:var(--accent-press)}
+.stp .st-tab .ic{display:flex;color:var(--text-muted)}
+.stp .st-tab:hover{background:var(--bg-page)}
+.stp .st-tab.on{background:var(--accent-soft);color:var(--accent-press);font-weight:700}
+.stp .st-tab.on .ic{color:var(--accent-press)}
+.stp .st-panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.stp .ac-sec>header>.st-sec-act{flex:none;align-self:center}
+.stp .st-rows{display:flex;flex-direction:column}
+.stp .st-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border-hairline)}
+.stp .st-row:first-child{padding-top:0}
+.stp .st-row:last-child{border-bottom:0;padding-bottom:0}
+.stp .st-tile{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--surface-sunken);color:var(--text-strong)}
+.stp .st-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stp .st-tx b{font-size:var(--fs-body);font-weight:700;color:var(--text-strong)}
+.stp .st-tx span{font-size:var(--fs-body-sm);color:var(--text-muted);text-wrap:pretty;overflow-wrap:anywhere}
+.stp .st-mx{display:flex;flex-direction:column}
+.stp .st-mx-r{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,84px);align-items:center;gap:0 8px;padding:14px 0;border-bottom:1px solid var(--border-hairline)}
+.stp .st-mx-r>.c{display:flex;justify-content:center}
+.stp .st-mx-h{padding:0 0 10px;position:sticky;top:64px;background:var(--surface-card);z-index:2}
+.stp .st-mx-h .c{flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-caption);font-weight:700;color:var(--text-strong);text-align:center}
+.stp .st-mx-h .c.off{color:var(--text-muted)}
+.stp .st-mx-h .c small{font-weight:500;color:var(--text-muted);font-size:11px}
+.stp .st-mx-g{padding:18px 0 6px;font-size:var(--fs-caption);font-weight:700;color:var(--text-muted);border-bottom:1px solid var(--border-hairline)}
+.stp .st-mx-r .st-tx b{font-size:var(--fs-body-sm)}
+.stp .st-inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:var(--fs-body-sm);color:var(--text-body)}
+.stp .st-inline select{min-width:0}
+.stp .st-lock{display:inline-flex;align-items:center;gap:4px;color:var(--text-muted)}
+.stp .st-opts{display:flex;flex-direction:column;gap:14px}
+.stp .st-opt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.stp .st-opt .st-inline{margin:0}
+.stp .st-sub{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--border-hairline)}
+.stp .st-sub>b{font-size:var(--fs-body-sm);color:var(--text-strong)}
+.stp .st-chips{display:flex;flex-wrap:wrap;gap:20px}
+.stp .st-off{opacity:.45;pointer-events:none}
+.stp .st-sel{width:auto;display:inline-flex}
+.stp .st-sel>div{width:auto}
+.stp .st-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.stp .st-ver{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-caption);font-weight:700;color:#3d8a22}
+.stp .st-bar{position:fixed;bottom:20px;inset-inline:0;margin:0 auto;z-index:40;width:min(640px,calc(100% - 32px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 20px;box-sizing:border-box;background:#1c1f2a;color:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);animation:stUp .2s var(--ease-standard)}
+.stp[dir="rtl"] .st-bar{padding:12px 20px 12px 12px}
+.stp .st-bar>span{flex:1;font-size:var(--fs-body-sm);font-weight:500}
+.stp .st-bar .ghost{height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:var(--radius-sm);background:none;color:#fff;font:inherit;font-size:var(--fs-body-sm);font-weight:700;cursor:pointer}
+.stp .st-bar .ghost:hover{background:rgba(255,255,255,.08)}
+.stp .st-toast{position:fixed;bottom:20px;inset-inline:0;margin:0 auto;z-index:40;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:8px;padding:12px 18px;background:#1c1f2a;color:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-lg);font-size:var(--fs-body-sm);font-weight:500;animation:stUp .2s var(--ease-standard)}
+.stp .st-toast svg{color:#7bc55a}
+@keyframes stUp{
+from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stp .st-pw{display:flex;flex-direction:column;gap:18px;max-width:420px}
+.stp .st-pw-act{display:flex;gap:12px}
+.stp .st-sso{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--border-hairline);flex:none}
+.stp .st-link{flex:none;border:0;background:none;padding:0;font:inherit;font-size:var(--fs-body-sm);font-weight:700;color:var(--accent-press);cursor:pointer}
+.stp .st-link:hover{color:var(--text-strong)}
+.stp .st-link.danger{color:var(--error)}
+@media (max-width:1023px){
+.stp .st-grid{grid-template-columns:minmax(0,1fr)}
+.stp .st-side{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none}
+.stp .st-tab{flex:none}
+}
+@media (max-width:600px){
+.stp .st-mx-r{grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:0 4px}
+.stp .st-mx-h .c span.l{display:none}
+.stp .st-mx-h .c small{display:none}
+.stp .st-g2{grid-template-columns:minmax(0,1fr)}
+.stp .st-row{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+.stp .st-bar,.stp .st-toast{animation:none}
+}
+.stp .st-main.wide{max-width:1360px}
+.stp .ac-embed{display:flex;flex-direction:column;gap:16px;min-width:0}
+.stp .ac-embed .ac-hd p{margin:0}
+.stp .ac-embed .ac-grid{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.stp .ac-embed .ac-locked{max-width:none}
+@media (max-width:1023px){
+.stp .ac-embed .ac-grid{grid-template-columns:minmax(0,1fr)}
+}
+.stp .ac-embed .ac-side{top:16px}
+
+/* Not in the design file: breadcrumb, phone-change modal, the main column
+   width over activation.css, and the tag colour for "Active". */
+.stp .st-crumbs{display:flex;align-items:center;gap:6px;font-size:var(--fs-body-sm);color:var(--text-muted)}
+.stp .st-crumbs a{color:var(--text-muted);font-weight:500}.stp .st-crumbs a:hover{color:var(--text-strong)}
+.stp .st-crumbs [aria-current]{color:var(--text-strong);font-weight:600}
+.stp .ac-main.st-main{max-width:1200px}
+.stp .ac-main.st-main.wide{max-width:1360px}
+.st-modal{min-height:0;background:none;display:flex;flex-direction:column;gap:14px}
+.st-modal .st-modal-p{margin:0;color:var(--text-body);font-size:var(--fs-body-sm);line-height:1.7}
