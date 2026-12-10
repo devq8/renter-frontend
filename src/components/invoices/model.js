@@ -10,7 +10,7 @@ const num = (v) => Number(v) || 0;
 export const fmtKD = (n) =>
   num(n).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
-const MONTHS = {
+export const MONTH_NAMES = {
   ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
 };
@@ -40,7 +40,7 @@ export function fmtDate(d, en) {
 export function monthLabel(key, en, withYear = true) {
   const m = String(key || "").match(/^(\d{4})-(\d{2})$/);
   if (!m) return "";
-  const name = MONTHS[en ? "en" : "ar"][Number(m[2]) - 1];
+  const name = MONTH_NAMES[en ? "en" : "ar"][Number(m[2]) - 1];
   return withYear ? `${name} ${m[1]}` : name;
 }
 

@@ -489,6 +489,24 @@ const routes = [
     /^api\/contracts\/(\d+)\/$/,
     (m) => findOr404(fx.contracts, (c) => c.id === Number(m[1])),
   ],
+  // The New invoice modal's rent-month picker (rentals/rent_months.py).
+  [
+    /^api\/contracts\/(\d+)\/rent-months\/$/,
+    (m) => {
+      const c = findOr404(fx.contracts, (x) => x.id === Number(m[1]));
+      const taken = fx.invoices
+        .filter((inv) => inv.contractId === c.id && inv.invoice_type === "Rent" && !inv.cancelled)
+        .map((inv) => inv.from_date.slice(0, 7));
+      return {
+        contract: c.id,
+        first: c.first_payment_date.slice(0, 7),
+        last: c.end_date.slice(0, 7),
+        taken: [...new Set(taken)].sort(),
+        rent: Number(c.rent).toFixed(3),
+        due_day: 5,
+      };
+    },
+  ],
 
   // Dashboard
   [

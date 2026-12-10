@@ -109,3 +109,14 @@ export function cancelInvoiceNow(id, reason) {
 export function reactivateInvoice(id) {
   return instance.post(`/api/invoices/${id}/reactivate/`).then((res) => res.data);
 }
+
+// Rent invoices for several months at once (New invoice modal, Rent type).
+// GET → { first, last, taken: ["2026-03"], rent, due_day }.
+export function getRentMonths(contractId) {
+  return instance.get(`/api/contracts/${contractId}/rent-months/`).then((res) => res.data);
+}
+// POST { months: ["2026-11", ...], discount_value } → 201 { count, invoices: [{ id, month, ... }] };
+// 400 { months, taken, discount_value }.
+export function createRentMonths(contractId, body) {
+  return instance.post(`/api/contracts/${contractId}/rent-months/`, body).then((res) => res.data);
+}

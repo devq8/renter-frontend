@@ -1,6 +1,6 @@
 // Form logic for the "New invoice" modal (NewInvoiceModal.jsx), ported from
 // src/design/project/warba/new-invoice.js. Pure, tested in newInvoice.test.js.
-import { fmtKD, monthLabel } from "./model";
+import { fmtKD, monthLabel, MONTH_NAMES } from "./model";
 
 export const RUNNING = ["ACTIVE", "BLOCKED"];
 export const RENT_TYPE = "Rent";
@@ -166,3 +166,115 @@ export const kd = fmtKD;
 export const fileSize = (n) => (n >= 1e6 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 export const DOC_TYPES = [".pdf", ".jpg", ".jpeg", ".png"];
 export const MAX_DOC_BYTES = 10 * 1024 * 1024;
+
+// ---- Rent months (design PropertyDetailsAR.dc.html, rent-month picker) ----
+// Months are "YYYY-MM" keys. `info` is GET /api/contracts/<id>/rent-months/:
+// { first, last, taken, rent, due_day }. A month can be picked when it's within
+// the contract and has no rent invoice yet.
+
+const nextKey = (k) => {
+  let [y, m] = k.split("-").map(Number);
+  m += 1;
+  if (m > 12) { m = 1; y += 1; }
+  return `${y}-${pad(m)}`;
+};
+
+export const monthFree = (info, k) => !!info && k >= info.first && k <= info.last && !(info.taken || []).includes(k);
+
+// The year the picker opens on: this year when the contract covers it, else
+// the nearest end of the contract.
+export function startYear(info, today = new Date()) {
+  const y = today.getFullYear();
+  if (!info) return y;
+  return Math.min(Math.max(y, Number(info.first.slice(0, 4))), Number(info.last.slice(0, 4)));
+}
+
+// A click on month `k`: the first click starts a range, the second ends it and
+// takes every free month in between (taken months are left out).
+export function pickMonth(sel, k, info) {
+  if (!monthFree(info, k)) return sel;
+  if (!sel.start || sel.end) return { start: k, end: null, months: [k] };
+  const [a, b] = k < sel.start ? [k, sel.start] : [sel.start, k];
+  const months = [];
+  for (let x = a, g = 0; g < 120; x = nextKey(x), g++) {
+    if (monthFree(info, x)) months.push(x);
+    if (x === b) break;
+  }
+  return { start: a, end: b, months };
+}
+export const NO_MONTHS = { start: null, end: null, months: [] };
+
+// The 12 buttons of `year`.
+export function monthGrid(year, sel, info, en) {
+  const names = MONTH_NAMES[en ? "en" : "ar"];
+  return names.map((n, i) => {
+    const k = `${year}-${pad(i + 1)}`;
+    const on = sel.months.includes(k);
+    const taken = !!info && (info.taken || []).includes(k);
+    return {
+      k,
+      label: en ? n.slice(0, 3) : n,
+      name: `${n} ${year}`,
+      on,
+      edge: on && (k === sel.start || k === sel.end || sel.months.length === 1),
+      taken,
+      off: !monthFree(info, k),
+    };
+  });
+}
+
+const monthShort = (k, en) => {
+  const [y, m] = k.split("-").map(Number);
+  const n = MONTH_NAMES[en ? "en" : "ar"][m - 1];
+  return `${en ? n.slice(0, 3) : n} ${y}`;
+};
+
+// What the picker button reads.
+export function monthsText(months, en) {
+  const t = (ar, english) => (en ? english : ar);
+  if (!months.length) return t("اختر الأشهر", "Choose the months");
+  if (months.length === 1) return monthShort(months[0], en);
+  const n = months.length;
+  return `${n} ${t(n <= 10 ? "أشهر" : "شهراً", "months")} · ${monthShort(months[0], en)} – ${monthShort(months[n - 1], en)}`;
+}
+
+// The invoices that will be created: one per month, the whole month, due on the due day.
+export function rentRows(months, info, discount, en) {
+  const rent = Number(info?.rent) || 0;
+  const net = Math.max(0, rent - (parseFloat(discount) || 0));
+  const due = info?.due_day || 5;
+  return months.map((k) => {
+    const [y, m] = k.split("-").map(Number);
+    const n = MONTH_NAMES[en ? "en" : "ar"][m - 1];
+    return {
+      k,
+      title: `${en ? "Rent" : "إيجار"} · ${n} ${y}`,
+      from: fmtDay(new Date(y, m - 1, 1)),
+      to: fmtDay(new Date(y, m, 0)),
+      due: fmtDay(new Date(y, m - 1, due)),
+      amt: net,
+    };
+  });
+}
+
+// Field errors for the rent-months form.
+export function validateRent(form, info, en) {
+  const t = (ar, english) => (en ? english : ar);
+  const e = {};
+  if (!form.contract) e.contract = t("اختر العقد", "Select a contract");
+  if (!form.months.length) e.months = t("اختر شهراً واحداً على الأقل", "Choose at least one month");
+  const rent = Number(info?.rent) || 0;
+  if ((parseFloat(form.discount) || 0) > rent && rent > 0) e.discount = t("الخصم لا يمكن أن يتجاوز الإيجار", "Discount can't exceed the rent");
+  return e;
+}
+
+// Backend 400 → form errors ({ months, taken, discount_value }).
+export function rentServerErrors(data) {
+  const out = {};
+  if (!data || typeof data !== "object") return out;
+  const s = (v) => (Array.isArray(v) ? v.join(" ") : String(v));
+  if (data.months) out.months = s(data.months);
+  if (data.discount_value) out.discount = s(data.discount_value);
+  if (data.contract) out.contract = s(data.contract);
+  return out;
+}

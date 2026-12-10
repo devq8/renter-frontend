@@ -78,3 +78,26 @@ test("payload and server errors", () => {
   expect(toPayload({ ...f, discount: "50" }).discount_value).toBe("50.000");
   expect(serverErrors({ discount_value: ["Too big"], invoice_title: "A title is required.", detail: "x" })).toEqual({ discount: "Too big", titleAr: "A title is required." });
 });
+
+describe("rent months", () => {
+  const { NO_MONTHS, pickMonth, startYear, monthsText, rentRows } = require("./newInvoice");
+  const info = { first: "2026-03", last: "2027-02", taken: ["2026-05"], rent: "300.000", due_day: 5 };
+
+  test("a range skips taken months; months outside the contract can't be picked", () => {
+    let s = pickMonth(NO_MONTHS, "2026-07", info);
+    s = pickMonth(s, "2026-04", info);
+    expect(s.months).toEqual(["2026-04", "2026-06", "2026-07"]);
+    expect(pickMonth(NO_MONTHS, "2026-02", info)).toBe(NO_MONTHS);
+    expect(pickMonth(s, "2026-09", info).months).toEqual(["2026-09"]); // a third click starts again
+  });
+
+  test("opening year, button text and preview rows", () => {
+    expect(startYear(info, new Date(2025, 0, 1))).toBe(2026);
+    expect(startYear(info, new Date(2030, 0, 1))).toBe(2027);
+    expect(monthsText(["2026-04", "2026-06"], true)).toBe("2 months · Apr 2026 – Jun 2026");
+    expect(monthsText(["2026-04", "2026-06", "2026-07"], false)).toBe("3 أشهر · أبريل 2026 – يوليو 2026");
+    expect(rentRows(["2026-02"], info, "25", true)).toEqual([
+      { k: "2026-02", title: "Rent · February 2026", from: "01/02/2026", to: "28/02/2026", due: "05/02/2026", amt: 275 },
+    ]);
+  });
+});

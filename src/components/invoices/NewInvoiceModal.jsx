@@ -2,6 +2,8 @@
 // (WarbaNewInvoice). Used on the invoices page (pick a contract) and on
 // /contracts/:id/new_invoice (contract locked). Creates the invoice, then
 // uploads its documents. Form logic lives in newInvoice.js.
+// Rent type: the manager picks a range of months instead (RentMonthPicker), and
+// one invoice per month is created by /api/contracts/<id>/rent-months/.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
@@ -11,10 +13,11 @@ import icons from "./icons";
 import { Button, Input, Modal } from "../auth/flow/ds";
 import { AffixField, ToggleRow } from "../../utils/form/wf";
 import { getContracts } from "../../utils/api/contracts";
-import { createInvoice, getNewInvoiceTypes, uploadInvoiceDocument } from "../../utils/api/invoices";
+import { createInvoice, createRentMonths, getNewInvoiceTypes, getRentMonths, uploadInvoiceDocument } from "../../utils/api/invoices";
 import {
   DOC_TYPES,
   MAX_DOC_BYTES,
+  NO_MONTHS,
   RENT_TYPE,
   cleanAmount,
   contractOptions,
@@ -23,6 +26,13 @@ import {
   initialForm,
   iso,
   maskDate,
+  monthGrid,
+  monthsText,
+  pickMonth,
+  rentRows,
+  rentServerErrors,
+  startYear,
+  validateRent,
   parseDayText,
   showDate,
   kd,
@@ -138,6 +148,110 @@ function DateField({ id, label, value, onChange, error, en, tr }) {
   );
 }
 
+// The rent months: a button that opens a year of month buttons. The first click
+// starts the range, the second ends it. Taken months and months outside the
+// contract can't be picked.
+function RentMonthPicker({ info, sel, onPick, onClear, error, en, tr }) {
+  const [open, setOpen] = useState(false);
+  const [year, setYear] = useState(() => startYear(info));
+  const root = useRef(null);
+  const pop = useRef(null);
+  useEffect(() => setYear(startYear(info)), [info]);
+  // The modal body scrolls: bring the whole panel into view when it opens.
+  useEffect(() => {
+    if (open && pop.current && pop.current.scrollIntoView) pop.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => root.current && !root.current.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc, true);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc, true);
+    };
+  }, [open]);
+  const minY = info ? Number(info.first.slice(0, 4)) : year;
+  const maxY = info ? Number(info.last.slice(0, 4)) : year;
+  const n = sel.months.length;
+  const count = en ? `${n} ${n === 1 ? "invoice" : "invoices"}` : `${n} ${n === 1 ? "فاتورة" : n <= 10 ? "فواتير" : "فاتورة"}`;
+  return (
+    <div className="mp" ref={root}>
+      <span className="mp-l" id="ni-months-l">
+        {tr("الأشهر", "Months")}
+        <span aria-hidden="true"> *</span>
+      </span>
+      <button
+        type="button"
+        id="ni-months"
+        className={`mp-btn${error ? " bad" : ""}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-labelledby="ni-months-l ni-months"
+        data-empty={!n}
+        disabled={!info}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon name="Calendar" size={16} />
+        <span className="mp-v">{monthsText(sel.months, en)}</span>
+        <Icon name="CaretDown" size={14} />
+      </button>
+      {open && info && (
+        <div className="mp-pop" role="dialog" ref={pop} aria-label={tr("الأشهر", "Months")}>
+          <div className="mp-nav">
+            <button type="button" className="mp-y" aria-label={tr("السنة السابقة", "Previous year")} disabled={year <= minY} onClick={() => setYear(year - 1)}>
+              <Icon name={en ? "ChevronBack" : "ChevronForward"} size={16} />
+            </button>
+            <b className="num">{year}</b>
+            <button type="button" className="mp-y" aria-label={tr("السنة التالية", "Next year")} disabled={year >= maxY} onClick={() => setYear(year + 1)}>
+              <Icon name={en ? "ChevronForward" : "ChevronBack"} size={16} />
+            </button>
+          </div>
+          <div className="rm-grid">
+            {monthGrid(year, sel, info, en).map((m) => (
+              <button
+                key={m.k}
+                type="button"
+                className="rm-m"
+                data-on={m.on && m.edge}
+                data-mid={m.on && !m.edge}
+                data-taken={m.taken}
+                aria-pressed={m.on}
+                aria-label={m.taken ? `${m.name} · ${tr("مفوترة", "already invoiced")}` : m.name}
+                title={m.taken ? tr("يوجد فاتورة إيجار لهذا الشهر", "This month already has a rent invoice") : undefined}
+                disabled={m.off}
+                onClick={() => onPick(m.k)}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <div className="mp-foot">
+            <button type="button" className="mp-clr" onClick={onClear}>
+              {tr("مسح", "Clear")}
+            </button>
+            <span className="mp-n">{count}</span>
+            <button type="button" className="mp-ok" onClick={() => setOpen(false)}>
+              {tr("تم", "Done")}
+            </button>
+          </div>
+        </div>
+      )}
+      {error ? (
+        <span className="ni-err" role="alert">{error}</span>
+      ) : (
+        <span className="rm-hint">
+          {tr(
+            "اختر شهر البداية ثم شهر النهاية، وتُضاف كل الأشهر بينهما. يُنشئ النظام عنوان كل فاتورة وتواريخها ومبلغها تلقائياً.",
+            "Choose the first month, then the last month. All months in between are included. The title, dates and amount of each invoice are filled in for you.",
+          )}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr, contractId, propertyId, lockContract = false }) {
   const queryClient = useQueryClient();
   const fileRef = useRef(null);
@@ -145,6 +259,7 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
   const [errors, setErrors] = useState({});
   const [docTitle, setDocTitle] = useState("");
   const [docError, setDocError] = useState("");
+  const [sel, setSel] = useState(NO_MONTHS);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
   const contractsQ = useQuery(["contracts"], getContracts, { enabled: open });
@@ -159,6 +274,13 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
   const types = useMemo(() => typeOptions(typesQ.data, en), [typesQ.data, en]);
   const ct = cts.find((c) => c.value === form.contract);
   const type = types.find((x) => x.value === form.type);
+  const isRent = type?.name === RENT_TYPE;
+  const monthsQ = useQuery(["contract", form.contract, "rent-months"], () => getRentMonths(form.contract), {
+    enabled: open && isRent && !!form.contract,
+  });
+  const info = monthsQ.data;
+  // Another contract: start the months again.
+  useEffect(() => setSel(NO_MONTHS), [form.contract]);
 
   // Default to the Rent type once the types arrive.
   useEffect(() => {
@@ -172,6 +294,14 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
 
   const save = useMutation(
     async () => {
+      if (isRent) {
+        const discount = parseFloat(form.discount) || 0;
+        const res = await createRentMonths(form.contract, {
+          months: sel.months,
+          discount_value: discount > 0 ? discount.toFixed(3) : null,
+        });
+        return { invoice: res.invoices[0], rent: res, failed: [] };
+      }
       const invoice = await createInvoice(toPayload(form));
       const failed = [];
       for (const d of form.docs) {
@@ -184,18 +314,20 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
       return { invoice, failed };
     },
     {
-      onSuccess: ({ invoice, failed }) => {
+      onSuccess: ({ invoice, rent, failed }) => {
         queryClient.invalidateQueries(["invoices"]);
         queryClient.invalidateQueries(["contract"]);
-        toast.success(tr(`تم إنشاء الفاتورة №${invoice.id}`, `Invoice №${invoice.id} created`));
+        if (rent && rent.count > 1) toast.success(tr(`تم إنشاء ${rent.count} فواتير إيجار`, `${rent.count} rent invoices created`));
+        else toast.success(tr(`تم إنشاء الفاتورة №${invoice.id}`, `Invoice №${invoice.id} created`));
         if (failed.length) toast.error(tr(`تعذّر رفع: ${failed.join("، ")}`, `Couldn't upload: ${failed.join(", ")}`));
         onCreated && onCreated(invoice);
         onClose();
       },
       onError: (error) => {
         const data = error?.response?.data;
-        const fields = serverErrors(data);
+        const fields = isRent ? rentServerErrors(data) : serverErrors(data);
         setErrors(fields);
+        if (isRent && data?.taken) queryClient.invalidateQueries(["contract", form.contract, "rent-months"]);
         if (!Object.keys(fields).length) {
           toast.error((typeof data?.detail === "string" && data.detail) || tr("تعذّر إنشاء الفاتورة.", "Couldn't create the invoice."));
         }
@@ -204,7 +336,7 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
   );
 
   const submit = () => {
-    const e = validate(form, en);
+    const e = isRent ? validateRent({ ...form, months: sel.months }, info, en) : validate(form, en);
     setErrors(e);
     if (!Object.keys(e).length) save.mutate();
   };
@@ -222,11 +354,19 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
   };
 
   if (!open) return null;
-  const amt = parseFloat(form.amount) || 0;
+  const amt = isRent ? Number(info?.rent) || 0 : parseFloat(form.amount) || 0;
   const discBad = (parseFloat(form.discount) || 0) > amt && amt > 0;
   const unit = tr("د.ك", "KD");
   const busy = save.isLoading;
-  const err = (k) => errors[k] || (k === "discount" && discBad ? tr("الخصم لا يمكن أن يتجاوز المبلغ", "Discount can't exceed the amount") : "");
+  const err = (k) =>
+    errors[k] ||
+    (k === "discount" && discBad
+      ? isRent
+        ? tr("الخصم لا يمكن أن يتجاوز الإيجار", "Discount can't exceed the rent")
+        : tr("الخصم لا يمكن أن يتجاوز المبلغ", "Discount can't exceed the amount")
+      : "");
+  const rows = isRent ? rentRows(sel.months, info, form.discount, en) : [];
+  const cancelled = !isRent && form.cancel;
   const ph = titlePlaceholder(type, form.dueDate, false);
   const phEn = titlePlaceholder(type, form.dueDate, true);
   const dateField = (k, label) => (
@@ -326,25 +466,35 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
             <span>
               <Icon name="Notifications" size={16} />
             </span>
-            {form.cancel ? (
+            {cancelled ? (
               <span>{tr("الفاتورة ملغاة، لن يتم إشعار المستأجر بها.", "The invoice is cancelled, so the tenant won't be notified.")}</span>
             ) : ct?.ntf ? (
               <span>
-                {tr(`سيتم إشعار المستأجر بالفاتورة عبر ${ct.ntf.label} على`, `The tenant will be notified of this invoice via ${ct.ntf.label} at`)}{" "}
+                {rows.length > 1
+                  ? tr(`سيتم إشعار المستأجر بالفواتير عبر ${ct.ntf.label} على`, `The tenant will be notified of these invoices via ${ct.ntf.label} at`)
+                  : tr(`سيتم إشعار المستأجر بالفاتورة عبر ${ct.ntf.label} على`, `The tenant will be notified of this invoice via ${ct.ntf.label} at`)}{" "}
                 <bdi dir="ltr" style={{ fontWeight: 500, color: "var(--text-strong)", whiteSpace: "nowrap" }}>
                   {ct.ntf.to}
                 </bdi>
                 .
               </span>
             ) : (
-              <span>{tr("سيتم إشعار المستأجر بالفاتورة.", "The tenant will be notified of this invoice.")}</span>
+              <span>
+                {rows.length > 1
+                  ? tr("سيتم إشعار المستأجر بالفواتير.", "The tenant will be notified of these invoices.")
+                  : tr("سيتم إشعار المستأجر بالفاتورة.", "The tenant will be notified of this invoice.")}
+              </span>
             )}
           </div>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {tr("إلغاء", "Cancel")}
           </Button>
-          <Button onClick={submit} loading={busy} disabled={busy || discBad}>
-            {form.cancel ? tr("إنشاء فاتورة ملغاة", "Create cancelled invoice") : tr("إنشاء الفاتورة", "Create invoice")}
+          <Button onClick={submit} loading={busy} disabled={busy || discBad || (isRent && (!info || !rows.length))}>
+            {cancelled
+              ? tr("إنشاء فاتورة ملغاة", "Create cancelled invoice")
+              : rows.length > 1
+                ? tr(`إنشاء ${rows.length} ${rows.length <= 10 ? "فواتير" : "فاتورة"}`, `Create ${rows.length} invoices`)
+                : tr("إنشاء الفاتورة", "Create invoice")}
           </Button>
         </div>
       }
@@ -352,6 +502,74 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
       <div className="ni" dir={dir}>
         {contractSection}
 
+        {isRent ? (
+          <div className="ni-sec">
+            <span className="ni-ov">{tr("أشهر الإيجار", "RENT MONTHS")}</span>
+            {!form.contract ? (
+              <div className="ni-none">{tr("اختر العقد لاختيار الأشهر.", "Select a contract to choose the months.")}</div>
+            ) : monthsQ.isError ? (
+              <div className="ni-none">{tr("تعذّر تحميل أشهر العقد.", "Couldn't load the contract's months.")}</div>
+            ) : (
+              <RentMonthPicker
+                info={info}
+                sel={sel}
+                onPick={(k) => {
+                  setSel((s) => pickMonth(s, k, info));
+                  setErrors((e) => ({ ...e, months: undefined }));
+                }}
+                onClear={() => setSel(NO_MONTHS)}
+                error={err("months")}
+                en={en}
+                tr={tr}
+              />
+            )}
+            <div className="ni-g3">
+              <AffixField id="ni-rent" label={tr("الإيجار الشهري (من العقد)", "Monthly rent (from contract)")}
+                suffix={unit} value={info ? kd(Number(info.rent)) : ""} className="ni-ro"
+                onChange={() => {}} readOnly disabled tabIndex={-1} />
+              <AffixField id="ni-discount" label={tr("الخصم", "Discount")} error={err("discount")}
+                suffix={unit} value={form.discount} placeholder="0.000" inputMode="decimal"
+                onChange={(v) => set({ discount: cleanAmount(v) })} />
+              <AffixField id="ni-net" label={tr("صافي المبلغ", "Net amount")}
+                suffix={unit} value={kd(Math.max(0, amt - (parseFloat(form.discount) || 0)))} className="ni-net"
+                onChange={() => {}} readOnly tabIndex={-1} />
+            </div>
+            {rows.length ? (
+              <div className="rm-prev">
+                <div className="rm-ph">
+                  <span>{tr("الفواتير التي ستُنشأ", "Invoices to create")}</span>
+                  <span>{en ? `${rows.length} ${rows.length === 1 ? "invoice" : "invoices"}` : `${rows.length} ${rows.length === 1 ? "فاتورة" : rows.length <= 10 ? "فواتير" : "فاتورة"}`}</span>
+                </div>
+                {rows.map((r) => (
+                  <div className="rm-r" key={r.k}>
+                    <span className="ni-iic">
+                      <Icon name="Receipt" size={16} />
+                    </span>
+                    <div className="rm-rb">
+                      <b>{r.title}</b>
+                      <span>
+                        {tr("من", "From")} <bdi dir={dir}>{showDate(r.from, en)}</bdi> {tr("إلى", "to")} <bdi dir={dir}>{showDate(r.to, en)}</bdi> ·{" "}
+                        {tr("الاستحقاق", "due")} <bdi dir={dir}>{showDate(r.due, en)}</bdi>
+                      </span>
+                    </div>
+                    <b className="num rm-amt">
+                      <span dir="ltr">{kd(r.amt)}</span> {unit}
+                    </b>
+                  </div>
+                ))}
+                <div className="rm-tot">
+                  <span>{tr("الإجمالي", "Total")}</span>
+                  <b className="num">
+                    <span dir="ltr">{kd(rows.reduce((a, r) => a + r.amt, 0))}</span> {unit}
+                  </b>
+                </div>
+              </div>
+            ) : (
+              form.contract && <div className="ni-none">{tr("اختر شهراً واحداً على الأقل لعرض الفواتير.", "Choose at least one month to see the invoices.")}</div>
+            )}
+          </div>
+        ) : (
+        <>
         <div className="ni-sec">
           <span className="ni-ov">{tr("تفاصيل الفاتورة", "INVOICE DETAILS")}</span>
           <div className="ni-g2">
@@ -445,6 +663,8 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
             <div style={{ padding: "4px 0 8px", fontSize: 14, color: "var(--text-muted)" }}>{tr("لم يتم رفع أي مستندات بعد.", "No documents uploaded yet.")}</div>
           )}
         </div>
+        </>
+        )}
       </div>
     </Modal>
   );
