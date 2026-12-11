@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Bootstrapped with Create React App (`react-scripts` 5.0.1). No TypeScript build step — the app is JS/JSX (one stray `.tsx` exists).
+Bootstrapped with Create React App (`react-scripts` 5.0.1). No TypeScript build step — the app is JS/JSX.
 
 - `npm start` — dev server at http://localhost:3000
 - `npm run build` — production build to `build/`
@@ -30,14 +30,14 @@ API mounting (backend `warba_united/urls.py`) — the `/api/...` paths this fron
 - `/api/meters/...` → `meters.urls`
 - `/api/accounting/...` → `accounting.urls`
 
-Cross-cutting backend behavior worth knowing on the frontend side: money is Decimal with **3 decimal places** (KWD/fils); the system is **bilingual en/ar** end-to-end; phone numbers are Kuwaiti 8-digit local format; and some backend error strings are matched verbatim by the frontend (flagged with "DO NOT CHANGE THE ERROR MESSAGE" comments in the backend) — don't loosen frontend string matching without checking the backend. Payments go through the **Hesabe** gateway (see [src/utils/hesabe/](src/utils/hesabe/) here and `PAYMENT_FLOW.md` / `rentals/crypt.py` in the backend).
+Cross-cutting backend behavior worth knowing on the frontend side: money is Decimal with **3 decimal places** (KWD/fils); the system is **bilingual en/ar** end-to-end; phone numbers are Kuwaiti 8-digit local format; and some backend error strings are matched verbatim by the frontend (flagged with "DO NOT CHANGE THE ERROR MESSAGE" comments in the backend) — don't loosen frontend string matching without checking the backend. Payments go through the **Hesabe** gateway; the backend does the encryption (see `PAYMENT_FLOW.md` / `rentals/crypt.py` there).
 
 ## Architecture
 
 **Domain:** a rental / property-management app (WUC = a Kuwaiti utility). Core entities: properties → units → contracts → invoices, plus tenants, utility **meters** (readings), and **payments** via the Hesabe gateway.
 
 **Routing is two-tiered:**
-- [src/App.js](src/App.js) holds the providers (`QueryClientProvider`, MUI `LocalizationProvider` with dayjs/`en-gb`) and the **public** routes: `/signin`, `/signup`, `/forget-password`, `/reset-password/:uid/:reset_token`, `/privacy-policy`, `/checkout/response`. Everything else (`/*`) renders [src/components/Layout.jsx](src/components/Layout.jsx).
+- [src/App.js](src/App.js) holds the providers (`QueryClientProvider`, the toast container) and the **public** routes: `/signin`, `/signup`, `/forget-password`, `/reset-password/:uid/:reset_token`, `/privacy-policy`, `/checkout/response`. Everything else (`/*`) renders [src/components/Layout.jsx](src/components/Layout.jsx).
 - [src/components/Layout.jsx](src/components/Layout.jsx) is the **authenticated shell**: it gates access via `useUser()` (redirects to `/signin` when there's no user, except on `/checkout`, `/payments`, `/privecypolicy` paths), renders the Navbar + Footer, and declares all the in-app routes. Add new authenticated pages here.
 
 **Auth** ([src/utils/auth/index.js](src/utils/auth/index.js)): uses `react-query-auth`'s `configureAuth` to expose `useUser` / `useLogin` / `useRegister` / `useLogout`. A JWT is stored in `localStorage` via [src/utils/storage.js](src/utils/storage.js) and decoded client-side (`jwt-decode`) to derive the user and check expiry. The axios request interceptor in [src/utils/api/index.js](src/utils/api/index.js) attaches `Authorization: Bearer <token>` to every request.
@@ -46,11 +46,11 @@ Cross-cutting backend behavior worth knowing on the frontend side: money is Deci
 
 **Data fetching:** TanStack React Query **v4** (`useQuery(["key"], fn)` tuple syntax — not v5 object syntax). Server state lives in React Query; there is no global client store (Redux/Context for app state).
 
-**Forms:** Formik + Yup, with shared field components in [src/utils/form/](src/utils/form/).
+**Forms:** plain React state with small pure validation functions per feature (usually a `model.js` next to the component, unit-tested). Shared field pieces live in [src/components/auth/flow/ds.jsx](src/components/auth/flow/ds.jsx) / [parts.jsx](src/components/auth/flow/parts.jsx) and [src/utils/form/](src/utils/form/).
 
-**UI stack is mixed:** MUI (`@mui/material`, `@mui/joy`, `@mui/x-data-grid`, `@mui/x-date-pickers`), Tailwind CSS (config in [tailwind.config.js](tailwind.config.js)), Flowbite / flowbite-react, Headless UI, and `react-select`. Toasts via `react-toastify` (single `<ToastContainer>` in `App.js`). Dates via `dayjs`. Shared presentational utilities (Button, Modal, Spinner, Breadcrumb, SearchBox, etc.) live directly under [src/utils/](src/utils/).
+**UI:** the Warba design system: tokens in [src/assets/warba/tokens.css](src/assets/warba/tokens.css), components ported from the Claude Design project in `src/design/` with per-feature CSS files. Tailwind CSS (config in [tailwind.config.js](tailwind.config.js)) remains for the older public pages (home, privacy policy). No MUI. Toasts via `react-toastify` styled as Warba toasts ([src/utils/toast/](src/utils/toast/), single `<ToastContainer>` in `App.js`). Dates via `dayjs`.
 
-**Payments:** Hesabe gateway integration in [src/utils/hesabe/](src/utils/hesabe/) (uses `hesabe-crypt` for AES encrypt/decrypt), driving the `/checkout` and `/payments` flows.
+**Payments:** the tenant checkout ([src/components/checkout/](src/components/checkout/)) posts to `/api/checkout/request/` and the backend handles the gateway (Hesabe / MyFatoorah); it returns to `/checkout/response`. Managers see payments under `/payment`.
 
 **i18n:** minimal — a small en/ar dictionary in [src/utils/language/index.js](src/utils/language/index.js); RTL/LTR is toggled off a `lan` route param in `Layout.jsx`.
 

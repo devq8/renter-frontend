@@ -1,8 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import axios from "axios";
 import { setDemoMode } from "./adapter";
 import * as fx from "./fixtures";
@@ -176,16 +174,14 @@ test.each(cases)(
     });
     render(
       <QueryClientProvider client={qc}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          {/* As in the app, where Layout provides the page language. */}
-          <LangProvider>
-            <MemoryRouter initialEntries={[url]}>
-              <Routes>
-                <Route path={pattern} element={<Page />} />
-              </Routes>
-            </MemoryRouter>
-          </LangProvider>
-        </LocalizationProvider>
+        {/* As in the app, where Layout provides the page language. */}
+        <LangProvider>
+          <MemoryRouter initialEntries={[url]}>
+            <Routes>
+              <Route path={pattern} element={<Page />} />
+            </Routes>
+          </MemoryRouter>
+        </LangProvider>
       </QueryClientProvider>,
     );
     try {

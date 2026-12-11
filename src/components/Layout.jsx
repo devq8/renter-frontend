@@ -18,14 +18,9 @@ import { useUser } from "../utils/auth";
 import PropertyDetails from "./properties/PropertyDetails";
 import ContractDetails from "./contracts/ContractDetails";
 import InvoiceDetails from "./invoices/details/InvoiceDetailsPage";
-import InvoiceView from "./mobile/InvoiceView";
 import WarbaFooter from "./footer/WarbaFooter";
-import PaymentForm from "./invoices/PaymentForm";
-import PaymentReturn from "./invoices/PaymentReturn";
-import UnitNewUpdate from "./unit/UnitNewUpdate";
 import InvoiceNew from "./invoices/InvoiceNew";
 import ConnectionChecker from "../utils/ConnectionChecker";
-import Receipt from "./invoices/Receipt";
 import Checkout, { CheckoutView } from "./checkout/Checkout";
 import MetersPage from "./meters/MetersPage";
 import MeterPage from "./meters/MeterPage";
@@ -33,7 +28,6 @@ import PaymentList from "./payments/PaymentList";
 import OwnerTransfers from "./payments/owners/OwnerTransfers";
 import OwnerTransfer from "./payments/owners/OwnerTransfer";
 import { useEffect } from "react";
-import PrivacyPolicy from "./privacypolicy/PrivacyPolicy";
 import SettingsPage from "./settings/SettingsPage";
 import DemoProvider from "../demo/DemoProvider";
 
@@ -83,14 +77,8 @@ export default function Layout() {
                 <Route path="/tenants/:id/update" element={<TenantUpdateRedirect />} />
                 <Route path="/properties" element={<PropertyList />} />
                 <Route path="/properties/:id" element={<PropertyDetails />} />
-                <Route
-                  path="/properties/:propertyId/new_unit"
-                  element={<UnitNewUpdate />}
-                />
-                <Route
-                  path="/properties/:propertyId/units/:unitId/update"
-                  element={<UnitNewUpdate />}
-                />
+                <Route path="/properties/:propertyId/new_unit" element={<OldPage to="/properties/:propertyId" />} />
+                <Route path="/properties/:propertyId/units/:unitId/update" element={<OldPage to="/properties/:propertyId" />} />
                 <Route path="/contracts" element={<ContractList />} />
                 <Route path="/contracts/:id" element={<ContractDetails />} />
                 <Route
@@ -113,16 +101,10 @@ export default function Layout() {
                 />
                 <Route path="/invoices" element={<InvoiceList />} />
                 <Route path="/invoices/:id" element={<InvoiceDetails />} />
-                <Route path="/invoices/mobile/:id" element={<InvoiceView />} />
-                <Route path="/invoices/:id/pay" element={<PaymentForm />} />
-                <Route
-                  path="/invoices/:id/return"
-                  element={<PaymentReturn />}
-                />
-                <Route
-                  path="/invoices/:paymentid/receipt"
-                  element={<Receipt />}
-                />
+                <Route path="/invoices/mobile/:id" element={<OldPage to="/invoices/:id" />} />
+                <Route path="/invoices/:id/pay" element={<OldPage to="/invoices/:id" />} />
+                <Route path="/invoices/:id/return" element={<OldPage to="/invoices/:id" />} />
+                <Route path="/invoices/:paymentid/receipt" element={<OldPage to="/payment/:paymentid" />} />
                 <Route path="/payment" element={<PaymentList />} />
                 <Route path="/payment/owners" element={<OwnerTransfers />} />
                 <Route path="/payment/owners/:code" element={<OwnerTransfer />} />
@@ -153,4 +135,11 @@ function TenantUpdateRedirect() {
 function EndContractRedirect() {
   const { id } = useParams();
   return <Navigate to={`/contracts/${id}?end=1`} replace />;
+}
+
+// Links to pages that were replaced: send them to the page that does the job
+// now, filling the route's params into `to`.
+export function OldPage({ to }) {
+  const params = useParams();
+  return <Navigate to={to.replace(/:(\w+)/g, (_, k) => params[k] ?? "")} replace />;
 }
