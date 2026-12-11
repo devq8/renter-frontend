@@ -323,7 +323,7 @@ function MetersView() {
           cols={cols}
           rows={inf.shown}
           onRow={open}
-          className="in-card wt-fix"
+          className="wt-fix"
           filters={f}
           onFilter={onFilter}
           sort={sort}

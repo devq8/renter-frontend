@@ -1,0 +1,60 @@
+/* Contracts list, ported from src/design/Property Management Dashboard/warba/ContractsAR.dc.html.
+   Builds on invoices.css: the .wi-root base, toolbar, card, chips and the
+   column-header filters (.wi-thf). The page root is .wi-root.wct. */
+
+.wct-table{width:100%;border-collapse:collapse}
+.wct-table thead tr{font-size:12px;color:var(--text-muted)}
+.wct-table th{font-weight:700;padding:14px 12px;border-bottom:1px solid var(--border-hairline)}
+.wct-table th:first-child,.wct-table td:first-child{padding-inline:16px}
+.wct-table th.wct-menu,.wct-table td.wct-menu{width:1%;padding:14px 0;padding-inline-end:12px;text-align:end}
+.wct-table tbody tr{font-size:14px;border-bottom:1px solid var(--border-hairline);cursor:pointer}
+.wct-table tbody tr:hover{background:var(--surface-sunken)}
+.wct-table tbody td{padding:14px 12px;vertical-align:middle}
+.wct-table .nw{white-space:nowrap}
+.wct-table tfoot td.wi-tf{padding:12px;border-top:1px solid var(--border-hairline);background:var(--surface-sunken);font-size:13px;color:var(--text-muted);white-space:nowrap}
+.wct .wi-chip{line-height:1.6}
+
+.wct-term{display:flex;flex-direction:column;gap:6px}
+.wct-dates{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.wct-dates .num{color:var(--text-strong);white-space:nowrap}
+.wct-bar{height:6px;border-radius:999px;background:var(--camel-20,#efe6d7);overflow:hidden;display:flex}
+.wct-bar>span{display:block;height:100%;border-radius:999px}
+.wct-st{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.wct-st>span:first-child{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+.wct-st .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.wct-amt{display:flex;flex-direction:column;align-items:flex-start}
+.wct-av{display:flex}
+
+/* Row menu (design details.thf.rmenu) */
+.wct-rmenu>summary{width:28px;height:28px;justify-content:center;padding:0;margin:0;color:var(--text-muted)}
+.wi-root .wct-del{color:var(--error,#b42318)}
+
+/* Phone cards (design .pgrid of .gcard), shown instead of the table card. */
+.wct-grid{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.wct-grid .wi-gcard{box-shadow:var(--shadow-sm)}
+
+/* Tablet (design [data-device="tablet"] .ctable rules) */
+@media (max-width:1024px){
+  .wct-table th{min-width:0!important;padding-inline:8px!important}
+  .wct-table td{padding-inline:8px!important;font-size:13px}
+  .wct-table th:first-child,.wct-table td:first-child{padding-inline-start:14px!important}
+  .wct-table th:last-child,.wct-table td:last-child{padding-inline-end:14px!important}
+  .wct-table .wct-av{display:none!important}
+  .wct-table td:nth-child(2) .wi-who{gap:0!important}
+  .wct-ctn,.wct-cpu{max-width:110px}
+  .wct-ctn>span,.wct-cpu>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .wct-table td:nth-child(4)>div{min-width:0!important}
+  .wct-table td:nth-child(5),.wct-table td:nth-child(6){white-space:normal!important}
+  .wct-table td:nth-child(5) .wct-amt>span+span,.wct-table td:nth-child(6) .wct-amt>span+span{font-size:11px!important;line-height:1.35}
+  .wct-table td:nth-child(5) .num,.wct-table td:nth-child(6) .num{white-space:nowrap}
+  .wct-table td:last-child{padding-inline:6px 10px!important}
+  .wct-table td:nth-child(4) .num{font-size:12px;white-space:normal!important}
+  .wi-root .wct-table td:nth-child(1) a.wi-no{font-size:14px!important}
+  .wct-table td:nth-child(4) .wct-bar{display:none!important}
+  .wct-table td:nth-child(4) .wct-term>div{flex-wrap:wrap;gap:2px 8px!important}
+}
+/* Phone */
+@media (max-width:640px){
+  .wct .wi-card.wct-hasrows{display:none}
+  .wct-grid{display:grid}
+}

@@ -310,7 +310,7 @@ function TenantsView() {
           cols={cols.map((c) => ({ ...c, w: COLW[c.key] }))}
           rows={inf.shown}
           onRow={open}
-          className="in-card wt-fix"
+          className="wt-fix"
           filters={cf}
           onFilter={onFilter}
           sort={sort}

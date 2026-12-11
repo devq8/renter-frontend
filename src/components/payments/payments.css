@@ -302,3 +302,5 @@
 .pay .phd-lnk{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--surface-card);font-family:var(--font-sans);font-size:15px;font-weight:700;color:var(--text-strong)!important;text-decoration:none}
 .pay .phd-lnk:hover{background:var(--surface-sunken)}
 .pay a.phd-ico{color:#fff!important}
+/* The design's Breadcrumb is 13px with normal line height; .pay .page>nav (15px/1.6) must not win. */
+.pay .page>nav.wp-crumbs{font-size:var(--fs-body-sm);line-height:normal}
