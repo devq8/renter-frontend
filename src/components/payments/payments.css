@@ -46,12 +46,6 @@
 .pay.is-mobile .stats{grid-template-columns:minmax(0,1fr);gap:12px}
 .pay .accent-stat{--surface-inverse:#1c1f2a;--text-on-inverse:#ffffff}
 .pay .stats .wh-stat>div>div:last-child>svg:first-child{display:none}
-/* The design's StatCard sizes inside .stats (Payments.html page styles). */
-.pay .stats [style*="--fs-caption"]{font-size:15px!important;letter-spacing:.02em!important}
-.pay .stats [style*="font-size: 34px"]{font-size:clamp(24px,2.4vw,38px)!important;min-width:0}
-.pay .stats [style*="font-size: 34px"]+*{min-width:0}
-.pay .stats [style*="font-size: var(--fs-body);"]{font-size:17px!important}
-.pay .stats [style*="--fs-body-sm"]{font-size:14.5px!important}
 .pay .stats .wh-stat>div>div:last-child{white-space:nowrap;min-width:0}
 .pay .stats .wh-stat>div>div:last-child>span{overflow:hidden;text-overflow:ellipsis}
 

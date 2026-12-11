@@ -29,19 +29,29 @@ export function getInvoicesPage({
   property = "",
   invoiceType = "",
   dueMonth = "",
+  ...columns
 } = {}) {
-  const params = { page, page_size: pageSize, ...invoiceFilterParams({ search, status, property, invoiceType, dueMonth }) };
+  const params = { page, page_size: pageSize, ...invoiceFilterParams({ search, status, property, invoiceType, dueMonth, ...columns }) };
   return instance.get("/api/invoices/", { params }).then((res) => res.data);
 }
 
-// Query params shared by the invoices list and its summary.
-function invoiceFilterParams({ search, status, property, invoiceType, dueMonth }) {
+// Query params shared by the invoices list and its summary. The column
+// filters (number, tenantName, unit, description, dueFrom/dueTo as
+// YYYY-MM-DD) are backend _filter_invoices' number, tenant_name, unit,
+// description, due_from and due_to.
+function invoiceFilterParams({ search, status, property, invoiceType, dueMonth, number, tenantName, unit, description, dueFrom, dueTo }) {
   const params = {};
   if (search) params.search = search;
   if (status) params.status = status;
   if (property) params.property = property;
   if (invoiceType) params.invoice_type = invoiceType;
   if (dueMonth) params.due_month = dueMonth;
+  if (number) params.number = number;
+  if (tenantName) params.tenant_name = tenantName;
+  if (unit) params.unit = unit;
+  if (description) params.description = description;
+  if (dueFrom) params.due_from = dueFrom;
+  if (dueTo) params.due_to = dueTo;
   return params;
 }
 

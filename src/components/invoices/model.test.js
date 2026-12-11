@@ -61,7 +61,7 @@ describe("buildRow", () => {
       dueSubC: "var(--error-fg)",
       amtTxt: "450.000",
       tone: "danger",
-      stLabel: "متأخرة",
+      stLabel: "متأخر",
     });
   });
 
@@ -119,6 +119,17 @@ describe("buildSummary", () => {
     expect(stats.coll).toMatchObject({ label: "المحصّل في نوفمبر", value: "9,000.500", delta: "18 من 20 فاتورة مدفوعة" });
     expect(stats.due).toMatchObject({ label: "مستحق في ديسمبر", value: "8,100.000" });
     expect(stats.rate).toMatchObject({ value: "93", delta: "منذ بداية 2026" });
+  });
+
+  test("column-header choices: counts beside each option, none when the backend sends none", () => {
+    const vm = buildSummary({ ...summary, month_counts: { "2026-12": 22, "2026-11": 18 }, properties: [{ id: 5, name: "Alpha Tower", name_ar: "برج ألفا", count: 40 }] }, true);
+    expect(vm.statusChoices.map((o) => [o.value, o.label, o.count])).toEqual([["", "All", 40], ["upcoming", "Due", 18], ["overdue", "Overdue", 3], ["paid", "Paid", 19]]);
+    expect(vm.typeChoices[1]).toEqual({ value: "Rent", label: "Rent", count: 36 });
+    expect(vm.monthChoices.map((o) => o.count)).toEqual([40, 22, 18]);
+    expect(vm.propChoices[1]).toEqual({ value: "5", label: "Alpha Tower", count: 40 });
+    const old = buildSummary(summary, true);
+    expect(old.monthChoices[1].count).toBeNull();
+    expect(old.propChoices[1].count).toBeNull();
   });
 
   test("filter options with counts; cancelled only when there are some", () => {

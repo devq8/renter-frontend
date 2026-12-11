@@ -44,11 +44,12 @@ export function monthLabel(key, en, withYear = true) {
   return withYear ? `${name} ${m[1]}` : name;
 }
 
+// Row badges (design contracts-data.js IST); the status filter keeps its own labels.
 const STATUS = {
-  Paid: { key: "paid", tone: "success", ar: "مدفوعة", en: "Paid" },
-  Overdue: { key: "overdue", tone: "danger", ar: "متأخرة", en: "Overdue" },
-  Upcoming: { key: "upcoming", tone: "warning", ar: "مستحقة", en: "Due" },
-  Cancelled: { key: "cancelled", tone: "neutral", ar: "ملغاة", en: "Cancelled" },
+  Paid: { key: "paid", tone: "success", ar: "مدفوع", en: "Paid" },
+  Overdue: { key: "overdue", tone: "danger", ar: "متأخر", en: "Overdue" },
+  Upcoming: { key: "upcoming", tone: "warning", ar: "قادم", en: "Upcoming" },
+  Cancelled: { key: "cancelled", tone: "neutral", ar: "ملغي", en: "Cancelled" },
   "Not Paid": { key: "unpaid", tone: "danger", ar: "غير مدفوعة", en: "Not paid" },
 };
 
@@ -174,12 +175,35 @@ export function buildSummary(summary, en) {
     ...(s.properties || []).map((p) => ({ value: String(p.id), label: pick(en, p.name, p.name_ar) })),
   ];
 
+  // The column-header filters: the same options as radio rows with their
+  // counts beside them (no count when the backend doesn't send one).
+  const monthCounts = s.month_counts || null;
+  const statusChoices = STATUS_FILTERS.filter(([v, , , k]) => !v || v !== "cancelled" || num(counts[k]) > 0).map(
+    ([value, ar, english, k]) => ({ value, label: en ? english : ar, count: num(counts[k]) }),
+  );
+  const typeChoices = [
+    { value: "", label: t("جميع الأنواع", "All types"), count: num(counts.all) },
+    ...types.map((x) => ({ value: x.name, label: pick(en, x.name, x.name_ar), count: num(x.count) })),
+  ];
+  const monthChoices = [
+    { value: "", label: t("جميع الأشهر", "All months"), count: num(counts.all) },
+    ...(s.months || []).map((m) => ({ value: m, label: monthLabel(m, en), count: monthCounts ? num(monthCounts[m]) : null })),
+  ];
+  const propChoices = [
+    { value: "", label: t("جميع العقارات", "All properties"), count: num(counts.all) },
+    ...(s.properties || []).map((p) => ({ value: String(p.id), label: pick(en, p.name, p.name_ar), count: p.count == null ? null : num(p.count) })),
+  ];
+
   return {
     stats,
     statusOpts,
     typeOpts,
     monthOpts,
     propOpts,
+    statusChoices,
+    typeChoices,
+    monthChoices,
+    propChoices,
     shownAmt: fmtKD(s.filtered?.amount),
   };
 }

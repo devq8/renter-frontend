@@ -20,8 +20,8 @@
 .wi-stat{position:relative;display:flex;flex-direction:column}
 .wi-stat>div{flex:1}
 
-/* Toolbar: search, count, filter popover */
-.wi-tool{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+/* Toolbar (phones only): search, count, filter popover */
+.wi-tool{display:none;flex-wrap:wrap;align-items:center;gap:12px}
 .wi-tool .srch{flex:1 1 240px;max-width:360px;order:-1}
 .wi-tcount{font-size:14px;font-weight:500;color:var(--text-muted);white-space:nowrap}
 .wi-fltr{position:relative;flex-shrink:0}
@@ -42,8 +42,43 @@
 .wi-table{width:100%;border-collapse:collapse}
 .wi-table thead tr{font-size:12px;color:var(--text-muted)}
 .wi-table th{font-weight:700;padding:14px 12px;border-bottom:1px solid var(--border-hairline)}
-.wi-table th:first-child,.wi-table td:first-child{padding-inline:16px 12px}
-.wi-table th:last-child,.wi-table td:last-child{padding-inline:12px 16px;width:1%}
+.wi-table th:first-child,.wi-table td:first-child{padding-inline:16px}
+.wi-table th:last-child,.wi-table td:last-child{padding-inline:16px;width:1%}
+.wi-table th.wi-descth{min-width:0;width:auto}
+.wi-table tfoot td.wi-tf{padding:12px;border-top:1px solid var(--border-hairline);background:var(--surface-sunken);font-size:13px;color:var(--text-muted);white-space:nowrap}
+.wi-table tfoot td.wi-tf.end{text-align:end}
+
+/* Column-header filters (design details.thf) */
+.wi-thf{position:relative;display:inline-block}
+.wi-thf>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+.wi-thf>summary::-webkit-details-marker{display:none}
+.wi-thf>summary:hover,.wi-thf[open]>summary{background:var(--surface-sunken);color:var(--text-strong)}
+.wi-thf>summary:focus-visible{outline:3px solid var(--ring-focus,rgba(189,154,95,.35))}
+.wi-thf-b{display:flex;color:var(--text-muted)}
+.wi-thf-b[data-on="true"]{color:var(--camel,#bd9a5f)}
+.wi-root .wi-thf-pop{position:fixed;z-index:1000;min-width:200px;display:flex;flex-direction:column;padding:6px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:10px;box-shadow:var(--shadow-lg);font-size:14px;font-weight:500;color:var(--text-body);text-align:start;line-height:1.6}
+.wi-root .wi-thf-o{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:6px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:start}
+.wi-root .wi-thf-o:hover{background:var(--bg-page)}
+.wi-root .wi-thf-o[aria-checked="true"]{color:var(--text-strong);font-weight:700}
+.wi-thf-r{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border-strong,#a4a5aa);box-sizing:border-box;flex-shrink:0}
+.wi-thf-o[aria-checked="true"] .wi-thf-r{border:5px solid var(--camel,#bd9a5f)}
+.wi-root .wi-thf-qrow{display:flex;flex-direction:row;align-items:center;gap:4px;min-width:240px;padding:6px}
+.wi-root .wi-thf-in{flex:1;width:100%;min-width:0;box-sizing:border-box;height:40px;padding:0 10px;border:1px solid var(--border-hairline);border-radius:6px;background:var(--bg-page);font:inherit;font-size:14px;line-height:normal;color:var(--text-strong);outline:none;box-shadow:none}
+.wi-root .wi-thf-in:focus{border-color:var(--camel,#bd9a5f);box-shadow:0 0 0 3px var(--ring-focus,rgba(189,154,95,.35))}
+.wi-thf-in::-webkit-search-cancel-button{display:none}
+.wi-root .wi-thf-x{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-muted);cursor:pointer}
+.wi-root .wi-thf-x:hover{background:var(--bg-page);color:var(--text-strong)}
+.wi-root .wi-thf-wide{width:280px;min-width:0;box-sizing:border-box;gap:6px;padding:10px}
+.wi-thf-lbl{font-size:12px;font-weight:700;color:var(--text-muted);padding:2px 4px 0}
+.wi-thf-div{height:1px;background:var(--border-hairline);margin:4px 0}
+.wi-thf-list{display:flex;flex-direction:column;max-height:220px;overflow-y:auto}
+.wi-thf-rng{display:flex;flex-direction:column;gap:8px}
+.wi-thf-rng label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-muted);min-width:0}
+.wi-root .wi-thf-rng .wi-thf-in{flex:none;padding:0 8px;text-align:start}
+.wi-thf-n{font-size:12px;color:var(--text-muted);font-weight:500}
+.wi-root .wi-thf-date{direction:ltr;text-align:start;cursor:pointer;color-scheme:light}
+.wi-thf-date::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7}
+.wi-root .wi-freset{align-self:flex-start;border:0;background:none;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;color:var(--camel,#bd9a5f);cursor:pointer}
 .wi-table tbody tr{font-size:14px;border-bottom:1px solid var(--border-hairline);cursor:pointer}
 .wi-table tbody tr:hover{background:var(--surface-sunken)}
 .wi-table tbody td{padding:8px 12px;vertical-align:middle}
@@ -69,33 +104,39 @@
 .wi-more{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border-hairline)}
 .wi-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--border-hairline);border-top-color:var(--camel,#bd9a5f);animation:wi-spin .8s linear infinite}
 @keyframes wi-spin{to{transform:rotate(360deg)}}
-.wi-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;padding:12px 16px;border-top:1px solid var(--border-hairline);background:var(--surface-sunken);font-size:13px;color:var(--text-muted)}
+.wi-mfoot{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--border-hairline);background:var(--surface-sunken);font-size:13px;color:var(--text-muted)}
 .wi-skel{height:56px;margin:8px 16px;background:var(--surface-sunken);border-radius:8px;animation:wi-pulse 1.4s ease-in-out infinite}
 @keyframes wi-pulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.wi-spin,.wi-skel{animation:none}.wi-root a.wi-gcard{transition:none}}
 
-/* Tablet */
+/* Tablet (design [data-device="tablet"] .itable rules) */
 @media (max-width:1024px){
   .wi-main{padding:24px 24px 40px}
-  .wi-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .wi-table th,.wi-table td{padding-inline:8px!important;white-space:nowrap}
+  .wi-table th,.wi-table td{min-width:0!important;width:auto!important;padding-inline:8px!important;white-space:nowrap}
   .wi-table th:first-child,.wi-table td:first-child{padding-inline-start:14px!important}
+  .wi-table th:last-child,.wi-table td:last-child{padding-inline-end:10px!important;width:1%!important}
   .wi-table td{font-size:13px}
-  .wi-table .wi-who>span:first-child{display:none}
-  .wi-table .wi-wrap{white-space:normal}
+  .wi-table .wi-who>span:first-child{display:none!important}
+  .wi-table .wi-who{gap:0}
+  .wi-table td:nth-child(2),.wi-table td:nth-child(4),.wi-table th:nth-child(2),.wi-table th:nth-child(4){white-space:normal!important}
+  .wi-table td:nth-child(3),.wi-table th:nth-child(3),.wi-table td:nth-child(3) span{white-space:nowrap!important}
+  .wi-table td:nth-child(5),.wi-table th:nth-child(5),.wi-table td:nth-child(6),.wi-table th:nth-child(6){width:1%!important}
   .wi-table .wi-issued{display:none}
-  .wi-table .wi-act{display:none}
-  .wi-table th.wi-st,.wi-table td.wi-st{padding-inline-end:14px!important}
-  .wi-idesc{max-width:180px}
+  .wi-table td:nth-child(2) span,.wi-table td:nth-child(3) span,.wi-table td:nth-child(4) span{line-height:1.35}
   .wi-root a.wi-no{font-size:13px}
+  .wi-table th:last-child,.wi-table td.wi-act{display:none}
+  .wi-table th:nth-child(7),.wi-table td:nth-child(7){padding-inline-end:14px!important}
+  .wi-idesc{max-width:180px}
 }
 /* Phone */
 @media (max-width:640px){
   .wi-main{padding:16px 16px 32px;gap:16px}
   .wi-root .greet{font-size:26px!important}
-  .wi-stats{grid-template-columns:minmax(0,1fr);gap:12px}
-  .wi-tool{flex-wrap:nowrap}
-  .wi-tool .srch{flex:1 1 auto;max-width:none;width:auto}
+  .wi-tool{display:flex;flex-wrap:nowrap}
+  .wi-mfoot{display:flex}
+  .wi-tool .srch{flex:1 1 auto;max-width:none;width:auto;min-width:0}
+  /* The search box gives way so the filter button stays on screen. */
+  .wi-tool .srch>div{min-width:0!important}
   .wi-fpop{width:min(280px,calc(100vw - 32px))}
   .wi-tablewrap{display:none}
   .wi-grid{display:grid}

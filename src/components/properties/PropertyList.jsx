@@ -369,7 +369,7 @@ function PropertyListPage() {
           )}
         </div>
 
-        <KpiCarousel className="wp-stats" tr={tr}>
+        <KpiCarousel className="wp-stats stats" tr={tr}>
           <div className="wh-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
             <StatCard accent label={s.collected.label} value={s.collected.value} unit={vm.unit} icon="Receipt" delta={s.collected.delta} />
             <ChevronPattern en={en} />

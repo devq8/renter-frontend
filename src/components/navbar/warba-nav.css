@@ -74,3 +74,10 @@
 @media (prefers-reduced-motion: reduce){.wn-menu,.wn-panel{animation:none}.wn-mbtn path,.wn-caret{transition:none}}
 @media print{.wn{display:none}}
 [data-theme="dark"] .wn-prof{border-bottom:1px solid var(--border-hairline)}
+/* nav.js also injects these page-wide StatCard sizes on every page that has the nav:
+   the KPI row (.stats) gets larger labels, values, units and footnotes. */
+.stats [style*="--fs-caption"]{font-size:15px!important;letter-spacing:.02em!important}
+.stats [style*="font-size: 34px"]{font-size:clamp(24px,2.4vw,38px)!important}
+.stats [style*="font-size: 34px"]+*,.stats [style*="font-size: 34px"]{min-width:0}
+.stats [style*="font-size: var(--fs-body);"]{font-size:17px!important}
+.stats [style*="--fs-body-sm"]{font-size:14.5px!important}

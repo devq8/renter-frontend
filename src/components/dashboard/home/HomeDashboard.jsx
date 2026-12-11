@@ -592,7 +592,7 @@ function HomeDashboardPage() {
 
         {vm.activation && <ActivationCard act={vm.activation} tr={tr} />}
 
-        <KpiCarousel className="wh-stats" tr={tr}>
+        <KpiCarousel className="wh-stats stats" tr={tr}>
           <div className="wh-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
             <StatCard
               accent
