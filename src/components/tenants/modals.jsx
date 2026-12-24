@@ -1,32 +1,26 @@
-// Windows of the Tenants pages (design ten/list.jsx InviteModal, ten/edit.jsx
-// EditTenantModal, ten/details.jsx PayLinkModal and PreviewModal). They render
-// inside the page root, so payments.css (.pay .pay-modal, .bsheet-w on phones)
-// and tenants.css (.tn-m) style them.
-import React, { useState } from "react";
+// Windows of the Tenants pages, as the Warba design draws them
+// (../mullak_frontend_web/src/design/mullak/TenantsBody.dc.html: invite, edit, reminder;
+// TenantDetailsBody.dc.html: pay link, document preview). Dialog (ui.jsx) is
+// centred, full screen on phones; tenants.css (.tnp-l) styles them.
+import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Modal } from "../auth/flow/ds";
-import { Field, TextField } from "../../utils/form/wf";
 import { notify } from "../../utils/toast/notify";
 import { getTenantInviteUid, sendTenantInvite, updateTenant } from "../../utils/api/tenants";
 import { ccFlag, ccLength, findCc, fmtPhone, phoneError } from "../auth/flow/parts";
-import { useClosing } from "../payments/parts";
 import { fmtDate } from "../invoices/model";
 import { editPayload, editValues, payLinkMessage, validateTenant, waNumber, checkoutUrl } from "./model";
-import { Icon, Ltr, Money, StatusBadge } from "./common";
+import { Amt, Btn, DI, Dialog, Field, Pill, statusLabel } from "./ui";
 
-// A window: centred on larger screens, a bottom sheet on phones; fades on close.
-function Win({ mode, dir, tr, title, width = 520, onClose: done, busy, footer, children }) {
-  const [closing, onClose] = useClosing(done);
-  return (
-    <div className={`pay-modal tn-m is-${mode}${mode === "mobile" ? " bsheet-w" : ""}${closing ? " is-closing" : ""}`}>
-      <Modal open dir={dir} width={width} onClose={busy ? undefined : onClose} closeLabel={tr("إغلاق", "Close")} title={<span className="brand">{title}</span>} footer={footer(onClose)}>
-        {children}
-      </Modal>
-    </div>
-  );
+const STATUS_TONE = { paid: "success", due: "warning", overdue: "danger", pending: "info", cancelled: "neutral" };
+
+// Copy text; `done` runs either way (no clipboard in some browsers).
+function copyText(text, done) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
+  else done();
 }
 
-function PhoneInput({ id, label, hint, cc, onCc, value, onChange, error, codeLabel, disabled }) {
+// The design's mobile field (.mk-ph): flag, editable country code, number.
+function PhoneInput({ id, cc, onCc, value, onChange, error, codeLabel, disabled, describedBy }) {
   const hit = findCc(cc);
   const flag = ccFlag(hit);
   const max = ccLength(cc);
@@ -36,35 +30,35 @@ function PhoneInput({ id, label, hint, cc, onCc, value, onChange, error, codeLab
     if (value.length > ccLength(v)) onChange(value.slice(0, ccLength(v)));
   };
   return (
-    <Field id={id} label={label} error={error} hint={hint} required>
-      <div className={`pd-phone${error ? " err" : ""}`} dir="ltr">
-        <span className="pd-phone-cc">
-          <span className="pd-phone-flag">{flag ? <img src={flag} alt={hit.iso} width="20" height="15" /> : <i aria-hidden="true" />}</span>
-          <input className="pd-phone-ccin" type="text" inputMode="tel" autoComplete="tel-country-code" aria-label={codeLabel} disabled={disabled} value={cc} onChange={(e) => setCode(e.target.value)} style={{ width: Math.max(3, cc.length) + "ch" }} />
-        </span>
-        <input
-          id={id}
-          type="tel"
-          inputMode="numeric"
-          autoComplete="tel-national"
-          disabled={disabled}
-          placeholder={hit ? hit.ex : ""}
-          value={fmtPhone(value)}
-          onChange={(e) => {
-            // A pasted number may include the country code: drop it.
-            let digits = e.target.value.replace(/\D/g, "");
-            const ccDigits = cc.replace(/\D/g, "");
-            if (digits.length > max && digits.startsWith(ccDigits)) digits = digits.slice(ccDigits.length);
-            onChange(digits.slice(0, max));
-          }}
-        />
-      </div>
-    </Field>
+    <div className={`tp-ph${error ? " err" : ""}`} dir="ltr">
+      <span className="tp-cc">
+        <span className="tp-flag">{flag && <img src={flag} alt={hit.iso} width="22" height="15" />}</span>
+        <input className="tp-cci" type="text" inputMode="tel" autoComplete="tel-country-code" aria-label={codeLabel} disabled={disabled} value={cc} onChange={(e) => setCode(e.target.value)} />
+      </span>
+      <input
+        id={id}
+        type="tel"
+        inputMode="numeric"
+        autoComplete="tel-national"
+        disabled={disabled}
+        placeholder={hit ? hit.ex : ""}
+        aria-invalid={error ? "true" : "false"}
+        aria-describedby={describedBy}
+        value={fmtPhone(value)}
+        onChange={(e) => {
+          // A pasted number may include the country code: drop it.
+          let digits = e.target.value.replace(/\D/g, "");
+          const ccDigits = cc.replace(/\D/g, "");
+          if (digits.length > max && digits.startsWith(ccDigits)) digits = digits.slice(ccDigits.length);
+          onChange(digits.slice(0, max));
+        }}
+      />
+    </div>
   );
 }
 
 // Send the company's signup link on WhatsApp, or copy it (POST /api/tenants/invite/).
-export function InviteModal({ tr, en, dir, mode, onClose, onExisting }) {
+export function InviteModal({ tr, en, dir, onClose, onExisting }) {
   const uidQ = useQuery(["tenantInviteUid", null], () => getTenantInviteUid(), { staleTime: Infinity, retry: false });
   const link = uidQ.data ? `${window.location.origin}/signup/tenant/${uidQ.data}` : "";
   const [cc, setCc] = useState("+965");
@@ -72,6 +66,8 @@ export function InviteModal({ tr, en, dir, mode, onClose, onExisting }) {
   const [touched, setTouched] = useState(false);
   const [ask, setAsk] = useState(false);
   const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const err = phoneError(mob, cc, tr);
   const send = useMutation((force) => sendTenantInvite(cc + mob, en ? "en" : "ar", undefined, force), {
     onSuccess: () => {
@@ -99,96 +95,173 @@ export function InviteModal({ tr, en, dir, mode, onClose, onExisting }) {
   };
   const copy = () => {
     if (!link) return;
-    const ok = () => {
+    copyText(link, () => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, ok);
-    else ok();
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1800);
+    });
   };
+  const showErr = touched && err;
   return (
-    <Win
-      mode={mode}
+    <Dialog
       dir={dir}
-      tr={tr}
       title={tr("إرسال رابط التسجيل", "Send signup link")}
+      closeLabel={tr("إغلاق", "Close")}
       onClose={onClose}
       busy={send.isLoading}
-      footer={(close) => (
+      footer={
         <>
-          <Button variant="ghost" onClick={close} disabled={send.isLoading}>
+          <Btn variant="ghost" onClick={onClose} disabled={send.isLoading}>
             {tr("إلغاء", "Cancel")}
-          </Button>
-          <Button loading={send.isLoading} onClick={go}>
-            <Icon name="WhatsApp" size={18} />
+          </Btn>
+          <Btn variant="wa" icon="wa" loading={send.isLoading} onClick={go}>
             {send.isLoading ? tr("جارٍ الإرسال…", "Sending…") : tr("إرسال عبر واتساب", "Send on WhatsApp")}
-          </Button>
+          </Btn>
         </>
-      )}
+      }
     >
+      <p className="tp-help">
+        {tr(
+          "يصل المستأجر الجديد رابط لنموذج التسجيل. بعد تسجيله يرتبط بحسابك ويظهر ضمن مستأجريك.",
+          "The new tenant gets a link to the signup form. Once they register, they are linked to your account and appear in your tenants.",
+        )}
+      </p>
       <form
-        className="inv-f"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           go();
         }}
       >
-        <p className="help">
-          {tr(
-            "يصل المستأجر الجديد رابط نموذج التسجيل. بعد تسجيله يُربط بحسابك ويظهر ضمن مستأجريك.",
-            "The new tenant gets a link to the signup form. Once they register, they are linked to your account and appear in your tenants.",
-          )}
-        </p>
-        <PhoneInput
-          id="inv-mob"
-          label={tr("رقم واتساب المستأجر", "Tenant's WhatsApp number")}
-          hint={tr("سنرسل رابط التسجيل إلى هذا الرقم عبر واتساب", "We'll send the signup link to this number on WhatsApp")}
-          codeLabel={tr("رمز الدولة", "Country code")}
-          cc={cc}
-          onCc={setCc}
-          value={mob}
-          onChange={(v) => {
-            setMob(v);
-            setAsk(false);
-          }}
-          error={touched && err ? err : undefined}
-          disabled={send.isLoading}
-        />
-        {ask && (
-          <div className="ask-box" role="alert">
-            <p>{tr("هذا الرقم مسجّل في وربة. هل تريد إرسال الرابط على أي حال؟ قد يحوّله صاحبه إلى المستأجر.", "This number already has a Warba account. Send the link anyway? They may forward it to the tenant.")}</p>
-            <div className="ask-a">
-              <Button variant="ghost" size="sm" onClick={() => setAsk(false)}>
-                {tr("إلغاء", "Cancel")}
-              </Button>
-              <Button size="sm" loading={send.isLoading} onClick={() => send.mutate(true)}>
-                {tr("إرسال على أي حال", "Send anyway")}
-              </Button>
-            </div>
-          </div>
-        )}
-        <div className="inv-l">
-          <span className="ov">{tr("أو انسخ الرابط", "Or copy the link")}</span>
-          <div className="inv-row">
-            <span className="inv-url" dir="ltr" title={link}>
-              {link || (uidQ.isError ? tr("الرابط غير متاح", "Link not available") : "…")}
+        <Field id="inv-mob" required label={tr("رقم واتساب المستأجر", "Tenant's WhatsApp number")} hint={tr("سنرسل رابط التسجيل إلى هذا الرقم عبر واتساب", "We'll send the signup link to this number on WhatsApp")} error={showErr || undefined}>
+          <PhoneInput
+            id="inv-mob"
+            codeLabel={tr("رمز الدولة", "Country code")}
+            cc={cc}
+            onCc={setCc}
+            value={mob}
+            onChange={(v) => {
+              setMob(v);
+              setAsk(false);
+            }}
+            error={showErr}
+            describedBy={showErr ? "inv-mob-err inv-mob-hint" : "inv-mob-hint"}
+            disabled={send.isLoading}
+          />
+        </Field>
+      </form>
+      {ask && (
+        <div className="tp-ask" role="alert">
+          <div>
+            <DI name="alert" size={18} />
+            <span>
+              {tr(
+                "هذا الرقم لديه حساب في وربة. هل تريد إرسال الرابط على أي حال؟ سيُطلب منه تسجيل الدخول لربط حسابه بك.",
+                "This number already has a Warba account. Send the link anyway? They will be asked to sign in to link their account to you.",
+              )}
             </span>
-            <Button variant="outline" size="sm" onClick={copy} disabled={!link}>
-              <Icon name={copied ? "Checkmark" : "Link"} size={16} />
-              {copied ? tr("تم النسخ", "Copied") : tr("نسخ", "Copy")}
-            </Button>
+          </div>
+          <div className="tp-ask-a">
+            <Btn variant="ghost" size="sm" onClick={() => setAsk(false)}>
+              {tr("إلغاء", "Cancel")}
+            </Btn>
+            <Btn size="sm" loading={send.isLoading} onClick={() => send.mutate(true)}>
+              {tr("إرسال على أي حال", "Send anyway")}
+            </Btn>
           </div>
         </div>
-      </form>
-    </Win>
+      )}
+      <div className="tp-orcopy">
+        <span>{tr("أو انسخ الرابط", "Or copy the link")}</span>
+        <div className="tp-urlrow">
+          <DI name="link" size={16} />
+          <span className="tp-url num" dir="ltr" title={link}>
+            {link || (uidQ.isError ? tr("الرابط غير متاح", "Link not available") : "…")}
+          </span>
+          <Btn variant="outline" size="sm" icon={copied ? "check" : "copy"} onClick={copy} disabled={!link}>
+            {copied ? tr("تم النسخ", "Copied") : tr("نسخ", "Copy")}
+          </Btn>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+// "Send payment reminder?" (design rc dialog): who and how much, then the
+// WhatsApp reminder (useReminder in common.jsx).
+export function RemindModal({ t, r, tr, en, dir, onClose }) {
+  return (
+    <Dialog
+      dir={dir}
+      alert
+      width={440}
+      title={tr("إرسال تذكير بالدفع؟", "Send payment reminder?")}
+      closeLabel={tr("إغلاق", "Close")}
+      onClose={onClose}
+      busy={r.busy}
+      footer={
+        <>
+          <Btn variant="ghost" onClick={onClose} disabled={r.busy}>
+            {tr("إلغاء", "Cancel")}
+          </Btn>
+          <Btn
+            variant="wa"
+            icon="wa"
+            loading={r.busy}
+            onClick={() => r.send(onClose)}
+          >
+            {tr("إرسال التذكير", "Send reminder")}
+          </Btn>
+        </>
+      }
+    >
+      <span className="tp-wa-ic" aria-hidden="true">
+        <DI name="wa" size={24} />
+      </span>
+      <p className="tp-help">{tr("سنرسل رسالة واتساب إلى المستأجر تذكّره بالمبلغ المستحق مع رابط الدفع.", "We will send the tenant a WhatsApp message about the amount due, with a payment link.")}</p>
+      <div className="tp-sum">
+        <div>
+          <span>{tr("إلى", "To")}</span>
+          <span>
+            <span dir="auto">{t.name}</span>
+            <small className="num" dir="ltr">
+              {t.mobileFull}
+            </small>
+          </span>
+        </div>
+        <div>
+          <span>{tr("المبلغ المستحق", "Amount due")}</span>
+          <span className={t.overdue > 0 ? "tp-red" : "tp-amber"}>
+            <Amt v={t.due} en={en} />
+          </span>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+function In({ id, value, onChange, onBlur, error, hint, dir, numeric, disabled, max }) {
+  return (
+    <input
+      id={id}
+      className="tp-in"
+      dir={dir}
+      value={value}
+      maxLength={max}
+      inputMode={numeric ? "numeric" : undefined}
+      disabled={disabled}
+      aria-invalid={error ? "true" : "false"}
+      aria-describedby={[error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined}
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={onBlur}
+    />
   );
 }
 
 // Admins only. Mobile and email stay with the tenant; the documents tab shows
 // what they uploaded. A profile is shared by every company the tenant rents
 // from, so the window says so when there are several.
-export function EditTenantModal({ t, tr, en, dir, mode, onClose }) {
+export function EditTenantModal({ t, tr, en, dir, onClose }) {
   const qc = useQueryClient();
   const [v, setV] = useState(() => editValues(t));
   const [touched, setTouched] = useState({});
@@ -200,7 +273,7 @@ export function EditTenantModal({ t, tr, en, dir, mode, onClose }) {
       qc.invalidateQueries(["tenants"]);
       qc.invalidateQueries(["tenant", String(t.id)]);
       onClose();
-      notify.success(tr("تم تحديث بيانات المستأجر", "Tenant updated"), en ? v.nameEn : v.nameAr);
+      notify.success(tr("تم حفظ بيانات المستأجر", "Tenant details saved"), en ? v.nameEn : v.nameAr);
     },
     onError: (e) => {
       const d = e?.response?.data || {};
@@ -213,236 +286,243 @@ export function EditTenantModal({ t, tr, en, dir, mode, onClose }) {
     if (!n) save.mutate();
   };
   const busy = save.isLoading;
-  const f = (k, label, extra = {}) => (
-    <TextField
-      key={k}
-      id={`ed-${k}`}
-      label={label}
-      value={v[k]}
-      onChange={(x) => setV((s) => ({ ...s, [k]: extra.fn ? extra.fn(x) : x }))}
-      onBlur={() => setTouched((s) => ({ ...s, [k]: true }))}
-      error={show(k) || undefined}
-      hint={extra.hint}
-      required={extra.required}
-      ltr={extra.ltr}
-      rtl={extra.rtl}
-      disabled={busy}
-      inputMode={extra.numeric ? "numeric" : undefined}
-    />
+  const digits = (k) => (s) => s.replace(/\D/g, "").slice(0, k);
+  const f = (k, label, o = {}) => (
+    <Field key={k} id={`ed-${k}`} label={label} required={o.required} hint={o.hint} error={show(k) || undefined}>
+      <In
+        id={`ed-${k}`}
+        value={v[k]}
+        dir={o.dir}
+        numeric={o.numeric}
+        max={o.max}
+        disabled={busy}
+        hint={o.hint}
+        error={show(k)}
+        onChange={(x) => setV((s) => ({ ...s, [k]: o.fn ? o.fn(x) : x }))}
+        onBlur={() => setTouched((s) => ({ ...s, [k]: true }))}
+      />
+    </Field>
   );
   const pair = (a, b) => (dir === "rtl" ? [b, a] : [a, b]);
-  const digits = (k) => (s) => s.replace(/\D/g, "").slice(0, k);
-  const lock = (label, value, ok, hint) => (
-    <div className="lockf">
-      <span className="lf-l vlab">
-        {label}
-        {value && (
-          <span className={`vtag ${ok ? "ok" : "no"}`}>
-            <Icon name={ok ? "CheckmarkCircle" : "InformationCircle"} size={13} />
-            {ok ? tr("موثّق", "Verified") : tr("غير موثّق", "Not verified")}
-          </span>
-        )}
-      </span>
-      <span className="lf-v" dir="ltr">
-        {value || <span className="muted">{tr("غير مُدخل", "Not provided")}</span>}
-      </span>
-      <span className="lf-h">{hint}</span>
+  const lock = (label, value, ok) => (
+    <div className="tp-field">
+      <label>{label}</label>
+      <div className="tp-ro">
+        <DI name="lock" size={16} />
+        <span className="num" dir="ltr">
+          {value || tr("غير مُدخل", "Not provided")}
+        </span>
+        {value && <span className={`tp-tag ${ok ? "ok" : "no"}`}>{ok ? tr("موثّق", "Verified") : tr("غير موثّق", "Not verified")}</span>}
+      </div>
     </div>
   );
   return (
-    <Win
-      mode={mode}
+    <Dialog
       dir={dir}
-      tr={tr}
       width={720}
-      title={tr("تعديل بيانات المستأجر", "Edit tenant")}
+      title={tr("تعديل المستأجر", "Edit tenant")}
+      closeLabel={tr("إغلاق", "Close")}
       onClose={onClose}
       busy={busy}
-      footer={(close) => (
+      footer={
         <>
-          <Button variant="ghost" onClick={close} disabled={busy}>
+          <Btn variant="ghost" onClick={onClose} disabled={busy}>
             {tr("إلغاء", "Cancel")}
-          </Button>
-          <Button loading={busy} onClick={submit}>
+          </Btn>
+          <Btn loading={busy} onClick={submit}>
             {busy ? tr("جارٍ الحفظ…", "Saving…") : tr("حفظ التغييرات", "Save changes")}
-          </Button>
+          </Btn>
         </>
-      )}
+      }
     >
+      {touched.all && n > 0 && (
+        <div className="tp-note err" role="alert">
+          <DI name="alert" size={18} />
+          {tr(`صحّح ${n === 1 ? "حقلاً واحداً" : n === 2 ? "حقلين" : `${n} حقول`} للحفظ`, `Fix ${n} field${n > 1 ? "s" : ""} to save`)}
+        </div>
+      )}
+      <div className="tp-note info">
+        <DI name="info" size={18} />
+        {t.linked > 1 ? (
+          <span>
+            <b>{tr(`يستأجر من ${t.linked} شركات`, `Rents from ${t.linked} companies`)}</b>
+            {tr("بيانات المستأجر مشتركة بين هذه الشركات، وستظهر تعديلاتك لها جميعاً.", "The tenant's details are shared by these companies, so your changes show for all of them.")}
+          </span>
+        ) : (
+          <span>{tr("تظهر هذه البيانات في عقود المستأجر وإيصالاته.", "These details show on the tenant's contracts and receipts.")}</span>
+        )}
+      </div>
       <form
-        className="fg"
+        className="tp-secs"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           submit();
         }}
       >
-        {touched.all && n > 0 && (
-          <div className="full">
-            <Alert tone="danger" title={tr(`صحّح ${n === 1 ? "حقلاً واحداً" : n === 2 ? "حقلين" : `${n} حقول`} للحفظ`, `Fix ${n} field${n > 1 ? "s" : ""} to save`)} />
+        <div className="tp-fsec">
+          <span className="tp-lbl">{tr("الاسم", "Name")}</span>
+          <div className="tp-g2">
+            {pair(
+              f("nameEn", tr("الاسم بالإنجليزية", "English name"), { required: true, dir: "ltr", hint: tr("يظهر في الإيصالات الإنجليزية", "Shown on English receipts") }),
+              f("nameAr", tr("الاسم بالعربية", "Arabic name"), { required: true, dir: "rtl", hint: tr("يظهر في الإيصالات العربية", "Shown on Arabic receipts") }),
+            )}
           </div>
-        )}
-        {t.linked > 1 && (
-          <div className="full">
-            <Alert tone="info" title={tr(`يستأجر من ${t.linked} شركات`, `Rents from ${t.linked} companies`)}>
-              {tr("بيانات المستأجر مشتركة بين هذه الشركات، وستظهر تعديلاتك لها جميعاً.", "The tenant's details are shared by these companies, so your changes show for all of them.")}
-            </Alert>
+        </div>
+        <div className="tp-fsec">
+          <span className="tp-lbl">{tr("التواصل", "Contact")}</span>
+          <div className="tp-g2">
+            {lock(tr("رقم الهاتف", "Mobile"), t.mobileFull, t.verified.mobile)}
+            {lock(tr("البريد الإلكتروني", "Email"), t.email, t.verified.email)}
           </div>
-        )}
-        {pair(
-          f("nameEn", tr("الاسم بالإنجليزية", "English name"), { required: true, ltr: true, hint: tr("يظهر للمستأجر في إيصالات الإيجار والدفع باللغة الإنجليزية", "Shown to the tenant on English rent and payment receipts") }),
-          f("nameAr", tr("الاسم بالعربية", "Arabic name"), { required: true, rtl: true, hint: tr("يظهر للمستأجر في إيصالات الإيجار والدفع باللغة العربية", "Shown to the tenant on Arabic rent and payment receipts") }),
-        )}
-        {lock(tr("رقم الهاتف", "Mobile"), t.mobileFull, t.verified.mobile, tr("لا يمكن تغيير هذا الرقم إلا من قِبل المستأجر من حسابه.", "Only the tenant can change this number from their account."))}
-        {lock(tr("البريد الإلكتروني", "Email"), t.email, t.verified.email, tr("لا يمكن تغيير البريد الإلكتروني إلا من قِبل المستأجر من حسابه.", "Only the tenant can change this email from their account."))}
-        {f("civilId", tr("الرقم المدني", "Civil ID"), { required: true, ltr: true, numeric: true, fn: digits(12), hint: tr("12 رقماً", "12 digits") })}
-        {f("paci", tr("الرقم الآلي (PACI)", "PACI"), { ltr: true, numeric: true, fn: digits(8), hint: tr("اختياري · 8 أرقام", "Optional · 8 digits") })}
-        {pair(
-          f("addressEn", tr("العنوان بالإنجليزية", "Address in English"), { required: true, ltr: true, hint: tr("مثال: Khaitan - Block 9 - Street 25 - Building 13", "e.g. Khaitan - Block 9 - Street 25 - Building 13") }),
-          f("addressAr", tr("العنوان بالعربية", "Address in Arabic"), { required: true, rtl: true, hint: tr("مثال: خيطان - قطعة 9 - شارع 25 - مبنى 13", "e.g. خيطان - قطعة 9 - شارع 25 - مبنى 13") }),
-        )}
-        {pair(
-          f("sponsorEn", tr("الكفيل بالإنجليزية", "Sponsor in English"), { ltr: true, hint: tr("اختياري", "Optional") }),
-          f("sponsorAr", tr("الكفيل بالعربية", "Sponsor in Arabic"), { rtl: true, hint: tr("اختياري", "Optional") }),
-        )}
+          <span className="tp-lockh">{tr("المستأجر وحده يمكنه تغيير رقم هاتفه وبريده الإلكتروني من حسابه.", "Only the tenant can change their mobile and email, from their account.")}</span>
+        </div>
+        <div className="tp-fsec">
+          <span className="tp-lbl">{tr("الهوية والعنوان", "ID and address")}</span>
+          <div className="tp-g2">
+            {f("civilId", tr("الرقم المدني", "Civil ID"), { required: true, dir: "ltr", numeric: true, max: 12, fn: digits(12), hint: tr("12 رقماً", "12 digits") })}
+            {f("paci", tr("الرقم الآلي للعنوان (اختياري)", "PACI no. (optional)"), { dir: "ltr", numeric: true, max: 8, fn: digits(8), hint: tr("8 أرقام", "8 digits") })}
+          </div>
+          <div className="tp-g2">
+            {pair(
+              f("addressEn", tr("العنوان بالإنجليزية", "Address in English"), { required: true, dir: "ltr", hint: tr("مثال: Hawalli, Block 3, Street 5", "Example: Hawalli, Block 3, Street 5") }),
+              f("addressAr", tr("العنوان بالعربية", "Address in Arabic"), { required: true, dir: "rtl", hint: tr("مثال: حولي، قطعة 3، شارع 5", "Example: حولي، قطعة 3، شارع 5") }),
+            )}
+          </div>
+          <div className="tp-g2">
+            {pair(f("sponsorEn", tr("الكفيل بالإنجليزية (اختياري)", "Sponsor in English (optional)"), { dir: "ltr" }), f("sponsorAr", tr("الكفيل بالعربية (اختياري)", "Sponsor in Arabic (optional)"), { dir: "rtl" }))}
+          </div>
+        </div>
+        {/* Enter in a field submits. */}
+        <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
       </form>
-    </Win>
+    </Dialog>
   );
 }
 
 // "Send payment link": the tenant, the unpaid invoices and the message, then WhatsApp.
-export function PayLinkModal({ t, invoices, contracts, tr, en, dir, mode, onClose }) {
+export function PayLinkModal({ t, invoices, contracts, tr, en, dir, onClose }) {
   const link = checkoutUrl(t.upi);
   const { open, total, msg } = payLinkMessage({ tenant: t, invoices, link, en });
-  const unit = tr("د.ك", "KD");
   const ct = contracts.find((c) => c.active) || contracts[0];
   const kv = [
-    [tr("المستأجر", "Tenant"), t.name],
+    [tr("المستأجر", "Tenant"), <span dir="auto">{t.name}</span>],
     [
       tr("رقم واتساب", "WhatsApp number"),
-      <span className="pl-ph" dir="ltr">
+      <span className="num" dir="ltr">
         {t.mobileFull}
       </span>,
     ],
-    [tr("الرقم المدني", "Civil ID"), <Ltr>{t.civilId}</Ltr>],
+    [
+      tr("الرقم المدني", "Civil ID"),
+      <span className="num" dir="ltr">
+        {t.civilId || "—"}
+      </span>,
+    ],
     [tr("الوحدة", "Unit"), ct ? [ct.prop, ct.unitTxt].filter(Boolean).join(" · ") : "—"],
   ];
-  const send = (close) => {
+  const send = () => {
     window.open(`https://wa.me/${waNumber(t.mobile)}?text=${encodeURIComponent(msg.join("\n"))}`, "_blank", "noopener");
-    close();
+    onClose();
     notify.success(tr("تم فتح واتساب", "WhatsApp opened"), tr(`الرسالة جاهزة للإرسال إلى ${t.name}`, `The message to ${t.name} is ready to send`));
   };
   return (
-    <Win
-      mode={mode}
+    <Dialog
       dir={dir}
-      tr={tr}
-      width={640}
+      width={600}
       title={tr("إرسال رابط الدفع", "Send payment link")}
+      closeLabel={tr("إغلاق", "Close")}
       onClose={onClose}
-      footer={(close) => (
+      footer={
         <>
-          <Button variant="ghost" onClick={close}>
+          <Btn variant="ghost" onClick={onClose}>
             {tr("إلغاء", "Cancel")}
-          </Button>
-          <Button onClick={() => send(close)}>
-            <Icon name="WhatsApp" size={18} />
+          </Btn>
+          <Btn variant="wa" icon="wa" onClick={send}>
             {tr("إرسال عبر واتساب", "Send on WhatsApp")}
-          </Button>
+          </Btn>
         </>
-      )}
+      }
     >
-      <div className="pl-b">
-        <p className="help">{tr("راجع البيانات والرسالة قبل الإرسال. ستصل الرسالة إلى المستأجر عبر واتساب.", "Check the details and the message before you send it. The tenant will get it on WhatsApp.")}</p>
-        <div className="pl-card">
-          <div className="kvs">
-            {kv.map(([k, val]) => (
-              <div key={k} className="kv">
-                <span>{k}</span>
-                <b>{val}</b>
-              </div>
-            ))}
+      <p className="tp-help">{tr("يصل المستأجر رابط عبر واتساب لدفع فواتيره غير المدفوعة أونلاين.", "The tenant gets a WhatsApp link to pay their unpaid invoices online.")}</p>
+      <div className="tp-plkv">
+        {kv.map(([k, val]) => (
+          <div key={k}>
+            <span>{k}</span>
+            <span>{val}</span>
           </div>
+        ))}
+      </div>
+      <div className="tp-plbox">
+        <div className="tp-plh">
+          <span className="tp-lbl">{tr("الفواتير المشمولة", "Invoices included")}</span>
+          <span className="num">{tr(`${open.length} فواتير`, `${open.length} ${open.length === 1 ? "invoice" : "invoices"}`)}</span>
         </div>
-        <div className="pl-card">
-          <div className="pl-h">
-            <span className="ov">{tr("الفواتير المشمولة", "Invoices included")}</span>
-            <span className="num muted">{tr(`${open.length} فواتير`, `${open.length} ${open.length === 1 ? "invoice" : "invoices"}`)}</span>
-          </div>
-          <div className="pl-inv">
-            {open.map((v) => (
-              <div key={v.id} className="pl-r">
-                <span className="stack">
-                  <span className="strong">
-                    {v.typeTxt}
-                    {v.monthTxt && ` · ${v.monthTxt}`}
-                  </span>
-                  <small className="num">
-                    <bdi dir="ltr">№{v.no}</bdi> · {tr("الاستحقاق", "Due")} {fmtDate(v.due, en)}
-                  </small>
-                </span>
-                <span className="pl-a">
-                  <StatusBadge s={v.status} tr={tr} />
-                  <Money v={v.left} unit={unit} />
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="pl-t">
-            <span>{tr("إجمالي المستحق", "Total due")}</span>
-            <b>
-              <Money v={total} unit={unit} />
-            </b>
-          </div>
-        </div>
-        <div className="pl-m">
-          <span className="ov">{tr("معاينة الرسالة", "Message preview")}</span>
-          <div className="pl-msg" dir={dir}>
-            {msg.map((l, i) => (
-              <span key={i} className={l === link ? "pl-link" : undefined} dir={l === link ? "ltr" : undefined}>
-                {l}
+        {open.map((v) => (
+          <div key={v.id} className="tp-plr">
+            <div>
+              <span>{[v.typeTxt, v.monthTxt].filter(Boolean).join(" · ")}</span>
+              <span className="num">
+                <bdi dir="ltr">№{v.no}</bdi> · {tr("الاستحقاق", "Due")} {fmtDate(v.due, en)}
               </span>
-            ))}
+            </div>
+            <Pill tone={STATUS_TONE[v.status] || "neutral"}>{statusLabel(v.status, tr)}</Pill>
+            <span>
+              <Amt v={v.left} en={en} />
+            </span>
           </div>
+        ))}
+        <div className="tp-plt">
+          <span>{tr("إجمالي المستحق", "Total due")}</span>
+          <span>
+            <Amt v={total} en={en} />
+          </span>
         </div>
       </div>
-    </Win>
+      <div className="tp-msgw">
+        <span className="tp-lbl">{tr("معاينة الرسالة", "Message preview")}</span>
+        <div className="tp-msg" dir={dir}>
+          {msg.map((l, i) => (
+            <span key={i} className={l === link ? "tp-mlink" : undefined} dir={l === link ? "ltr" : undefined}>
+              {l}
+            </span>
+          ))}
+        </div>
+      </div>
+    </Dialog>
   );
 }
 
 // A document: the picture itself, or the file type for a PDF; Download opens it.
-export function PreviewModal({ d, tr, dir, mode, onClose }) {
+export function PreviewModal({ d, tr, dir, onClose }) {
   return (
-    <Win
-      mode={mode}
+    <Dialog
       dir={dir}
-      tr={tr}
       width={640}
       title={d.title}
+      closeLabel={tr("إغلاق", "Close")}
       onClose={onClose}
-      footer={(close) => (
+      footer={
         <>
-          <Button variant="ghost" onClick={close}>
+          <Btn variant="ghost" onClick={onClose}>
             {tr("إغلاق", "Close")}
-          </Button>
-          <Button disabled={!d.url} onClick={() => window.open(d.url, "_blank", "noopener")}>
-            <Icon name="CloudDownload" size={18} />
+          </Btn>
+          <Btn icon="download" disabled={!d.url} onClick={() => window.open(d.url, "_blank", "noopener")}>
             {tr("تنزيل", "Download")}
-          </Button>
+          </Btn>
         </>
-      )}
+      }
     >
-      <div className="pv-big">
+      <div className="tp-pv">
         {d.image && d.url ? (
           <img src={d.url} alt={d.title} />
         ) : (
           <>
-            <Icon name={d.pdf ? "DocumentText" : "Image"} size={56} />
-            <span className="num">{[d.ext, d.size].filter(Boolean).join(" · ")}</span>
+            <DI name={d.pdf ? "doc" : "image"} size={72} sw={1.4} />
+            <span className="num">{[d.ext, d.size, d.dateTxt].filter(Boolean).join(" · ")}</span>
           </>
         )}
       </div>
-    </Win>
+    </Dialog>
   );
 }
-

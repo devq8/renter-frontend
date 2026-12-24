@@ -1,9 +1,9 @@
-// Tenants list, ported from the Claude Design file src/design/Property Management
-// Dashboard/ten/list.jsx (TenantsList). Rows: /api/tenants/, each with the
-// caller's figures (their own contracts with the tenant; all companies for an
-// admin, who also sees whom the tenant rents from). Desktop: a table with
-// filters in the headers, sorting and a totals row; tablet: fewer columns and
-// a row menu; phones: search and cards. A row opens the tenant (/tenants/:id).
+// Tenants list (Warba design: ../mullak_frontend_web/src/design/mullak/TenantsBody.dc.html). Rows:
+// /api/tenants/, each with the caller's figures (their own contracts with the
+// tenant; all companies for an admin, who also sees whom the tenant rents
+// from). Desktop: a table with filters and sorting in the headers and a totals
+// row; tablet: fewer columns, row actions in the ⋮ menu; phones: search and
+// cards. A row opens the tenant (/tenants/:id).
 //
 // Only admins edit a tenant (a profile is shared by every company the tenant
 // rents from); there is no delete. See model.js.
@@ -11,51 +11,51 @@ import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { LangProvider, useLang } from "../auth/flow/lang";
-import { Button, Spinner } from "../auth/flow/ds";
-import { StatCard, ChevronPattern } from "../dashboard/home/parts";
 import KpiCarousel from "../../utils/KpiCarousel";
 import { useAccount } from "../../utils/auth/account";
 import { getTenantRows } from "../../utils/api/tenants";
-import { kd } from "../payments/parts";
-import { WTable } from "../payments/table";
 import { buildSummary, buildTenant, filterTenants, sortTenants } from "./model";
-import { Crumbs, Empty, ErrorCard, GCard, Icon, Ltr, Money, NatCell, RowMenu, Skel, StatusBadge, Who, useCopyLink, useMode, useReveal, useReminder } from "./common";
-import { EditTenantModal, InviteModal } from "./modals";
+import { useCopyLink, useReminder, useReveal } from "./common";
+import { Amt, Avatar, Btn, Crumbs, DI, Empty, ErrorCard, GCard, HeadPop, Kpi, KpiNavy, Menu, More, PopLbl, PopOpt, PopSearch, PopSep, Skel, Status, Table, kd, useMode } from "./ui";
+import { EditTenantModal, InviteModal, RemindModal } from "./modals";
 
-function Actions({ t, mode, tr, dir, en, onEdit, isAdmin }) {
+// Copy the payment link, remind (after a confirm window), and the ⋮ menu: view,
+// and edit for admins. On tablets everything sits in the menu.
+function Actions({ t, mode, tr, en, dir, onOpen, onEdit, isAdmin }) {
   const [copied, copy] = useCopyLink(t, tr);
   const r = useReminder(t, { tr, en });
+  const [asking, setAsking] = useState(false);
+  const tablet = mode === "tablet";
+  const copyLbl = copied ? tr("تم النسخ", "Copied") : tr("نسخ رابط الدفع", "Copy payment link");
   const stop = (f) => (e) => {
     e.stopPropagation();
     f();
   };
-  const edit = isAdmin ? [{ icon: "Pencil", label: tr("تعديل المستأجر", "Edit tenant"), on: () => onEdit(t) }] : [];
-  if (mode === "tablet")
-    return (
-      <div className="acts">
-        <RowMenu
-          tr={tr}
-          dir={dir}
-          items={[
-            { icon: "Link", label: tr("نسخ رابط الدفع", "Copy checkout link"), on: copy, disabled: !t.upi },
-            { icon: "Notifications", label: r.label, disabled: r.off, on: r.send },
-            ...(edit.length ? [{ sep: true }, ...edit] : []),
-          ]}
-        />
-      </div>
-    );
-  const copyLbl = copied ? tr("تم النسخ", "Copied") : tr("نسخ رابط الدفع", "Copy checkout link");
   return (
-    <div className="acts">
-      <button type="button" className={`ib${copied ? " ib-ok" : ""}`} aria-label={copyLbl} title={copyLbl} disabled={!t.upi} onClick={stop(copy)}>
-        <Icon name={copied ? "Checkmark" : "Link"} size={18} />
-      </button>
-      <span className="ib-wrap" title={r.label} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="ib" aria-label={r.label} disabled={r.off} onClick={stop(r.send)}>
-          <Icon name="Notifications" size={18} />
-        </button>
-      </span>
-      {isAdmin && <RowMenu tr={tr} dir={dir} items={edit} />}
+    <div className="tp-acts" onClick={(e) => e.stopPropagation()}>
+      {!tablet && (
+        <>
+          <button type="button" className={`tp-ib${copied ? " ok" : ""}`} aria-label={copyLbl} title={copyLbl} disabled={!t.upi} onClick={stop(copy)}>
+            <DI name={copied ? "check" : "copy"} size={16} />
+          </button>
+          <span className="tp-ibw" title={r.label}>
+            <button type="button" className="tp-ib" aria-label={r.label} disabled={r.off} onClick={stop(() => setAsking(true))}>
+              <DI name="bell" size={16} />
+            </button>
+          </span>
+        </>
+      )}
+      <Menu
+        label={tr("خيارات", "Options")}
+        items={[
+          tablet && { icon: "link", label: tr("نسخ رابط الدفع", "Copy payment link"), on: copy, disabled: !t.upi },
+          tablet && { icon: "bell", label: r.label, on: () => setAsking(true), disabled: r.off },
+          tablet && { sep: true },
+          { icon: "eye", label: tr("عرض المستأجر", "View tenant"), on: () => onOpen(t) },
+          isAdmin && { icon: "edit", label: tr("تعديل المستأجر", "Edit tenant"), on: () => onEdit(t) },
+        ]}
+      />
+      {asking && <RemindModal t={t} r={r} tr={tr} en={en} dir={dir} onClose={() => setAsking(false)} />}
     </div>
   );
 }
@@ -63,19 +63,19 @@ function Actions({ t, mode, tr, dir, en, onEdit, isAdmin }) {
 function ListSkeleton({ mode }) {
   if (mode === "mobile")
     return (
-      <div className="pgrid" aria-busy="true">
+      <div className="tp-pgrid" aria-busy="true">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="gcard">
-            <div className="gc-h">
+          <div key={i} className="tp-gcard">
+            <div className="tp-gc-h">
               <Skel w={40} h={40} r={20} />
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="tp-stack" style={{ flex: 1, gap: 8 }}>
                 <Skel w="60%" h={14} />
                 <Skel w="80%" h={11} />
               </div>
             </div>
-            <div className="gc-b">
+            <div className="tp-gc-b">
               {[0, 1, 2, 3].map((k) => (
-                <div key={k} className="fact" style={{ gap: 8 }}>
+                <div key={k} className="tp-tf" style={{ gap: 8 }}>
                   <Skel w={60} h={9} />
                   <Skel w={100} h={13} />
                 </div>
@@ -85,21 +85,21 @@ function ListSkeleton({ mode }) {
         ))}
       </div>
     );
-  const cols = mode === "tablet" ? [200, 120, 90, 70, 100] : [240, 100, 120, 120, 100, 70, 100];
+  const cols = mode === "tablet" ? [200, 90, 120, 110, 90, 40] : [240, 120, 110, 70, 70, 120, 120, 90, 110];
   return (
-    <div className="wcard" aria-busy="true">
-      <div className="sk-row" style={{ borderTop: 0 }}>
+    <section className="tp-card" aria-busy="true">
+      <div className="tp-skrow" style={{ borderTop: 0 }}>
         {cols.map((w, i) => (
           <Skel key={i} w={w * 0.4} h={10} />
         ))}
       </div>
       {Array.from({ length: 8 }).map((_, r) => (
-        <div key={r} className="sk-row">
+        <div key={r} className="tp-skrow">
           {cols.map((w, i) =>
             i === 0 ? (
               <div key={i} style={{ display: "flex", gap: 10, alignItems: "center", width: w }}>
                 <Skel w={36} h={36} r={18} />
-                <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 7 }}>
+                <div className="tp-stack" style={{ flex: 1, gap: 7 }}>
                   <Skel w="75%" h={12} />
                   <Skel w="90%" h={10} />
                 </div>
@@ -110,7 +110,7 @@ function ListSkeleton({ mode }) {
           )}
         </div>
       ))}
-    </div>
+    </section>
   );
 }
 
@@ -120,7 +120,6 @@ function TenantsView() {
   const tablet = mode === "tablet";
   const navigate = useNavigate();
   const isAdmin = !!useAccount().data?.is_admin;
-  const unit = tr("د.ك", "KD");
   const [q, setQ] = useState("");
   const [cf, setCf] = useState({});
   const [sort, setSort] = useState(null);
@@ -133,333 +132,439 @@ function TenantsView() {
   const sorted = useMemo(() => sortTenants(list, sort, en), [list, sort, en]);
   const inf = useReveal(sorted, 12);
   const s = useMemo(() => buildSummary(all), [all]);
+  const late = all.filter((t) => t.overdue > 0).length;
   const open = (t) => navigate(`/tenants/${t.id}`);
-  const onFilter = (k, v) => setCf((o) => ({ ...o, [k]: v }));
-  const onSort = (k) => setSort((o) => (o && o.key === k ? (o.dir === "desc" ? { key: k, dir: "asc" } : null) : { key: k, dir: "desc" }));
+  const setF = (k, v) => setCf((o) => ({ ...o, [k]: v }));
+  const filtered = Object.values(cf).some(Boolean) || !!q.trim();
 
-  const civ = (t) => (
-    <small className="num">
-      <Ltr>{t.civilId}</Ltr>
-    </small>
+  // ---- Header filters (design th / hb) ----
+  const cnt = (pred) => all.filter(pred).length;
+  const allL = tr("الكل", "All");
+  const clear = (close, patch) => (
+    <>
+      <PopSep />
+      <button
+        type="button"
+        className="tp-lnk"
+        onClick={() => {
+          patch();
+          close();
+        }}
+      >
+        {tr("مسح", "Clear")}
+      </button>
+    </>
   );
-  const due = (t) => <Money v={t.due} due dash unit={unit} />;
-  const natOpts = [...new Map(all.filter((t) => t.nat).map((t) => [t.natCode, t.nat.txt])).entries()].sort((a, b) => a[1].localeCompare(b[1], lang));
-  const statusOpts = [...new Set(all.map((t) => t.status))].map((k) => [k, k === "active" ? tr("نشط", "Active") : tr("غير نشط", "Inactive")]);
-  const act = {
-    key: "a",
-    header: <span className="sr">{tr("الإجراءات", "Actions")}</span>,
-    align: "end",
-    nowrap: true,
-    render: (t) => <Actions t={t} mode={mode} tr={tr} dir={dir} en={en} isAdmin={isAdmin} onEdit={setEditing} />,
-  };
-  const status = { key: "s", header: tr("الحالة", "Status"), filter: { opts: statusOpts }, nowrap: true, render: (t) => <StatusBadge s={t.status} tr={tr} /> };
-  const cols = tablet
-    ? [
-        {
-          key: "n",
-          header: tr("المستأجر", "Tenant"),
-          search: { text: true, ph: tr("الاسم أو الرقم المدني", "Name or civil ID") },
-          render: (t) => (
-            <Who
-              t={t}
-              en={en}
-              sub={
-                <>
-                  {civ(t)}
-                  <small>
-                    <NatCell nat={t.nat} />
-                    {isAdmin && t.companiesTxt && <> · {t.companiesTxt}</>}
-                  </small>
-                </>
-              }
-            />
-          ),
-        },
-        {
-          key: "k",
-          header: tr("العقود", "Contracts"),
-          nowrap: true,
-          render: (t) => (
-            <div className="stack">
-              <span className="num strong">{tr(`${t.active} نشطة`, `${t.active} active`)}</span>
-              <small className="num">{tr(`من ${t.contracts}`, `of ${t.contracts}`)}</small>
-            </div>
-          ),
-        },
-        { key: "mc", header: tr("الهاتف", "Mobile"), search: { ph: tr("رقم الهاتف", "Mobile number") }, nowrap: true, render: (t) => <Ltr>{t.mobile}</Ltr> },
-        { key: "d", header: tr("المبلغ المستحق", "Amount due"), sort: true, align: "end", nowrap: true, render: due },
-        status,
-        act,
-      ]
-    : [
-        { key: "n", header: tr("المستأجر", "Tenant"), search: { text: true, ph: tr("الاسم أو الرقم المدني", "Name or civil ID") }, render: (t) => <Who t={t} en={en} sub={civ(t)} /> },
-        { key: "m", header: tr("الهاتف", "Mobile"), search: { ph: tr("رقم الهاتف", "Mobile number") }, nowrap: true, render: (t) => <Ltr>{t.mobile}</Ltr> },
-        { key: "nt", header: tr("الجنسية", "Nationality"), filter: { opts: natOpts }, nowrap: true, render: (t) => <NatCell nat={t.nat} /> },
-        { key: "ka", header: tr("العقود النشطة", "Active contracts"), sort: true, align: "end", nowrap: true, render: (t) => <span className="num strong">{t.active}</span> },
-        { key: "kt", header: tr("إجمالي العقود", "Total contracts"), sort: true, align: "end", nowrap: true, render: (t) => <span className="num">{t.contracts}</span> },
-        { key: "r", header: tr("إجمالي الإيجار الشهري", "Total monthly rent"), sort: true, align: "end", nowrap: true, render: (t) => <Money v={t.rent} dash unit={unit} /> },
-        ...(isAdmin ? [{ key: "g", header: tr("المؤجر", "Rents from"), nowrap: true, render: (t) => <span title={t.companies.join(" · ")}>{t.companiesTxt || "—"}</span> }] : []),
-        { key: "d", header: tr("المبلغ المستحق", "Amount due"), sort: true, align: "end", nowrap: true, render: due },
-        status,
-        act,
-      ];
-  // Admins get the "Rents from" column too, so the others give up some room.
-  const COLW = tablet
-    ? { k: 92, mc: 130, d: 120, s: 100, a: 52 }
-    : isAdmin
-      ? { m: 116, nt: 112, ka: 96, kt: 92, r: 140, g: 130, d: 132, s: 100, a: 116 }
-      : { m: 140, nt: 120, ka: 120, kt: 120, r: 160, d: 140, s: 120, a: 96 };
-  const shownRent = inf.shown.reduce((a, t) => a + t.rent, 0);
-  const shownDue = inf.shown.reduce((a, t) => a + t.due, 0);
-  const countTxt = tr(`عرض ${inf.shown.length} من ${inf.total} مستأجر`, `Showing ${inf.shown.length} of ${inf.total} ${inf.total === 1 ? "tenant" : "tenants"}`);
-  const foot = {
-    n: (
-      <span className="tf-cnt">
-        {countTxt}
-        {inf.done && (
-          <span className="tf-done">
-            <Icon name="CheckmarkCircle" size={14} />
-            {tr("تم تحميل الكل", "All loaded")}
+  const opt = (key, on, pick, label, n, close) => (
+    <PopOpt
+      key={key}
+      on={on}
+      n={n}
+      onPick={() => {
+        pick();
+        close();
+      }}
+    >
+      {label}
+    </PopOpt>
+  );
+  const searchHead = (key, label, title, o = {}) => (
+    <HeadPop label={label} title={title} icon="search" active={!!cf[key]} width={o.w || 260}>
+      {(close) => (
+        <>
+          <PopSearch value={cf[key] || ""} onChange={(v) => setF(key, v)} placeholder={title} dir={o.ltr ? "ltr" : dir} numeric={o.numeric} onDone={close} />
+          {cf[key] && clear(close, () => setF(key, ""))}
+        </>
+      )}
+    </HeadPop>
+  );
+  const natOpts = [...new Map(all.filter((t) => t.nat).map((t) => [t.natCode, t.nat])).values()].sort((a, b) => a.txt.localeCompare(b.txt, lang));
+  const natHead = (
+    <HeadPop label={tr("الجنسية", "Nationality")} title={tr("التصفية حسب الجنسية", "Filter by nationality")} active={!!cf.nt}>
+      {(close) => (
+        <>
+          {opt("all", !cf.nt, () => setF("nt", ""), allL, all.length, close)}
+          {natOpts.map((n) =>
+            opt(
+              n.code,
+              cf.nt === n.code,
+              () => setF("nt", n.code),
+              <>
+                {n.flag && <span aria-hidden="true">{n.flag}</span>} {n.txt}
+              </>,
+              cnt((t) => t.natCode === n.code),
+              close,
+            ),
+          )}
+        </>
+      )}
+    </HeadPop>
+  );
+  const sortOpts = (key, close) => [
+    opt("none", !sort || sort.key !== key, () => setSort(null), tr("الترتيب الافتراضي", "Default order"), null, close),
+    opt("desc", sort?.key === key && sort.dir === "desc", () => setSort({ key, dir: "desc" }), tr("الأعلى أولاً", "Highest first"), null, close),
+    opt("asc", sort?.key === key && sort.dir === "asc", () => setSort({ key, dir: "asc" }), tr("الأقل أولاً", "Lowest first"), null, close),
+  ];
+  const rentHead = (
+    <HeadPop label={tr("إجمالي الإيجار الشهري", "Total monthly rent")} title={tr("ترتيب حسب الإيجار", "Sort by rent")} icon="sort" active={sort?.key === "r"} end={en}>
+      {(close) => (
+        <>
+          <PopLbl>{tr("الترتيب", "Sort")}</PopLbl>
+          {sortOpts("r", close)}
+        </>
+      )}
+    </HeadPop>
+  );
+  const dueHead = (
+    <HeadPop label={tr("المبلغ المستحق", "Amount due")} title={tr("ترتيب وتصفية حسب المستحق", "Sort and filter by amount due")} icon="sort" active={sort?.key === "d" || !!cf.d} end={en} width={240}>
+      {(close) => (
+        <>
+          <PopLbl>{tr("الترتيب", "Sort")}</PopLbl>
+          {sortOpts("d", close)}
+          <PopSep />
+          <PopLbl>{tr("التصفية", "Filter")}</PopLbl>
+          {opt("all", !cf.d, () => setF("d", ""), allL, all.length, close)}
+          {opt("yes", cf.d === "yes", () => setF("d", "yes"), tr("عليه مبلغ مستحق", "Has amount due"), s.owing, close)}
+          {opt("over", cf.d === "over", () => setF("d", "over"), tr("عليه مبلغ متأخر", "Has overdue amount"), late, close)}
+          {opt("none", cf.d === "none", () => setF("d", "none"), tr("لا يوجد مستحق", "Nothing due"), all.length - s.owing, close)}
+        </>
+      )}
+    </HeadPop>
+  );
+  const stHead = (
+    <HeadPop label={tr("الحالة", "Status")} title={tr("التصفية حسب الحالة", "Filter by status")} active={!!cf.s} width={200}>
+      {(close) => (
+        <>
+          {opt("all", !cf.s, () => setF("s", ""), allL, all.length, close)}
+          {opt("active", cf.s === "active", () => setF("s", "active"), tr("نشط", "Active"), s.active, close)}
+          {opt("inactive", cf.s === "inactive", () => setF("s", "inactive"), tr("غير نشط", "Inactive"), s.inactive, close)}
+        </>
+      )}
+    </HeadPop>
+  );
+
+  // ---- Cells ----
+  const nat = (t) =>
+    t.nat ? (
+      <span className="nw">
+        {t.nat.flag && (
+          <span aria-hidden="true" className="tp-flag" style={{ marginInlineEnd: 8 }}>
+            {t.nat.flag}
+          </span>
+        )}
+        {t.nat.txt}
+      </span>
+    ) : (
+      <span className="tp-mut">—</span>
+    );
+  const who = (t, extra) => (
+    <div className="tp-who">
+      <Avatar name={t.avatarName} size={36} />
+      <span>
+        <span className="tp-tnl" dir="auto">
+          {t.name}
+        </span>
+        <span className="tp-sub num" dir="ltr">
+          {t.civilId}
+        </span>
+        {extra}
+        {isAdmin && t.companiesTxt && (
+          <span className="tp-sub" title={t.companies.join(" · ")}>
+            {tr("يستأجر من ", "Rents from ")}
+            {t.companiesTxt}
           </span>
         )}
       </span>
-    ),
-    r: (
-      <b className="num">
-        <span dir="ltr">{kd(shownRent)}</span> {unit}
-      </b>
-    ),
-    d: (
-      <b className={`num${shownDue > 0 ? " due" : ""}`}>
-        <span dir="ltr">{kd(shownDue)}</span> {unit}
-      </b>
-    ),
-  };
-  const filtered = Object.values(cf).some(Boolean) || !!q.trim();
+    </div>
+  );
+  // Overdue: red "Overdue"; owed: amber; nothing: "Nothing due".
+  // TODO(mullak): the design shows "Due 15/12/2026" for an amount that is due
+  // but not yet late; that needs a next-due-date field on /api/tenants/ rows.
+  const due = (t) => (
+    <div className="tp-stack">
+      <span className={`num tp-strong ${t.overdue > 0 ? "tp-red" : t.due > 0 ? "tp-amber" : "tp-mut"}`}>{t.due > 0 ? <Amt v={t.due} en={en} /> : "—"}</span>
+      {(t.overdue > 0 || !(t.due > 0)) && <span className={`tp-sub${t.overdue > 0 ? " tp-red" : ""}`}>{t.overdue > 0 ? tr("متأخر", "Overdue") : tr("لا يوجد", "Nothing due")}</span>}
+    </div>
+  );
+  const actions = (t) => <Actions t={t} mode={mode} tr={tr} en={en} dir={dir} isAdmin={isAdmin} onOpen={open} onEdit={setEditing} />;
+  const mobileCell = (t) => (
+    <span className="num tp-strong" dir="ltr" style={{ fontWeight: 400 }}>
+      {t.mobileFull}
+    </span>
+  );
+  const tenantHead = searchHead("n", tr("المستأجر", "Tenant"), tr("الاسم أو الرقم المدني", "Name or civil ID"), { w: 280 });
+  const mobHead = searchHead(tablet ? "mc" : "m", tr("الهاتف", "Mobile"), tr("رقم الهاتف", "Mobile number"), { ltr: true, numeric: true, w: 240 });
+  const cols = tablet
+    ? [
+        { key: "n", head: tenantHead, render: (t) => who(t, <span className="tp-sub">{nat(t)}</span>) },
+        {
+          key: "k",
+          head: tr("العقود", "Contracts"),
+          w: 92,
+          nowrap: true,
+          render: (t) => (
+            <div className="tp-stack">
+              <span className="num tp-strong">{tr(`${t.active} نشطة`, `${t.active} active`)}</span>
+              <span className="num tp-sub">{tr(`من ${t.contracts}`, `of ${t.contracts}`)}</span>
+            </div>
+          ),
+        },
+        { key: "mc", head: mobHead, w: 130, nowrap: true, render: mobileCell },
+        { key: "d", head: dueHead, w: 120, align: "end", nowrap: true, render: due },
+        { key: "s", head: stHead, w: 100, nowrap: true, render: (t) => <Status s={t.status} tr={tr} /> },
+        { key: "a", head: <span className="sr-only">{tr("الإجراءات", "Actions")}</span>, w: 52, render: actions },
+      ]
+    : [
+        { key: "n", head: tenantHead, render: (t) => who(t) },
+        { key: "m", head: mobHead, nowrap: true, render: mobileCell },
+        { key: "nt", head: natHead, nowrap: true, render: nat },
+        { key: "ka", head: tr("العقود السارية", "Active contracts"), cls: "wrap", render: (t) => <span className="num tp-strong">{t.active}</span> },
+        { key: "kt", head: tr("إجمالي العقود", "Total contracts"), cls: "wrap", render: (t) => <span className="num">{t.contracts}</span> },
+        { key: "r", head: rentHead, align: "end", nowrap: true, render: (t) => (t.rent ? <span className="tp-strong"><Amt v={t.rent} en={en} /></span> : <span className="tp-mut">—</span>) },
+        { key: "d", head: dueHead, align: "end", nowrap: true, render: due },
+        { key: "s", head: stHead, nowrap: true, render: (t) => <Status s={t.status} tr={tr} /> },
+        { key: "a", head: tr("الإجراءات", "Actions"), cls: "tp-end", nowrap: true, render: actions },
+      ];
+
+  const shownRent = inf.shown.reduce((a, t) => a + t.rent, 0);
+  const shownDue = inf.shown.reduce((a, t) => a + t.due, 0);
+  const anyLate = inf.shown.some((t) => t.overdue > 0);
+  const countTxt = tr(`عرض ${inf.shown.length} من ${inf.total} مستأجراً`, `Showing ${inf.shown.length} of ${inf.total} ${inf.total === 1 ? "tenant" : "tenants"}`);
+  const showing = (
+    <>
+      <span>{countTxt}</span>
+      {inf.done && (
+        <span className="tp-ok-l">
+          <DI name="check" size={14} />
+          {tr("تم تحميل الكل", "All loaded")}
+        </span>
+      )}
+    </>
+  );
+  const dueTot = (
+    <b className={anyLate ? "tp-red" : undefined}>
+      <Amt v={shownDue} en={en} />
+    </b>
+  );
+  const foot = tablet
+    ? [{ content: showing, span: 3 }, { content: dueTot, cls: "kdc" }, { span: 2 }]
+    : [
+        { content: showing, span: 5 },
+        {
+          content: (
+            <b>
+              <Amt v={shownRent} en={en} />
+            </b>
+          ),
+          cls: "kdc",
+        },
+        { content: dueTot, cls: "kdc" },
+        { span: 2 },
+      ];
+  const loadingMore = tr("جارٍ تحميل المزيد…", "Loading more…");
 
   let body;
   if (listQ.isLoading) body = <ListSkeleton mode={mode} />;
   else if (listQ.isError) body = <ErrorCard tr={tr} title={tr("تعذّر تحميل المستأجرين", "We couldn't load your tenants")} onRetry={() => listQ.refetch()} />;
   else if (!all.length)
     body = (
-      <div className="wcard">
+      <section className="tp-card">
         <Empty
-          icon="Person"
+          icon="users"
           title={tr("لا يوجد مستأجرون بعد", "No tenants yet")}
           msg={tr("يظهر المستأجرون هنا بعد تسجيلهم عبر رابط الدعوة وربطهم بأحد عقودك.", "Tenants appear here once they register through your invite link and are linked to one of your contracts.")}
-        />
-      </div>
-    );
-  else if (!list.length && mode === "mobile")
-    body = (
-      <div className="wcard">
-        <Empty
-          icon="Search"
-          title={tr(`لا يوجد مستأجرون يطابقون «${q}»`, `No tenants match “${q}”`)}
-          msg={tr("جرّب اسماً أو رقم هاتف أو رقماً مدنياً أو بريداً مختلفاً.", "Try a different name, mobile, civil ID or email.")}
           action={
-            <Button variant="outline" onClick={() => setQ("")}>
-              {tr("مسح البحث", "Clear search")}
-            </Button>
+            <Btn icon="wa" onClick={() => setInviting(true)}>
+              {tr("إرسال رابط التسجيل", "Send signup link")}
+            </Btn>
           }
         />
-      </div>
+      </section>
     );
   else if (mode === "mobile")
     body = (
-      <div className="pgrid">
+      <div className="tp-pgrid">
+        {!list.length && (
+          <Empty
+            compact
+            icon="search"
+            title={q.trim() ? tr(`لا يوجد مستأجرون يطابقون «${q.trim()}»`, `No tenants match “${q.trim()}”`) : tr("لا يوجد ما يطابق هذا الفلتر", "Nothing matches this filter")}
+            msg={tr("جرّب اسماً أو رقم هاتف أو رقماً مدنياً أو بريداً مختلفاً.", "Try a different name, mobile, civil ID or email.")}
+            action={
+              <Btn
+                variant="outline"
+                onClick={() => {
+                  setQ("");
+                  setCf({});
+                }}
+              >
+                {tr("مسح البحث", "Clear search")}
+              </Btn>
+            }
+          />
+        )}
         {inf.shown.map((t) => (
           <GCard
             key={t.id}
             onClick={() => open(t)}
             head={
               <>
-                <Who t={t} en={en} size={40} sub={<small>{t.email ? <span dir="ltr">{t.email}</span> : tr("لا يوجد بريد", "No email")}</small>} />
-                <StatusBadge s={t.status} tr={tr} />
+                <div className="tp-who">
+                  <Avatar name={t.avatarName} size={40} />
+                  <span>
+                    <span className="tp-tnl" dir="auto">
+                      {t.name}
+                    </span>
+                    <span className="tp-sub" dir={t.email ? "ltr" : undefined}>
+                      {t.email || tr("لا يوجد بريد", "No email")}
+                    </span>
+                  </span>
+                </div>
+                <Status s={t.status} tr={tr} />
               </>
             }
             facts={[
-              [tr("الهاتف", "Mobile"), <Ltr>{t.mobile}</Ltr>],
-              [tr("الرقم المدني", "Civil ID"), <Ltr>{t.civilId}</Ltr>],
-              [tr("الجنسية", "Nationality"), <NatCell nat={t.nat} />],
+              [
+                tr("الهاتف", "Mobile"),
+                <span className="num" dir="ltr">
+                  {t.mobileFull}
+                </span>,
+              ],
+              [
+                tr("الرقم المدني", "Civil ID"),
+                <span className="num" dir="ltr">
+                  {t.civilId || "—"}
+                </span>,
+              ],
+              [tr("الجنسية", "Nationality"), nat(t)],
               [tr("العقود", "Contracts"), <span className="num">{tr(`${t.active} نشطة من ${t.contracts}`, `${t.active} active of ${t.contracts}`)}</span>],
-              ...(isAdmin ? [[tr("المؤجر", "Rents from"), t.companiesTxt || "—"]] : []),
-              [tr("المبلغ المستحق", "Amount due"), due(t)],
+              [tr("المبلغ المستحق", "Amount due"), <span className={t.overdue > 0 ? "tp-red" : t.due > 0 ? "tp-amber" : "tp-mut"}>{t.due > 0 ? <Amt v={t.due} en={en} /> : "—"}</span>],
+              ...(isAdmin && t.companiesTxt ? [[tr("يستأجر من", "Rents from"), t.companiesTxt]] : []),
             ]}
           />
         ))}
-        <div ref={inf.sent} className="more" aria-live="polite">
-          {inf.done ? (
-            <>
-              <Icon name="CheckmarkCircle" size={16} />
+        {list.length > 0 &&
+          (inf.done ? (
+            <div className="tp-done">
+              <DI name="check" size={16} />
               {tr("تم تحميل الكل", "All loaded")}
-            </>
+            </div>
           ) : (
-            <>
-              <Spinner size={18} />
-              {tr("جارٍ تحميل المزيد من المستأجرين…", "Loading more tenants…")}
-            </>
-          )}
-        </div>
+            <More ref={inf.sent}>{loadingMore}</More>
+          ))}
       </div>
     );
   else
     body = (
-      <div className="wcard">
-        <WTable
-          cols={cols.map((c) => ({ ...c, w: COLW[c.key] }))}
-          rows={inf.shown}
-          onRow={open}
-          className="wt-fix"
-          filters={cf}
-          onFilter={onFilter}
-          sort={sort}
-          onSort={onSort}
-          tr={tr}
-          dir={dir}
-          foot={list.length ? foot : null}
-        />
+      <section className="tp-card" aria-label={tr("المستأجرون", "Tenants")}>
+        <Table cols={cols} rows={inf.shown} onRow={open} className={tablet ? "tab fix" : ""} foot={list.length ? foot : null} />
+        {!inf.done && <More ref={inf.sent}>{loadingMore}</More>}
         {!list.length && filtered && (
           <Empty
-            compact
-            icon="Search"
-            title={tr("لا توجد نتائج تطابق هذه التصفية", "Nothing matches this filter")}
+            icon="users"
+            title={tr("لا يوجد ما يطابق هذا الفلتر", "Nothing matches this filter")}
+            msg={tr("جرّب فلتراً أو كلمة بحث مختلفة.", "Try a different filter or search term.")}
             action={
-              <Button variant="outline" size="sm" onClick={() => setCf({})}>
-                {tr("مسح التصفية", "Clear filter")}
-              </Button>
+              <button
+                type="button"
+                className="tp-lnk"
+                onClick={() => {
+                  setCf({});
+                  setSort(null);
+                }}
+              >
+                {tr("مسح الفلتر", "Clear filter")}
+              </button>
             }
           />
         )}
-        {!inf.done && (
-          <div ref={inf.sent} className="more in-t" aria-live="polite">
-            <Spinner size={18} />
-            {tr("جارٍ تحميل المزيد من المستأجرين…", "Loading more tenants…")}
-          </div>
-        )}
-      </div>
+      </section>
     );
 
   const ready = !listQ.isLoading && !listQ.isError && all.length > 0;
-  const sub = ready ? tr(`${all.length} مستأجراً مرتبطين بعقودك`, `${all.length} tenants linked to your contracts`) : tr("المستأجرون المرتبطون بعقودك", "Tenants linked to your contracts");
+  const sub = ready ? tr(`${all.length} مستأجراً مرتبطاً بعقودك`, `${all.length} tenants linked to your contracts`) : tr("المستأجرون المرتبطون بعقودك", "Tenants linked to your contracts");
   const inviteLbl = tr("إرسال رابط التسجيل", "Send signup link");
   return (
-    <div className={`wh-root pay tn is-${mode}`} dir={dir} lang={lang}>
-      <main className="page">
+    <div className="tnp" dir={dir} lang={lang}>
+      <main className="tp-page">
         <Crumbs en={en} tr={tr} items={[[tr("المستأجرون", "Tenants")]]} />
-        <div className="phd">
-          <div className="phd-l">
-            <div className="phd-t">
-              <h1 className="brand">{tr("المستأجرون", "Tenants")}</h1>
-              <span className="phd-s">{sub}</span>
-            </div>
+        <div className="tp-phd list">
+          <div className="tp-pht">
+            <h1 className="tp-h1">{tr("المستأجرون", "Tenants")}</h1>
+            <span className="tp-phs">{sub}</span>
           </div>
-          {!listQ.isError && (
-            <div className="phd-a">
-              {mode === "mobile" ? (
-                <button type="button" className="phd-ico" onClick={() => setInviting(true)} aria-label={inviteLbl} title={inviteLbl}>
-                  <Icon name="WhatsApp" size={20} />
-                </button>
-              ) : (
-                <Button onClick={() => setInviting(true)}>
-                  <Icon name="WhatsApp" size={18} />
-                  {inviteLbl}
-                </Button>
-              )}
-            </div>
-          )}
+          {!listQ.isError &&
+            (mode === "mobile" ? (
+              <button type="button" className="tp-inv-ico" onClick={() => setInviting(true)} aria-label={inviteLbl} title={inviteLbl}>
+                <DI name="wa" size={20} />
+              </button>
+            ) : (
+              <Btn icon="wa" onClick={() => setInviting(true)}>
+                {inviteLbl}
+              </Btn>
+            ))}
         </div>
 
         {listQ.isLoading && (
-          <div className="stats" aria-hidden="true">
+          <div className="tp-kpis" aria-hidden="true">
             {[0, 1, 2, 3].map((i) => (
-              <Skel key={i} h={128} r={14} />
+              <Skel key={i} h={136} r={20} />
             ))}
           </div>
         )}
         {ready && (
-          <KpiCarousel className="stats" tr={tr}>
-            <div className="accent-stat wh-stat">
-              <StatCard
-                accent
-                arrow={false}
-                label={tr("المستأجرون", "Tenants")}
-                value={String(s.total)}
-                unit={tr("مستأجراً", "tenants")}
-                iconNode={<Icon name="Person" size={20} />}
-                delta={tr(`${s.active} نشط · ${s.inactive} غير نشط`, `${s.active} active · ${s.inactive} inactive`)}
-              />
-              <ChevronPattern en={en} />
-            </div>
-            <div className="wh-stat">
-              <StatCard
-                arrow={false}
-                label={tr("المستأجرون النشطون", "Active tenants")}
-                value={String(s.active)}
-                unit={tr(`من ${s.total}`, `of ${s.total}`)}
-                iconNode={<Icon name="CheckmarkCircle" size={20} />}
-                delta={tr("لديهم عقد ساري", "With a contract in force")}
-                deltaDir="up"
-              />
-            </div>
-            <div className="wh-stat">
-              <StatCard
-                arrow={false}
-                label={tr("المبالغ المستحقة", "Amount due")}
-                value={kd(s.due)}
-                unit={unit}
-                iconNode={<Icon name="Notifications" size={20} />}
-                delta={tr(`${s.owing} مستأجراً عليهم مبالغ`, `${s.owing} ${s.owing === 1 ? "tenant owes" : "tenants owe"} rent`)}
-                deltaDir="down"
-              />
-            </div>
-            <div className="wh-stat">
-              <StatCard
-                arrow={false}
-                label={tr("المبالغ المتأخرة", "Overdue amount")}
-                value={kd(s.overdue)}
-                unit={unit}
-                iconNode={<Icon name="Flag" size={20} />}
-                delta={tr("تجاوزت تاريخ الاستحقاق", "Past the due date")}
-                deltaDir="down"
-              />
-            </div>
+          <KpiCarousel className="tp-kpis" tr={tr} aria-label={tr("ملخص المستأجرين", "Tenants at a glance")} role="region">
+            <KpiNavy label={tr("المستأجرون", "Tenants")} icon="users" value={String(s.total)} unit={tr("مستأجراً", "tenants")} delta={tr(`${s.active} نشط · ${s.inactive} غير نشط`, `${s.active} active · ${s.inactive} inactive`)} />
+            <Kpi label={tr("المستأجرون النشطون", "Active tenants")} icon="userCheck" value={String(s.active)} unit={tr(`من ${s.total}`, `of ${s.total}`)} delta={tr("لديهم عقد ساري", "With a contract in force")} />
+            <Kpi
+              label={tr("المبلغ المستحق", "Amount due")}
+              icon="cash"
+              value={kd(s.due)}
+              unit={tr("د.ك", "KD")}
+              delta={tr(`${s.owing} مستأجرين عليهم إيجار`, `${s.owing} ${s.owing === 1 ? "tenant owes" : "tenants owe"} rent`)}
+              deltaTone={s.owing ? "warning" : "muted"}
+            />
+            <Kpi
+              label={tr("المبلغ المتأخر", "Overdue amount")}
+              icon="alert"
+              tone="danger"
+              value={kd(s.overdue)}
+              unit={tr("د.ك", "KD")}
+              delta={tr(`تجاوز تاريخ الاستحقاق · ${late} مستأجرين`, `Past the due date · ${late} ${late === 1 ? "tenant" : "tenants"}`)}
+              deltaTone="danger"
+            />
           </KpiCarousel>
         )}
 
-        <section className="sec">
-          {ready && mode === "mobile" && (
-            <div className="tool">
-              <div className="srch">
-                <div className="sbox">
-                  <Icon name="Search" size={18} />
-                  <input
-                    type="search"
-                    dir={dir}
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder={tr("ابحث بالاسم أو الهاتف أو الرقم المدني أو البريد", "Search by name, mobile, civil ID or email")}
-                    aria-label={tr("البحث في المستأجرين", "Search tenants")}
-                  />
-                  {q && (
-                    <button type="button" aria-label={tr("مسح", "Clear")} onClick={() => setQ("")}>
-                      <Icon name="Close" size={16} />
-                    </button>
-                  )}
-                </div>
-              </div>
-              {q.trim() && (
-                <span className="tool-m" aria-live="polite">
-                  {tr(`${list.length} من ${all.length} مطابق`, `${list.length} of ${all.length} match`)}
-                </span>
+        {ready && mode === "mobile" && (
+          <div className="tp-tool">
+            <div className="tp-sbox">
+              <DI name="search" size={18} />
+              <input
+                type="search"
+                dir={dir}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={tr("ابحث بالاسم أو الهاتف أو الرقم المدني أو البريد", "Search by name, mobile, civil ID or email")}
+                aria-label={tr("البحث في المستأجرين", "Search tenants")}
+              />
+              {q && (
+                <button type="button" aria-label={tr("مسح", "Clear")} onClick={() => setQ("")}>
+                  <DI name="close" size={16} />
+                </button>
               )}
             </div>
-          )}
-          {body}
-        </section>
+            {q.trim() && (
+              <span className="tp-qm num" aria-live="polite">
+                {tr(`${list.length} من ${all.length} مطابق`, `${list.length} of ${all.length} match`)}
+              </span>
+            )}
+          </div>
+        )}
+        {body}
       </main>
-      {inviting && <InviteModal tr={tr} en={en} dir={dir} mode={mode} onClose={() => setInviting(false)} onExisting={(id) => navigate(`/tenants/${id}`)} />}
-      {editing && <EditTenantModal t={editing} tr={tr} en={en} dir={dir} mode={mode} onClose={() => setEditing(null)} />}
+      {inviting && <InviteModal tr={tr} en={en} dir={dir} onClose={() => setInviting(false)} onExisting={(id) => navigate(`/tenants/${id}`)} />}
+      {editing && <EditTenantModal t={editing} tr={tr} en={en} dir={dir} onClose={() => setEditing(null)} />}
     </div>
   );
 }

@@ -1,82 +1,79 @@
-// One tenant, ported from the Claude Design file src/design/Property Management
-// Dashboard/ten/details.jsx (TenantDetails). Everything on it is the caller's
-// part: their contracts with the tenant and those contracts' invoices and
-// payments (/api/contracts|invoices|payments/all/?tenant=<id>, scoped by the
-// backend). An admin sees every company's, and whom the tenant rents from.
+// One tenant (Warba design: ../mullak_frontend_web/src/design/mullak/TenantDetailsBody.dc.html).
+// Everything on it is the caller's part: their contracts with the tenant and
+// those contracts' invoices and payments (/api/contracts|invoices|payments/
+// all/?tenant=<id>, scoped by the backend). An admin sees every company's, and
+// whom the tenant rents from.
 //
-// The design's rating card has a "legal case" level; there are no legal cases
-// in the system yet, so it rates on payments only (model.ratingOf).
-import React, { useEffect, useMemo, useRef, useState } from "react";
+// The rating card rates on payments only (model.ratingOf): there are no legal
+// cases in the system yet.
+import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { LangProvider, useLang } from "../auth/flow/lang";
-import { Button } from "../auth/flow/ds";
-import { StatCard, ChevronPattern } from "../dashboard/home/parts";
 import KpiCarousel from "../../utils/KpiCarousel";
 import { useAccount } from "../../utils/auth/account";
 import { getTenant, getTenantContracts, getTenantDocuments, getTenantInvoices, getTenantPayments } from "../../utils/api/tenants";
 import { fmtDate } from "../invoices/model";
 import { buildRow as buildPaymentRow } from "../payments/model";
-import { Badge, Method, kd } from "../payments/parts";
-import { Tabs } from "../payments/transfers";
-import { WTable } from "../payments/table";
+import KnetMark from "../../assets/images/knet.png";
+import CardMark from "../../assets/images/pay-visa.svg";
+import AppleMark from "../../assets/images/pay-applepay.svg";
 import { RATING, buildContracts, buildDocuments, buildInvoices, buildTenant, lastRentPaid, monthName, paymentFacts, ratingOf, termOf, waNumber } from "./model";
-import { Crumbs, TAvatar, Empty, ErrorCard, GCard, Icon, Ltr, Money, Skel, StatusBadge, useCopyLink, useMode, useReveal } from "./common";
+import { useCopyLink, useReveal } from "./common";
+import { Amt, Avatar, Btn, Crumbs, DI, Empty, ErrorCard, GCard, HeadPop, Kpi, KpiNavy, Menu, More, Pill, PopOpt, PopSearch, PopSep, SortHead, Skel, Status, Table, kd, typeGlyph, useMode } from "./ui";
 import { EditTenantModal, PayLinkModal, PreviewModal } from "./modals";
 
-function Gauge({ idx, label, rtl }) {
-  const cx = 50;
-  const cy = 50;
-  const r = 38;
-  const segs = ["var(--success)", "var(--warning)", "color-mix(in srgb, var(--warning) 45%, var(--error))", "var(--error)"];
-  const pt = (deg, rr = r) => {
-    const a = Math.PI * (1 - deg / 180);
-    return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
+const LV_TONE = ["success", "warning", "orange", "danger"];
+const INV_TONE = { paid: "success", due: "warning", overdue: "danger", pending: "info", cancelled: "neutral" };
+const INV_TXT = { paid: ["مدفوعة", "Paid"], due: ["غير مدفوعة", "Not paid"], overdue: ["متأخرة", "Overdue"], pending: ["قادمة", "Upcoming"], cancelled: ["ملغاة", "Cancelled"] };
+
+// The design's four-step gauge (132x74 box, drawn at 100x56).
+function Gauge({ lv, label }) {
+  const pt = (a, r) => {
+    const rad = (a * Math.PI) / 180;
+    return `${(66 + r * Math.cos(rad)).toFixed(2)} ${(66 - r * Math.sin(rad)).toFixed(2)}`;
   };
-  const arc = (a0, a1) => {
-    const [x0, y0] = pt(a0);
-    const [x1, y1] = pt(a1);
-    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-  };
-  const [nx, ny] = pt(22.5 + idx * 45, r - 10);
+  const seg = (k) => `M ${pt(180 - k * 45 - 7, 52)} A 52 52 0 0 1 ${pt(180 - (k + 1) * 45 + 7, 52)}`;
   return (
-    <svg className="gauge" viewBox="0 0 100 56" width="64" height="36" role="img" aria-label={label} style={rtl ? { transform: "scaleX(-1)" } : undefined}>
-      {segs.map((c, k) => (
-        <path key={k} d={arc(k * 45 + 2, (k + 1) * 45 - 2)} stroke={c} strokeWidth="12" fill="none" opacity={k === idx ? 1 : 0.35} />
+    <svg className="tp-gsvg" width="100" height="56" viewBox="0 0 132 74" role="img" aria-label={label}>
+      {[0, 1, 2, 3].map((k) => (
+        <path key={k} className={`g${k}`} d={seg(k)} strokeWidth="12" strokeLinecap="round" fill="none" opacity={k === lv ? 1 : 0.22} />
       ))}
-      <line x1={cx} y1={cy} x2={nx.toFixed(2)} y2={ny.toFixed(2)} stroke="var(--text-strong)" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r="5" fill="var(--text-strong)" />
+      <path className="gn" d={`M 66 66 L ${pt(180 - lv * 45 - 22.5, 34)}`} strokeWidth="4" strokeLinecap="round" />
+      <circle cx="66" cy="66" r="7" />
     </svg>
   );
 }
 
-function StandingCard({ rating, overdue, tr, en, unit, loading }) {
-  const idx = rating.lv;
-  const lv = tr(...RATING.lv[idx]);
+function RatingCard({ rating, overdue, tr, en, loading }) {
+  const lv = rating.lv;
+  const lvTxt = tr(...RATING.lv[lv]);
   const why = tr(...(RATING.why[rating.why] || RATING.why.ontime));
-  const note = overdue > 0 ? tr(`${kd(overdue)} ${unit} متأخر`, `${kd(overdue)} ${unit} overdue`) : tr("لا توجد مبالغ متأخرة", "Nothing overdue");
+  const note = overdue > 0 ? tr(`${kd(overdue)} د.ك متأخر`, `KD ${kd(overdue)} overdue`) : tr("لا توجد مبالغ متأخرة", "Nothing overdue");
   return (
-    <div className={`stand lv-${["good", "watch", "risk", "legal"][idx]}`}>
-      <div className="stand-h">
-        <span className="stand-l">{tr("معيار المستأجر", "Tenant rating")}</span>
+    <div className={`tp-kpi tp-rate lv${lv}`}>
+      <div className="tp-kh">
+        <span className="tp-lbl">{tr("معيار المستأجر", "Tenant rating")}</span>
+        <span className="tp-lvw">{loading ? <Skel w={80} h={22} r={999} /> : <Pill tone={LV_TONE[lv]}>{lvTxt}</Pill>}</span>
       </div>
-      <div className="stand-g">
-        <Gauge idx={idx} label={lv} rtl={!en} />
-        <span className="stand-lv">{loading ? "…" : lv}</span>
-      </div>
-      <div className="stand-v" title={why}>
-        {loading ? "…" : why}
-      </div>
-      <div className="stand-n" title={note}>
-        {note}
+      <div className="tp-gauge">
+        <div>
+          <span className="tp-why" title={why}>
+            {loading ? "…" : why}
+          </span>
+          <span className="num tp-note">{note}</span>
+        </div>
+        <Gauge lv={lv} label={tr("معيار المستأجر: ", "Tenant rating: ") + lvTxt} />
       </div>
     </div>
   );
 }
 
-// A tab's table (desktop, tablet) or cards (phones), with its own filters,
-// sorting, a page of 10 at a time and a totals row (design TabList).
-function TabList({ items, cols, card, onRow, what, empty, defSort, sums, mode, tr, dir }) {
+// A tab's table (desktop, tablet) or cards (phones), with its own header
+// filters and sorting, 10 rows at a time, and totals (design tab panels).
+// cols: [{ key, head, w, align, nowrap, cls, render, label,
+//          sortBy, filter: { get, opts, title }, search: { get, ph, title } }]
+function TabList({ items, cols, card, onRow, what, empty, defSort, sums, mode, tr, en, dir }) {
   const [sort, setSort] = useState(defSort || null);
   const [filters, setFilters] = useState({});
   const base = useMemo(
@@ -99,114 +96,192 @@ function TabList({ items, cols, card, onRow, what, empty, defSort, sums, mode, t
   }, [base, sort, cols]);
   const inf = useReveal(sorted, 10);
   if (!items.length) return empty;
-  const cnt = tr(`عرض ${inf.shown.length} من ${inf.total} ${what[1]}`, `Showing ${inf.shown.length} of ${inf.total} ${what[0]}`);
+  const cnt = tr(`عرض ${inf.shown.length} من ${inf.total} ${what[1]}`, `Showing ${inf.shown.length} of ${inf.total} ${inf.total === 1 ? what[0][0] : what[0][1]}`);
+  const loading = tr("جارٍ تحميل المزيد…", "Loading more…");
+  const setF = (k, v) => setFilters((f) => ({ ...f, [k]: v }));
+  const nothing = (
+    <Empty
+      compact
+      icon="search"
+      title={tr("لا يوجد ما يطابق هذا الفلتر", "Nothing matches this filter")}
+      action={
+        <button type="button" className="tp-lnk" onClick={() => setFilters({})}>
+          {tr("مسح الفلتر", "Clear filter")}
+        </button>
+      }
+    />
+  );
   if (mode === "mobile")
     return (
-      <div className="tab-cards">
+      <div className="tp-tcards">
         {inf.shown.map((r) => (
           <React.Fragment key={r.id}>{card(r)}</React.Fragment>
         ))}
-        {!inf.done && (
-          <div ref={inf.sent} className="more">
-            <Button variant="outline" size="sm" onClick={inf.more}>
-              {tr("تحميل المزيد", "Load more")}
-            </Button>
-          </div>
-        )}
-        {sums && sums.mobile ? <div className="tf-mob">{sums.mobile(sorted, cnt)}</div> : <div className="tf-mob"><span>{cnt}</span></div>}
+        {!inf.done && <More ref={inf.sent}>{loading}</More>}
+        <div className="tp-mtot num">
+          <span>{cnt}</span>
+          {sums && sums.mobile && sums.mobile(sorted)}
+        </div>
       </div>
     );
-  const foot = { ...(sums ? Object.fromEntries(cols.map((c) => [c.key, sums[c.key] ? sums[c.key](sorted) : null])) : {}), [cols[0].key]: <span className="tf-cnt">{cnt}</span> };
+  const head = (c) => {
+    if (c.search)
+      return (
+        <HeadPop label={c.head} title={c.search.title} icon="search" active={!!filters[c.key]} width={240}>
+          {(close) => (
+            <>
+              <PopSearch value={filters[c.key] || ""} onChange={(v) => setF(c.key, v)} placeholder={c.search.ph} dir="ltr" numeric onDone={close} />
+              {filters[c.key] && (
+                <>
+                  <PopSep />
+                  <button
+                    type="button"
+                    className="tp-lnk"
+                    onClick={() => {
+                      setF(c.key, "");
+                      close();
+                    }}
+                  >
+                    {tr("مسح البحث", "Clear search")}
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </HeadPop>
+      );
+    if (c.filter)
+      return (
+        <HeadPop label={c.head} title={c.filter.title} active={!!filters[c.key]} end={c.align === "end" && en}>
+          {(close) =>
+            [["", tr("الكل", "All")], ...c.filter.opts].map(([v, l]) => (
+              <PopOpt
+                key={v || "all"}
+                on={(filters[c.key] || "") === v}
+                n={v ? items.filter((it) => c.filter.get(it) === v).length : items.length}
+                onPick={() => {
+                  setF(c.key, v);
+                  close();
+                }}
+              >
+                {l}
+              </PopOpt>
+            ))
+          }
+        </HeadPop>
+      );
+    if (c.sortBy) {
+      const on = sort && sort.key === c.key;
+      return <SortHead label={c.head} on={on} asc={on && sort.dir === "asc"} onClick={() => setSort((s) => (s && s.key === c.key ? { key: c.key, dir: s.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: "desc" }))} />;
+    }
+    return c.head;
+  };
+  const tcols = cols.map((c) => ({
+    ...c,
+    head: head(c),
+    ariaSort: c.sortBy ? (sort && sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none") : undefined,
+  }));
+  if (sums)
+    return (
+      <>
+        <Table cols={tcols} rows={inf.shown} onRow={onRow} className="det" foot={sorted.length ? sums.foot(sorted, cnt) : null} />
+        {!inf.done && <More ref={inf.sent}>{loading}</More>}
+        {!sorted.length && nothing}
+      </>
+    );
   return (
     <>
-      <WTable
-        cols={cols.map((c) => ({ ...c, sort: !!c.sortBy, search: c.search ? { ph: c.search.ph, text: c.search.text } : undefined, filter: c.filter ? { opts: c.filter.opts } : undefined }))}
-        rows={inf.shown}
-        onRow={onRow}
-        className="in-card wt-fix"
-        sort={sort}
-        onSort={(key) => setSort((s) => (s && s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" }))}
-        filters={filters}
-        onFilter={(k, v) => setFilters((f) => ({ ...f, [k]: v }))}
-        tr={tr}
-        dir={dir}
-        foot={sorted.length ? foot : null}
-      />
-      {!sorted.length && (
-        <Empty
-          compact
-          icon="Search"
-          title={tr("لا توجد نتائج تطابق هذه التصفية", "Nothing matches this filter")}
-          action={
-            <Button variant="outline" size="sm" onClick={() => setFilters({})}>
-              {tr("مسح التصفية", "Clear filter")}
-            </Button>
-          }
-        />
-      )}
-      {!inf.done && <div ref={inf.sent} className="more in-t" />}
+      <Table cols={tcols} rows={inf.shown} onRow={onRow} className="det" />
+      {!sorted.length && nothing}
+      <div className="tp-tfoot num">
+        <span>{cnt}</span>
+        {!inf.done && <More ref={inf.sent}>{loading}</More>}
+      </div>
     </>
   );
 }
 
-function Term({ c, today, en }) {
+function Term({ c, today, en, tr }) {
   const t = termOf(c, today, en);
+  const cls = !c.active ? "off" : c.blocked ? "blk" : t.soon ? "soon" : "";
   return (
-    <div className="term">
-      <span className="num tm-d">
-        <bdi dir="ltr">{t.range[0]}</bdi> {en ? "to" : "إلى"} <bdi dir="ltr">{t.range[1]}</bdi>
+    <div className="tp-term">
+      <span className="num tp-term-d">
+        <bdi dir="ltr">{t.range[0]}</bdi> – <bdi dir="ltr">{t.range[1]}</bdi>
       </span>
-      <div className="bar">
-        <span style={{ width: `${t.elapsed * 100}%`, background: !c.active ? "var(--border-strong)" : t.soon ? "var(--warning)" : "var(--raisin-black, #1c1f2a)" }} />
+      <div className="tp-bar" role="img" aria-label={tr(`مضى ${Math.round(t.elapsed * 100)}% من مدة العقد`, `${Math.round(t.elapsed * 100)}% of the term elapsed`)}>
+        <div className={cls} style={{ width: `${t.elapsed * 100}%` }} />
       </div>
-      <span className="tm-l" style={{ color: t.soon ? "#9A6A14" : undefined }}>
-        {t.left}
+      <span className={`num tp-sub${t.soon ? " tp-amber" : ""}`}>
+        {t.left} · {tr("العقد", "Contract")} <bdi dir="ltr">№{c.id}</bdi>
       </span>
     </div>
   );
 }
 
-function ContractsTab({ contracts, tr, en, dir, mode, unit, today }) {
+function ContractsTab({ contracts, invoices, tr, en, dir, mode, today }) {
   const navigate = useNavigate();
   const open = (c) => navigate(`/contracts/${c.id}`);
-  const st = (c) => <StatusBadge s={c.active ? "active" : "expired"} tr={tr} />;
+  const st = (c) => <Status s={c.blocked ? "blocked" : c.active ? "active" : "expired"} tr={tr} />;
   const prop = (c) => (
-    <div className="stack">
-      <span className="pn">
-        <span dir="auto">{c.prop}</span>
-        {c.flexible && <span className="chip flex">{tr("مرن", "Flexible")}</span>}
+    <div className="tp-stack" style={{ gap: 4 }}>
+      <span className="tp-tnl" dir="auto">
+        {c.prop}
       </span>
-      <small className="num">{c.unitTxt}</small>
+      {c.unitTxt && <span className="tp-sub">{c.unitTxt}</span>}
+      <span className="tp-chip">{c.flexible ? tr("مرن", "Flexible") : tr("ثابت", "Fixed")}</span>
     </div>
   );
-  const pend = (c) => <Money v={c.pending} due dash unit={unit} />;
+  const subOf = (c) => {
+    const mine = invoices.filter((v) => v.contractId === c.id);
+    const late = mine.filter((v) => v.status === "overdue").length;
+    const open_ = mine.filter((v) => v.status === "due").length;
+    if (late) return tr(`${late} فواتير متأخرة`, `${late} overdue ${late === 1 ? "invoice" : "invoices"}`);
+    if (open_) return tr(`${open_} فواتير غير مدفوعة`, `${open_} unpaid ${open_ === 1 ? "invoice" : "invoices"}`);
+    return tr("لا يوجد", "Nothing due");
+  };
+  const pend = (c) => (
+    <div className="tp-stack">
+      <span className={`num tp-strong${c.pending > 0 ? " tp-red" : " tp-mut"}`}>{c.pending > 0 ? <Amt v={c.pending} en={en} /> : "—"}</span>
+      <span className="tp-sub">{subOf(c)}</span>
+    </div>
+  );
   const sumOf = (rs, k) => rs.reduce((a, c) => a + (c[k] || 0), 0);
   const cols = [
-    { key: "p", header: tr("العقار · الوحدة", "Property · unit"), render: prop },
-    { key: "d", header: tr("مدة العقد", "Term"), w: 230, render: (c) => <Term c={c} today={today} en={en} /> },
-    { key: "r", header: tr("الإيجار", "Rent"), align: "end", nowrap: true, w: 130, render: (c) => <Money v={c.rent} unit={unit} /> },
-    { key: "x", header: tr("المبلغ المستحق", "Amount due"), align: "end", nowrap: true, w: 140, render: pend },
-    { key: "s", header: tr("الحالة", "Status"), nowrap: true, w: 110, render: st },
+    { key: "p", head: tr("العقار · الوحدة", "Property · unit"), nowrap: true, render: prop },
+    { key: "d", head: tr("مدة العقد", "Term"), w: 240, render: (c) => <Term c={c} today={today} en={en} tr={tr} /> },
+    { key: "r", head: tr("الإيجار", "Rent"), align: "end", nowrap: true, render: (c) => <span className="tp-strong"><Amt v={c.rent} en={en} /></span> },
+    { key: "x", head: tr("المبلغ المستحق", "Amount due"), align: "end", nowrap: true, render: pend },
+    { key: "s", head: tr("الحالة", "Status"), nowrap: true, render: st },
   ];
   const sums = {
-    r: (rs) => (
-      <b>
-        <Money v={sumOf(rs, "rent")} unit={unit} />
-      </b>
-    ),
-    x: (rs) => (
-      <b>
-        <Money v={sumOf(rs, "pending")} due unit={unit} />
-      </b>
-    ),
-    mobile: (rs, cnt) => (
+    foot: (rs, cnt) => [
+      { content: cnt, span: 2 },
+      {
+        content: (
+          <b>
+            <Amt v={sumOf(rs, "rent")} en={en} />
+          </b>
+        ),
+        cls: "kdc",
+      },
+      {
+        content: (
+          <b className={sumOf(rs, "pending") > 0 ? "tp-red" : undefined}>
+            <Amt v={sumOf(rs, "pending")} en={en} />
+          </b>
+        ),
+        cls: "kdc",
+      },
+      {},
+    ],
+    mobile: (rs) => (
       <>
-        <span>{cnt}</span>
         <span>
-          {tr("الإيجار", "Rent")}: <b><Money v={sumOf(rs, "rent")} unit={unit} /></b>
+          {tr("الإيجار", "Rent")} <b><Amt v={sumOf(rs, "rent")} en={en} /></b>
         </span>
         <span>
-          {tr("المبلغ المستحق", "Amount due")}: <b><Money v={sumOf(rs, "pending")} due unit={unit} /></b>
+          {tr("المبلغ المستحق", "Amount due")} <b className={sumOf(rs, "pending") > 0 ? "tp-red" : undefined}><Amt v={sumOf(rs, "pending")} en={en} /></b>
         </span>
       </>
     ),
@@ -216,26 +291,27 @@ function ContractsTab({ contracts, tr, en, dir, mode, unit, today }) {
       items={contracts}
       cols={cols}
       onRow={open}
-      what={["contracts", "عقد"]}
+      what={[["contract", "contracts"], "عقد"]}
       sums={sums}
       mode={mode}
       tr={tr}
+      en={en}
       dir={dir}
-      empty={<Empty compact icon="DocumentText" title={tr("لا توجد عقود بعد", "No contracts yet")} msg={tr("ستظهر هنا العقود المرتبطة بهذا المستأجر.", "Contracts linked to this tenant will appear here.")} />}
+      empty={<Empty compact icon="doc" title={tr("لا توجد عقود بعد", "No contracts yet")} msg={tr("ستظهر هنا العقود المرتبطة بهذا المستأجر.", "Contracts linked to this tenant will appear here.")} />}
       card={(c) => (
         <GCard
           flat
           onClick={() => open(c)}
           head={
             <>
-              <div style={{ flex: 1, minWidth: 0 }}>{prop(c)}</div>
+              {prop(c)}
               {st(c)}
             </>
           }
           facts={[
-            [tr("الإيجار", "Rent"), <Money v={c.rent} unit={unit} />],
+            [tr("الإيجار", "Rent"), <Amt v={c.rent} en={en} />],
             [tr("المبلغ المستحق", "Amount due"), pend(c)],
-            [tr("مدة العقد", "Term"), <Term c={c} today={today} en={en} />, "w2"],
+            [tr("مدة العقد", "Term"), <Term c={c} today={today} en={en} tr={tr} />, true],
           ]}
         />
       )}
@@ -243,51 +319,36 @@ function ContractsTab({ contracts, tr, en, dir, mode, unit, today }) {
   );
 }
 
-function InvoicesTab({ invoices, tr, en, dir, mode, unit }) {
+function InvoicesTab({ invoices, tr, en, dir, mode }) {
   const navigate = useNavigate();
   const open = (v) => navigate(`/invoices/${v.id}`);
-  const tablet = mode === "tablet";
   const title = (v) => [v.typeTxt, v.monthTxt].filter(Boolean).join(" · ");
-  const no = (v) => <span className="num strong">№{v.no}</span>;
-  const type = (v) => (
-    <span className="ty">
-      <Icon name={v.icon} size={12} />
-      {v.typeTxt}
+  const no = (v) => (
+    <span className="num tp-strong" dir="ltr">
+      №{v.no}
     </span>
   );
-  const per = (v) => (
-    <span className="num">
-      {fmtDate(v.period[0], en)} {en ? "–" : "إلى"} {fmtDate(v.period[1], en)}
+  const ttl = (v) => (
+    <span className="tp-ity">
+      <span className="tp-ity-ic">
+        <DI name={typeGlyph(v.icon)} size={16} />
+      </span>
+      {title(v)}
     </span>
   );
+  const amount = (v) => <span className={`num tp-strong${v.status === "overdue" ? " tp-red" : ""}${v.status === "cancelled" ? " tp-strike" : ""}`}><Amt v={v.amount} en={en} /></span>;
+  const st = (v) => <Pill tone={INV_TONE[v.status] || "neutral"}>{tr(...(INV_TXT[v.status] || INV_TXT.cancelled))}</Pill>;
   const typeOpts = [...new Map(invoices.map((v) => [v.type, v.typeTxt])).entries()];
-  const stOpts = [
-    ["paid", tr("مدفوعة", "Paid")],
-    ["due", tr("غير مدفوعة", "Not paid")],
-    ["overdue", tr("متأخرة", "Overdue")],
-    ["pending", tr("قادمة", "Upcoming")],
-    ["cancelled", tr("ملغاة", "Cancelled")],
-  ].filter(([k]) => invoices.some((v) => v.status === k));
+  const stOpts = Object.keys(INV_TXT)
+    .filter((k) => invoices.some((v) => v.status === k))
+    .map((k) => [k, tr(...INV_TXT[k])]);
   const cols = [
-    { key: "n", sortBy: (v) => v.id, header: tr("رقم الفاتورة", "Invoice #"), nowrap: true, w: 110, render: no },
-    {
-      key: "ti",
-      filter: { get: (v) => v.type, opts: typeOpts },
-      header: tr("العنوان", "Title"),
-      render: (v) => (
-        <div className="stack">
-          <span className="strong">{title(v)}</span>
-          <small>
-            {type(v)}
-            {tablet && <> · {per(v)}</>}
-          </small>
-        </div>
-      ),
-    },
-    { key: "id", header: tr("تاريخ الفاتورة", "Invoice date"), nowrap: true, w: 130, sortBy: (v) => (v.issued ? v.issued.getTime() : 0), render: (v) => <span className="num">{fmtDate(v.issued, en)}</span> },
-    { key: "d", header: tr("تاريخ الاستحقاق", "Due date"), nowrap: true, w: 135, sortBy: (v) => (v.due ? v.due.getTime() : 0), render: (v) => <span className="num">{fmtDate(v.due, en)}</span> },
-    { key: "a", header: tr("المبلغ المستحق الدفع", "Payable amount"), align: "end", nowrap: true, w: 150, render: (v) => <Money v={v.amount} unit={unit} /> },
-    { key: "s", header: tr("الحالة", "Status"), nowrap: true, w: 120, filter: { get: (v) => v.status, opts: stOpts }, render: (v) => <StatusBadge s={v.status} tr={tr} /> },
+    { key: "n", head: tr("رقم الفاتورة", "Invoice #"), nowrap: true, search: { get: (v) => [v.no], ph: tr("مثال: 2427", "e.g. 2427"), title: tr("البحث برقم الفاتورة", "Search invoice number") }, render: no },
+    { key: "ti", head: tr("العنوان", "Title"), nowrap: true, filter: { get: (v) => v.type, opts: typeOpts, title: tr("التصفية حسب نوع الفاتورة", "Filter by invoice type") }, render: ttl },
+    { key: "id", head: tr("تاريخ الفاتورة", "Invoice date"), nowrap: true, sortBy: (v) => (v.issued ? v.issued.getTime() : 0), render: (v) => <span className="num">{fmtDate(v.issued, en)}</span> },
+    { key: "d", head: tr("تاريخ الاستحقاق", "Due date"), nowrap: true, sortBy: (v) => (v.due ? v.due.getTime() : 0), render: (v) => <span className="num">{fmtDate(v.due, en)}</span> },
+    { key: "a", head: tr("المبلغ المستحق الدفع", "Payable amount"), align: "end", nowrap: true, render: amount },
+    { key: "s", head: tr("الحالة", "Status"), nowrap: true, filter: { get: (v) => v.status, opts: stOpts, title: tr("التصفية حسب الحالة", "Filter by status") }, render: st },
   ];
   return (
     <TabList
@@ -295,30 +356,35 @@ function InvoicesTab({ invoices, tr, en, dir, mode, unit }) {
       cols={cols}
       onRow={open}
       defSort={{ key: "id", dir: "desc" }}
-      what={["invoices", "فاتورة"]}
+      what={[["invoice", "invoices"], "فاتورة"]}
       mode={mode}
       tr={tr}
+      en={en}
       dir={dir}
-      empty={<Empty compact icon="Receipt" title={tr("لا توجد فواتير بعد", "No invoices yet")} msg={tr("ستظهر هنا فواتير عقود هذا المستأجر.", "Invoices for this tenant's contracts will appear here.")} />}
+      empty={<Empty compact icon="receipt" title={tr("لا توجد فواتير بعد", "No invoices yet")} msg={tr("ستظهر هنا فواتير عقود هذا المستأجر.", "Invoices for this tenant's contracts will appear here.")} />}
       card={(v) => (
         <GCard
           flat
           onClick={() => open(v)}
           head={
             <>
-              <div className="stack" style={{ flex: 1, minWidth: 0 }}>
-                <span className="strong">{title(v)}</span>
-                <small>{no(v)}</small>
+              <div className="tp-stack">
+                <span className="tp-strong">{title(v)}</span>
+                <span className="tp-sub">{no(v)}</span>
               </div>
-              <StatusBadge s={v.status} tr={tr} />
+              {st(v)}
             </>
           }
           facts={[
-            [tr("المبلغ المستحق الدفع", "Payable amount"), <Money v={v.amount} unit={unit} />],
+            [tr("المبلغ المستحق الدفع", "Payable amount"), amount(v)],
             [tr("تاريخ الفاتورة", "Invoice date"), <span className="num">{fmtDate(v.issued, en)}</span>],
             [tr("تاريخ الاستحقاق", "Due date"), <span className="num">{fmtDate(v.due, en)}</span>],
-            [tr("النوع", "Type"), type(v)],
-            [tr("الفترة", "Period"), per(v)],
+            [
+              tr("الفترة", "Period"),
+              <span className="num">
+                {fmtDate(v.period[0], en)} – {fmtDate(v.period[1], en)}
+              </span>,
+            ],
           ]}
         />
       )}
@@ -326,47 +392,62 @@ function InvoicesTab({ invoices, tr, en, dir, mode, unit }) {
   );
 }
 
-function PaymentsTab({ payments, tr, en, dir, mode, unit }) {
+const MARKS = { knet: KnetMark, card: CardMark, apple: AppleMark };
+function Method({ p }) {
+  return (
+    <span className="tp-pm">
+      {p.mark && (
+        <span className="tp-pm-ic" aria-hidden="true">
+          {MARKS[p.mark] ? <img src={MARKS[p.mark]} alt="" /> : <DI name={p.mark === "deposit" ? "lock" : "cash"} size={16} />}
+        </span>
+      )}
+      {p.methodTxt}
+    </span>
+  );
+}
+
+function PaymentsTab({ payments, tr, en, dir, mode }) {
   const navigate = useNavigate();
   const open = (p) => navigate(`/payment/${p.id}`);
   const tablet = mode === "tablet";
-  const no = (p) => <span className="num strong">№{p.no}</span>;
-  const cnt = (p) => (
-    <div className="stack">
-      <span className="num">{p.invCount}</span>
-      <small className="num inv-nos">
-        {p.invoices.map((i, k) => (
-          <React.Fragment key={i.id}>
-            {k > 0 && " · "}
-            <bdi dir="ltr">№{i.id}</bdi>
-          </React.Fragment>
-        ))}
-      </small>
+  const no = (p) => (
+    <span className="num tp-strong" dir="ltr">
+      №{p.no}
+    </span>
+  );
+  const invs = (p) => (
+    <div className="tp-stack">
+      <span className="tp-strong" style={{ fontWeight: 400 }}>
+        {p.invCount}
+      </span>
+      <span className="num tp-sub">
+        <bdi dir="ltr">{p.invoices.map((i) => `№${i.id}`).join(" · ")}</bdi>
+      </span>
     </div>
   );
+  const st = (p) => <Pill tone={p.tone}>{p.stLabel}</Pill>;
   const methodOpts = [...new Map(payments.map((p) => [p.method, p.methodTxt])).entries()];
   const stOpts = [...new Map(payments.map((p) => [p.status, p.stLabel])).entries()];
   const cols = [
     {
       key: "n",
-      header: tablet ? tr("الدفعة", "Payment") : tr("رقم الدفعة", "Payment no."),
+      head: tablet ? tr("الدفعة", "Payment") : tr("رقم الدفعة", "Payment no."),
       nowrap: true,
-      w: tablet ? 130 : 120,
       render: (p) =>
         tablet ? (
-          <div className="stack">
+          <div className="tp-stack">
             {no(p)}
-            <small className="num">{p.dateTxt}</small>
+            <span className="num tp-sub">{p.dateTxt}</span>
           </div>
         ) : (
           no(p)
         ),
     },
-    ...(tablet ? [] : [{ key: "o", sortBy: (p) => (p.date ? p.date.getTime() : 0), header: tr("تاريخ الدفع", "Paid on"), nowrap: true, w: 130, render: (p) => <span className="num">{p.dateTxt}</span> }]),
-    { key: "m", filter: { get: (p) => p.method, opts: methodOpts }, header: tr("الطريقة", "Method"), nowrap: true, w: 140, render: (p) => <Method row={p} /> },
-    { key: "c", search: { get: (p) => p.invoices.map((i) => i.id), ph: tr("رقم الفاتورة", "Invoice number") }, header: tr("الفواتير", "Invoices"), render: cnt },
-    { key: "a", header: tr("المبلغ", "Amount"), w: 140, align: "end", nowrap: true, render: (p) => <Money v={p.amount} unit={unit} /> },
-    { key: "s", filter: { get: (p) => p.status, opts: stOpts }, header: tr("الحالة", "Status"), nowrap: true, w: 120, render: (p) => <Badge tone={p.tone}>{p.stLabel}</Badge> },
+    ...(tablet ? [] : [{ key: "o", head: tr("تاريخ الدفع", "Paid on"), nowrap: true, sortBy: (p) => (p.date ? p.date.getTime() : 0), render: (p) => <span className="num">{p.dateTxt}</span> }]),
+    { key: "m", head: tr("طريقة الدفع", "Method"), nowrap: true, filter: { get: (p) => p.method, opts: methodOpts, title: tr("التصفية حسب طريقة الدفع", "Filter by method") }, render: (p) => <Method p={p} /> },
+    { key: "c", head: tr("الفواتير", "Invoices"), render: invs },
+    { key: "a", head: tr("المبلغ", "Amount"), align: "end", nowrap: true, render: (p) => <span className="tp-strong"><Amt v={p.amount} en={en} /></span> },
+    { key: "s", head: tr("الحالة", "Status"), nowrap: true, filter: { get: (p) => p.status, opts: stOpts, title: tr("التصفية حسب الحالة", "Filter by status") }, render: st },
   ];
   return (
     <TabList
@@ -374,28 +455,29 @@ function PaymentsTab({ payments, tr, en, dir, mode, unit }) {
       cols={cols}
       onRow={open}
       defSort={tablet ? null : { key: "o", dir: "desc" }}
-      what={["payments", "دفعة"]}
+      what={[["payment", "payments"], "دفعة"]}
       mode={mode}
       tr={tr}
+      en={en}
       dir={dir}
-      empty={<Empty compact icon="Receipt" title={tr("لا توجد مدفوعات بعد", "No payments yet")} msg={tr("ستظهر هنا المدفوعات التي يسددها هذا المستأجر.", "Payments made by this tenant will appear here.")} />}
+      empty={<Empty compact icon="receipt" title={tr("لا توجد دفعات بعد", "No payments yet")} msg={tr("ستظهر هنا الدفعات التي يسددها هذا المستأجر.", "Payments made by this tenant will appear here.")} />}
       card={(p) => (
         <GCard
           flat
           onClick={() => open(p)}
           head={
             <>
-              <div className="stack" style={{ flex: 1 }}>
+              <div className="tp-stack">
                 {no(p)}
-                <small className="num">{p.dateTxt}</small>
+                <span className="num tp-sub">{p.dateTxt}</span>
               </div>
-              <Badge tone={p.tone}>{p.stLabel}</Badge>
+              {st(p)}
             </>
           }
           facts={[
-            [tr("المبلغ", "Amount"), <Money v={p.amount} unit={unit} />],
-            [tr("الطريقة", "Method"), <Method row={p} />],
-            [tr("الفواتير", "Invoices"), cnt(p)],
+            [tr("المبلغ", "Amount"), <Amt v={p.amount} en={en} />],
+            [tr("طريقة الدفع", "Method"), <Method p={p} />],
+            [tr("الفواتير", "Invoices"), invs(p), true],
           ]}
         />
       )}
@@ -408,35 +490,42 @@ function DocumentsTab({ id, tr, en, onPreview }) {
   const docs = useMemo(() => buildDocuments(q.data, en), [q.data, en]);
   if (q.isLoading)
     return (
-      <div className="docs" aria-busy="true">
+      <div className="tp-docs" aria-busy="true">
         {[0, 1].map((i) => (
-          <Skel key={i} h={64} r={10} />
+          <Skel key={i} h={180} r={12} />
         ))}
       </div>
     );
-  if (q.isError) return <Empty compact icon="Ban" title={tr("تعذّر تحميل المستندات", "Couldn't load the documents")} action={<Button variant="outline" size="sm" onClick={() => q.refetch()}>{tr("حاول مرة أخرى", "Try again")}</Button>} />;
-  if (!docs.length) return <Empty compact icon="CloudUpload" title={tr("لم تُرفع أي مستندات", "No documents uploaded")} msg={tr("ستظهر هنا المستندات التي يرفعها المستأجر أثناء التسجيل.", "Documents the tenant uploads during registration will appear here.")} />;
+  if (q.isError)
+    return (
+      <Empty
+        compact
+        icon="ban"
+        title={tr("تعذّر تحميل المستندات", "Couldn't load the documents")}
+        action={
+          <Btn variant="outline" size="sm" onClick={() => q.refetch()}>
+            {tr("حاول مرة أخرى", "Try again")}
+          </Btn>
+        }
+      />
+    );
+  if (!docs.length) return <Empty compact icon="upload" title={tr("لم تُرفع أي مستندات", "No documents uploaded")} msg={tr("ستظهر هنا المستندات التي يرفعها المستأجر أثناء التسجيل.", "Documents the tenant uploads during registration will appear here.")} />;
   return (
-    <div className="docs">
+    <div className="tp-docs">
       {docs.map((d) => (
-        <div key={d.id} className="doc">
-          <button type="button" className="doc-pv" onClick={() => onPreview(d)} aria-label={tr("معاينة ", "Preview ") + d.title}>
-            {d.ext && <span className="doc-x">{d.ext}</span>}
-            <Icon name={d.pdf ? "DocumentText" : "Image"} size={22} />
+        <div key={d.id} className="tp-dcard">
+          <button type="button" className="tp-dprev" onClick={() => onPreview(d)} aria-label={tr("معاينة ", "Preview ") + d.title}>
+            {d.ext && <span className="tp-dext">{d.ext}</span>}
+            <DI name={d.pdf ? "doc" : "image"} size={40} sw={1.6} />
           </button>
-          <div className="doc-t">
-            <span>
+          <div className="tp-dfoot">
+            <div>
               <b title={d.title}>{d.title}</b>
-              <small className="num">{d.dateTxt}</small>
-            </span>
-            <span className="doc-dl">
-              <a className="ib" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={tr("تنزيل", "Download")} title={tr("تنزيل", "Download")}>
-                <Icon name="CloudDownload" size={18} />
-              </a>
-              <small className="num" dir="ltr">
-                {d.size}
-              </small>
-            </span>
+              <span className="num tp-sub">{[d.dateTxt, d.size].filter(Boolean).join(" · ")}</span>
+            </div>
+            <a className="tp-rmb" href={d.url} target="_blank" rel="noopener noreferrer" aria-label={tr("تنزيل ", "Download ") + d.title} title={tr("تنزيل ", "Download ") + d.title}>
+              <DI name="download" size={16} />
+            </a>
           </div>
         </div>
       ))}
@@ -444,48 +533,26 @@ function DocumentsTab({ id, tr, en, onPreview }) {
   );
 }
 
-function MoreMenu({ label, items }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const out = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
-    const key = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", out, true);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", out, true);
-      document.removeEventListener("keydown", key);
-    };
-  }, [open]);
+// Tabs with arrow-key movement (WAI-ARIA tabs).
+function Tabs({ label, items, active, onSelect }) {
+  const move = (e) => {
+    const i = items.findIndex((t) => t.key === active);
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -i, End: items.length - 1 - i }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const next = items[(i + step + items.length) % items.length];
+    onSelect(next.key);
+    e.currentTarget.querySelector(`[data-k="${next.key}"]`)?.focus();
+  };
   return (
-    <div className="dd" ref={ref}>
-      <button type="button" className="ib out" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Icon name="EllipsisHorizontal" size={20} />
-      </button>
-      {open && (
-        <div className="acct-menu" role="menu">
-          <div className="am-g">
-            {items.map(([ic, txt, fn]) => (
-              <button
-                key={txt}
-                type="button"
-                role="menuitem"
-                className="acct-item"
-                onClick={() => {
-                  setOpen(false);
-                  fn();
-                }}
-              >
-                <span className="dd-tile">
-                  <Icon name={ic} size={16} />
-                </span>
-                {txt}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+    <div className="tp-tabs" role="tablist" aria-label={label} onKeyDown={move}>
+      {items.map((t) => (
+        <button key={t.key} type="button" role="tab" data-k={t.key} id={`tp-tab-${t.key}`} aria-controls="tp-tabpanel" aria-selected={t.key === active} tabIndex={t.key === active ? 0 : -1} className="tp-tab" onClick={() => onSelect(t.key)}>
+          {t.label}
+          {t.count != null && <span className="c num">{t.count}</span>}
+        </button>
+      ))}
     </div>
   );
 }
@@ -494,27 +561,23 @@ function DetailsSkeleton({ mode }) {
   const m = mode === "mobile";
   return (
     <div aria-busy="true" style={{ display: "contents" }}>
-      <div className="phd">
-        <div className="phd-l">
+      <div className="tp-phd det">
+        <div className="tp-who-h">
           <Skel w={56} h={56} r={28} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="tp-stack" style={{ gap: 10 }}>
             <Skel w={m ? 180 : 300} h={28} r={6} />
             <Skel w={m ? 140 : 220} h={13} />
           </div>
         </div>
       </div>
-      <div className="stats">
+      <div className="tp-kpis four">
         {[0, 1, 2, 3].map((i) => (
-          <Skel key={i} h={128} r={14} />
+          <Skel key={i} h={136} r={20} />
         ))}
       </div>
-      <div className="cols">
-        <section className="mcol">
-          <Skel h={320} r={14} />
-        </section>
-        <aside className="side">
-          <Skel h={320} r={14} />
-        </aside>
+      <div className="tp-cols">
+        <Skel h={320} r={20} />
+        <Skel h={320} r={20} />
       </div>
     </div>
   );
@@ -526,7 +589,6 @@ function TenantView() {
   const { en, dir, lang, tr } = useLang();
   const mode = useMode();
   const isAdmin = !!useAccount().data?.is_admin;
-  const unit = tr("د.ك", "KD");
   const [tab, setTab] = useState("contracts");
   const [editing, setEditing] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -555,9 +617,9 @@ function TenantView() {
         title={missing ? tr("لم يتم العثور على هذا المستأجر", "This tenant was not found") : tr("تعذّر تحميل بيانات المستأجر", "We couldn't load this tenant")}
         onRetry={() => tq.refetch()}
         extra={
-          <Button variant="ghost" onClick={back}>
+          <Btn variant="ghost" onClick={back}>
             {tr("العودة إلى المستأجرين", "Back to tenants")}
-          </Button>
+          </Btn>
         }
       />
     );
@@ -568,19 +630,20 @@ function TenantView() {
     const lr = lastRentPaid(invoices, facts);
     const noDue = !(t.due > 0);
     const sinceTxt = t.since ? `${monthName(t.since, en)} ${t.since.getFullYear()}` : "";
+    const ltr = (v) => (v ? <bdi dir="ltr">{v}</bdi> : "—");
     const kv = [
-      [tr("الهاتف", "Mobile"), <Ltr>{t.mobileFull || "—"}</Ltr>],
-      [tr("البريد الإلكتروني", "Email"), t.email ? <span dir="ltr">{t.email}</span> : <span className="muted">{tr("غير مُدخل", "Not provided")}</span>],
-      [tr("الرقم المدني", "Civil ID"), <Ltr>{t.civilId || "—"}</Ltr>],
-      [tr("العنوان", "Address"), t.addressTxt || <span className="muted">—</span>],
-      ...(t.sponsorTxt ? [[tr("الكفيل", "Sponsor"), t.sponsorTxt]] : []),
-      [tr("الرقم الآلي للعنوان", "PACI"), t.paci ? <Ltr>{t.paci}</Ltr> : <span className="muted">—</span>],
+      [tr("رقم الهاتف", "Mobile"), ltr(t.mobileFull)],
+      [tr("البريد الإلكتروني", "Email"), t.email ? ltr(t.email) : <span className="tp-mut">{tr("غير مُدخل", "Not provided")}</span>],
+      [tr("الرقم المدني", "Civil ID"), ltr(t.civilId)],
+      [tr("العنوان", "Address"), t.addressTxt ? <span dir="auto">{t.addressTxt}</span> : "—"],
+      [tr("الكفيل", "Sponsor"), t.sponsorTxt ? <span dir="auto">{t.sponsorTxt}</span> : "—"],
+      [tr("الرقم الآلي للعنوان", "PACI no."), ltr(t.paci)],
       ...(isAdmin && t.companies.length ? [[tr("يستأجر من", "Rents from"), t.companies.join(tr("، ", ", "))]] : []),
     ];
     const tabs = [
       { key: "contracts", label: tr("العقود", "Contracts"), count: cq.data ? contracts.length : null },
       { key: "invoices", label: tr("الفواتير", "Invoices"), count: iq.data ? invoices.length : null },
-      { key: "payments", label: tr("المدفوعات", "Payments"), count: pq.data ? payRows.length : null },
+      { key: "payments", label: tr("الدفعات", "Payments"), count: pq.data ? payRows.length : null },
       { key: "documents", label: tr("المستندات", "Documents"), count: t.documents },
     ];
     const tabBody = () => {
@@ -589,155 +652,152 @@ function TenantView() {
         return (
           <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 10 }} aria-busy="true">
             {[0, 1, 2].map((i) => (
-              <Skel key={i} h={44} r={8} />
+              <Skel key={i} h={44} r={10} />
             ))}
           </div>
         );
-      if (q && q.isError) return <Empty compact icon="Ban" title={tr("تعذّر التحميل", "Couldn't load this list")} action={<Button variant="outline" size="sm" onClick={() => q.refetch()}>{tr("حاول مرة أخرى", "Try again")}</Button>} />;
-      const p = { tr, en, dir, mode, unit };
-      if (tab === "contracts") return <ContractsTab key={id} contracts={contracts} today={today} {...p} />;
+      if (q && q.isError)
+        return (
+          <Empty
+            compact
+            icon="ban"
+            title={tr("تعذّر التحميل", "Couldn't load this list")}
+            action={
+              <Btn variant="outline" size="sm" onClick={() => q.refetch()}>
+                {tr("حاول مرة أخرى", "Try again")}
+              </Btn>
+            }
+          />
+        );
+      const p = { tr, en, dir, mode };
+      if (tab === "contracts") return <ContractsTab key={id} contracts={contracts} invoices={invoices} today={today} {...p} />;
       if (tab === "invoices") return <InvoicesTab key={id} invoices={invoices} {...p} />;
       if (tab === "payments") return <PaymentsTab key={id} payments={payRows} {...p} />;
       return <DocumentsTab id={id} tr={tr} en={en} onPreview={setPreview} />;
     };
     const copyLbl = copied ? tr("تم النسخ", "Copied") : tr("نسخ رابط الدفع", "Copy payment link");
+    const company = t.company ? (en ? t.company.en : t.company.ar) : "";
     body = (
       <>
-        <div className="phd">
-          <div className="phd-l">
-            <TAvatar t={t} size={56} en={en} />
-            <div className="phd-t">
-              <h1 className="brand">
-                <span className="htrow">
-                  <span dir="auto" style={{ font: "inherit" }}>
-                    {t.name}
-                  </span>
-                  <StatusBadge s={t.status} tr={tr} />
+        <div className="tp-phd det">
+          <div className="tp-who-h">
+            <Avatar name={t.avatarName} size={56} big />
+            <div className="tp-stack" style={{ gap: 2 }}>
+              <div className="tp-h1row">
+                <h1 className="tp-h1" dir="auto">
+                  {t.name}
+                </h1>
+                <Status s={t.status} tr={tr} />
+              </div>
+              {(t.nat || company) && (
+                <span className="tp-meta">
+                  {t.nat && (
+                    <>
+                      {t.nat.flag && (
+                        <span aria-hidden="true" className="tp-flag">
+                          {t.nat.flag}
+                        </span>
+                      )}
+                      {t.nat.txt}
+                    </>
+                  )}
+                  {t.nat && company && <span aria-hidden="true">·</span>}
+                  {company}
                 </span>
-              </h1>
-              <span className="phd-s">
-                {t.nat && (
-                  <span className="phd-nat">
-                    {t.nat.flag && (
-                      <span aria-hidden="true" style={{ fontSize: 16, lineHeight: 1, marginInlineEnd: 6 }}>
-                        {t.nat.flag}
-                      </span>
-                    )}
-                    {t.nat.txt}
-                  </span>
-                )}
-                {t.company && (
-                  <>
-                    {t.nat && " · "}
-                    <Icon name="Business" size={14} style={{ display: "inline", verticalAlign: "-2px" }} /> {en ? t.company.en : t.company.ar}
-                  </>
-                )}
-              </span>
+              )}
             </div>
           </div>
-          <div className="phd-a">
-            {isAdmin && <MoreMenu label={tr("إجراءات أخرى", "More actions")} items={[["Pencil", tr("تعديل بيانات المستأجر", "Edit tenant"), () => setEditing(true)]]} />}
-            <span className="ib-wrap" title={copyLbl}>
-              <button type="button" className={`ib out${copied ? " ib-ok" : ""}`} aria-label={copyLbl} disabled={!t.upi} onClick={copyLink}>
-                <Icon name={copied ? "Checkmark" : "Link"} size={20} />
-              </button>
-            </span>
-            <span className="ib-wrap" title={noDue ? tr("لا توجد مبالغ مستحقة", "Nothing due to pay") : undefined}>
-              <Button disabled={noDue || !t.upi || iq.isLoading} onClick={() => setPaying(true)}>
-                <Icon name="WhatsApp" size={18} />
+          <div className="tp-pha">
+            {isAdmin && <Menu big horizontal label={tr("إجراءات أخرى", "More actions")} items={[{ icon: "edit", label: tr("تعديل المستأجر", "Edit tenant"), on: () => setEditing(true) }]} />}
+            <button type="button" className={`tp-ib big${copied ? " ok" : ""}`} aria-label={copyLbl} title={copyLbl} disabled={!t.upi} onClick={copyLink}>
+              <DI name={copied ? "check" : "link"} size={18} />
+            </button>
+            <span className="tp-ibw" title={noDue ? tr("لا توجد مبالغ مستحقة", "Nothing due to pay") : undefined}>
+              <Btn icon="wa" disabled={noDue || !t.upi || iq.isLoading} onClick={() => setPaying(true)}>
                 {tr("إرسال رابط الدفع", "Send payment link")}
-              </Button>
+              </Btn>
             </span>
           </div>
         </div>
-        <KpiCarousel className="stats" tr={tr}>
-          <div className="accent-stat wh-stat">
-            <StatCard
-              accent
-              arrow={false}
-              label={tr("آخر شهر مدفوع", "Last month paid")}
-              value={loadingLists ? "…" : lr ? monthName(lr.month, en) : "—"}
-              unit={lr ? String(lr.month.getFullYear()) : ""}
-              iconNode={<Icon name="Calendar" size={20} />}
-              delta={loadingLists ? null : lr && lr.paidOn ? tr(`دُفع في ${fmtDate(lr.paidOn, en)}`, `Paid on ${fmtDate(lr.paidOn, en)}`) : tr("لم يُدفع أي إيجار بعد", "No rent paid yet")}
-            />
-            <ChevronPattern en={en} />
-          </div>
-          <div className="wh-stat">
-            <StatCard
-              arrow={false}
-              label={tr("العقود", "Contracts")}
-              value={String(t.active)}
-              unit={tr(`نشطة من ${t.contracts}`, `active of ${t.contracts}`)}
-              iconNode={<Icon name="DocumentText" size={20} />}
-              delta={[t.active ? tr("سارية اليوم", "In force today") : tr("لا يوجد عقد ساري", "No contract in force"), sinceTxt && tr(`منذ ${sinceTxt}`, `since ${sinceTxt}`)].filter(Boolean).join(" · ")}
-            />
-          </div>
-          <div className="wh-stat">
-            <StatCard
-              arrow={false}
-              label={tr("المبلغ المستحق", "Amount due")}
-              value={kd(t.due)}
-              unit={unit}
-              iconNode={<Icon name="Notifications" size={20} />}
-              delta={iq.isLoading ? null : unpaid.length ? tr(`${unpaid.length} فواتير غير مدفوعة`, `${unpaid.length} unpaid ${unpaid.length === 1 ? "invoice" : "invoices"}`) : tr("لا توجد مستحقات", "Nothing due")}
-              deltaDir={unpaid.length ? "down" : "up"}
-            />
-          </div>
-          <StandingCard rating={rating} overdue={t.overdue} tr={tr} en={en} unit={unit} loading={loadingLists} />
+        <KpiCarousel className="tp-kpis four" tr={tr} role="region" aria-label={tr("ملخص المستأجر", "Tenant at a glance")}>
+          <KpiNavy
+            label={tr("آخر شهر مدفوع", "Last month paid")}
+            icon="cal"
+            value={loadingLists ? "…" : lr ? monthName(lr.month, en) : "—"}
+            valueClass="word"
+            valueDir="auto"
+            unit={lr ? String(lr.month.getFullYear()) : ""}
+            delta={loadingLists ? null : lr && lr.paidOn ? tr(`دُفع في ${fmtDate(lr.paidOn, en)}`, `Paid on ${fmtDate(lr.paidOn, en)}`) : tr("لم يُدفع أي إيجار بعد", "No rent paid yet")}
+          />
+          <Kpi
+            label={tr("العقود", "Contracts")}
+            icon="doc"
+            value={String(t.active)}
+            unit={tr(`ساري من ${t.contracts}`, `active of ${t.contracts}`)}
+            delta={[t.active ? tr("ساري اليوم", "In force today") : tr("لا يوجد عقد ساري", "No contract in force"), sinceTxt && tr(`منذ ${sinceTxt}`, `since ${sinceTxt}`)].filter(Boolean).join(" · ")}
+          />
+          <Kpi
+            label={tr("المبلغ المستحق", "Amount due")}
+            icon="cash"
+            tone={noDue ? "neutral" : "danger"}
+            value={kd(t.due)}
+            unit={tr("د.ك", "KD")}
+            delta={iq.isLoading ? null : unpaid.length ? tr(`${unpaid.length} فواتير غير مدفوعة`, `${unpaid.length} unpaid ${unpaid.length === 1 ? "invoice" : "invoices"}`) : tr("لا توجد مستحقات", "Nothing due")}
+            deltaTone={unpaid.length ? "danger" : "success"}
+          />
+          <RatingCard rating={rating} overdue={t.overdue} tr={tr} en={en} loading={loadingLists} />
         </KpiCarousel>
-        <div className="cols">
-          <section className="mcol">
-            <div className="wcard">
-              <div className="card-h tabs-h">
-                <Tabs label={tr("بيانات المستأجر", "Tenant records")} items={tabs} active={tab} onSelect={setTab} />
-              </div>
-              <div className="tab-b">{tabBody()}</div>
+        <div className="tp-cols">
+          <section className="tp-card">
+            <Tabs label={tr("سجل المستأجر", "Tenant records")} items={tabs} active={tab} onSelect={setTab} />
+            <div role="tabpanel" id="tp-tabpanel" aria-labelledby={`tp-tab-${tab}`}>
+              {tabBody()}
             </div>
           </section>
-          <aside className="side">
-            <div className="wcard">
-              <div className="card-h">
-                <h2 className="brand">{tr("بيانات المستأجر", "Tenant information")}</h2>
-                {t.mobile && (
-                  <div className="cbtns">
-                    <a className="cbtn" href={`https://wa.me/${waNumber(t.mobile)}`} target="_blank" rel="noopener noreferrer" aria-label={tr("واتساب", "WhatsApp")} title={tr("واتساب", "WhatsApp")}>
-                      <Icon name="WhatsApp" size={18} style={{ color: "#25D366" }} />
-                    </a>
-                    <a className="cbtn" href={`tel:+${waNumber(t.mobile)}`} aria-label={tr("اتصال", "Call")} title={tr("اتصال", "Call")}>
-                      <Icon name="Call" size={18} />
-                    </a>
-                  </div>
-                )}
-              </div>
-              <div className="kvs">
+          <aside className="tp-side">
+            <section className="tp-sec tp-info">
+              <h2>{tr("بيانات المستأجر", "Tenant information")}</h2>
+              {t.mobile && (
+                <div className="tp-cbtns">
+                  <a className="tp-btn wa sm" href={`https://wa.me/${waNumber(t.mobile)}`} target="_blank" rel="noopener noreferrer">
+                    <DI name="wa" size={16} />
+                    {tr("واتساب", "WhatsApp")}
+                  </a>
+                  <a className="tp-btn outline sm" href={`tel:+${waNumber(t.mobile)}`}>
+                    <DI name="phone" size={16} />
+                    {tr("اتصال", "Call")}
+                  </a>
+                </div>
+              )}
+              <dl className="tp-kvs">
                 {kv.map(([k, v]) => (
-                  <div key={k} className="kv">
-                    <span>{k}</span>
-                    <b>{v}</b>
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd className="num">{v}</dd>
                   </div>
                 ))}
-              </div>
-            </div>
+              </dl>
+            </section>
             {t.company && (
-              <div className="wcard">
-                <div className="card-h">
-                  <h2 className="brand">{tr("الشركة", "Company")}</h2>
-                  <span className="dd-tile">
-                    <Icon name="Business" size={16} />
+              <section className="tp-sec" style={{ gap: 12 }}>
+                <div className="tp-sec-h">
+                  <span className="tp-tile">
+                    <DI name="building" size={20} />
                   </span>
+                  <h2>{tr("الشركة", "Company")}</h2>
                 </div>
-                <div className="kvs">
-                  <div className="kv">
-                    <span>{tr("الاسم بالإنجليزية", "Name in English")}</span>
-                    <b>{t.company.en || "—"}</b>
-                  </div>
-                  <div className="kv">
-                    <span>{tr("الاسم بالعربية", "Name in Arabic")}</span>
-                    <b>{t.company.ar || "—"}</b>
-                  </div>
-                </div>
-              </div>
+                <dl className="tp-kvs">
+                  {[
+                    [tr("الاسم بالإنجليزية", "Name in English"), t.company.en, "ltr"],
+                    [tr("الاسم بالعربية", "Name in Arabic"), t.company.ar, "rtl"],
+                  ][en ? "slice" : "reverse"]().map(([k, v, d]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd dir={v ? d : undefined}>{v || "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
             )}
           </aside>
         </div>
@@ -746,14 +806,14 @@ function TenantView() {
   }
 
   return (
-    <div className={`wh-root pay tn is-${mode}`} dir={dir} lang={lang}>
-      <main className="page">
+    <div className="tnp" dir={dir} lang={lang}>
+      <main className="tp-page">
         <Crumbs en={en} tr={tr} items={[[tr("المستأجرون", "Tenants"), "/tenants"], [t ? t.name : "…"]]} />
         {body}
       </main>
-      {editing && t && <EditTenantModal t={t} tr={tr} en={en} dir={dir} mode={mode} onClose={() => setEditing(false)} />}
-      {paying && t && <PayLinkModal t={t} invoices={invoices} contracts={contracts} tr={tr} en={en} dir={dir} mode={mode} onClose={() => setPaying(false)} />}
-      {preview && <PreviewModal d={preview} tr={tr} dir={dir} mode={mode} onClose={() => setPreview(null)} />}
+      {editing && t && <EditTenantModal t={t} tr={tr} en={en} dir={dir} onClose={() => setEditing(false)} />}
+      {paying && t && <PayLinkModal t={t} invoices={invoices} contracts={contracts} tr={tr} en={en} dir={dir} onClose={() => setPaying(false)} />}
+      {preview && <PreviewModal d={preview} tr={tr} dir={dir} onClose={() => setPreview(null)} />}
     </div>
   );
 }

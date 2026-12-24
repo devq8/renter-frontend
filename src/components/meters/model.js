@@ -1,6 +1,6 @@
 // Meters pages: turns /api/meters/all/ and /api/meters/<id>/ into what the list,
 // the details page, the edit window and bulk readings show. Pure, tested in
-// model.test.js. Design: src/design/Property Management Dashboard/met/*.jsx.
+// model.test.js. Design: ../mullak_frontend_web/src/design/mullak/MetersBody.dc.html, MeterDetailsBody.dc.html.
 //
 // A meter is split between the contracts on it (shares per contract, decided
 // 2026-12-09); a reading bills each linked contract its share, and the backend
@@ -17,7 +17,7 @@ export const fA = (x) => fN(+x.toFixed(x < 10 ? 2 : x < 100 ? 1 : 0));
 
 export const WATER_UNITS = [
   ["cubic_meter", "Cubic meters (m³)", "متر مكعب (م³)"],
-  ["imperial_gallon", "Imperial gallons (gal)", "جالون إمبراطوري (gal)"],
+  ["imperial_gallon", "Imperial gallons (gal)", "غالون إمبراطوري (غالون)"],
 ];
 
 export function unitLabel(u, en) {
@@ -84,21 +84,48 @@ export function buildSummary(rows) {
 
 const plain = (s) => String(s || "").trim().toLowerCase().replace(/[\s-]/g, "");
 
-// Filters (n: meter number, t: type, p: property) then the design's order:
-// property, first unit number, meter number.
-export function filterMeters(rows, f = {}) {
+// Created-date periods of the list's "Created" header (design crOpts).
+export function inPeriod(d, k, today = new Date()) {
+  if (!k || k === "all") return true;
+  if (!d) return false;
+  if (k === "d30") return today - d <= 30 * DAY;
+  if (k === "year") return d.getFullYear() === today.getFullYear();
+  if (k === "last") return d.getFullYear() === today.getFullYear() - 1;
+  return true;
+}
+
+// Filters (n: meter number, t: type, p: property, qU: unit, share: ok | off,
+// cr: created period) then the design's order: property, first unit number,
+// meter number.
+export function filterMeters(rows, f = {}, today = new Date()) {
   const n = plain(f.n);
+  const qU = String(f.qU || "").trim().toLowerCase();
   const firstUnit = (m) => (m.links.length ? Math.min(...m.links.map((l) => Number(l.unitNo) || Infinity)) : Infinity);
   return rows
-    .filter((m) => (!n || m.search.includes(n)) && (!f.t || m.type === f.t) && (!f.p || String(m.propId) === String(f.p)))
+    .filter(
+      (m) =>
+        (!n || m.search.includes(n)) &&
+        (!f.t || m.type === f.t) &&
+        (!f.p || String(m.propId) === String(f.p)) &&
+        (!qU || m.links.some((l) => `${l.unitNo} ${l.unitTxt}`.toLowerCase().includes(qU))) &&
+        (!f.share || (f.share === "ok" ? m.share === 100 : m.share !== 100)) &&
+        inPeriod(m.created, f.cr, today),
+    )
     .sort((a, b) => a.prop.localeCompare(b.prop) || firstUnit(a) - firstUnit(b) || a.no.localeCompare(b.no));
 }
 
+// sort: { key: l (last reading) | d (last reading date) | s (share) | c (created), dir }.
+// Meters with no reading go last when sorting by date.
 export function sortMeters(rows, sort) {
-  const key = { l: (m) => (m.last ? m.last.value : -1), d: (m) => (m.last ? m.last.date.getTime() : 0), s: (m) => m.share }[sort?.key];
+  const key = { l: (m) => (m.last ? m.last.value : -1), d: (m) => (m.last ? m.last.date.getTime() : null), s: (m) => m.share, c: (m) => (m.created ? m.created.getTime() : 0) }[sort?.key];
   if (!key) return rows;
   const k = sort.dir === "asc" ? 1 : -1;
-  return rows.slice().sort((a, b) => (key(a) - key(b)) * k);
+  return rows.slice().sort((a, b) => {
+    const x = key(a);
+    const y = key(b);
+    if (x == null || y == null) return x == null && y == null ? 0 : x == null ? 1 : -1;
+    return (x - y) * k;
+  });
 }
 
 // ---------- Details ----------

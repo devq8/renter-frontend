@@ -86,27 +86,56 @@ test("list: cards, rows, filters, reminder; managers get no edit", async () => {
   expect(screen.getByText("2 tenants linked to your contracts")).toBeInTheDocument();
   expect(screen.getByText("1 active · 1 inactive")).toBeInTheDocument();
   expect(screen.getByText("Showing 2 of 2 tenants")).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Options" })).not.toBeInTheDocument();
 
-  // Ali owes nothing: his bell is off; Fahad's sends.
-  const bells = screen.getAllByRole("button", { name: /Send a reminder|Nothing due to remind/ });
+  // Managers can view a tenant from the row menu, not edit one.
+  const fahad = screen.getByRole("row", { name: /Fahad Al-Mutairi/ });
+  fireEvent.click(within(fahad).getByRole("button", { name: "Options" }));
+  expect(screen.getByRole("menuitem", { name: "View tenant" })).toBeInTheDocument();
+  expect(screen.queryByRole("menuitem", { name: "Edit tenant" })).not.toBeInTheDocument();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+  // Ali owes nothing: his bell is off; Fahad's asks first, then sends.
+  const bells = screen.getAllByRole("button", { name: /Send payment reminder|Nothing due to remind/ });
   expect(bells.filter((b) => b.disabled)).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "Send a reminder" }));
+  fireEvent.click(screen.getByRole("button", { name: "Send payment reminder" }));
+  const ask = screen.getByRole("alertdialog", { name: "Send payment reminder?" });
+  expect(within(ask).getByText("KD 300.000")).toBeInTheDocument();
+  expect(mockApi.remind).not.toHaveBeenCalled();
+  fireEvent.click(within(ask).getByRole("button", { name: "Send reminder" }));
   await waitFor(() => expect(mockApi.remind).toHaveBeenCalledWith(1));
-  await waitFor(() => expect(screen.queryByRole("button", { name: "Send a reminder" })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+  expect(screen.queryByRole("button", { name: "Send payment reminder" })).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByTitle("Filter by Status"));
-  fireEvent.click(screen.getByRole("option", { name: "Inactive" }));
+  fireEvent.click(screen.getByRole("button", { name: "Filter by status" }));
+  fireEvent.click(screen.getByRole("menuitemradio", { name: /Inactive/ }));
   expect(screen.queryByText("Fahad Al-Mutairi")).not.toBeInTheDocument();
   fireEvent.click(screen.getByText("Ali Hassan"));
   expect(screen.getByTestId("where").textContent).toBe("/tenants/2");
+});
+
+test("list: the amount-due filter and the signup-link window", async () => {
+  renderAt("/tenants");
+  await screen.findByText("Fahad Al-Mutairi");
+  fireEvent.click(screen.getByRole("button", { name: "Sort and filter by amount due" }));
+  fireEvent.click(screen.getByRole("menuitemradio", { name: /Has overdue amount/ }));
+  expect(screen.queryByText("Ali Hassan")).not.toBeInTheDocument();
+  expect(screen.getByText("Fahad Al-Mutairi")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Send signup link" }));
+  const dlg = screen.getByRole("dialog", { name: "Send signup link" });
+  expect(await within(dlg).findByText(`${window.location.origin}/signup/tenant/UID123`)).toBeInTheDocument();
+  fireEvent.click(within(dlg).getByRole("button", { name: "Send on WhatsApp" }));
+  expect(within(dlg).getByLabelText(/Tenant's WhatsApp number/)).toHaveAttribute("aria-invalid", "true");
+  fireEvent.click(within(dlg).getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 test("admins edit from the row menu; the shared-profile note shows", async () => {
   mockAdmin = true;
   renderAt("/tenants");
   await screen.findByText("Fahad Al-Mutairi");
-  const fahad = screen.getByText("Fahad Al-Mutairi").closest("tr");
+  const fahad = screen.getByRole("row", { name: /Fahad Al-Mutairi/ });
   fireEvent.click(within(fahad).getByRole("button", { name: "Options" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Edit tenant" }));
   expect(screen.getByText("Rents from 2 companies")).toBeInTheDocument();
@@ -126,6 +155,9 @@ test("details: cards, tabs and documents", async () => {
   expect(screen.getByText("1 unpaid invoice")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "More actions" })).not.toBeInTheDocument();
 
+  expect(screen.getByText("Late, but pays")).toBeInTheDocument();
+  expect(screen.getByText("KD 300.000 overdue")).toBeInTheDocument();
+
   fireEvent.click(screen.getByRole("tab", { name: /Invoices/ }));
   expect(within(screen.getByRole("table")).getByText("№501")).toBeInTheDocument();
 
@@ -135,4 +167,35 @@ test("details: cards, tabs and documents", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Send payment link" }));
   expect(screen.getByText("Invoices included")).toBeInTheDocument();
   expect(screen.getByText("https://x.test/checkout/upi-1".replace("https://x.test", window.location.origin))).toBeInTheDocument();
+});
+
+test("tablet: the row actions sit in the menu", async () => {
+  window.innerWidth = 800;
+  renderAt("/tenants");
+  const fahad = await screen.findByRole("row", { name: /Fahad Al-Mutairi/ });
+  expect(within(fahad).queryByRole("button", { name: "Copy payment link" })).not.toBeInTheDocument();
+  fireEvent.click(within(fahad).getByRole("button", { name: "Options" }));
+  expect(screen.getByRole("menuitem", { name: "Copy payment link" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("menuitem", { name: "Send payment reminder" }));
+  expect(screen.getByRole("alertdialog", { name: "Send payment reminder?" })).toBeInTheDocument();
+});
+
+test("phones, in Arabic: search and cards; the details tabs as cards", async () => {
+  window.innerWidth = 375;
+  localStorage.setItem("lang", "ar");
+  renderAt("/tenants");
+  expect(await screen.findByText("فهد المطيري")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("البحث في المستأجرين"), { target: { value: "zzz" } });
+  expect(screen.getByText("لا يوجد مستأجرون يطابقون «zzz»")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "مسح البحث" }));
+  fireEvent.click(screen.getByText("علي حسن"));
+  expect(screen.getByTestId("where").textContent).toBe("/tenants/2");
+});
+
+test("admins get More actions on the details page", async () => {
+  mockAdmin = true;
+  renderAt("/tenants/1");
+  fireEvent.click(await screen.findByRole("button", { name: "More actions" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Edit tenant" }));
+  expect(screen.getByRole("dialog", { name: "Edit tenant" })).toBeInTheDocument();
 });
