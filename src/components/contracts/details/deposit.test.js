@@ -44,7 +44,7 @@ test("owner-held refund waiting for the wallet: days waiting, retry and mark pai
 });
 
 test("owner's payment link: waiting, then paid", () => {
-  const tu = { id: 3, status: "pending", amount: "181.000", link: "https://wuc.com.kw/checkout/op-abc/", sent_at: "2026-12-08T10:00:00Z" };
+  const tu = { id: 3, status: "pending", amount: "181.000", link: "https://mullak.example/checkout/op-abc/", sent_at: "2026-12-08T10:00:00Z" };
   const vm = buildDeposit({ deposit: dep({ pending_reason: "owner_balance", topup: tu }), en: true, isAdmin: true, now: NOW });
   expect(vm.topup).toMatchObject({ status: "pending", title: "Payment link sent to the owner: 181.000 KD", sub: "Sent 08/12/2026" });
   expect(vm.actions.map((a) => a.key)).not.toContain("topup_quote");

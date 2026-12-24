@@ -1,15 +1,22 @@
 // Subscription plan pieces for the property details page: plan glyphs, the
-// sidebar "Upgrade" card and the plan picker modal (design: PropertyDetailsAR.dc.html).
+// sidebar "Upgrade" band and the plan picker modal (design:
+// ../mullak_frontend_web/src/design/mullak/PropertyDetailsBody.dc.html, modal="upgrade").
 // full_management is shown as Gold. Upgrades only go up: Basic -> Plus -> Gold.
 import React, { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { Modal, Button } from "../../auth/flow/ds";
 import { upgradePropertyPlan } from "../../../utils/api/properties";
-import { Icon } from "./parts";
+import { MkIcon } from "../mk";
 
 export const PLAN_TIER = { full_management: "gold", rc_plus: "plus", rc_basic: "basic" };
 export const PLAN_LABEL = { gold: "Gold", plus: "Plus", basic: "Basic" };
+// The plan's name as the design shows it, in the page language.
+const PLAN_NAME = {
+  en: { basic: "Basic Plan", plus: "Plus Plan", gold: "Gold Plan" },
+  ar: { basic: "الباقة الأساسية", plus: "باقة بلس", gold: "الباقة الذهبية" },
+};
+export const planName = (tier, en) => (en ? PLAN_NAME.en : PLAN_NAME.ar)[tier] || "";
 const ORDER = ["basic", "plus", "gold"];
 const CODE = { basic: "rc_basic", plus: "rc_plus", gold: "full_management" };
 
@@ -39,16 +46,16 @@ export function PlanIcon({ tier, size }) {
 
 const T = {
   en: {
-    eyebrow: "UPGRADE",
-    headBasic: "Do more with Plus or Gold",
-    headPlus: "Go further with Gold",
+    eyebrow: "Upgrade",
+    headBasic: "Do more with the Plus or Gold Plan",
+    headPlus: "Go further with the Gold Plan",
     perksBasic: ["Overdue rent reminders", "Contract renewal requests", "Reports and Excel export"],
     perksPlus: ["Automatic SMS and WhatsApp reminders", "Team members and roles", "Priority support"],
     btnBasic: "Upgrade to Plus or Gold",
-    btnPlus: "Upgrade to Gold",
+    btnPlus: "Upgrade to the Gold Plan",
     title: "Upgrade your plan",
     sub: "Compare plans and pick the one that fits how you manage this property.",
-    current: "CURRENT PLAN",
+    current: "Current plan",
     perColl: "KD / collection",
     perPct: "of each collection",
     upTo: (p) => `Upgrade to ${p}`,
@@ -57,8 +64,8 @@ const T = {
     noRight: "Only the account holder or the general manager can change the plan.",
     desc: { basic: "The essentials to run your property.", plus: "Stay on top of rent and contracts.", gold: "Full management of your property." },
     feats: ["Units and tenants management", "Rent collection tracking", "Property documents", "Overdue rent reminders", "Contract renewal requests", "Reports and Excel export", "Automatic SMS and WhatsApp reminders", "Team members and roles", "Priority support"],
-    cTitle: (p) => `Upgrade to ${p}?`,
-    cBody: (name, p) => `${name} will move to the ${p} plan.`,
+    cTitle: (p) => `Upgrade to the ${p}?`,
+    cBody: (name, p) => `${name} will move to the ${p}.`,
     cFee: (now, next) => `From the next payment the fee becomes ${next} (now ${now}).`,
     cBack: "To move back to a lower plan later, contact Warba.",
     back: "Back",
@@ -68,12 +75,12 @@ const T = {
   },
   ar: {
     eyebrow: "ترقية الباقة",
-    headBasic: "أنجز أكثر مع بلس أو الذهبية",
+    headBasic: "أنجز أكثر مع باقة بلس أو الباقة الذهبية",
     headPlus: "انطلق أبعد مع الباقة الذهبية",
     perksBasic: ["تذكير المستأجرين المتأخرين", "طلبات تجديد العقود", "التقارير والتصدير إلى Excel"],
     perksPlus: ["تذكيرات تلقائية عبر SMS وواتساب", "أعضاء الفريق والصلاحيات", "دعم فني بأولوية"],
     btnBasic: "الترقية إلى بلس أو الذهبية",
-    btnPlus: "الترقية إلى الذهبية",
+    btnPlus: "الترقية إلى الباقة الذهبية",
     title: "ترقية الاشتراك",
     sub: "قارن بين الباقات واختر ما يناسب طريقة إدارتك لهذا العقار.",
     current: "باقتك الحالية",
@@ -86,7 +93,7 @@ const T = {
     desc: { basic: "الأساسيات لإدارة عقارك.", plus: "متابعة الإيجارات والعقود أولاً بأول.", gold: "إدارة كاملة لعقارك." },
     feats: ["إدارة الوحدات والمستأجرين", "متابعة تحصيل الإيجارات", "مستندات العقار", "تذكير المستأجرين المتأخرين", "طلبات تجديد العقود", "التقارير والتصدير إلى Excel", "تذكيرات تلقائية عبر SMS وواتساب", "أعضاء الفريق والصلاحيات", "دعم فني بأولوية"],
     cTitle: (p) => `الترقية إلى ${p}؟`,
-    cBody: (name, p) => `سيتم نقل ${name} إلى باقة ${p}.`,
+    cBody: (name, p) => `سيتم نقل ${name} إلى ${p}.`,
     cFee: (now, next) => `ابتداءً من الدفعة التالية تصبح الرسوم ${next} (حالياً ${now}).`,
     cBack: "للعودة إلى باقة أقل لاحقاً، تواصل مع وربة.",
     back: "رجوع",
@@ -97,11 +104,6 @@ const T = {
 };
 // Lowest tier that includes each feature, in T.feats order.
 const FEAT_TIER = [0, 0, 0, 1, 1, 1, 2, 2, 2];
-const TILE = {
-  basic: { background: "var(--surface-sunken)", color: "var(--text-muted)", border: "1px solid var(--border-strong)" },
-  plus: { background: "#1c1f2a", color: "var(--camel)" },
-  gold: { background: "var(--camel)", color: "#1c1f2a" },
-};
 
 function priceParts(tier, raw, t) {
   const n = Number(raw);
@@ -114,7 +116,22 @@ const priceText = (tier, raw, t) => {
   return `${p.value} ${p.per}`.trim();
 };
 
-// Camel "Upgrade" band at the bottom of the sidebar property card.
+// The plan glyph on its coloured tile (plan cards, confirm step).
+const PlanTile = ({ tier, size = 22 }) => (
+  <span className={`pd-pltile ${tier}`}>
+    <PlanIcon tier={tier} size={size} />
+  </span>
+);
+
+// The Plus key mark (gold dot on a white pill) used on "Plus only" chips.
+export const PlusMark = ({ w = 6, h = 11 }) => (
+  <svg width={w} height={h} viewBox="0 0 12 22" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+    <rect width="12" height="22" rx="6" fill="#FFFFFF" />
+    <circle cx="6" cy="6" r="4" fill="#BD9A5F" />
+  </svg>
+);
+
+// Navy "Upgrade" band at the bottom of the sidebar property card.
 export function UpgradeBand({ plan, en, onOpen }) {
   const tier = PLAN_TIER[plan];
   if (tier !== "basic" && tier !== "plus") return null;
@@ -122,56 +139,45 @@ export function UpgradeBand({ plan, en, onOpen }) {
   const basic = tier === "basic";
   return (
     <div className="pd-up">
-      <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", opacity: 0.14 }}>
+      <svg aria-hidden="true" className="pd-up-bg">
         <defs>
-          <pattern id="pd-upc" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M20 3 L35 18 L29 24 L20 15 L11 24 L5 18 Z" fill="#1c1f2a" />
-            <path d="M20 25 L26 31 L20 37 L14 31 Z" fill="#1c1f2a" />
+          <pattern id="pd-knob" width="36" height="64" patternUnits="userSpaceOnUse">
+            <rect x="8" y="6" width="20" height="44" rx="10" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" />
+            <circle cx="18" cy="16" r="5" fill="rgba(255,255,255,0.08)" />
           </pattern>
-          <linearGradient id="pd-upf" x1={en ? 0 : 1} x2={en ? 1 : 0} y1="0" y2="0">
-            <stop offset="0.2" stopColor="#fff" stopOpacity="0" />
-            <stop offset="1" stopColor="#fff" stopOpacity="1" />
-          </linearGradient>
-          <mask id="pd-upm">
-            <rect width="100%" height="100%" fill="url(#pd-upf)" />
-          </mask>
         </defs>
-        <rect width="100%" height="100%" fill="url(#pd-upc)" mask="url(#pd-upm)" />
+        <rect width="100%" height="100%" fill="url(#pd-knob)" />
       </svg>
-      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 12 }}>
+      <div className="pd-up-h">
         <span style={{ display: "flex", alignItems: "center" }}>
           {basic && (
-            <span className="pd-uptile" style={{ background: "#1c1f2a", color: "var(--camel)" }}>
-              <PlanIcon tier="plus" size={20} />
+            <span className="pd-uptile plus" aria-hidden="true">
+              <PlusMark w={11} h={20} />
             </span>
           )}
-          <span className="pd-uptile" style={{ background: "#ffffff", color: "#1c1f2a", marginInlineStart: basic ? -10 : 0 }}>
+          <span className={`pd-uptile gold${basic ? " stack" : ""}`} aria-hidden="true">
             <PlanIcon tier="gold" size={20} />
           </span>
         </span>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".04em", color: "#1c1f2a", opacity: 0.7 }}>{t.eyebrow}</span>
-          <span className="brand" style={{ fontSize: 18, fontWeight: 700, color: "#1c1f2a", lineHeight: 1.25 }}>
-            {basic ? t.headBasic : t.headPlus}
-          </span>
+          <span className="pd-up-eb">{t.eyebrow}</span>
+          <span className="pd-up-t">{basic ? t.headBasic : t.headPlus}</span>
         </div>
       </div>
-      <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 6 }}>
+      <div className="pd-up-perks">
         {(basic ? t.perksBasic : t.perksPlus).map((pk) => (
-          <span key={pk} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: "#1c1f2a" }}>
-            <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: "50%", background: "#1c1f2a", color: "var(--camel)", flexShrink: 0 }}>
-              <Icon name="Checkmark" size={12} />
-            </span>
+          <span key={pk}>
+            <i aria-hidden="true">
+              <MkIcon d="check" size={10} sw={3.5} />
+            </i>
             {pk}
           </span>
         ))}
       </div>
       <button type="button" className="pd-upbtn" onClick={onOpen}>
-        <span className="crown">
-          <PlanIcon tier="gold" size={18} />
-        </span>
+        <PlanIcon tier="gold" size={18} />
         {basic ? t.btnBasic : t.btnPlus}
-        <Icon name={en ? "ArrowForward" : "ArrowBack"} size={18} />
+        <MkIcon d={en ? "M5 12h14M12 5l7 7-7 7" : "M19 12H5M12 19l-7-7 7-7"} size={18} />
       </button>
     </div>
   );
@@ -187,12 +193,13 @@ export function PlanUpgradeModal({ open, onClose, propertyId, vm, en, dir }) {
 
   const cur = ORDER.indexOf(PLAN_TIER[vm.plan]);
   const price = (tier) => vm.planPrices[CODE[tier]];
+  const name = (tier) => planName(tier, en);
 
   const upgrade = useMutation((tier) => upgradePropertyPlan(propertyId, CODE[tier]), {
     onSuccess: (_, tier) => {
       qc.invalidateQueries(["propertyOverview", propertyId]);
       qc.invalidateQueries(["properties"]);
-      toast.success(t.done(PLAN_LABEL[tier]));
+      toast.success(t.done(name(tier)));
       onClose();
     },
     onError: (e) => {
@@ -206,7 +213,7 @@ export function PlanUpgradeModal({ open, onClose, propertyId, vm, en, dir }) {
     <Modal
       open={open}
       onClose={upgrade.isLoading ? undefined : onClose}
-      title={confirming ? t.cTitle(PLAN_LABEL[pick]) : t.title}
+      title={confirming ? t.cTitle(name(pick)) : t.title}
       width={confirming ? 520 : 920}
       dir={dir}
       closeLabel={en ? "Close" : "إغلاق"}
@@ -225,16 +232,16 @@ export function PlanUpgradeModal({ open, onClose, propertyId, vm, en, dir }) {
     >
       {confirming ? (
         <div className="pd-confirm">
-          <span className="pd-pltile" style={TILE[pick]}>
-            <PlanIcon tier={pick} size={22} />
+          <PlanTile tier={pick} />
+          <span className="pd-confirm-t">{t.cBody(vm.name, name(pick))}</span>
+          <span className="num" style={{ fontSize: 14 }}>
+            {t.cFee(priceText(ORDER[cur], price(ORDER[cur]), t), priceText(pick, price(pick), t))}
           </span>
-          <span style={{ fontSize: 15, color: "var(--text-strong)", fontWeight: 700 }}>{t.cBody(vm.name, PLAN_LABEL[pick])}</span>
-          <span style={{ fontSize: 14 }}>{t.cFee(priceText(ORDER[cur], price(ORDER[cur]), t), priceText(pick, price(pick), t))}</span>
-          <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{t.cBack}</span>
+          <span className="pd-muted13">{t.cBack}</span>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <span style={{ fontSize: 14, color: "var(--text-muted)" }}>{t.sub}</span>
+          <span className="pd-muted14">{t.sub}</span>
           <div className="pd-plgrid">
             {ORDER.map((tier, j) => {
               const p = priceParts(tier, price(tier), t);
@@ -242,30 +249,28 @@ export function PlanUpgradeModal({ open, onClose, propertyId, vm, en, dir }) {
               return (
                 <div key={tier} className={`pd-plcard${isCur ? " cur" : tier === "gold" ? " gold" : ""}`}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <span className="pd-pltile" style={TILE[tier]}>
-                      <PlanIcon tier={tier} size={22} />
-                    </span>
+                    <PlanTile tier={tier} />
                     {isCur && <span className="pd-plcur">{t.current}</span>}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    <span className="brand" style={{ fontSize: 22, fontWeight: 700, color: "var(--text-strong)" }}>
-                      {PLAN_LABEL[tier]}
-                    </span>
-                    <span style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>{t.desc[tier]}</span>
+                    <span className="pd-plname">{name(tier)}</span>
+                    <span className="pd-pldesc">{t.desc[tier]}</span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                    <span className="num" dir="ltr" style={{ fontSize: 30, fontWeight: 800, color: "var(--text-strong)" }}>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
+                    <span className="num pd-plprice" dir="ltr">
                       {p.value}
                     </span>
-                    <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{p.per}</span>
+                    <span className="pd-pldesc">{p.per}</span>
                   </div>
                   <Button variant={j > cur ? "primary" : "outline"} disabled={j <= cur || !vm.canChangePlan} onClick={() => setPick(tier)}>
-                    {isCur ? t.current : j < cur ? t.included : t.upTo(PLAN_LABEL[tier])}
+                    {isCur ? t.current : j < cur ? t.included : t.upTo(name(tier))}
                   </Button>
-                  <div style={{ display: "flex", flexDirection: "column", borderTop: "1px solid var(--border-hairline)", paddingTop: 6 }}>
+                  <div className="pd-plfeats">
                     {t.feats.map((f, k) => (
                       <div key={f} className={`pd-plfeat ${j >= FEAT_TIER[k] ? "y" : "n"}`}>
-                        <i>{j >= FEAT_TIER[k] && <Icon name="Checkmark" size={13} />}</i>
+                        <i>
+                          <MkIcon d={j >= FEAT_TIER[k] ? "check" : "M7 12h10"} size={12} sw={3} />
+                        </i>
                         <span>{f}</span>
                       </div>
                     ))}
@@ -274,7 +279,9 @@ export function PlanUpgradeModal({ open, onClose, propertyId, vm, en, dir }) {
               );
             })}
           </div>
-          <span style={{ fontSize: 12, color: vm.canChangePlan ? "var(--text-muted)" : "var(--error)" }}>{vm.canChangePlan ? t.note : t.noRight}</span>
+          <span style={{ fontSize: 12, color: vm.canChangePlan ? "var(--mkt-7A7D85,#7A7D85)" : "var(--mkt-B5271C,#B5271C)" }}>
+            {vm.canChangePlan ? t.note : t.noRight}
+          </span>
         </div>
       )}
     </Modal>

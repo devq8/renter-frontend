@@ -1,6 +1,6 @@
-// Small Warba design system pieces used by the property details page and its
+// Small design system pieces used by the property details page and its
 // modals (Icon, Badge, Card, Field, Select, Tabs, Avatar). Styles live in
-// property-details.css; specs from src/design/project/warba/ds.
+// property-details.css (Warba: ../mullak_frontend_web/src/design/mullak/PropertyDetailsBody.dc.html).
 import React from "react";
 import icons from "./icons";
 
@@ -30,7 +30,7 @@ export function Badge({ tone = "neutral", children }) {
   );
 }
 
-export function Card({ title, subtitle, children, style }) {
+export function Card({ title, subtitle, children, style, bodyClass }) {
   return (
     <div className="pd-card" style={style}>
       {title && (
@@ -39,7 +39,7 @@ export function Card({ title, subtitle, children, style }) {
           {subtitle && <span className="pd-card-s">{subtitle}</span>}
         </div>
       )}
-      <div className="pd-card-b">{children}</div>
+      <div className={bodyClass ? `pd-card-b ${bodyClass}` : "pd-card-b"}>{children}</div>
     </div>
   );
 }

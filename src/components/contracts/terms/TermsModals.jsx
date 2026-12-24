@@ -1,13 +1,13 @@
-// Edit contract and Renew contract dialogs (design: warba/ContractDetailsAR.dc.html,
-// the mx "edit" modal and rn). Renewing extends the same contract; the tenant is
+// Edit contract and Renew contract dialogs (design: ../mullak_frontend_web/src/design/mullak/ContractDetailsBody.dc.html,
+// the mx "edit" modal; Renew keeps the same Warba modal shell). Renewing extends the same contract; the tenant is
 // told by email (no signature step). See model.js for the rules.
 import React, { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import "../../../assets/warba/tokens.css";
 import "../../../utils/form/wf.css";
+import "../ui.css";
 import "./terms.css";
-import { Alert, Button, Modal } from "../../auth/flow/ds";
+import { Btn, CtModal, Ico, IC } from "../ui";
 import { AffixField, DateField, SelectField, TextField, Switch } from "../../../utils/form/wf";
 import { editContractTerms, getUsagePurposes, renewContract } from "../../../utils/api/contracts";
 import { apiErrors, apiMessage, cleanMoney, editBody, editErrors, editInitial, fmtD, kd3, money, pctChange, renewalPeriod } from "./model";
@@ -39,17 +39,7 @@ function Toggle({ title, desc, checked, onChange }) {
 }
 
 function InfoIcon({ name = "info" }) {
-  return name === "bell" ? (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-    </svg>
-  ) : (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4M12 8h.01" />
-    </svg>
-  );
+  return <Ico d={name === "bell" ? IC.bell : IC.info} size={16} />;
 }
 
 // Who gets the notice: the contract's notification email, else the tenant's.
@@ -117,10 +107,9 @@ export function EditContractModal({ open, contract, depPaidAt, onClose, en, dir 
   };
 
   return (
-    <Modal
-      open
+    <CtModal
       title={tr("تعديل العقد", "Edit contract")}
-      width={720}
+      width={760}
       dir={dir}
       closeLabel={tr("إغلاق", "Close")}
       onClose={save.isLoading ? undefined : onClose}
@@ -144,12 +133,12 @@ export function EditContractModal({ open, contract, depPaidAt, onClose, en, dir 
               )}
             </span>
           </div>
-          <Button variant="ghost" onClick={onClose} disabled={save.isLoading}>
+          <Btn variant="ghost" onClick={onClose} disabled={save.isLoading}>
             {tr("إلغاء", "Cancel")}
-          </Button>
-          <Button variant="primary" loading={save.isLoading} disabled={!changed} onClick={submit}>
+          </Btn>
+          <Btn variant="primary" loading={save.isLoading} disabled={!changed} onClick={submit}>
             {tr("حفظ التغييرات", "Save changes")}
-          </Button>
+          </Btn>
         </div>
       }
     >
@@ -247,7 +236,7 @@ export function EditContractModal({ open, contract, depPaidAt, onClose, en, dir 
           />
         </div>
       </div>
-    </Modal>
+    </CtModal>
   );
 }
 
@@ -304,27 +293,26 @@ export function RenewContractModal({ open, contract, onClose, en, dir }) {
   const arrow = en ? "→" : "←";
 
   return (
-    <Modal
-      open
+    <CtModal
       title={tr("تجديد العقد", "Renew contract")}
       width={600}
       dir={dir}
       closeLabel={tr("إغلاق", "Close")}
       onClose={go.isLoading ? undefined : onClose}
       footer={
-        <>
-          <Button variant="ghost" onClick={onClose} disabled={go.isLoading}>
+        <div className="ct-foot">
+          <Btn variant="ghost" onClick={onClose} disabled={go.isLoading}>
             {tr("إلغاء", "Cancel")}
-          </Button>
-          <Button
+          </Btn>
+          <Btn
             variant="primary"
             loading={go.isLoading}
             disabled={bad}
             onClick={() => go.mutate({ months: Number(months), rent: r.toFixed(3), rent_discount: d.toFixed(3), flexible: flex, notify: notify && !!to })}
           >
             {tr("تجديد العقد", "Renew contract")}
-          </Button>
-        </>
+          </Btn>
+        </div>
       }
     >
       <div className="ct-rn">
@@ -360,9 +348,15 @@ export function RenewContractModal({ open, contract, onClose, en, dir }) {
         </div>
 
         {owed > 0 && (
-          <Alert tone="warning" title={tr(`الرصيد المستحق: ${kd3(owed)} د.ك`, `Outstanding balance: ${kd3(owed)} KD`)} style={{ width: "100%" }}>
-            {tr("تبقى الفواتير غير المدفوعة على رصيد المستأجر ولا تتأثر بالتجديد.", "Unpaid invoices stay on the tenant's balance and are not affected by the renewal.")}
-          </Alert>
+          <div className="ct-note warn" role="status">
+            <span className="ct-ic">
+              <Ico d={IC.alert} size={16} />
+            </span>
+            <span className="ct-nb">
+              <b>{tr(`الرصيد المستحق: ${kd3(owed)} د.ك`, `Outstanding balance: KD ${kd3(owed)}`)}</b>
+              {tr("تبقى الفواتير غير المدفوعة على رصيد المستأجر ولا تتأثر بالتجديد.", "Unpaid invoices stay on the tenant's balance and are not affected by the renewal.")}
+            </span>
+          </div>
         )}
 
         <div>
@@ -391,6 +385,6 @@ export function RenewContractModal({ open, contract, onClose, en, dir }) {
           />
         </div>
       </div>
-    </Modal>
+    </CtModal>
   );
 }

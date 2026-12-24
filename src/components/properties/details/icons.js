@@ -1,4 +1,4 @@
-// Icon glyphs from the Warba Design System bundle (src/design/project/warba/ds), only the ones the property details page uses. Generated.
+// Icon glyphs from the original design-system icon bundle, only the ones the property details page uses. Generated.
 const icons = {
   "Business": {
     "viewBox": "0 0 24 24",

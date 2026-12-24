@@ -1,4 +1,4 @@
-// Edit / Renew contract (design: warba/ContractDetailsAR.dc.html, mx.ed* and rn).
+// Edit / Renew contract (design: ../mullak_frontend_web/src/design/mullak/ContractDetailsBody.dc.html, mx edit modal; renew).
 // Pure helpers, unit-tested. Backend: PATCH /api/contracts/<id>/terms/ and
 // POST /api/contracts/<id>/renew/ (rentals/contract_terms.py).
 

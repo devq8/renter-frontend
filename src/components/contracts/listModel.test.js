@@ -46,8 +46,8 @@ test("row: design texts in both languages", () => {
   const ar = buildRow(contract({ status: "ENDED", move_out_date: "2026-07-31", total_overdue_amount: 400, total_overdue_invoices: 1 }), false, TODAY);
   expect(ar).toMatchObject({ tenant: "أمل جاسم", prop: "خيطان ١٣", unitTxt: "وحدة 512", stLabel: "منتهي", leftTxt: "منذ 3 أشهر", owedSub: "فاتورة متأخرة", payTxt: "ثابت" });
   expect(buildRow(contract(), true, TODAY)).toMatchObject({ owedTxt: "—", owedSub: "None" });
-  expect(buildRow(contract({ rent_discount: "30.000" }), true, TODAY)).toMatchObject({ netTxt: "370.000", discTxt: "Discount 30.000" });
-  expect(buildRow(contract({ rent_discount: "30.000" }), false, TODAY).discTxt).toBe("خصم 30.000");
+  expect(buildRow(contract({ rent_discount: "30.000" }), true, TODAY)).toMatchObject({ netTxt: "370.000", discTxt: "After KD 30.000 discount", netAmt: "KD 370.000" });
+  expect(buildRow(contract({ rent_discount: "30.000" }), false, TODAY)).toMatchObject({ discTxt: "بعد خصم 30.000 د.ك", netAmt: "370.000 د.ك" });
   // Older backend without the count: the amount shows, the count is left out.
   expect(buildRow(contract({ total_overdue_amount: 5, total_overdue_invoices: undefined }), true, TODAY).owedSub).toBe("");
 });
@@ -85,5 +85,5 @@ test("filters, sorting, stats and footer totals", () => {
     owedD: "4 invoices · 2 contracts",
     exp: "1",
   });
-  expect(shownTotals(all.filter((r) => r.id !== 2))).toEqual({ rent: "800.000", owed: "100.000", owedC: "var(--error)" });
+  expect(shownTotals(all.filter((r) => r.id !== 2))).toEqual({ rent: "800.000", owed: "100.000", rentN: 800, owedN: 100, owedC: "var(--error)" });
 });

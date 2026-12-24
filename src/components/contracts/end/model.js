@@ -1,4 +1,4 @@
-// Pure logic for the End contract modal (design: warba/end-contract.js), built on
+// Pure logic for the End contract modal (design: ../mullak_frontend_web/src/design/mullak/ContractDetailsBody.dc.html, modal=endContract), built on
 // the backend preview (GET /api/contracts/<id>/end/preview/, rentals/ending.py).
 // Money is KWD with 3 decimals; dates are yyyy-mm-dd strings.
 

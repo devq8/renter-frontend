@@ -67,8 +67,8 @@ it("walks the 5 steps and sends one request", async () => {
   fireEvent.click(screen.getByText("Next"));
 
   // 4. Deposit: deduct what's owed (250.900), refund the rest
-  fireEvent.change(screen.getByLabelText("Security deposit settlement"), { target: { value: "deduct" } });
-  expect(screen.getByText("Refund to tenant").nextSibling).toHaveTextContent("49.100 KD");
+  fireEvent.click(screen.getByRole("radio", { name: /Deduct from balance, refund the rest/ }));
+  expect(screen.getByText("Refund to tenant").nextSibling).toHaveTextContent("KD 49.100");
   fireEvent.click(screen.getByText("Next"));
 
   // 5. Summary + confirm
@@ -122,7 +122,7 @@ it("lets an owner-held deposit in the owner's wallet pay invoices, and says the 
   fireEvent.click(screen.getByText("Next"));
   fireEvent.click(await screen.findByText("Keep them for later payment"));
   fireEvent.click(screen.getByText("Next"));
-  fireEvent.change(screen.getByLabelText("Security deposit settlement"), { target: { value: "deduct" } });
+  fireEvent.click(screen.getByRole("radio", { name: /Deduct from balance, refund the rest/ }));
   expect(screen.getByText(/owner’s share of their tenants’ next payments/)).toBeInTheDocument();
   expect(screen.getByText(/stays pending until the wallet holds enough/)).toBeInTheDocument();
 });

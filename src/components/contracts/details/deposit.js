@@ -5,6 +5,7 @@
 // An approved refund may wait for a MyFatoorah balance (pending_reason):
 //   owner_balance — the owner's wallet must hold the whole refund first;
 //   our_balance   — MyFatoorah refused for lack of our balance.
+import brand from "../../../config/brand";
 import { fmtKD } from "../../dashboard/home/model";
 import { fmtDate } from "./model";
 
@@ -32,7 +33,7 @@ function texts(en) {
         kept: "Kept",
         refund: "Refund to the tenant",
         heldBy: "Held by",
-        company: "Warba United",
+        company: brand.name.en,
         owner: "The owner",
         refundDate: "Refunded on",
         method: "Method",
@@ -79,7 +80,7 @@ function texts(en) {
         kept: "المخصوم",
         refund: "المسترد للمستأجر",
         heldBy: "لدى",
-        company: "وربة المتحدة",
+        company: brand.name.ar,
         owner: "المالك",
         refundDate: "تاريخ الاسترداد",
         method: "الطريقة",

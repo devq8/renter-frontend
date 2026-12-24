@@ -1,4 +1,4 @@
-import { buildPropertyDetails, filterRows, daysBetween, parseDate } from "./model";
+import { buildPropertyDetails, filterRows, filterUnits, daysBetween, parseDate } from "./model";
 
 const NOW = new Date(2026, 10, 30); // 30 Nov 2026
 
@@ -76,6 +76,30 @@ describe("buildPropertyDetails", () => {
     expect(vm.stats.occDelta).toBe("75% · 1 vacant unit");
     expect(vm.counts).toEqual({ all: 4, let: 3, overdue: 1, vacant: 1 });
     expect(vm.rentTotal).toBe("900.000");
+  });
+
+  it("builds the design's KPI card lines", () => {
+    expect(vm.stats).toMatchObject({
+      leftLine: "KD 150.000 left to collect",
+      owedLine: "1 tenant · up to 40 days",
+      occPct: "75",
+      occExtra: "3/4 units",
+      occLine: "1 vacant unit",
+      vacant: 1,
+    });
+    expect(vm.stats.monthLine).toMatch(/ 75% of due$/);
+  });
+
+  it("filters units by the table's column filters", () => {
+    const ids = (f) => filterUnits(vm.rows, f).map((r) => r.id);
+    expect(ids({})).toEqual([1, 2, 3, 4]);
+    expect(ids({ status: "paid" })).toEqual([1, 4]);
+    expect(ids({ status: "overdue" })).toEqual([2]);
+    expect(ids({ status: "vacant" })).toEqual([3]);
+    expect(ids({ pay: "flex" })).toEqual([4]);
+    expect(ids({ pay: "fixed" })).toEqual([1, 2]);
+    expect(ids({ unit: "103" })).toEqual([3]);
+    expect(ids({ tenant: "zzz" })).toEqual([]);
   });
 
   it("marks the property overdue when any unit is", () => {

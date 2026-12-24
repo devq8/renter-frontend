@@ -58,7 +58,8 @@ test("unit choices: vacant first, let units kept, property from each unit", () =
 test("Contracts page: New contract opens the modal with every unit, tagged", async () => {
   wrap(<LangProvider><ContractList /></LangProvider>);
   fireEvent.click(await screen.findByRole("button", { name: /New contract/ }));
-  const dialog = await screen.findByRole("dialog");
+  // By name: the Contracts page has other dialogs (its filter popover).
+  const dialog = await screen.findByRole("dialog", { name: "New contract" });
   const select = within(dialog).getByLabelText(/^Unit no\./);
   await waitFor(() => expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual([
     "Select a unit",
@@ -79,4 +80,31 @@ test("Property page: only that property's units, no units API call", async () =>
   );
   expect(await screen.findByLabelText(/^Unit no\./)).toHaveValue("2");
   expect(listUnit).not.toHaveBeenCalled();
+});
+
+test("Contracts page: the modal stays shut until asked for, and Close shuts it", async () => {
+  wrap(<LangProvider><ContractList /></LangProvider>);
+  const open = await screen.findByRole("button", { name: /New contract/ });
+  expect(screen.queryByRole("dialog", { name: "New contract" })).toBeNull();
+  fireEvent.click(open);
+  const dialog = await screen.findByRole("dialog", { name: "New contract" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "New contract" })).toBeNull());
+});
+
+test("closed modal renders nothing", () => {
+  const { container } = wrap(<ContractModal open={false} onClose={() => {}} propertyId="9" en dir="ltr" units={[]} />);
+  expect(container).toBeEmptyDOMElement();
+});
+
+test("Contracts page: opening a column filter places its popover", async () => {
+  const { container } = wrap(<LangProvider><ContractList /></LangProvider>);
+  await screen.findByRole("button", { name: /New contract/ });
+  const filter = container.querySelector("details.wi-thf");
+  const pop = filter.querySelector(".wi-thf-pop");
+  expect(pop).not.toBeNull();
+  filter.open = true;
+  fireEvent(filter, new Event("toggle"));
+  // Placed under its header (a throw in the toggle handler would leave it unset).
+  expect(pop.style.top).not.toBe("");
 });
