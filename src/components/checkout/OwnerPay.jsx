@@ -2,6 +2,8 @@
 // (backend rentals/owner_topups.py). The owner's MyFatoorah wallet is short for
 // a tenant's deposit refund; paying here puts the shortfall in the wallet and
 // the refund goes to the tenant's card. Same shell as the tenant checkout.
+// Design: CheckoutBody.dc.html views ownerPay, ownerPaid, ownerFailed,
+// ownerDone and badLink.
 //
 // States: loading · bad link · open (pay) · back from MyFatoorah unpaid (try
 // again) · paid · cancelled (no longer needed).
@@ -9,12 +11,12 @@ import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useLang } from "../auth/flow/lang";
-import { Alert, Button } from "../auth/flow/ds";
 import { getOwnerTopUp, payOwnerTopUp } from "../../utils/api/payment";
 import { notify } from "../../utils/toast/notify";
-import { Money, EmptyState, Ltr } from "./ui";
-import { Skeleton } from "./parts";
-import { Header } from "./Checkout";
+import KnetLogo from "../../assets/images/knet.png";
+import { Svg, Money, Ltr, Tag, Spinner, StateCard } from "./ui";
+import { Header, Skeleton } from "./parts";
+import { kd } from "./model";
 
 const num = (v) => Number(v) || 0;
 
@@ -23,6 +25,7 @@ export default function OwnerPay({ code }) {
   const [search] = useSearchParams();
   // MyFatoorah sends the owner back with ?paid=1 (ours) and its own paymentId.
   const returned = search.has("paid") || search.has("paymentId");
+  const [retry, setRetry] = useState(false);
   const [busy, setBusy] = useState(false);
   const q = useQuery(["owner-topup", code, returned], () => getOwnerTopUp(code, returned), { retry: false });
   const t = q.data;
@@ -44,118 +47,96 @@ export default function OwnerPay({ code }) {
 
   let body;
   if (q.isLoading) {
-    body = <Skeleton />;
+    body = <Skeleton narrow />;
   } else if (q.isError || !t) {
     body = (
-      <div className="co-card">
-        <EmptyState
-          icon="Ban"
-          title={tr("الرابط غير صالح", "This link isn't valid")}
-          message={tr("تأكد من فتح الرابط كما وصلك، أو تواصل معنا.", "Make sure you opened the link exactly as you received it, or contact us.")}
-        />
-      </div>
+      <StateCard
+        icon="link"
+        tone="danger"
+        title={tr("هذا الرابط غير صالح", "This link isn't valid")}
+        text={tr("تواصل مع المرسل للحصول على رابط جديد.", "Ask the sender for a new link.")}
+      />
     );
   } else if (t.status === "paid") {
     body = (
-      <div className="co-res ok">
-        <div className="co-res-hd">
-          <span className="co-res-mk" aria-hidden="true">
-            ✓
-          </span>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <b style={{ fontSize: "var(--fs-h4)", color: "var(--text-strong)" }}>{tr("تم استلام الدفعة", "Payment received")}</b>
-            <span>
-              <Money v={t.amount} />
-            </span>
-          </div>
-        </div>
-        <p style={{ margin: 0, padding: "18px 24px", lineHeight: "var(--lh-normal)" }}>
-          {tr(
-            "شكراً لكم. تم إيداع المبلغ في محفظتكم على ماي فاتورة، وسيُرد التأمين إلى بطاقة المستأجر.",
-            "Thank you. The amount is in your MyFatoorah wallet, and the deposit is being refunded to your tenant's card."
-          )}
-        </p>
-      </div>
+      <StateCard
+        icon="check"
+        tone="success"
+        title={tr("تم استلام الدفعة", "Payment received")}
+        text={tr("سيتم تحويل مبلغ الاسترداد إلى المستأجر.", "The refund will now be sent to the tenant.")}
+      />
     );
   } else if (t.status === "cancelled") {
     body = (
-      <div className="co-card">
-        <EmptyState
-          icon="CheckmarkCircle"
-          title={tr("لم يعد هذا الرابط مطلوباً", "This link is no longer needed")}
-          message={tr("لا يلزمكم دفع أي مبلغ. لأي استفسار تواصلوا معنا.", "There's nothing to pay. If you have a question, please contact us.")}
-        />
-      </div>
+      <StateCard
+        icon="info"
+        tone="info"
+        title={tr("لم يعد هذا الرابط مطلوباً", "This link is no longer needed")}
+        text={tr("تمت تغطية مبلغ الاسترداد.", "The refund amount is already covered.")}
+      />
+    );
+  } else if (returned && !retry) {
+    body = (
+      <StateCard
+        icon="x"
+        tone="danger"
+        title={tr("لم تكتمل عملية الدفع", "The payment wasn't completed")}
+        text={tr("لم يتم خصم أي مبلغ. يمكنك المحاولة مرة أخرى.", "Nothing was charged. You can try again.")}
+        action={
+          <button type="button" className="co-btn pri" onClick={() => setRetry(true)}>
+            {tr("حاول مرة أخرى", "Try again")}
+          </button>
+        }
+      />
     );
   } else {
     const place = en ? t.place_en : t.place_ar;
-    const kd = tr("د.ك", "KD");
     body = (
-      <>
-        {returned && (
-          <Alert tone="danger" title={tr("لم تكتمل عملية الدفع", "The payment wasn't completed")}>
-            {tr("لم يُخصم أي مبلغ. يمكنكم المحاولة مرة أخرى.", "Nothing was charged. You can try again.")}
-          </Alert>
-        )}
-        <div className="co-card" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <span className="ov">{tr("استرداد التأمين", "Deposit refund")}</span>
-            <h1 className="brand" style={{ margin: 0, fontSize: "var(--fs-h3)", color: "var(--text-strong)" }}>
-              {tr("مطلوب إيداع لإتمام الاسترداد", "Payment needed to complete the refund")}
-            </h1>
-            <p style={{ margin: 0, lineHeight: "var(--lh-normal)" }}>
-              {en ? (
-                <>
-                  Hello{t.owner_name ? ` ${t.owner_name}` : ""}, the security deposit refund for your tenant at <b dir="auto">{place}</b> requires a
-                  payment of <Ltr>{num(t.amount).toFixed(3)}</Ltr> {kd} to complete. Please pay below to complete the process.
-                </>
-              ) : (
-                <>
-                  مرحباً{t.owner_name ? ` ${t.owner_name}` : ""}، يتطلب استرداد التأمين للمستأجر في <b dir="auto">{place}</b> إيداع مبلغ{" "}
-                  <Ltr>{num(t.amount).toFixed(3)}</Ltr> {kd} لإتمام عملية الاسترداد. يرجى الدفع أدناه لإتمام العملية.
-                </>
-              )}
-            </p>
+      <section className="co-card co-op">
+        <Tag tone="info">{tr("استرداد التأمين", "Deposit refund")}</Tag>
+        <h1>{tr("دفعة مطلوبة لإتمام الاسترداد", "Payment needed to complete the refund")}</h1>
+        {place && <p className="co-op-sub">{place}</p>}
+        <div className="co-op-sum">
+          <div className="co-op-r">
+            <span>{tr("المبلغ المسترد للمستأجر", "Refund to the tenant")}</span>
+            <Money v={t.refund_amount} />
           </div>
-          <div className="co-op-sum">
-            <div>
-              <span>{tr("المبلغ المسترد للمستأجر", "Refund to the tenant")}</span>
-              <Money v={t.refund_amount} />
-            </div>
-            <div>
-              <span>{tr("الناقص في محفظتكم", "Missing from your wallet")}</span>
-              <Money v={t.shortfall} />
-            </div>
-            {num(t.fee) > 0 && (
-              <div>
-                <span>{tr("رسوم الخدمة", "Service fee")}</span>
-                <Money v={t.fee} />
-              </div>
-            )}
-            <div className="tot">
-              <span>{tr("المطلوب", "To pay")}</span>
-              <Money v={t.amount} />
-            </div>
+          <div className="co-op-r">
+            <span>{tr("الناقص من محفظتك", "Missing from your wallet")}</span>
+            <Money v={t.shortfall} />
           </div>
-          <p style={{ margin: 0, fontSize: "var(--fs-body-sm)", color: "var(--text-muted)", lineHeight: "var(--lh-normal)" }}>
-            {tr(
-              "يُودع المبلغ في محفظتكم على ماي فاتورة، ثم يُرد التأمين إلى بطاقة المستأجر مباشرة.",
-              "The amount goes into your MyFatoorah wallet, and the deposit is then refunded straight to your tenant's card."
-            )}
-          </p>
-          <Button size="lg" block loading={busy} onClick={pay}>
-            {tr("ادفع", "Pay")} <Ltr>{num(t.amount).toFixed(3)}</Ltr> {kd}
-          </Button>
+          {num(t.fee) > 0 && (
+            <div className="co-op-r">
+              <span>{tr("رسوم الخدمة", "Service fee")}</span>
+              <Money v={t.fee} />
+            </div>
+          )}
+          <div className="co-op-r tot">
+            <span>{tr("المطلوب دفعه", "To pay")}</span>
+            <Money v={t.amount} />
+          </div>
         </div>
-      </>
+        <button type="button" className="co-btn pri" disabled={busy} aria-busy={busy || undefined} onClick={pay}>
+          {busy ? <Spinner size={18} className="on-dark" /> : <img className="co-knet" src={KnetLogo} alt="" aria-hidden="true" />}
+          {tr("ادفع", "Pay")} <Ltr>{kd(t.amount)}</Ltr> {tr("د.ك", "KD")}
+        </button>
+        {/* The top-up always goes through MyFatoorah (payOwnerTopUp takes no
+            payment method), so the design's separate Apple Pay button is left out:
+            the owner picks the method on MyFatoorah's page. */}
+        <p className="co-sec">
+          <Svg name="lock" size={14} />
+          {tr("سيتم تحويلك إلى صفحة الدفع الآمنة.", "You'll be redirected to the secure payment page.")}
+        </p>
+      </section>
     );
   }
 
   return (
-    <div className="co-page" dir={dir} lang={lang}>
+    <div className="co co-page" dir={dir} lang={lang}>
       <Header tenant={null} showTabs={false} />
-      <main className="co-wrap co-main" style={{ maxWidth: 640 }}>
+      <main className="co-wrap co-main">
         {body}
+        <p className="co-foot">{tr("مدعوم من وربة · دفع آمن", "Powered by Warba · Secure payment")}</p>
       </main>
     </div>
   );

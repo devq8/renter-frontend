@@ -1,41 +1,59 @@
-// Small Warba Design System pieces the checkout needs, ported from the DS
-// bundle (src/design/Property Management Dashboard/_ds/…/_ds_bundle.js) and
-// from co/parts.jsx. Buttons, checkbox, alert, spinner and logo are shared
-// with the auth screens (../auth/flow/ds).
+// Small pieces of the Warba checkout (../mullak_frontend_web/src/design/mullak/CheckoutBody.dc.html):
+// line icons, money, dates, status tags, payment-method marks, copyable
+// references and the centred state card.
 import React from "react";
-import icons from "./icons";
 import { useLang } from "../auth/flow/lang";
-import { kd, fmtDate, fmtDateTime } from "./model";
+import { kd, fmtDate, fmtDateTime, INVOICE_STATUS } from "./model";
+import KnetBadge from "../../assets/images/knet-badge.png";
+import VisaMark from "../../assets/images/pay-visa.svg";
+import AppleMark from "../../assets/images/pay-applepay.svg";
 
-export function Icon({ name, size = 20, style, ...rest }) {
-  const d = icons[name];
-  if (!d) return null;
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={d.viewBox}
-      fill="none"
-      aria-hidden="true"
-      style={style}
-      dangerouslySetInnerHTML={{ __html: d.body }}
-      {...rest}
-    />
-  );
-}
-
-// Line glyphs drawn for the checkout (not in the DS icon set).
-const XI = {
-  check: '<path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  x: '<path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  clock: '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2"/><path d="M12 8v4.5l3 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" stroke="currentColor" stroke-width="1.7"/>',
-  globe: '<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5Z" stroke="currentColor" stroke-width="1.6"/>',
-  apple: '<path fill="currentColor" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.73c1.24-.02 2.03-1.13 2.79-2.25.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.46-3.72ZM14.08 5.84c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.78-.97 2.83 1.02.08 2.07-.52 2.71-1.29Z"/>',
+// Stroke icons drawn in the design (24×24, round caps).
+export const P = {
+  globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
+  receipt: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6",
+  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  info: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
+  building: "M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01",
+  check: "M20 6L9 17l-5-5",
+  x: "M18 6L6 18M6 6l12 12",
+  xCircle: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9 9l6 6",
+  clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+  lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+  checkSquare: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+  rent: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10",
+  water: "M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z",
+  electricity: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
+  fee: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z",
+  filter: "M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z",
+  sort: "M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4",
+  lines: "M3 6h18M6 12h12M10 18h4",
+  caretDown: "M6 9l6 6 6-6",
+  caretUp: "M18 15l-6-6-6 6",
+  chevRight: "M9 18l6-6-6-6",
+  chevLeft: "M15 18l-6-6 6-6",
+  search: "M21 21l-4.35-4.35M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",
+  link: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+  print: "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
+  download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
 };
-export const X = ({ name, size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: XI[name] }} />
+
+export const Svg = ({ name, size = 20, w = 2, className }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={w}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    className={className}
+  >
+    <path d={P[name] || name} />
+  </svg>
 );
 
 export const Ltr = ({ children, className }) => (
@@ -44,11 +62,12 @@ export const Ltr = ({ children, className }) => (
   </bdi>
 );
 
+// "KD 350.000" in English, "350.000 د.ك" in Arabic (the unit is reordered in CSS).
 export function Money({ v, className, minus }) {
   const { tr } = useLang();
   return (
-    <span className={"co-money " + (className || "")}>
-      <Ltr>{(minus ? "−" : "") + kd(v)}</Ltr> <span className="u">{tr("د.ك", "KD")}</span>
+    <span className={"co-kd num " + (className || "")}>
+      <bdi dir="ltr">{(minus ? "−" : "") + kd(v)}</bdi> <span className="u">{tr("د.ك", "KD")}</span>
     </span>
   );
 }
@@ -56,7 +75,13 @@ export function Money({ v, className, minus }) {
 // Dates read right to left in Arabic, so they're isolated as RTL there.
 function Dir({ children }) {
   const { en } = useLang();
-  return en ? <Ltr>{children}</Ltr> : <bdi dir="rtl" className="num">{children}</bdi>;
+  return en ? (
+    <Ltr>{children}</Ltr>
+  ) : (
+    <bdi dir="rtl" className="num">
+      {children}
+    </bdi>
+  );
 }
 export function DateText({ d }) {
   const { en } = useLang();
@@ -67,135 +92,70 @@ export function DateTime({ d }) {
   return <Dir>{fmtDateTime(d, en)}</Dir>;
 }
 
-const BADGE = {
-  neutral: ["var(--fill-soft)", "var(--text-muted)", "var(--raisin-60)"],
-  success: ["var(--success-tint)", "var(--success-fg)", "var(--success)"],
-  warning: ["var(--warning-tint)", "var(--warning-fg)", "var(--warning)"],
-  danger: ["var(--error-tint)", "var(--error-fg)", "var(--error)"],
-  info: ["var(--info-tint)", "var(--info)", "var(--info)"],
-};
-export function Badge({ tone = "neutral", dot = true, children }) {
-  const [bg, fg, dc] = BADGE[tone] || BADGE.neutral;
+// Pill tag. tone: neutral | info | success | warning | danger.
+export const Tag = ({ tone = "neutral", children }) => <span className={"co-tag t-" + tone}>{children}</span>;
+
+export function StatusTag({ status }) {
+  const { en } = useLang();
+  const x = INVOICE_STATUS[status];
+  if (!x) return status ? <Tag>{status}</Tag> : null;
+  return <Tag tone={x[0]}>{en ? x[2] : x[1]}</Tag>;
+}
+
+// A payment's state (model.payState): ok | wait | bad.
+export function PayStatus({ state }) {
+  const { tr } = useLang();
+  if (state === "ok") return <Tag tone="success">{tr("مدفوعة", "Paid")}</Tag>;
+  if (state === "wait") return <Tag tone="warning">{tr("قيد التأكيد", "Confirming")}</Tag>;
+  return <Tag tone="danger">{tr("فشلت", "Failed")}</Tag>;
+}
+
+const MARKS = { KNET: KnetBadge, CREDITCARD: VisaMark, APPLE_PAY: AppleMark, APPLEPAY: AppleMark };
+// The payment method's logo in a small white box; nothing for methods without one.
+export function PayMark({ method }) {
+  const key = String(method || "").toUpperCase();
+  const src = MARKS[key];
+  if (!src) return null;
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 5,
-        padding: "4px 10px",
-        borderRadius: "var(--radius-xs)",
-        background: bg,
-        color: fg,
-        fontSize: "var(--fs-body-sm)",
-        fontWeight: "var(--weight-bold)",
-        lineHeight: 1.3,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {dot && <span style={{ width: 7, height: 7, borderRadius: "50%", background: dc, flex: "none" }} />}
-      {children}
+    <span className={"co-mark m-" + key.toLowerCase()} aria-hidden="true">
+      <img src={src} alt="" />
     </span>
   );
 }
 
-export function Tag({ selected = false, children }) {
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        padding: "5px 10px",
-        borderRadius: "var(--radius-xs)",
-        background: selected ? "var(--accent-soft)" : "var(--fill-soft)",
-        boxShadow: `inset 0 0 0 1px ${selected ? "var(--camel-40)" : "var(--hairline)"}`,
-        color: selected ? "var(--accent-press)" : "var(--text-body)",
-        fontSize: "var(--fs-caption)",
-        fontWeight: "var(--weight-bold)",
-        lineHeight: 1.3,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {children}
-    </span>
-  );
-}
+export const Spinner = ({ size = 18, className }) => (
+  <span className={"co-spin " + (className || "")} style={{ width: size, height: size }} aria-hidden="true" />
+);
 
-// Underline tabs. Each item: { key, label, icon, count }.
-export function Tabs({ items, active, onSelect, label }) {
+export function Alert({ tone = "info", icon, title, children, role }) {
+  const ic = icon || { info: "info", danger: "xCircle", warning: "clock", success: "check" }[tone];
   return (
-    <div role="tablist" aria-label={label} style={{ display: "inline-flex", gap: 24 }}>
-      {items.map((it) => {
-        const a = it.key === active;
-        return (
-          <button
-            key={it.key}
-            type="button"
-            role="tab"
-            aria-selected={a}
-            onClick={() => onSelect(it.key)}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 7,
-              padding: "12px 4px",
-              border: "none",
-              background: "transparent",
-              cursor: "pointer",
-              position: "relative",
-              font: "inherit",
-              fontSize: "var(--fs-body)",
-              fontWeight: a ? "var(--weight-bold)" : "var(--weight-medium)",
-              color: a ? "var(--text-strong)" : "var(--text-muted)",
-            }}
-          >
-            {it.icon && <Icon name={it.icon} size={17} />}
-            {it.label}
-            {it.count != null && (
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: "1px 7px",
-                  borderRadius: 999,
-                  background: a ? "var(--accent-soft)" : "var(--fill-soft)",
-                  color: a ? "var(--accent-press)" : "var(--text-muted)",
-                }}
-              >
-                <Ltr>{it.count}</Ltr>
-              </span>
-            )}
-            <span
-              aria-hidden="true"
-              style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 2, borderRadius: 2, background: a ? "var(--accent)" : "transparent" }}
-            />
-          </button>
-        );
-      })}
+    <div className={"co-alert t-" + tone} role={role || (tone === "danger" ? "alert" : "status")}>
+      <Svg name={ic} size={18} />
+      <div className="co-alert-tx">
+        {title && <b>{title}</b>}
+        {children && <span>{children}</span>}
+      </div>
     </div>
   );
 }
 
-export function EmptyState({ icon = "Receipt", title, message, action }) {
+// The centred card for a whole-page state: loading, not found, done, bad link…
+// tone colours the icon circle: neutral | info | success | danger.
+export function StateCard({ icon, tone = "neutral", title, text, action, busy, wide }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10, padding: "56px 24px" }}>
-      <span
-        style={{
-          width: 64,
-          height: 64,
-          borderRadius: "var(--radius-lg)",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "var(--surface-sunken)",
-          color: "var(--accent)",
-        }}
-      >
-        <Icon name={icon} size={30} />
-      </span>
-      {title && <div style={{ fontSize: "var(--fs-h4)", fontWeight: "var(--weight-bold)", color: "var(--text-strong)", marginTop: 4 }}>{title}</div>}
-      {message && <div style={{ fontSize: "var(--fs-body-sm)", color: "var(--text-muted)", maxWidth: 320, lineHeight: "var(--lh-normal)" }}>{message}</div>}
-      {action && <div style={{ marginTop: 8 }}>{action}</div>}
-    </div>
+    <section className={"co-card co-state" + (wide ? " wide" : "")} role={busy ? "status" : undefined} aria-busy={busy || undefined}>
+      {busy ? (
+        <span className="co-state-spin" aria-hidden="true" />
+      ) : (
+        <span className={"co-state-ic t-" + tone} aria-hidden="true">
+          <Svg name={icon} size={30} w={2.2} />
+        </span>
+      )}
+      <h1>{title}</h1>
+      {text && <p>{text}</p>}
+      {action && <div className="co-state-act">{action}</div>}
+    </section>
   );
 }
 
@@ -216,12 +176,12 @@ export function Copy({ v }) {
   return (
     <button
       type="button"
-      className={"co-copy co-noprint" + (ok ? " ok" : "")}
+      className={"co-btn gh co-copy co-noprint" + (ok ? " ok" : "")}
       aria-label={tr("نسخ", "Copy")}
       title={ok ? tr("تم النسخ", "Copied") : tr("نسخ", "Copy")}
       onClick={go}
     >
-      <X name={ok ? "check" : "copy"} size={15} />
+      <Svg name={ok ? "check" : "copy"} size={14} />
     </button>
   );
 }
@@ -244,14 +204,3 @@ export function Refs({ rows }) {
     </dl>
   );
 }
-
-export const Dl = ({ rows, className, id }) => (
-  <dl id={id} className={"co-dl " + (className || "")}>
-    {rows.filter(Boolean).map(([k, v]) => (
-      <div key={k}>
-        <dt>{k}</dt>
-        <dd>{v}</dd>
-      </div>
-    ))}
-  </dl>
-);
