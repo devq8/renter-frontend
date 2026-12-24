@@ -13,6 +13,15 @@
    ============================================================ */
 
 /* Loew Next Arabic (proprietary), bilingual Arabic + Roman glyphs. */
+/* Loew Next draws the middle dot (·, the separator in "3 properties · 19 units")
+   down on the baseline like a full stop; take that one character from a system
+   font. It is first in --font-sans and covers nothing else. */
+@font-face {
+  font-family: "Warba Dot";
+  src: local("Helvetica Neue"), local("HelveticaNeue"), local("Arial"), local("ArialMT"), local("Segoe UI");
+  unicode-range: U+00B7;
+  font-weight: 100 900;
+}
 @font-face {
   font-family: "Loew Next Arabic";
   src: url("./fonts/LoewNextArabic-Thin.otf") format("opentype");
@@ -193,7 +202,9 @@
 }
 
 /* The design's per-colour dark overrides (from its data-mk-theme block). */
-[data-theme="dark"]{color-scheme:dark;--mkb-FFFFFF:#1C1F2A;--mkb-F7F6F2:#0F1117;--mkb-FCFBF9:#171A22;--mkb-E3E1DC:#2A2D38;--mkb-D8D3C8:#3A3D47;--mkb-E6E2DA:#3A3D47;--mkb-1C1F2A:#2A2D38;--mkb-2F3340:#3A3E4D;--mkb-494C56:#494C56;--mkb-767880:#5A5D68;--mkb-7A7D85:#4A4D58;--mkb-2A2D38:#3A3D47;--mkb-A4A5AA:#767880;--mkb-EAF6E4:#18301A;--mkb-FBF1DE:#332813;--mkb-FBE7E5:#36181A;--mkb-E2EFF3:#112A33;--mkb-F3FAF6:#18301A;--mkb-F5FBF8:#18301A;--mkb-FFFBF3:#332813;--mkb-FDF6EC:#332813;--mkb-FBE9E0:#36181A;--mkb-BFE0CF:#24452A;--mkb-D5EBDF:#24452A;--mkb-F3C7C3:#5A2420;--mkb-EFD3A8:#5A4320;--mkb-2F7D1B:#4E9E33;--mkb-B5271C:#E03123;--mkb-9A6A14:#E0A132;--mkb-2E7D9A:#2E7D9A;--mkb-8E1E18:#A3302A;--mkb-8F1E18:#A3302A;--mkt-1C1F2A:#FFFFFF;--mkt-2F3340:#EDEDF0;--mkt-494C56:#C4BEB6;--mkt-2A2D38:#EDEDF0;--mkt-7A7D85:#C4BEB6;--mkt-A4A5AA:#A4A5AA;--mkt-767880:#A4A5AA;--mkt-2F7D1B:#8BD36F;--mkt-B5271C:#F28B82;--mkt-8E1E18:#F28B82;--mkt-8F1E18:#F28B82;--mkt-9A6A14:#EBBE68;--mkt-C2491B:#F0A07A;--mkt-2E7D9A:#7FBFD6;--mkl-E6E2DA:#3A3D47;--mkl-D8D3C8:#4A4D58;--mkl-E3E1DC:#3A3D47;--mkl-F7F6F2:#2A2D38;--mkl-FFFFFF:#1C1F2A;--mkl-1C1F2A:#C4BEB6;--mkl-2F3340:#A4A5AA;--mkl-494C56:#A4A5AA;--mkl-2F7D1B:#8BD36F;--mkl-B5271C:#F28B82;--mkl-9A6A14:#EBBE68;--mkl-2E7D9A:#7FBFD6;--mkl-BFE0CF:#24452A;--mkl-F3C7C3:#5A2420;--mkl-EFD3A8:#5A4320;--mkl-D5EBDF:#24452A;--mkl-EAF6E4:#18301A;--mkl-FBE7E5:#36181A;--mkl-FBF1DE:#332813;--mkl-E2EFF3:#112A33;--mkl-FCFBF9:#3A3D47;--mkl-A4A5AA:#767880;--mkl-7A7D85:#767880;--mkl-2A2D38:#767880}
+/* Dark fills keep Mullak's ladder: card #1C1F2A < track #2A2D38 < raisin fill #434756
+   < hover #4E5262 < #5A5E6D, so bars stay visible on their tracks. */
+[data-theme="dark"]{color-scheme:dark;--mkb-FFFFFF:#1C1F2A;--mkb-F7F6F2:#0F1117;--mkb-FCFBF9:#171A22;--mkb-E3E1DC:#2A2D38;--mkb-D8D3C8:#3A3D47;--mkb-E6E2DA:#3A3D47;--mkb-1C1F2A:#434756;--mkb-2F3340:#4E5262;--mkb-494C56:#5A5E6D;--mkb-767880:#666A78;--mkb-7A7D85:#4A4D58;--mkb-2A2D38:#3A3D47;--mkb-A4A5AA:#767880;--mkb-EAF6E4:#18301A;--mkb-FBF1DE:#332813;--mkb-FBE7E5:#36181A;--mkb-E2EFF3:#112A33;--mkb-F3FAF6:#18301A;--mkb-F5FBF8:#18301A;--mkb-FFFBF3:#332813;--mkb-FDF6EC:#332813;--mkb-FBE9E0:#36181A;--mkb-BFE0CF:#24452A;--mkb-D5EBDF:#24452A;--mkb-F3C7C3:#5A2420;--mkb-EFD3A8:#5A4320;--mkb-2F7D1B:#4E9E33;--mkb-B5271C:#E03123;--mkb-9A6A14:#E0A132;--mkb-2E7D9A:#2E7D9A;--mkb-8E1E18:#A3302A;--mkb-8F1E18:#A3302A;--mkt-1C1F2A:#FFFFFF;--mkt-2F3340:#EDEDF0;--mkt-494C56:#C4BEB6;--mkt-2A2D38:#EDEDF0;--mkt-7A7D85:#C4BEB6;--mkt-A4A5AA:#A4A5AA;--mkt-767880:#A4A5AA;--mkt-2F7D1B:#8BD36F;--mkt-B5271C:#F28B82;--mkt-8E1E18:#F28B82;--mkt-8F1E18:#F28B82;--mkt-9A6A14:#EBBE68;--mkt-C2491B:#F0A07A;--mkt-2E7D9A:#7FBFD6;--mkl-E6E2DA:#3A3D47;--mkl-D8D3C8:#4A4D58;--mkl-E3E1DC:#3A3D47;--mkl-F7F6F2:#2A2D38;--mkl-FFFFFF:#1C1F2A;--mkl-1C1F2A:#C4BEB6;--mkl-2F3340:#A4A5AA;--mkl-494C56:#A4A5AA;--mkl-2F7D1B:#8BD36F;--mkl-B5271C:#F28B82;--mkl-9A6A14:#EBBE68;--mkl-2E7D9A:#7FBFD6;--mkl-BFE0CF:#24452A;--mkl-F3C7C3:#5A2420;--mkl-EFD3A8:#5A4320;--mkl-D5EBDF:#24452A;--mkl-EAF6E4:#18301A;--mkl-FBE7E5:#36181A;--mkl-FBF1DE:#332813;--mkl-E2EFF3:#112A33;--mkl-FCFBF9:#3A3D47;--mkl-A4A5AA:#767880;--mkl-7A7D85:#767880;--mkl-2A2D38:#767880}
 [data-theme="dark"] [fill="#1C1F2A" i]{fill:#FFFFFF}
 [data-theme="dark"] [stroke="#1C1F2A" i]{stroke:#FFFFFF}
 [data-theme="dark"] [stop-color="#1C1F2A" i]{stop-color:#FFFFFF}
@@ -315,7 +326,7 @@
    Typography: Loew Next Arabic, bilingual EN/AR (faces above).
    ============================================================ */
 :root {
-  --font-sans:   "Loew Next Arabic", "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans:   "Warba Dot", "Loew Next Arabic", "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-arabic: "Loew Next Arabic", "Poppins", "Tahoma", sans-serif;
   --font-brand:  var(--font-sans);
   --font-head:   var(--font-sans);

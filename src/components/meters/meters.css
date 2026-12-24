@@ -201,8 +201,8 @@
 
 /* Menus (phone add menu, details ⋯ menu) */
 .mt .mt-addm{display:none;position:relative}
-.mt .mt-addb{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:12px;background:var(--mkb-1C1F2A,#1C1F2A);color:#FFFFFF;cursor:pointer;transition:background .15s}
-.mt .mt-addb:hover,.mt .mt-addb[aria-expanded="true"]{background:var(--mkb-2F3340,#2F3340)}
+.mt .mt-addb{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--text-on-accent);cursor:pointer;transition:background .15s}
+.mt .mt-addb:hover,.mt .mt-addb[aria-expanded="true"]{background:var(--accent-hover)}
 .mt .mt-addmenu,.mt .mt-menu{position:absolute;top:52px;inset-inline-end:0;z-index:40;width:240px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px;box-shadow:0 12px 32px rgba(28,31,42,.18),0 2px 6px rgba(28,31,42,.08)}
 .mt .mt-addmenu{width:220px}
 .mt .mt-more-w{position:relative}

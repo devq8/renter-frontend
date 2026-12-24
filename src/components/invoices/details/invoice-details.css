@@ -298,7 +298,7 @@ body.ivd-printing *{visibility:hidden}
 body.ivd-printing .ivd-printable,body.ivd-printing .ivd-printable *{visibility:visible}
 body.ivd-printing .ivd-printable{position:absolute;inset:0 auto auto 0;width:100%;padding:12mm;background:#FFFFFF}
 @media print{@page{size:A4 portrait;margin:0}}
-.ivd.ivd-pdf-wrap{position:fixed;top:0;left:-10000px;width:880px;padding:32px;background:#FFFFFF;font-family:"Loew Next Arabic",system-ui,sans-serif}
+.ivd.ivd-pdf-wrap{position:fixed;top:0;left:-10000px;width:880px;padding:32px;background:#FFFFFF;font-family:"Warba Dot","Loew Next Arabic",system-ui,sans-serif}
 
 /* Tablet */
 @media (max-width:1023px){

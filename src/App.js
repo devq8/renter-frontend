@@ -1,13 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+// The old landing-template CSS, scoped to the landing page and privacy policy
+// (their .legacy-public root) so it cannot restyle the app screens.
+// Before App.css, so Tailwind's utilities (lg_992:block, …) override it.
+import "./assets/css/legacy-public.css";
 import "./App.css";
 import AuthFlow from "./components/auth/flow/AuthFlow";
 import TenantRegister from "./components/auth/tenant/TenantRegister";
 import Layout from "./components/Layout";
 import Home from "./components/home/Home";
 import PrivacyPolicy from "./components/privacypolicy/PrivacyPolicy";
-import "./assets/css/tailwind.css";
-import "./assets/scss/tailwind.scss";
 import "./assets/scss/icons.scss";
 import { CheckoutView } from "./components/checkout/Checkout";
 import { ToastContainer } from "react-toastify";

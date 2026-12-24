@@ -400,7 +400,6 @@
 .pay.py .kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;border-radius:20px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA)}
 .pay.py .kpi.navy{background:var(--mkb-1C1F2A,#1C1F2A);border-color:transparent}
 .pay.py .kpi-sky{position:absolute;bottom:0;inset-inline-end:0;width:70%;height:70%;pointer-events:none}
-.pay.py .kpi-sky{opacity:.18}
 .pay.py .kpi-h,.pay.py .kpi-v,.pay.py .kpi-d{position:relative}
 .pay.py .kpi-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pay.py .kpi-l{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mkt-494C56,#494C56);min-width:0}

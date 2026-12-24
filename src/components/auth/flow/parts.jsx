@@ -81,14 +81,22 @@ function Showcase({ signup }) {
   const s = SLIDES[i];
   return (
     <aside className={"navy au-show" + (signup ? " su" : "")} aria-label={tr("جولة في النظام", "Product tour")}>
-      <svg className="au-sky" aria-hidden="true">
+      <svg className="au-sky" aria-hidden="true" data-chev>
         <defs>
           <pattern id="au-sky" width="48" height="48" patternUnits="userSpaceOnUse">
             <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
             <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
           </pattern>
+          {/* Fades in from the text side, as in the Warba design. */}
+          <linearGradient id="au-skyg" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#fff" stopOpacity="1" />
+          </linearGradient>
+          <mask id="au-skym">
+            <rect width="100%" height="100%" fill="url(#au-skyg)" />
+          </mask>
         </defs>
-        <rect width="100%" height="100%" fill="url(#au-sky)" opacity="0.18" />
+        <rect width="100%" height="100%" fill="url(#au-sky)" mask="url(#au-skym)" opacity="0.16" />
       </svg>
       <div className="au-show-top">
         <img src={logoReverse(en)} alt={logoAlt(en)} />

@@ -102,14 +102,22 @@ export function Kpi({ navy, label, icon, value, unit, delta, tone }) {
   return (
     <div className={`mt-kc${navy ? " navy" : ""}`}>
       {navy && (
-        <svg className="mt-sky" aria-hidden="true">
+        <svg className="mt-sky" aria-hidden="true" data-chev>
           <defs>
             <pattern id="mt-skyline" width="48" height="48" patternUnits="userSpaceOnUse">
               <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
               <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
             </pattern>
+            {/* Fades in from the text side, as in the Warba design. */}
+            <linearGradient id="mt-skylineg" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+              <stop offset="1" stopColor="#fff" stopOpacity="1" />
+            </linearGradient>
+            <mask id="mt-skylinem">
+              <rect width="100%" height="100%" fill="url(#mt-skylineg)" />
+            </mask>
           </defs>
-          <rect width="100%" height="100%" fill="url(#mt-skyline)" opacity="0.18" />
+          <rect width="100%" height="100%" fill="url(#mt-skyline)" mask="url(#mt-skylinem)" opacity="0.16" />
         </svg>
       )}
       <div className="mt-kc-h">

@@ -137,14 +137,22 @@ export function Crumbs({ en, tr, items }) {
 function Skyline() {
   const id = useId().replace(/:/g, "");
   return (
-    <svg className="sky" aria-hidden="true">
+    <svg className="sky" aria-hidden="true" data-chev>
       <defs>
         <pattern id={`sky${id}`} width="48" height="48" patternUnits="userSpaceOnUse">
           <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
           <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
         </pattern>
+        {/* Fades in from the text side, as in the Warba design. */}
+        <linearGradient id={`sky${id}g`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id={`sky${id}m`}>
+          <rect width="100%" height="100%" fill={`url(#sky${id}g)`} />
+        </mask>
       </defs>
-      <rect width="100%" height="100%" fill={`url(#sky${id})`} opacity="0.18" />
+      <rect width="100%" height="100%" fill={`url(#sky${id})`} mask={`url(#sky${id}m)`} opacity="0.16" />
     </svg>
   );
 }

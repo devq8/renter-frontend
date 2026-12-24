@@ -205,14 +205,22 @@ export function Kpi({ navy, label, value, unit, icon, delta, tone, warn }) {
   return (
     <div className={`kpi${navy ? " navy" : ""}`}>
       {navy && (
-        <svg className="kpi-sky" aria-hidden="true">
+        <svg className="kpi-sky" aria-hidden="true" data-chev>
           <defs>
             <pattern id={pid} width="48" height="48" patternUnits="userSpaceOnUse">
               <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
               <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
             </pattern>
+            {/* Fades in from the text side, as in the Warba design. */}
+            <linearGradient id={pid + "g"} x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+              <stop offset="1" stopColor="#fff" stopOpacity="1" />
+            </linearGradient>
+            <mask id={pid + "m"}>
+              <rect width="100%" height="100%" fill={`url(#${pid + "g"})`} />
+            </mask>
           </defs>
-          <rect className="kpi-fill" width="100%" height="100%" fill={`url(#${pid})`} />
+          <rect className="kpi-fill" width="100%" height="100%" fill={`url(#${pid})`} mask={`url(#${pid + "m"})`} opacity="0.16" />
         </svg>
       )}
       <div className="kpi-h">

@@ -188,14 +188,22 @@ export function KpiNavy({ label, icon, value, unit, delta, valueClass = "", valu
   const pid = useId().replace(/:/g, "");
   return (
     <div className="tp-kpi navy">
-      <svg className="tp-sky" aria-hidden="true">
+      <svg className="tp-sky" aria-hidden="true" data-chev>
         <defs>
           <pattern id={`sky${pid}`} width="48" height="48" patternUnits="userSpaceOnUse">
             <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
             <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
           </pattern>
+          {/* Fades in from the text side, as in the Warba design. */}
+          <linearGradient id={`sky${pid}g`} x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#fff" stopOpacity="1" />
+          </linearGradient>
+          <mask id={`sky${pid}m`}>
+            <rect width="100%" height="100%" fill={`url(#sky${pid}g)`} />
+          </mask>
         </defs>
-        <rect width="100%" height="100%" fill={`url(#sky${pid})`} opacity="0.18" />
+        <rect width="100%" height="100%" fill={`url(#sky${pid})`} mask={`url(#sky${pid}m)`} opacity="0.16" />
       </svg>
       <div className="tp-kh">
         <span className="tp-lbl">{label}</span>

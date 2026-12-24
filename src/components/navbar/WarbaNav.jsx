@@ -223,9 +223,10 @@ export default function WarbaNav() {
     <div className="wn-prof">
       <svg className="wn-knobs" aria-hidden="true">
         <defs>
-          <pattern id={knobId} width="36" height="64" patternUnits="userSpaceOnUse">
-            <rect x="8" y="6" width="20" height="44" rx="10" fill="none" stroke="#2F3340" strokeWidth="2" />
-            <circle cx="18" cy="16" r="5" fill="#2F3340" />
+          <pattern id={knobId} width="48" height="48" patternUnits="userSpaceOnUse">
+            {/* Warba chevron (Mullak draws its key motif here). */}
+            <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#2F3340" />
+            <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#2F3340" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${knobId})`} />

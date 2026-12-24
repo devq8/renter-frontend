@@ -235,9 +235,10 @@ function PlusPromo({ tr }) {
     <section className="wh-plus" aria-label={plan}>
       <svg className="bg" aria-hidden="true">
         <defs>
-          <pattern id={id} width="36" height="64" patternUnits="userSpaceOnUse">
-            <rect x="8" y="6" width="20" height="44" rx="10" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" />
-            <circle cx="18" cy="16" r="5" fill="rgba(255,255,255,0.08)" />
+          <pattern id={id} width="48" height="48" patternUnits="userSpaceOnUse">
+            {/* Warba chevron (Mullak draws its key motif here). */}
+            <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="rgba(189,154,95,0.10)" />
+            <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="rgba(189,154,95,0.10)" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${id})`} />

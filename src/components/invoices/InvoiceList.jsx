@@ -44,14 +44,22 @@ function Avatar({ name, size = 36 }) {
 // The navy card's Warba chevron pattern (design #iskyline).
 function Skyline() {
   return (
-    <svg className="ib-sky" aria-hidden="true" focusable="false">
+    <svg className="ib-sky" aria-hidden="true" focusable="false" data-chev>
       <defs>
         <pattern id="ib-skyline" width="48" height="48" patternUnits="userSpaceOnUse">
           <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
           <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
         </pattern>
+        {/* Fades in from the text side, as in the Warba design. */}
+        <linearGradient id="ib-skylineg" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id="ib-skylinem">
+          <rect width="100%" height="100%" fill="url(#ib-skylineg)" />
+        </mask>
       </defs>
-      <rect width="100%" height="100%" fill="url(#ib-skyline)" opacity="0.18" />
+      <rect width="100%" height="100%" fill="url(#ib-skyline)" mask="url(#ib-skylinem)" opacity="0.16" />
     </svg>
   );
 }

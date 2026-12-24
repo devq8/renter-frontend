@@ -58,14 +58,22 @@ export const Chevron = ({ en }) => <MkIcon d={en ? "M9 18l6-6-6-6" : "M15 18l-6-
 export function Skyline({ className = "mk-sky" }) {
   const id = `mksky${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
-    <svg aria-hidden="true" className={className}>
+    <svg aria-hidden="true" className={className} data-chev>
       <defs>
         <pattern id={id} width="48" height="48" patternUnits="userSpaceOnUse">
           <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
           <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
         </pattern>
+        {/* Fades in from the text side, as in the Warba design. */}
+        <linearGradient id={id + "g"} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id={id + "m"}>
+          <rect width="100%" height="100%" fill={`url(#${id + "g"})`} />
+        </mask>
       </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} opacity="0.18" />
+      <rect width="100%" height="100%" fill={`url(#${id})`} mask={`url(#${id + "m"})`} opacity="0.16" />
     </svg>
   );
 }

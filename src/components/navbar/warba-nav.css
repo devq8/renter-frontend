@@ -11,7 +11,7 @@
 .wn .flip{transform:scaleX(-1)}
 .wn-in{max-width:1360px;margin:0 auto;padding:0 40px;display:flex;flex-wrap:nowrap;align-items:center;gap:24px;min-height:64px}
 .wn .wn-logo{display:flex;align-items:center;height:64px;flex:none}
-.wn-logo img{height:34px;width:auto}
+.wn-logo img{height:46px;width:auto} /* the Warba logo PNGs carry their own padding */
 
 /* Section links */
 .wn-nav{display:flex;flex-wrap:nowrap;gap:18px;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-self:stretch;overscroll-behavior-x:contain;scroll-behavior:smooth}
@@ -127,7 +127,7 @@
 @media (max-width:639px){
   .wn-in{padding:0 16px;gap:0 12px;justify-content:space-between;min-height:56px}
   .wn .wn-logo{height:56px}
-  .wn-logo img{height:30px}
+  .wn-logo img{height:40px}
   .wn-nav,.wn-icons{display:none}
   .wn-mgrp{display:flex;align-items:center;gap:8px}
 }
