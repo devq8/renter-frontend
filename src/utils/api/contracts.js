@@ -1,6 +1,6 @@
 // import axios from "axios";
 import instance from "./index";
-import { fetchAllPages } from "./_normalize";
+import { fetchAllPages, normalizeListResponse } from "./_normalize";
 
 // The list endpoint is paginated (DRF PageNumberPagination, PAGE_SIZE 20).
 // Walk every page and return a flat array of all contracts.
@@ -64,5 +64,7 @@ export function renewContract(contractId, body) {
 
 // [{id, name, name_ar}] for the contract's usage purpose select.
 export function getUsagePurposes() {
-  return instance.get(`/api/usage_purposes/`).then((res) => res.data);
+  // Always a list: the endpoint may answer paginated, wrapped or (before the
+  // backend ships it) not at all.
+  return instance.get(`/api/usage_purposes/`).then((res) => normalizeListResponse(res.data).items);
 }

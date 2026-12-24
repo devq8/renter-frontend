@@ -1,11 +1,18 @@
-/* Warba Design System tokens, from src/design (Claude Design handoff). */
 /* ============================================================
-   Warba Design System — Webfonts
-   Loew Next Arabic (proprietary). Bilingual: Arabic + Roman glyphs.
-   Weights shipped: Thin 100 · Light 300 · Medium 500 · Bold 700
-                    · ExtraBold 800 · Heavy 900
+   Warba design system tokens.
+   Structure follows the Mullak frontend (../mullak_frontend_web), whose
+   screens this app shares; the colours, font and logos are Warba's.
+
+   Two layers:
+   1. Semantic tokens (--text-strong, --accent, --border-hairline, ...)
+      that the components read. They flip under [data-theme="dark"].
+   2. Colour variables named after their light value, --mkb-<HEX>
+      (backgrounds), --mkt-<HEX> (text) and --mkl-<HEX> (lines). Markup uses
+      them as var(--mkt-1C1F2A,#1C1F2A): the light value is the fallback,
+      and only dark mode defines them.
    ============================================================ */
 
+/* Loew Next Arabic (proprietary), bilingual Arabic + Roman glyphs. */
 @font-face {
   font-family: "Loew Next Arabic";
   src: url("./fonts/LoewNextArabic-Thin.otf") format("opentype");
@@ -48,106 +55,92 @@
   font-style: normal;
   font-display: swap;
 }
-/* ============================================================
-   Warba Design System — Color tokens
-   Palette: Raisin Black (navy) · Camel (gold) · Pale Silver
-   Crisp, sharp, professional. Navy + camel-gold on off-white.
-   ============================================================ */
-
 :root, [data-theme="light"] {
-  /* ---- Brand primitives ---- */
-  --raisin-black: #1C1F2A;   /* headers, headings, body text */
-  --camel:        #BD9A5F;   /* accent — buttons, links, dividers, status */
-  --pale-silver:  #C4BEB6;   /* subtle borders / tints */
+  /* ---- Brand primitives (Warba: raisin black, camel, pale silver) ----
+     The navy/gold names come from the shared feature CSS; here they carry
+     Warba's raisin black and camel. */
+  --navy:      #1C1F2A;  /* raisin black: headings, strong text, dark bars */
+  --gold:      #BD9A5F;  /* camel: primary buttons, links, accents */
+  --grey:      #A4A5AA;  /* logo slogans, 24px+ captions only */
+  --grey-text: #7A7D85;  /* small captions, helper text */
+  --navy-800:  #2F3340;  /* hover on navy fills */
+  --navy-600:  #494C56;  /* secondary text */
+  --navy-400:  #767880;  /* secondary button border */
+  --navy-200:  #D8D3C8;  /* decoration only */
+  --navy-100:  #E3E1DC;  /* pressed / selected fills */
+  --navy-50:   #F7F6F2;  /* quiet tiles, page background */
+  --slate:     #2A2D38;  /* body text */
+  --line:      #E6E2DA;  /* 2px dividers, card borders */
+  --paper:     #FCFBF9;
+  --gold-100:  #F2EBD8;
+  --white:     #FFFFFF;
 
-  /* Camel tints (80/60/40/20 toward white) */
-  --camel-80: #CAAE79;
-  --camel-60: #D7C293;
-  --camel-40: #E5D6AE;
-  --camel-20: #F2EBD8;
+  /* Legacy primitive names some feature CSS still reads directly. */
+  --raisin-black: var(--navy);
+  --camel:        var(--gold);
+  --camel-80: #CAAE79; --camel-60: #D7C293; --camel-40: #E5D6AE; --camel-20: var(--gold-100);
+  --pale-silver:  var(--navy-200);
+  --raisin-80: var(--navy-600); --raisin-60: var(--grey-text); --raisin-40: var(--grey); --raisin-20: var(--line);
+  --silver-60: var(--navy-200); --silver-40: var(--line); --silver-20: var(--navy-50);
+  --off-white: var(--navy-50);
+  --hairline: var(--line);
+  --hairline-strong: var(--navy-200);
+  --muted: var(--grey-text);
+  --fill-soft: var(--navy-50);
 
-  /* Raisin tints (80/60/40/20 toward white) */
-  --raisin-80: #494C56;
-  --raisin-60: #767880;
-  --raisin-40: #A4A5AA;
-  --raisin-20: #D2D3D5;
+  /* ---- Status: paid / due / late / info ---- */
+  --success:      #58BB37;  --success-tint: #EAF6E4;  --success-fg: #2F7D1B;
+  --warning:      #E0A132;  --warning-tint: #FBF1DE;  --warning-fg: #9A6A14;  --warning-ink: #9A6A14;
+  --error:        #E03123;  --error-tint:   #FBE7E5;  --error-fg:   #B5271C;
+  --info:         #2E7D9A;  --info-tint:    #E2EFF3;
 
-  /* Pale Silver tints */
-  --silver-60: #D6D2CC;
-  --silver-40: #E3E1DC;
-  --silver-20: #F1F0ED;
-
-  /* ---- Neutrals / surface ramp ---- */
-  --off-white:   #F7F6F2;   /* page background */
-  --paper:       #FCFBF9;   /* raised panels */
-  --white:       #FFFFFF;   /* cards */
-  --hairline:    #E6E2DA;   /* borders, dividers */
-  --hairline-strong: #D8D3C8;
-  --muted:       #7A7D85;   /* secondary / muted text */
-  --fill-soft:   #F2F1ED;   /* input fills, hover rows */
-
-  /* ---- Semantic status ---- */
-  --success:     #58BB37;
-  --success-tint:#EAF6E4;
-  --error:       #E03123;
-  --error-tint:  #FBE7E5;
-  --warning:     #E0A132;
-  --warning-tint:#FBF1DE;
-  --info:        #2E7D9A;
-  --info-tint:   #E2EFF3;
-
-  /* ============================================================
-     Semantic aliases — reference these in components, not the
-     primitives above. They flip automatically in dark mode.
-     ============================================================ */
-  --bg-page:        var(--off-white);
+  /* ---- Semantic aliases: use these in components ---- */
+  --bg-page:        var(--navy-50);
   --bg-raised:      var(--paper);
   --surface-card:   var(--white);
-  --surface-sunken: var(--fill-soft);
-  --surface-inverse:var(--raisin-black);
+  --surface-sunken: var(--navy-50);
+  --surface-inverse:var(--navy);
 
-  --text-strong:    var(--raisin-black);
-  --text-body:      #2A2D38;
-  --text-muted:     var(--muted);
+  --text-strong:    var(--navy);
+  --text-body:      var(--slate);
+  --text-muted:     var(--grey-text);
   --text-on-accent: var(--white);
   --text-on-inverse:var(--white);
   --text-link:      var(--camel);
 
-  --border-hairline: var(--hairline);
-  --border-strong:   var(--hairline-strong);
+  --border-hairline: var(--line);
+  --border-strong:   var(--navy-200);
   --border-focus:    var(--camel);
 
-  --accent:         var(--camel);
-  --accent-hover:   #A9863F;     /* darker camel for hover */
-  --accent-press:   #957435;     /* darker still for press */
+  --accent:         var(--camel);      /* primary buttons, links, active states */
+  --accent-hover:   #A9863F;
+  --accent-press:   #957435;
   --accent-soft:    var(--camel-20);
+  --highlight:      var(--gold);      /* the one gold accent per layout */
 
-  --divider:        var(--hairline);
-  --ring-focus:     rgba(189,154,95,0.35);
+  --divider:          var(--line);
+  --ring-focus:       rgba(189,154,95,0.35);
+  --ring-focus-color: var(--camel);
 
-  /* Text on the status tints (badges, tags). */
-  --success-fg:     #2F7D1B;
-  --warning-fg:     #9A6A14;
-  --error-fg:       #B5271C;
+  /* Navy secondary surface (icon tiles, secondary filled buttons). */
+  --sec-bg:       var(--navy);
+  --sec-bg-hover: var(--navy-800);
+  --sec-border:   transparent;
 
-  /* Navy secondary surface (the design's .sec buttons and icon tiles). */
-  --sec-bg:         #1C1F2A;
-  --sec-bg-hover:   #2F3340;
-  --sec-border:     transparent;
+  /* Dashboard charts. */
+  --chart-track: var(--camel-20); --chart-cur: var(--camel); --chart-cur-hi: var(--camel-80); --chart-prev: var(--pale-silver);
+  --chart-occ: var(--raisin-black); --chart-occ-track: var(--silver-40);
+  --scale-4: var(--accent-press);     --scale-4-hi: var(--camel);
+  --scale-3: var(--camel); --scale-3-hi: var(--camel-80);
+  --scale-2: var(--camel-60); --scale-2-hi: var(--camel-40);
+  --scale-1: var(--pale-silver); --scale-1-hi: var(--silver-60);
 
-  /* Home dashboard charts (MainAR.dc.html). */
-  --chart-track:var(--camel-20);--chart-cur:var(--camel);--chart-cur-hi:var(--camel-80);--chart-prev:var(--pale-silver);
-  --chart-occ:var(--raisin-black);--chart-occ-track:var(--silver-40);
-  --scale-4:var(--accent-press);--scale-4-hi:var(--camel);
-  --scale-3:var(--camel);--scale-3-hi:var(--camel-80);
-  --scale-2:var(--camel-60);--scale-2-hi:var(--camel-40);
-  --scale-1:var(--pale-silver);--scale-1-hi:var(--silver-60);
   color-scheme: light;
 }
 
 /* ============================================================
-   Dark mode — page #0F1117, card = navy, hairline #3A3D47
-   Toggle by adding [data-theme="dark"] to a root element.
+   Dark mode: page #0F1117, cards #1C1F2A, lines #3A3D47.
+   Set data-theme="dark" on <html> (src/utils/theme.js).
    ============================================================ */
 [data-theme="dark"] {
   --bg-page:        #0F1117;
@@ -163,96 +156,207 @@
   --text-on-inverse:#1C1F2A;
   --text-link:      var(--camel-60);
 
-  --border-hairline:#3A3D47;
-  --border-strong:  #4A4D58;
-  --border-focus:   var(--camel);
+  --border-hairline: #3A3D47;
+  --border-strong:   #4A4D58;
+  --border-focus:    var(--camel);
 
   --accent:         var(--camel);
   --accent-hover:   var(--camel-80);
   --accent-press:   var(--camel-60);
   --accent-soft:    #2A2D38;
 
-  --divider:        #2A2D38;
-  --fill-soft:      #2A2D38;
-  --ring-focus:     rgba(189,154,95,0.45);
-  --success-tint:   #18301A;
-  --error-tint:     #36181A;
-  --warning-tint:   #332813;
-  --info-tint:      #112A33;
+  --divider:          #2A2D38;
+  --hairline:         #3A3D47;
+  --line:             #3A3D47;
+  --fill-soft:        #2A2D38;
+  --navy-50:          #0F1117;
+  --navy-100:         #2A2D38;
+  --ring-focus:       rgba(189,154,95,0.45);
+  --ring-focus-color: var(--camel);
 
-  /* Lighter status text so it stays legible on the dark tints. */
-  --success-fg:     #8BD36F;
-  --warning-fg:     #EBBE68;
-  --error-fg:       #F28B82;
+  --success: #8BD36F; --success-tint: #18301A; --success-fg: #8BD36F;
+  --warning: #EBBE68; --warning-tint: #332813; --warning-fg: #EBBE68; --warning-ink: #EBBE68;
+  --error:   #F28B82; --error-tint:   #36181A; --error-fg:   #F28B82;
+  --info:    #7FBFD6; --info-tint:    #112A33;
 
-  --sec-bg:         #2A2D38;
-  --sec-bg-hover:   #3A3E4D;
-  --sec-border:     #494C56;
+  --sec-bg:       #2A2D38;
+  --sec-bg-hover: #3A3E4D;
+  --sec-border:   #494C56;
 
-  --chart-track:#2a2d38;--chart-cur:var(--camel);--chart-cur-hi:var(--camel-60);--chart-prev:var(--raisin-60);
-  --chart-occ:var(--pale-silver);--chart-occ-track:#2a2d38;
-  --scale-4:var(--camel-60);--scale-4-hi:var(--camel-40);
-  --scale-3:var(--camel);--scale-3-hi:var(--camel-80);
-  --scale-2:var(--accent-press);--scale-2-hi:var(--camel);
-  --scale-1:var(--raisin-60);--scale-1-hi:var(--raisin-40);
+  --chart-track: #2A2D38; --chart-cur: var(--camel); --chart-cur-hi: var(--camel-60); --chart-prev: var(--raisin-60);
+  --chart-occ: var(--pale-silver); --chart-occ-track: #2A2D38;
+  --scale-4: var(--camel-60); --scale-4-hi: var(--camel-40);
+  --scale-3: var(--camel); --scale-3-hi: var(--camel-80);
+  --scale-2: var(--accent-press); --scale-2-hi: var(--camel);
+  --scale-1: var(--raisin-60); --scale-1-hi: var(--raisin-40);
   color-scheme: dark;
 }
+
+/* The design's per-colour dark overrides (from its data-mk-theme block). */
+[data-theme="dark"]{color-scheme:dark;--mkb-FFFFFF:#1C1F2A;--mkb-F7F6F2:#0F1117;--mkb-FCFBF9:#171A22;--mkb-E3E1DC:#2A2D38;--mkb-D8D3C8:#3A3D47;--mkb-E6E2DA:#3A3D47;--mkb-1C1F2A:#2A2D38;--mkb-2F3340:#3A3E4D;--mkb-494C56:#494C56;--mkb-767880:#5A5D68;--mkb-7A7D85:#4A4D58;--mkb-2A2D38:#3A3D47;--mkb-A4A5AA:#767880;--mkb-EAF6E4:#18301A;--mkb-FBF1DE:#332813;--mkb-FBE7E5:#36181A;--mkb-E2EFF3:#112A33;--mkb-F3FAF6:#18301A;--mkb-F5FBF8:#18301A;--mkb-FFFBF3:#332813;--mkb-FDF6EC:#332813;--mkb-FBE9E0:#36181A;--mkb-BFE0CF:#24452A;--mkb-D5EBDF:#24452A;--mkb-F3C7C3:#5A2420;--mkb-EFD3A8:#5A4320;--mkb-2F7D1B:#4E9E33;--mkb-B5271C:#E03123;--mkb-9A6A14:#E0A132;--mkb-2E7D9A:#2E7D9A;--mkb-8E1E18:#A3302A;--mkb-8F1E18:#A3302A;--mkt-1C1F2A:#FFFFFF;--mkt-2F3340:#EDEDF0;--mkt-494C56:#C4BEB6;--mkt-2A2D38:#EDEDF0;--mkt-7A7D85:#C4BEB6;--mkt-A4A5AA:#A4A5AA;--mkt-767880:#A4A5AA;--mkt-2F7D1B:#8BD36F;--mkt-B5271C:#F28B82;--mkt-8E1E18:#F28B82;--mkt-8F1E18:#F28B82;--mkt-9A6A14:#EBBE68;--mkt-C2491B:#F0A07A;--mkt-2E7D9A:#7FBFD6;--mkl-E6E2DA:#3A3D47;--mkl-D8D3C8:#4A4D58;--mkl-E3E1DC:#3A3D47;--mkl-F7F6F2:#2A2D38;--mkl-FFFFFF:#1C1F2A;--mkl-1C1F2A:#C4BEB6;--mkl-2F3340:#A4A5AA;--mkl-494C56:#A4A5AA;--mkl-2F7D1B:#8BD36F;--mkl-B5271C:#F28B82;--mkl-9A6A14:#EBBE68;--mkl-2E7D9A:#7FBFD6;--mkl-BFE0CF:#24452A;--mkl-F3C7C3:#5A2420;--mkl-EFD3A8:#5A4320;--mkl-D5EBDF:#24452A;--mkl-EAF6E4:#18301A;--mkl-FBE7E5:#36181A;--mkl-FBF1DE:#332813;--mkl-E2EFF3:#112A33;--mkl-FCFBF9:#3A3D47;--mkl-A4A5AA:#767880;--mkl-7A7D85:#767880;--mkl-2A2D38:#767880}
+[data-theme="dark"] [fill="#1C1F2A" i]{fill:#FFFFFF}
+[data-theme="dark"] [stroke="#1C1F2A" i]{stroke:#FFFFFF}
+[data-theme="dark"] [stop-color="#1C1F2A" i]{stop-color:#FFFFFF}
+[data-theme="dark"] [fill="#2F3340" i]{fill:#EDEDF0}
+[data-theme="dark"] [stroke="#2F3340" i]{stroke:#EDEDF0}
+[data-theme="dark"] [stop-color="#2F3340" i]{stop-color:#EDEDF0}
+[data-theme="dark"] [fill="#2F7D1B" i]{fill:#8BD36F}
+[data-theme="dark"] [stroke="#2F7D1B" i]{stroke:#8BD36F}
+[data-theme="dark"] [stop-color="#2F7D1B" i]{stop-color:#8BD36F}
+[data-theme="dark"] [fill="#2E7D9A" i]{fill:#7FBFD6}
+[data-theme="dark"] [stroke="#2E7D9A" i]{stroke:#7FBFD6}
+[data-theme="dark"] [stop-color="#2E7D9A" i]{stop-color:#7FBFD6}
+[data-theme="dark"] [fill="#494C56" i]{fill:#C4BEB6}
+[data-theme="dark"] [stroke="#494C56" i]{stroke:#C4BEB6}
+[data-theme="dark"] [stop-color="#494C56" i]{stop-color:#C4BEB6}
+[data-theme="dark"] [fill="#2A2D38" i]{fill:#EDEDF0}
+[data-theme="dark"] [stroke="#2A2D38" i]{stroke:#EDEDF0}
+[data-theme="dark"] [stop-color="#2A2D38" i]{stop-color:#EDEDF0}
+[data-theme="dark"] [fill="#7A7D85" i]{fill:#C4BEB6}
+[data-theme="dark"] [stroke="#7A7D85" i]{stroke:#C4BEB6}
+[data-theme="dark"] [stop-color="#7A7D85" i]{stop-color:#C4BEB6}
+[data-theme="dark"] [fill="#767880" i]{fill:#A4A5AA}
+[data-theme="dark"] [stroke="#767880" i]{stroke:#A4A5AA}
+[data-theme="dark"] [stop-color="#767880" i]{stop-color:#A4A5AA}
+[data-theme="dark"] [fill="#A4A5AA" i]{fill:#A4A5AA}
+[data-theme="dark"] [stroke="#A4A5AA" i]{stroke:#A4A5AA}
+[data-theme="dark"] [stop-color="#A4A5AA" i]{stop-color:#A4A5AA}
+[data-theme="dark"] [fill="#8E1E18" i]{fill:#F28B82}
+[data-theme="dark"] [stroke="#8E1E18" i]{stroke:#F28B82}
+[data-theme="dark"] [stop-color="#8E1E18" i]{stop-color:#F28B82}
+[data-theme="dark"] [fill="#8F1E18" i]{fill:#F28B82}
+[data-theme="dark"] [stroke="#8F1E18" i]{stroke:#F28B82}
+[data-theme="dark"] [stop-color="#8F1E18" i]{stop-color:#F28B82}
+[data-theme="dark"] [fill="#9A6A14" i]{fill:#EBBE68}
+[data-theme="dark"] [stroke="#9A6A14" i]{stroke:#EBBE68}
+[data-theme="dark"] [stop-color="#9A6A14" i]{stop-color:#EBBE68}
+[data-theme="dark"] [fill="#B5271C" i]{fill:#F28B82}
+[data-theme="dark"] [stroke="#B5271C" i]{stroke:#F28B82}
+[data-theme="dark"] [stop-color="#B5271C" i]{stop-color:#F28B82}
+[data-theme="dark"] [fill="#BFE0CF" i]{fill:#24452A}
+[data-theme="dark"] [stroke="#BFE0CF" i]{stroke:#24452A}
+[data-theme="dark"] [stop-color="#BFE0CF" i]{stop-color:#24452A}
+[data-theme="dark"] [fill="#C2491B" i]{fill:#F0A07A}
+[data-theme="dark"] [stroke="#C2491B" i]{stroke:#F0A07A}
+[data-theme="dark"] [stop-color="#C2491B" i]{stop-color:#F0A07A}
+[data-theme="dark"] [fill="#D8D3C8" i]{fill:#4A4D58}
+[data-theme="dark"] [stroke="#D8D3C8" i]{stroke:#4A4D58}
+[data-theme="dark"] [stop-color="#D8D3C8" i]{stop-color:#4A4D58}
+[data-theme="dark"] [fill="#D5EBDF" i]{fill:#24452A}
+[data-theme="dark"] [stroke="#D5EBDF" i]{stroke:#24452A}
+[data-theme="dark"] [stop-color="#D5EBDF" i]{stop-color:#24452A}
+[data-theme="dark"] [fill="#E6E2DA" i]{fill:#3A3D47}
+[data-theme="dark"] [stroke="#E6E2DA" i]{stroke:#3A3D47}
+[data-theme="dark"] [stop-color="#E6E2DA" i]{stop-color:#3A3D47}
+[data-theme="dark"] [fill="#EAF6E4" i]{fill:#18301A}
+[data-theme="dark"] [stroke="#EAF6E4" i]{stroke:#18301A}
+[data-theme="dark"] [stop-color="#EAF6E4" i]{stop-color:#18301A}
+[data-theme="dark"] [fill="#E3E1DC" i]{fill:#3A3D47}
+[data-theme="dark"] [stroke="#E3E1DC" i]{stroke:#3A3D47}
+[data-theme="dark"] [stop-color="#E3E1DC" i]{stop-color:#3A3D47}
+[data-theme="dark"] [fill="#E2EFF3" i]{fill:#112A33}
+[data-theme="dark"] [stroke="#E2EFF3" i]{stroke:#112A33}
+[data-theme="dark"] [stop-color="#E2EFF3" i]{stop-color:#112A33}
+[data-theme="dark"] [fill="#EFD3A8" i]{fill:#5A4320}
+[data-theme="dark"] [stroke="#EFD3A8" i]{stroke:#5A4320}
+[data-theme="dark"] [stop-color="#EFD3A8" i]{stop-color:#5A4320}
+[data-theme="dark"] [fill="#F7F6F2" i]{fill:#2A2D38}
+[data-theme="dark"] [stroke="#F7F6F2" i]{stroke:#2A2D38}
+[data-theme="dark"] [stop-color="#F7F6F2" i]{stop-color:#2A2D38}
+[data-theme="dark"] [fill="#F3C7C3" i]{fill:#5A2420}
+[data-theme="dark"] [stroke="#F3C7C3" i]{stroke:#5A2420}
+[data-theme="dark"] [stop-color="#F3C7C3" i]{stop-color:#5A2420}
+[data-theme="dark"] [fill="#FCFBF9" i]{fill:#3A3D47}
+[data-theme="dark"] [stroke="#FCFBF9" i]{stroke:#3A3D47}
+[data-theme="dark"] [stop-color="#FCFBF9" i]{stop-color:#3A3D47}
+[data-theme="dark"] [fill="#FBE7E5" i]{fill:#36181A}
+[data-theme="dark"] [stroke="#FBE7E5" i]{stroke:#36181A}
+[data-theme="dark"] [stop-color="#FBE7E5" i]{stop-color:#36181A}
+[data-theme="dark"] [fill="#FBF1DE" i]{fill:#332813}
+[data-theme="dark"] [stroke="#FBF1DE" i]{stroke:#332813}
+[data-theme="dark"] [stop-color="#FBF1DE" i]{stop-color:#332813}
+[data-theme="dark"] [fill="#FFFFFF" i]{fill:#1C1F2A}
+[data-theme="dark"] [stroke="#FFFFFF" i]{stroke:#1C1F2A}
+[data-theme="dark"] [stop-color="#FFFFFF" i]{stop-color:#1C1F2A}
+[data-theme="dark"] pattern [fill="#FFFFFF" i]{fill:#1C1F2A}
+[data-theme="dark"] pattern [fill="#F7F6F2" i]{fill:#0F1117}
+[data-theme="dark"] pattern [fill="#FCFBF9" i]{fill:#171A22}
+[data-theme="dark"] pattern [fill="#E3E1DC" i]{fill:#2A2D38}
+[data-theme="dark"] pattern [fill="#D8D3C8" i]{fill:#3A3D47}
+[data-theme="dark"] pattern [fill="#E6E2DA" i]{fill:#3A3D47}
+[data-theme="dark"] pattern [fill="#1C1F2A" i]{fill:#2A2D38}
+[data-theme="dark"] pattern [fill="#2F3340" i]{fill:#3A3E4D}
+[data-theme="dark"] pattern [fill="#494C56" i]{fill:#494C56}
+[data-theme="dark"] pattern [fill="#767880" i]{fill:#5A5D68}
+[data-theme="dark"] pattern [fill="#7A7D85" i]{fill:#4A4D58}
+[data-theme="dark"] pattern [fill="#2A2D38" i]{fill:#3A3D47}
+[data-theme="dark"] pattern [fill="#A4A5AA" i]{fill:#767880}
+[data-theme="dark"] pattern [fill="#EAF6E4" i]{fill:#18301A}
+[data-theme="dark"] pattern [fill="#FBF1DE" i]{fill:#332813}
+[data-theme="dark"] pattern [fill="#FBE7E5" i]{fill:#36181A}
+[data-theme="dark"] pattern [fill="#E2EFF3" i]{fill:#112A33}
+[data-theme="dark"] pattern [fill="#F3FAF6" i]{fill:#18301A}
+[data-theme="dark"] pattern [fill="#F5FBF8" i]{fill:#18301A}
+[data-theme="dark"] pattern [fill="#FFFBF3" i]{fill:#332813}
+[data-theme="dark"] pattern [fill="#FDF6EC" i]{fill:#332813}
+[data-theme="dark"] pattern [fill="#FBE9E0" i]{fill:#36181A}
+[data-theme="dark"] pattern [fill="#BFE0CF" i]{fill:#24452A}
+[data-theme="dark"] pattern [fill="#D5EBDF" i]{fill:#24452A}
+[data-theme="dark"] pattern [fill="#F3C7C3" i]{fill:#5A2420}
+[data-theme="dark"] pattern [fill="#EFD3A8" i]{fill:#5A4320}
+[data-theme="dark"] pattern [fill="#2F7D1B" i]{fill:#4E9E33}
+[data-theme="dark"] pattern [fill="#B5271C" i]{fill:#E03123}
+[data-theme="dark"] pattern [fill="#9A6A14" i]{fill:#E0A132}
+[data-theme="dark"] pattern [fill="#2E7D9A" i]{fill:#2E7D9A}
+[data-theme="dark"] pattern [fill="#8E1E18" i]{fill:#A3302A}
+[data-theme="dark"] pattern [fill="#8F1E18" i]{fill:#A3302A}
+
 /* ============================================================
-   Warba Design System — Typography
-   Display face: Loew Next Arabic (bilingual EN/AR).
-   Mail-safe fallback stack mirrors what email clients render
-   once the proprietary face is stripped.
+   Typography: Loew Next Arabic, bilingual EN/AR (faces above).
    ============================================================ */
-
 :root {
-  /* ---- Families ---- */
-  --font-sans: "Loew Next Arabic", "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans:   "Loew Next Arabic", "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-arabic: "Loew Next Arabic", "Poppins", "Tahoma", sans-serif;
-  --font-mono: "SF Mono", ui-monospace, "Menlo", "Consolas", monospace;
+  --font-brand:  var(--font-sans);
+  --font-head:   var(--font-sans);
+  --font-mono:   "SF Mono", ui-monospace, "Menlo", "Consolas", monospace;
 
-  /* ---- Weights (mapped to shipped faces) ---- */
-  --weight-thin: 100; /* @kind other */
-  --weight-light: 300; /* @kind other */
-  --weight-regular: 400; /* @kind other */   /* renders Medium face */
-  --weight-medium: 500; /* @kind other */
-  --weight-bold: 700; /* @kind other */
-  --weight-extrabold: 800; /* @kind other */
-  --weight-heavy: 900; /* @kind other */
+  --weight-thin: 100;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;      /* Loew Next ships Medium, Bold, ExtraBold */
+  --weight-extrabold: 700;
+  --weight-heavy: 800;
 
-  /* ---- Type scale (px) — desktop ---- */
-  --fs-display: 48px;   /* page hero / big numerals */
-  --fs-h1: 34px;        /* screen title */
-  --fs-h2: 28px;        /* section title */
-  --fs-h3: 22px;        /* card title */
-  --fs-h4: 18px;        /* sub-head */
-  --fs-body-lg: 17px;
-  --fs-body: 15px;      /* default body (matches product) */
-  --fs-body-sm: 13px;   /* table cells, meta */
-  --fs-caption: 12px;   /* labels, captions */
-  --fs-micro: 11px;     /* tags, overlines */
+  /* Product UI scale. */
+  --fs-display: 40px;
+  --fs-h1: 30px;
+  --fs-h2: 24px;
+  --fs-h3: 20px;
+  --fs-h4: 17px;
+  --fs-body-lg: 16px;
+  --fs-body: 15px;
+  --fs-body-sm: 14px;
+  --fs-caption: 12px;
+  --fs-micro: 11px;
 
-  /* ---- Line heights ---- */
-  --lh-tight: 1.1; /* @kind other */
-  --lh-snug: 1.25; /* @kind other */
-  --lh-normal: 1.45; /* @kind other */
-  --lh-relaxed: 1.6; /* @kind other */
+  --lh-tight: 1.1;
+  --lh-snug: 1.25;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.65;
 
-  /* ---- Letter spacing ---- */
-  --ls-tight: -0.02em; /* @kind other */
-  --ls-normal: 0; /* @kind other */
-  --ls-wide: 0.04em; /* @kind other */
-  --ls-overline: 0.12em; /* @kind other */   /* uppercase overlines */
+  --ls-tight: -0.02em;
+  --ls-normal: 0;
+  --ls-wide: 0.04em;
+  --ls-overline: 0.1em;   /* English labels only: never track Arabic */
 }
 
-/* ---- Optional helper classes (specimens & quick markup) ---- */
 /* ============================================================
-   Warba Design System — Spacing, radius, elevation, motion
-   8px-based spacing. Cards use a ~14px radius. Shadows are the
-   product's cool-grey rgb(60 72 88) stack.
+   Spacing, radius, borders, elevation, motion.
    ============================================================ */
-
 :root {
-  /* ---- Spacing scale (4 / 8 base) ---- */
   --space-0: 0;
   --space-1: 4px;
   --space-2: 8px;
@@ -265,66 +369,64 @@
   --space-9: 48px;
   --space-10: 64px;
   --space-12: 80px;
+  --space-hit: 44px;
+  --space-card: 20px;
+  --space-canvas: 40px;
 
-  /* ---- Radii ---- */
-  --radius-xs: 2px;    /* pagination cells, chips */
-  --radius-sm: 6px;    /* inputs, small buttons */
-  --radius-md: 10px;   /* buttons, controls */
-  --radius-lg: 14px;   /* cards (signature radius) */
-  --radius-xl: 20px;   /* large panels, modals */
+  /* doc 12 (inputs, documents) · card 20 · photo 24 · tile 28 · pill */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-tile: 28px;
   --radius-pill: 999px;
 
-  /* ---- Borders ---- */
-  --border-width: 1px; /* @kind other */
-  --border-width-strong: 1.5px; /* @kind other */
+  /* The design draws dividers, card and input borders at 2px. */
+  --border-width: 2px;
+  --border-width-strong: 2px;
 
-  /* ---- Elevation (cool-grey, low-spread, professional) ---- */
-  --shadow-xs: 0 1px 2px rgb(60 72 88 / 0.08);
-  --shadow-sm: 0 2px 4px 0 rgb(60 72 88 / 0.15);
-  --shadow: 0 0 3px rgb(60 72 88 / 0.15);
-  --shadow-md: 0 5px 13px rgb(60 72 88 / 0.20);
-  --shadow-lg: 0 10px 25px -3px rgb(60 72 88 / 0.15);
-  --shadow-xl: 0 20px 25px -5px rgb(60 72 88 / 0.10), 0 8px 10px -6px rgb(60 72 88 / 0.10);
-  --shadow-2xl: 0 25px 50px -12px rgb(60 72 88 / 0.25);
-  --shadow-inner: inset 0 2px 4px 0 rgb(60 72 88 / 0.05);
+  --shadow-xs: 0 1px 2px rgb(28 31 42 / 0.06);
+  --shadow-sm: 0 2px 6px rgb(28 31 42 / 0.08);
+  --shadow: 0 0 3px rgb(28 31 42 / 0.12);
+  --shadow-md: 0 6px 16px rgb(28 31 42 / 0.12);
+  --shadow-lg: 0 12px 32px rgb(28 31 42 / 0.14);
+  --shadow-xl: 0 20px 40px rgb(28 31 42 / 0.16);
+  --shadow-2xl: 0 24px 60px rgb(28 31 42 / 0.22);
+  --shadow-inner: inset 0 2px 4px 0 rgb(28 31 42 / 0.05);
 
-  /* Card resting elevation alias */
-  --elevation-card: var(--shadow-sm);
-  --elevation-card-hover: var(--shadow-md);
+  --elevation-card: none;          /* cards are flat with a 2px line */
+  --elevation-card-hover: var(--shadow-sm);
   --elevation-popover: var(--shadow-lg);
   --elevation-modal: var(--shadow-2xl);
 
-  /* ---- Layout ---- */
-  --container-max: 1200px;
+  --container-max: 1280px;
   --nav-height: 64px;
   --nav-height-mobile: 60px;
   --gutter: 40px;
   --gutter-mobile: 16px;
 
-  /* ---- Motion ---- */
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* @kind other */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* @kind other */
-  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* @kind other */
-  --duration-fast: 120ms; /* @kind other */
-  --duration: 180ms; /* @kind other */
-  --duration-slow: 280ms; /* @kind other */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --duration-fast: 120ms;
+  --duration: 180ms;
+  --duration-slow: 280ms;
 
-  /* ---- Z-index ---- */
-  --z-base: 1; /* @kind other */
-  --z-sticky: 100; /* @kind other */
-  --z-nav: 200; /* @kind other */
-  --z-overlay: 900; /* @kind other */
-  --z-modal: 1000; /* @kind other */
-  --z-toast: 1100; /* @kind other */
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-nav: 200;
+  --z-overlay: 900;
+  --z-modal: 1000;
+  --z-toast: 1100;
 }
-/* Global keyframes + minimal resets for the design system */
 
 @keyframes wb-spin { to { transform: rotate(360deg); } }
 @keyframes wb-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes wb-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes wb-toast-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes wb-indet { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+@keyframes mk-spin { to { transform: rotate(360deg); } }
 
-
-/* RTL flips for directional helpers */
+.num { font-variant-numeric: tabular-nums; }
 [dir="rtl"] .wb-flip { transform: scaleX(-1); }

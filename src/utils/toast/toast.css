@@ -1,59 +1,86 @@
-/* Warba toasts. Ported from src/design/Property Management Dashboard/Toast
-   Notifications.html. Two parts:
+/* Warba toasts, from the Claude Design artboard "Toast notifications"
+   (Shared parts › Toasts.dc.html). One navy pill at the bottom centre, white
+   14px text, a 22px coloured circle for the type. Two parts share the look:
    1. .wt-host: toasts sent through notify (utils/toast/notify.jsx).
-   2. Plain toast.success()/toast.error() calls elsewhere in the app: same card
-      look, keeping react-toastify's own icon. */
+   2. Plain toast.success()/toast.error() calls: the icon and close button come
+      from utils/toast/container.jsx.
+   The pill stays navy in the dark theme too, as in the design. */
 
-.Toastify__toast-container{--wt-w:380px;width:var(--wt-w);padding:16px}
-.Toastify__toast-container>*+*{margin-top:10px}
-
-/* Card shared by every toast */
-.Toastify__toast{
-  --tc:var(--success,#58BB37);--tt:var(--success-tint,#EEF8EB);
-  position:relative;min-height:0;margin:0;padding:14px 14px 16px 16px;
-  background:var(--surface-card,#fff);color:var(--text-body,#4A4D58);
-  border:1px solid var(--border-hairline,#E6E2DA);border-radius:var(--radius-md,10px);
-  box-shadow:var(--elevation-popover,0 12px 32px -8px rgba(60,72,88,.25));
-  font-family:var(--font-sans,"IBM Plex Sans Arabic",sans-serif);font-size:14px;line-height:1.5;
-  overflow:hidden;
+/* Container: bottom centre, 24px up, as wide as the toast (max 560px). */
+.Toastify__toast-container{
+  width:max-content;max-width:min(560px,calc(100vw - 24px));
+  padding:0;bottom:24px;color:#FFFFFF;
 }
-.Toastify__toast--rtl{padding:14px 16px 16px 14px}
-.Toastify__toast--error,.wt-host.wt-danger{--tc:var(--error,#E03123);--tt:var(--error-tint,#FDEEEC)}
-.Toastify__toast--warning,.wt-host.wt-warning{--tc:var(--warning,#E8A432);--tt:var(--warning-tint,#FDF5E7)}
-.Toastify__toast--info,.wt-host.wt-info{--tc:var(--info,#2F6FB0);--tt:var(--info-tint,#EAF1F8)}
-.Toastify__toast-body{padding:0;margin:0;align-items:flex-start;color:inherit}
-.Toastify__toast-icon{margin-inline-end:12px;width:20px}
-.Toastify__toast-icon svg{fill:var(--tc)}
-.Toastify__close-button{color:var(--text-muted,#7A7D85);opacity:1;align-self:flex-start}
-.Toastify__close-button:hover{color:var(--text-strong,#1C1F2A)}
 
-/* Timer bar: 3 px in the tone colour, on a sunken track. Pauses on hover. */
-.Toastify__progress-bar{height:3px;background:var(--tc)!important;opacity:1}
-.Toastify__progress-bar--bg{background:var(--surface-sunken,#F1EFEA)!important;opacity:1}
-.Toastify__progress-bar--rtl{transform-origin:right}
+/* The pill */
+.Toastify__toast{
+  position:relative;box-sizing:border-box;
+  width:max-content;max-width:100%;min-height:0;margin:0 auto;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 20px;
+  background:var(--mkb-1C1F2A,#1C1F2A);color:#FFFFFF;
+  border:0;border-radius:999px;
+  box-shadow:0 12px 32px rgba(28,31,42,.18);
+  font-family:var(--font-sans,'Loew Next Arabic',system-ui,sans-serif);
+  font-size:14px;font-weight:500;line-height:1.4;
+  cursor:default;overflow:visible;
+}
+.Toastify__toast--error,.Toastify__toast--success,.Toastify__toast--warning,
+.Toastify__toast--info,.Toastify__toast--default{background:var(--mkb-1C1F2A,#1C1F2A);color:#FFFFFF}
+.Toastify__toast-body{flex:1 1 auto;min-width:0;padding:0;margin:0;display:flex;align-items:center;color:inherit}
+.Toastify__toast-icon{width:22px;margin-inline-end:10px;flex:none;display:flex}
+.Toastify__toast-body>div:last-child{white-space:pre-line}
+.Toastify__progress-bar,.Toastify__progress-bar--bg{display:none}
+
+/* Type circle: white 12px glyph on the type colour. */
+.wt-ic{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;color:#FFFFFF}
+.wt-ic--success{background:var(--mkb-2F7D1B,#2F7D1B)}
+.wt-ic--danger{background:var(--mkb-B5271C,#B5271C)}
+.wt-ic--warning{background:var(--mkb-9A6A14,#9A6A14)}
+.wt-ic--info{background:var(--mkb-2E7D9A,#2E7D9A)}
+/* Loading: 16px ring with a gold top. */
+.wt-spin{flex:none;box-sizing:border-box;width:16px;height:16px;margin:3px;border-radius:999px;border:2px solid rgba(255,255,255,.3);border-top-color:#BD9A5F;animation:wt-spin .8s linear infinite}
+@keyframes wt-spin{to{transform:rotate(360deg)}}
 
 /* notify() content */
-.wt-host{padding:14px 14px 16px 16px}
-.Toastify__toast--rtl.wt-host{padding:14px 16px 16px 14px}
-.wt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start}
-.wt-ic{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm,6px);background:var(--tt);color:var(--tc)}
-.wt-bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:1px}
-.wt-t{font-size:15px;font-weight:700;color:var(--text-strong,#1C1F2A);line-height:1.35}
-.wt-m{font-size:13px;color:var(--text-muted,#7A7D85);line-height:1.5;text-wrap:pretty}
-.wt-acts{display:flex;gap:16px;margin-top:8px}
-.wt-a{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--accent,#BD9A5F);cursor:pointer;border-radius:2px}
-.wt-a:hover{color:var(--accent-hover,#A9863F)}
-.wt-a.sec2{color:var(--text-muted,#7A7D85);font-weight:500}
-.wt-a.sec2:hover{color:var(--text-strong,#1C1F2A)}
-.wt-x{width:28px;height:28px;flex:none;margin:-2px -4px 0 0;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:none;color:var(--text-muted,#7A7D85);cursor:pointer}
-[dir="rtl"] .wt-x,.Toastify__toast--rtl .wt-x{margin:-2px 0 0 -4px}
-.wt-x:hover{background:var(--surface-sunken,#F1EFEA);color:var(--text-strong,#1C1F2A)}
-.wt button:focus-visible{outline:3px solid var(--ring-focus-color,rgba(189,154,95,.45));outline-offset:2px}
+.wt{display:flex;align-items:center;gap:10px;min-width:0;text-align:start}
+.wt-t{min-width:0}
+.wt-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wt-m{font-size:13px;font-weight:400;color:rgba(255,255,255,.72);text-wrap:pretty}
 
-@media (max-width:480px){
-  .Toastify__toast-container{width:100vw;padding:12px}
-  .Toastify__toast{border-radius:var(--radius-md,10px)}
+/* Title + detail: corners 16px, icon at the top. */
+.Toastify__toast.wt-tall{border-radius:16px;padding:14px 16px 14px 20px}
+.Toastify__toast--rtl.wt-tall{padding:14px 20px 14px 16px}
+.wt--tall{align-items:flex-start}
+.wt--tall .wt-ic{margin-top:1px}
+.wt--tall .wt-a{align-self:center}
+
+/* Action: gold text, one at most. */
+.wt-a{flex:none;border:0;background:transparent;padding:0;margin-inline-start:6px;font:inherit;font-weight:600;color:#BD9A5F;cursor:pointer;border-radius:4px}
+.wt-a:hover{color:#CAAE79}
+
+/* Close: errors only. */
+.wt-x{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-block:-4px;margin-inline:0 -6px;padding:0;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.72);cursor:pointer}
+.Toastify__toast>.wt-x{margin-inline-start:4px}
+.wt-x:hover{background:var(--mkb-2F3340,#2F3340);color:#FFFFFF}
+.Toastify__toast button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+
+/* Motion: fade up 8px in 0.2 s; the old toast fades out over the new one. */
+.wt-in{animation:wt-in .2s ease-out both}
+.wt-out{position:absolute;inset-inline:0;bottom:0;margin:0 auto;animation:wt-out .15s ease-in both;pointer-events:none}
+@keyframes wt-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes wt-out{from{opacity:1}to{opacity:0}}
+
+/* Phone: full width, 12px from the sides, 16px from the bottom, corners 16. */
+@media (max-width:639px){
+  .Toastify__toast-container,
+  .Toastify__toast-container--bottom-center{
+    left:12px;right:12px;bottom:16px;width:auto;max-width:none;transform:none;padding:0;margin:0;
+  }
+  .Toastify__toast{width:100%;border-radius:16px}
 }
+
 @media (prefers-reduced-motion:reduce){
-  .Toastify__toast{animation-duration:1ms!important}
+  .wt-in,.wt-out{animation-duration:1ms}
+  .wt-spin{animation-duration:2s}
 }

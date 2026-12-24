@@ -13,10 +13,12 @@ import { CheckoutView } from "./components/checkout/Checkout";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./utils/toast/toast.css";
+import { ToastIcon, ToastClose, FadeUp, AUTO_CLOSE, applyToastDefaults } from "./utils/toast/container";
 import { useStoredLang } from "./components/auth/flow/lang";
 import { ThemeRoot } from "./utils/theme";
 
 const queryClient = new QueryClient();
+applyToastDefaults();
 
 function App() {
   return (
@@ -53,15 +55,20 @@ function App() {
 function LangToasts() {
   const lang = useStoredLang();
   const ar = lang === "ar";
-  // Warba toasts (utils/toast): top inline-end corner, newest nearest the
-  // edge, at most 3 on screen, pause while hovered.
+  // Warba toasts (utils/toast): one dark pill at a time, bottom centre;
+  // 2.6 s, errors stay; no timer bar.
   return (
     <ToastContainer
       rtl={ar}
-      position={ar ? "top-left" : "top-right"}
-      newestOnTop
-      limit={3}
+      position="bottom-center"
+      autoClose={AUTO_CLOSE}
+      hideProgressBar
+      closeOnClick={false}
+      draggable={false}
       pauseOnHover
+      icon={ToastIcon}
+      closeButton={ToastClose}
+      transition={FadeUp}
     />
   );
 }

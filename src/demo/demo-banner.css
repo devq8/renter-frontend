@@ -1,0 +1,15 @@
+/* Demo-account banner: amber "notice" card on the Warba tokens, so it
+   follows light and dark mode like the rest of the page. */
+.demo-bn{max-width:80rem;margin:12px auto 0;padding:0 16px}
+.demo-bn-card{display:flex;flex-direction:column;gap:12px;padding:12px 16px;border:1px solid var(--mkl-EFD3A8,#EFD3A8);border-radius:12px;background:var(--mkb-FFFBF3,#FFFBF3);color:var(--text-strong);font-size:14px;line-height:1.6;text-align:start}
+.demo-bn-top{display:flex;flex-direction:column;gap:12px}
+@media (min-width:640px){.demo-bn-top{flex-direction:row;align-items:flex-start}}
+.demo-bn-badge{align-self:flex-start;white-space:nowrap;border-radius:999px;padding:2px 12px;background:var(--warning-tint);color:var(--warning-fg);font-size:12px;font-weight:600}
+.demo-bn-msg{flex:1;min-width:0;margin:0;color:var(--text-body)}
+.demo-bn-acts{display:flex;flex-wrap:wrap;gap:8px}
+.demo-bn-btn{display:inline-flex;align-items:center;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;transition:background-color .15s}
+.demo-bn-btn.sec{border:1px solid var(--border-strong);background:var(--surface-card);color:var(--text-strong)}
+.demo-bn-btn.sec:hover{background:var(--accent-soft)}
+.demo-bn-btn.pri{border:1px solid transparent;background:var(--accent);color:var(--text-on-accent)}
+.demo-bn-btn.pri:hover{background:var(--accent-hover)}
+@media print{.demo-bn{display:none}}

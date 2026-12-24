@@ -46,7 +46,7 @@ export function sendTenantInvite(mobile, lang, property, force = false) {
 }
 
 export function getTenantInviteUid(property) {
-  return instance.get("/api/tenants/invite-link/", { params: property ? { property } : {} }).then((res) => res.data.uid);
+  return instance.get("/api/tenants/invite-link/", { params: property ? { property } : {} }).then((res) => res.data?.uid ?? null);
 }
 
 // ---------- Tenants page (rentals/tenant_overview.py) ----------

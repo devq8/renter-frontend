@@ -1,8 +1,8 @@
-// KPI cards row from the Warba design ("kc" in warba/*AR.dc.html).
+// KPI cards row from the Warba design (section.kc in ../mullak_frontend_web/src/design/mullak/Main.dc.html).
 //
 // Desktop: the screen's own grid (the `className` it passes, e.g. "wh-stats").
-// Tablet (<= 1024px): a swipe row, two cards per view, the row reaching the
-// screen edges. Phone (<= 640px): one centred card with its neighbours
+// Tablet (<= 1023px): a swipe row, two cards per view, the row reaching the
+// screen edges. Phone (<= 639px): one centred card with its neighbours
 // peeking in. Under the row, one dot per scroll position; the active dot is
 // a wide accent pill and a dot scrolls to its card.
 //
@@ -12,8 +12,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./kpi-carousel.css";
 
-const TABLET = "(max-width: 1024px)";
-const PHONE = "(max-width: 640px)";
+const TABLET = "(max-width: 1023px)";
+const PHONE = "(max-width: 639px)";
 
 function useMode() {
   const read = () => {

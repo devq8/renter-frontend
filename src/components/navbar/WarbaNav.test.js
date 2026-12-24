@@ -94,22 +94,39 @@ test("marks the current section and shows the manager and alert count", async ()
   await waitFor(() => expect(screen.getAllByText("3").length).toBeGreaterThan(0));
 });
 
-test("account menu lists overdue invoices, activation status and logs out", async () => {
+test("the bell lists overdue invoices and contracts ending soon", async () => {
+  renderNav();
+  await screen.findByText("Khaled Abdullah");
+  const bell = await screen.findAllByRole("button", { name: "Notifications, 3 new" });
+  fireEvent.click(bell[0]);
+  const pop = within(screen.getByRole("dialog", { name: "Notifications" }));
+  expect(pop.getByText("3 new")).toBeInTheDocument();
+  const item = pop.getByText("Overdue invoice").closest("a");
+  expect(item).toHaveAttribute("href", "/invoices/41");
+  expect(item).toHaveTextContent("Bilal Khaled · Sharq 22 · Unit 3");
+  const contract = pop.getByText("Contract expiring soon").closest("a");
+  expect(contract).toHaveAttribute("href", "/contracts/9");
+  expect(contract).toHaveTextContent("Sara Ali · Khaitan 13 · Unit 5");
+  expect(contract).toHaveTextContent("Ends 20 Dec");
+  expect(pop.getByRole("link", { name: /View all invoices/ })).toHaveAttribute("href", "/invoices");
+});
+
+test("account menu shows activation status and logs out", async () => {
   renderNav();
   await screen.findByText("Khaled Abdullah");
   fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
   expect(screen.getByText("Under review")).toBeInTheDocument();
   const menu = within(document.querySelector(".wn-menu"));
-  fireEvent.click(menu.getByRole("button", { name: /Notifications/ }));
-  const item = screen.getByText("Overdue invoice").closest("a");
-  expect(item).toHaveAttribute("href", "/invoices/41");
-  expect(item).toHaveTextContent("Bilal Khaled · Sharq 22 · Unit 3");
-  const contract = menu.getByText("Contract expiring soon").closest("a");
-  expect(contract).toHaveAttribute("href", "/contracts/9");
-  expect(contract).toHaveTextContent("Sara Ali · Khaitan 13 · Unit 5");
-  expect(contract).toHaveTextContent("Ends 20 Dec");
+  expect(menu.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings/account");
   fireEvent.click(menu.getByRole("button", { name: "Log out" }));
   expect(mockLoggedOut).toBe(true);
+});
+
+test("uses the reverse Warba logo on the dark bar", () => {
+  renderNav();
+  const logo = screen.getByRole("link", { name: "Warba, Home" });
+  expect(logo).toHaveAttribute("href", "/dashboard");
+  expect(within(logo).getByRole("img")).toHaveAttribute("alt", "Warba United");
 });
 
 test("Arabic by default, and the menu switches language", async () => {
