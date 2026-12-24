@@ -1,5 +1,5 @@
-// Form logic for the "New invoice" modal (NewInvoiceModal.jsx), ported from
-// src/design/project/warba/new-invoice.js. Pure, tested in newInvoice.test.js.
+// Form logic for the "New invoice" modal (NewInvoiceModal.jsx), following
+// the new-invoice modal in ../mullak_frontend_web/src/design/mullak/InvoicesBody.dc.html. Pure, tested in newInvoice.test.js.
 import { fmtKD, monthLabel, MONTH_NAMES } from "./model";
 
 export const RUNNING = ["ACTIVE", "BLOCKED"];
@@ -30,6 +30,12 @@ export function maskDate(input) {
 // day, month, year reading from the right ("30/11/2026" with the day rightmost).
 export const showDate = (text, en) => (en ? text : String(text || "").split("/").join("\u200F/\u200F"));
 
+// "2026-01-31" (or an ISO datetime) → "31/01/2026"; "" when missing.
+function isoToDay(v) {
+  const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+
 // /api/contracts/ rows → the contract picker's options. Only running
 // contracts, unless `keepId` names one (the contract page's locked contract).
 export function contractOptions(contracts, en, keepId) {
@@ -49,6 +55,8 @@ export function contractOptions(contracts, en, keepId) {
         tenant,
         unit,
         rent: c.rent != null && c.rent !== "" ? Number(c.rent) : null,
+        from: isoToDay(c.start_date),
+        to: isoToDay(c.end_date),
         ntf: method && to ? { label: method === "Email" ? t("البريد الإلكتروني", "email") : t("واتساب", "WhatsApp"), to } : null,
       };
     });

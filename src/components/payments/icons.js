@@ -1,4 +1,4 @@
-// Icon glyphs from the Warba Design System bundle (src/design/Property Management Dashboard/_ds). Generated; only the ones the payments page uses.
+// Icon glyphs from the original design-system icon bundle. Generated; only the ones the payments page uses.
 const icons = {
   "CloudDownload": {
     "viewBox": "0 0 24 24",

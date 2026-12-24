@@ -52,13 +52,13 @@ describe("buildRow", () => {
     ]);
   });
 
-  test("Arabic labels and an RTL-safe date", () => {
+  test("Arabic labels and a plain dd/mm/yyyy date", () => {
     const r = buildRow(payment, { en: false });
-    expect(r.stLabel).toBe("مدفوع");
+    expect(r.stLabel).toBe("مدفوعة");
     expect(r.tenant).toBe("فاطمة الرشيدي");
     expect(r.unitTxt).toBe("شقة 4B · مجمع حولي السكني");
     expect(r.invCount).toBe("فاتورتان");
-    expect(r.dateTxt).toContain("/‏");
+    expect(r.dateTxt).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
   });
 
   test("failed and cash payments", () => {

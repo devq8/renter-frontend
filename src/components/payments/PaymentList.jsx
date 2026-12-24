@@ -1,6 +1,5 @@
-// Payments page, ported from the Claude Design file
-// src/design/Property Management Dashboard/pay/app.jsx (PaymentsList) with the
-// table pieces of ten/parts.jsx. Rows come from /api/payments/all/ a page at a
+// Payments page, ported from the Warba design ../mullak_frontend_web/src/design/mullak/PaymentsBody.dc.html
+// (Payments / PaymentsDetail boards). Rows come from /api/payments/all/ a page at a
 // time, the cards from /api/payments/summary/. Desktop and tablet: a table with
 // filters in the headers and sorting on "Paid on". Phones: search, a filter
 // sheet and cards. A row opens PaymentModal (/payment/:id opens it straight
@@ -10,15 +9,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import "../../assets/warba/tokens.css";
-import "../dashboard/home/home.css";
 import "./payments.css";
 import { LangProvider, useLang } from "../auth/flow/lang";
-import { Alert, Button, Modal, Spinner } from "../auth/flow/ds";
-import { StatCard, ChevronPattern } from "../dashboard/home/parts";
+import { Modal } from "../auth/flow/ds";
 import KpiCarousel from "../../utils/KpiCarousel";
 import { getAllPaymentsList, getBankAccounts, getPaymentSummary, getPaymentTransfers } from "../../utils/api/payment";
 import { buildAccount, buildPlaces, buildRow, buildSummary, filterTags, EMPTY_FILTERS, METHODS, RANGES, STATUS_FILTERS } from "./model";
-import { Badge, Icon, Method, Money, Tag, TransferCell, useClosing } from "./parts";
+import { Amt, Btn, DIcon, Icon, Kpi, KpiSkeleton, Method, Note, Pill, Spin, Tag, TransferCell, kd, useClosing, useMode } from "./parts";
 import { GCard, PlaceFields, Select, WTable } from "./table";
 import PaymentModal from "./PaymentModal";
 import { useAccount } from "../../utils/auth/account";
@@ -26,21 +23,6 @@ import { BankModal, Tabs, TransferModal, TransfersPanel } from "./transfers";
 
 const PAGE_SIZE = 10;
 const TEXT_KEYS = ["search", "no", "who", "invoice"];
-
-// The design's three layouts: phone < 640px, tablet < 1100px.
-function useMode() {
-  const read = () => {
-    const w = typeof window === "undefined" ? 1440 : window.innerWidth;
-    return w < 640 ? "mobile" : w < 1100 ? "tablet" : "desktop";
-  };
-  const [mode, setMode] = useState(read);
-  useEffect(() => {
-    const on = () => setMode(read());
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  return mode;
-}
 
 function Breadcrumb({ en, tr }) {
   return (
@@ -68,13 +50,13 @@ function FilterSheet({ f, onApply, onClose: done, en, dir, tr, places, placesOnl
         width={520}
         onClose={onClose}
         closeLabel={tr("إغلاق", "Close")}
-        title={<span className="brand">{placesOnly ? tr("تصفية التحويلات", "Filter transfers") : tr("تصفية المدفوعات", "Filter payments")}</span>}
+        title={placesOnly ? tr("تصفية التحويلات", "Filter transfers") : tr("تصفية المدفوعات", "Filter payments")}
         footer={
           <>
-            <Button variant="outline" onClick={() => setV({ ...v, status: "", method: "", range: "", property: "", unit: "" })}>
+            <Btn kind="out" onClick={() => setV({ ...v, status: "", method: "", range: "", property: "", unit: "" })}>
               {tr("مسح", "Clear")}
-            </Button>
-            <Button onClick={apply}>{placesOnly ? tr("عرض التحويلات", "Show transfers") : tr("عرض المدفوعات", "Show payments")}</Button>
+            </Btn>
+            <Btn onClick={apply}>{placesOnly ? tr("عرض التحويلات", "Show transfers") : tr("عرض المدفوعات", "Show payments")}</Btn>
           </>
         }
       >
@@ -98,7 +80,7 @@ function FilterSheet({ f, onApply, onClose: done, en, dir, tr, places, placesOnl
             label={tr("الفترة", "Date range")}
             value={v.range}
             onChange={(x) => setV({ ...v, range: x })}
-            options={[["", tr("أي تاريخ", "Any date")], ...RANGES.map(([k, e, a]) => [k, en ? e : a])]}
+            options={[["", tr("أي وقت", "Any time")], ...RANGES.map(([k, e, a]) => [k, en ? e : a])]}
           />
             </>
           )}
@@ -162,10 +144,10 @@ function PaymentListPage() {
   const count = listQ.data?.pages?.[0]?.count ?? 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = listQ;
 
-  // Desktop and tablet load the next page when the table's end scrolls into view.
+  // The next page loads when the list's end scrolls into view (design .mk-inf).
   const [sent, setSent] = useState(null);
   useEffect(() => {
-    if (!sent || !hasNextPage || mode === "mobile" || typeof IntersectionObserver === "undefined") return undefined;
+    if (!sent || !hasNextPage || typeof IntersectionObserver === "undefined") return undefined;
     const io = new IntersectionObserver((es) => es[0].isIntersecting && !isFetchingNextPage && fetchNextPage(), { rootMargin: "80px" });
     io.observe(sent);
     return () => io.disconnect();
@@ -191,20 +173,20 @@ function PaymentListPage() {
 
   // Cells, as the design renders them.
   const noC = (r) => (
-    <bdi dir="ltr" className="num strong">
+    <bdi dir="ltr" className="num strong big">
       №{r.no}
     </bdi>
   );
   const who = (r) => (
     <div className="stack p2-tn" title={`${r.tenant} · ${r.unitTxt}`}>
-      <span className="strong ell">{r.tenant}</span>
+      <span className="strong-n ell">{r.tenant}</span>
       <small className="ell">{r.unitTxt}</small>
       {tablet && <small>{r.methodTxt}</small>}
     </div>
   );
   const cnt = (r) => (
     <div className="stack">
-      <span className="num">{r.invCount}</span>
+      <span className="strong-n">{r.invCount}</span>
       <small className="num inv-nos">
         {r.invoices.map((i, k) => (
           <React.Fragment key={i.id}>
@@ -218,7 +200,7 @@ function PaymentListPage() {
     </div>
   );
   const trf = (r) => <TransferCell cell={r.transfer} />;
-  const status = (r) => <Badge tone={r.tone}>{r.stLabel}</Badge>;
+  const status = (r) => <Pill tone={r.tone}>{r.stLabel}</Pill>;
   const rc = (r) =>
     r.receiptHref ? (
       <a
@@ -263,7 +245,7 @@ function PaymentListPage() {
             w: 116,
             render: (r) => (
               <div className="stack">
-                <span className="num">{r.dateTxt}</span>
+                <span className="num strong-n">{r.dateTxt}</span>
                 <small className="num">{r.timeTxt}</small>
               </div>
             ),
@@ -276,103 +258,105 @@ function PaymentListPage() {
           { key: "method", filter: { opts: methodOpts }, header: tr("الطريقة", "Method"), nowrap: true, w: 136, render: (r) => <Method row={r} /> },
           { key: "invoice", search: { ph: tr("رقم الفاتورة", "Invoice number") }, header: tr("الفواتير", "Invoices"), nowrap: true, w: 132, render: cnt },
         ]),
-    { key: "am", header: tr("المبلغ", "Amount"), w: 124, align: "end", nowrap: true, render: (r) => <Money v={r.amount} unit={unit} /> },
+    { key: "am", header: tr("المبلغ", "Amount"), w: 136, align: "end", nowrap: true, render: (r) => <Amt txt={kd(r.amount)} unit={unit} /> },
     { key: "status", filter: { opts: statusOpts }, header: tr("الحالة", "Status"), nowrap: true, w: 120, render: status },
     { key: "trf", header: tr("التحويل", "Transfer"), nowrap: true, w: 150, render: trf },
     { key: "rc", header: <span className="sr">{tr("تأكيد الدفع", "Payment confirmation")}</span>, align: "end", w: 56, render: rc },
   ];
   const fv = { no: input.no, who: input.who, invoice: input.invoice, method: f.method, status: f.status };
 
+  const showing = tr(`عرض ${rows.length} من ${count} دفعة`, `Showing ${rows.length} of ${count} payments`);
+  const more = (
+    <div ref={setSent} className="mk-inf" role="status">
+      {isFetchingNextPage && (
+        <>
+          <Spin />
+          {tr("جارٍ تحميل المزيد…", "Loading more…")}
+        </>
+      )}
+    </div>
+  );
+
   let body;
   if (listQ.isError) {
     body = (
-      <div className="err-w">
-        <Alert tone="danger" title={tr("تعذّر تحميل المدفوعات", "We couldn't load payments")}>
-          {tr("لم تستجب خدمة المدفوعات. تحقق من اتصالك وحاول مرة أخرى.", "The payments service didn't respond. Check your connection and try again.")}
-          <div style={{ marginTop: 10 }}>
-            <Button variant="outline" size="sm" onClick={() => listQ.refetch()}>
-              {tr("حاول مرة أخرى", "Try again")}
-            </Button>
-          </div>
-        </Alert>
-      </div>
+      <Note
+        tone="danger"
+        title={tr("تعذّر تحميل المدفوعات", "We couldn't load payments")}
+        action={
+          <button type="button" className="lnk" onClick={() => listQ.refetch()}>
+            {tr("حاول مرة أخرى", "Try again")}
+          </button>
+        }
+      >
+        {tr("لم تستجب خدمة المدفوعات. تحقق من اتصالك وحاول مرة أخرى.", "The payments service didn't respond. Check your connection and try again.")}
+      </Note>
     );
   } else if (listQ.isLoading) {
     body = (
-      <div className="pbody" aria-busy="true">
-        <div className="sk-t">
-          <Spinner size={18} />
+      <div aria-busy="true">
+        <div className="mk-inf" role="status">
+          <Spin />
           {tr("جارٍ تحميل المدفوعات…", "Loading payments…")}
         </div>
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i} className="sk-r">
-            <span className="skel" style={{ width: "70%", height: 12 }} />
+            <span className="skel" />
           </div>
         ))}
       </div>
     );
   } else if (!rows.length) {
     body = (
-      <div className="pbody">
-        <div className="empty">
-          <span className="empty-ic">
-            <Icon name="Search" size={28} />
-          </span>
-          <b className="hd">{filtered ? tr("لا توجد مدفوعات تطابق عوامل التصفية", "No payments match these filters") : tr("لا توجد مدفوعات بعد", "No payments yet")}</b>
-          <span>
-            {filtered
-              ? tr("جرّب مرجعاً أو حالة أو طريقة دفع أو فترة مختلفة.", "Try a different reference, status, method or date range.")
-              : tr("تظهر هنا مدفوعات مستأجريك عند الدفع.", "Your tenants' payments show here once they pay.")}
-          </span>
-          {filtered && (
-            <Button variant="outline" onClick={clear}>
-              {tr("مسح عوامل التصفية", "Clear filters")}
-            </Button>
-          )}
-        </div>
+      <div className="empty">
+        <span className="empty-ic">
+          <DIcon name="receipt" size={24} />
+        </span>
+        <b className="hd">{filtered ? tr("لا توجد مدفوعات مطابقة لهذه الفلاتر", "No payments match these filters") : tr("لا توجد مدفوعات بعد", "No payments yet")}</b>
+        <span>
+          {filtered ? tr("جرّب فلتراً أو كلمة بحث مختلفة.", "Try a different filter or search term.") : tr("تظهر هنا مدفوعات مستأجريك عند الدفع.", "Your tenants' payments show here once they pay.")}
+        </span>
+        {filtered && (
+          <button type="button" className="lnk" onClick={clear}>
+            {tr("مسح الفلاتر", "Clear filters")}
+          </button>
+        )}
       </div>
     );
   } else if (mode === "mobile") {
     body = (
-      <div className="pbody">
-        <div className="tab-cards">
-          {rows.map((r) => (
-            <GCard
-              key={r.id}
-              onClick={() => open(r)}
-              head={
-                <>
-                  <div className="stack" style={{ flex: 1 }}>
-                    {noC(r)}
-                    <small className="num">{r.dateTimeTxt}</small>
-                  </div>
-                  {status(r)}
-                </>
-              }
-              facts={[
-                [tr("المبلغ", "Amount"), <Money v={r.amount} unit={unit} />],
-                [tr("الطريقة", "Method"), <Method row={r} />],
-                [tr("المستأجر / الوحدة", "Tenant / unit"), who(r), "w2"],
-                [tr("الفواتير", "Invoices"), cnt(r)],
-                [tr("التحويل", "Transfer"), trf(r)],
-              ]}
-            />
-          ))}
-          <div className="pmore">
-            <span>{filtered ? tr(`${count} مطابقة لعوامل التصفية`, `${count} match these filters`) : tr(`عرض ${rows.length} من ${count}`, `Showing ${rows.length} of ${count}`)}</span>
-            {hasNextPage && (
-              <Button variant="outline" loading={isFetchingNextPage} onClick={() => fetchNextPage()}>
-                {isFetchingNextPage ? tr("جارٍ التحميل…", "Loading…") : tr("تحميل المزيد", "Load more")}
-              </Button>
-            )}
-          </div>
-        </div>
+      <div className="tab-cards">
+        {rows.map((r) => (
+          <GCard
+            key={r.id}
+            onClick={() => open(r)}
+            head={
+              <>
+                <div className="stack" style={{ flex: 1 }}>
+                  {noC(r)}
+                  <small className="num">{r.dateTimeTxt}</small>
+                </div>
+                {status(r)}
+              </>
+            }
+            facts={[
+              [tr("المبلغ", "Amount"), <Amt txt={kd(r.amount)} unit={unit} />],
+              [tr("طريقة الدفع", "Method"), <Method row={r} />],
+              [tr("المستأجر / الوحدة", "Tenant / unit"), who(r), "w2"],
+              [tr("الفواتير", "Invoices"), cnt(r)],
+              [tr("التحويل", "Transfer"), trf(r)],
+            ]}
+          />
+        ))}
+        {more}
+        <div className="pmore num">{filtered ? tr(`${count} مطابقة لعوامل التصفية`, `${count} match these filters`) : showing}</div>
       </div>
     );
   } else {
     body = (
-      <div className="pbody">
+      <>
         <WTable
+          mk
           cols={cols}
           rows={rows}
           onRow={open}
@@ -384,184 +368,152 @@ function PaymentListPage() {
           tr={tr}
           dir={dir}
         />
-        <div ref={setSent} className="more in-t" aria-live="polite">
-          {isFetchingNextPage && (
-            <>
-              <Spinner size={18} />
-              {tr("جارٍ تحميل المزيد من المدفوعات…", "Loading more payments…")}
-            </>
+        {more}
+        <div className="tfoot num">
+          <span>{showing}</span>
+          {!hasNextPage && (
+            <span className="tf-done">
+              <Icon name="CheckmarkCircle" size={14} />
+              {tr("تم عرض الكل", "All loaded")}
+            </span>
           )}
         </div>
-        <div className="tfoot tf-c">
-          <span className="tf-l" />
-          <span className="tf-m">
-            {tr(`عرض ${rows.length} من ${count}`, `Showing ${rows.length} of ${count}`)}
-            {!hasNextPage && (
-              <span className="tf-done">
-                <Icon name="CheckmarkCircle" size={14} />
-                {tr("تم تحميل الكل", "All loaded")}
-              </span>
-            )}
-          </span>
-          <span className="tf-r" />
-        </div>
-      </div>
+      </>
     );
   }
 
+  const pending = accounts && accounts.some((a) => a.status === "pending");
+  const noBank = accounts && accounts.length === 0;
+  const kwd = tr("د.ك", "KD");
+
   return (
-    <div className={`wh-root pay is-${mode}`} dir={dir} lang={lang}>
+    <div className={`wh-root pay py is-${mode}`} dir={dir} lang={lang}>
       <main className="page">
         <Breadcrumb en={en} tr={tr} />
         <div className="phd">
-          <div className="phd-l">
-            <div className="phd-t">
-              <h1 className="brand">{tr("المدفوعات", "Payments")}</h1>
-              <span className="phd-s">
-                {statsLoading ? tr("مدفوعات مستأجريك", "Payments from your tenants") : tr(`${vm.total} دفعة من مستأجريك`, `${vm.total} payments from your tenants`)}
-              </span>
-            </div>
+          <div className="phd-t">
+            <h1>{tr("المدفوعات", "Payments")}</h1>
+            <span className="phd-s">
+              {statsLoading ? tr("مدفوعات مستأجريك", "Payments from your tenants") : tr(`${vm.total} دفعة من مستأجريك`, `${vm.total} payments from your tenants`)}
+            </span>
           </div>
           <div className="phd-a">
-            {isAdmin &&
-              (mode === "mobile" ? (
-                <Link className="phd-ico" to="/payment/owners" aria-label={tr("تحويلات الملاك", "Owner transfers")} title={tr("تحويلات الملاك", "Owner transfers")}>
-                  <Icon name="Person" size={20} />
-                </Link>
-              ) : (
-                <Link className="phd-lnk" to="/payment/owners">
-                  <Icon name="Person" size={18} />
-                  {tr("تحويلات الملاك", "Owner transfers")}
-                </Link>
-              ))}
-            {mode === "mobile" ? (
-              <button type="button" className="phd-ico" onClick={() => setBankOpen(true)} aria-label={tr("الحساب البنكي", "Bank account")} title={tr("الحساب البنكي", "Bank account")}>
-                <Icon name="Business" size={20} />
-              </button>
-            ) : (
-              <Button onClick={() => setBankOpen(true)}>
-                <Icon name="Business" size={18} />
-                {tr("الحساب البنكي", "Bank account")}
-              </Button>
+            {isAdmin && (
+              <Link className="np-btn out hb" to="/payment/owners" aria-label={tr("تحويلات الملاك", "Owner transfers")} title={tr("تحويلات الملاك", "Owner transfers")}>
+                <DIcon name="person" size={18} />
+                <span className="py-lbl">{tr("تحويلات الملاك", "Owner transfers")}</span>
+              </Link>
             )}
+            <Btn className="hb" onClick={() => setBankOpen(true)} aria-label={tr("الحساب البنكي", "Bank account")} title={tr("الحساب البنكي", "Bank account")}>
+              <DIcon name="bank" size={18} />
+              <span className="py-lbl">{tr("الحساب البنكي", "Bank account")}</span>
+            </Btn>
           </div>
         </div>
 
-        {accounts && accounts.length === 0 && (
-          <div className="bank-alert">
-            <Alert tone="warning" title={tr("لا يوجد حساب بنكي مرتبط", "No bank account linked")}>
-              {tr("تُحتجز المدفوعات الإلكترونية حتى يتم ربط حساب بنكي.", "Online payments are held until a bank account is linked.")}
-            </Alert>
-          </div>
+        {noBank && (
+          <Note
+            tone="warning"
+            title={tr("لا يوجد حساب بنكي مرتبط", "No bank account linked")}
+            action={
+              <button type="button" className="lnk" onClick={() => setBankOpen(true)}>
+                {tr("التواصل مع الدعم", "Contact support")}
+              </button>
+            }
+          >
+            {tr("لن تصلك المدفوعات الإلكترونية حتى تربط حساباً بنكياً.", "Online payments can't reach you until a bank account is linked.")}
+          </Note>
         )}
-        {accounts && accounts.some((a) => a.status === "pending") && (
-          <div className="bank-alert">
-            <Alert tone="warning" title={tr("حساب بنكي قيد المراجعة", "A bank account is under review")}>
-              {tr("تُحتجز المدفوعات الإلكترونية لهذا الحساب حتى يتم التحقق منه.", "Online payments to it are held until the account is verified.")}
-            </Alert>
-          </div>
+        {!noBank && pending && (
+          <Note
+            tone="info"
+            title={tr("الحساب البنكي قيد المراجعة", "A bank account is under review")}
+            action={
+              <button type="button" className="lnk" onClick={() => setBankOpen(true)}>
+                {tr("عرض الحساب", "View account")}
+              </button>
+            }
+          >
+            {tr("ستبدأ التحويلات بعد أن تتحقق ماي فاتورة من الحساب، عادةً خلال يوم إلى يومي عمل.", "Transfers start once MyFatoorah verifies it, usually within 1 to 2 working days.")}
+          </Note>
         )}
 
         {statsLoading ? (
-          <div className="stats" aria-hidden="true">
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} className="skel" style={{ height: 128, borderRadius: 14 }} />
-            ))}
-          </div>
+          <KpiSkeleton />
         ) : (
-          <KpiCarousel className="stats" tr={tr}>
-            <div className="accent-stat wh-stat">
-              <StatCard accent label={tr("المحصّل هذا الشهر", "Collected this month")} value={vm.collected.value} unit={unit} iconNode={<Icon name="Receipt" size={20} />} delta={vm.collected.delta} deltaDir={vm.collected.dir} arrow={false} />
-              <ChevronPattern en={en} />
-            </div>
-            <div className="wh-stat">
-              <StatCard label={tr("بانتظار التحويل", "To be transferred")} value={vm.toTransfer.value} unit={unit} iconNode={<Icon name="Calendar" size={20} />} delta={vm.toTransfer.delta} deltaDir="up" arrow={false} />
-            </div>
-            <div className="wh-stat">
-              <StatCard label={tr("المحوّل هذا الشهر", "Transferred this month")} value={vm.transferred.value} unit={unit} iconNode={<Icon name="CheckmarkCircle" size={20} />} delta={vm.transferred.delta} deltaDir="up" arrow={false} />
-            </div>
-            <div className="wh-stat">
-              <StatCard label={tr("مبالغ مستحقة الدفع", "Overdue to be paid")} value={vm.overdue.value} unit={unit} iconNode={<Icon name="Flag" size={20} />} delta={vm.overdue.delta} deltaDir="down" arrow={false} />
-            </div>
+          <KpiCarousel className="stats" tr={tr} aria-label={tr("ملخص المدفوعات", "Payments at a glance")}>
+            <Kpi navy label={tr("المحصّل هذا الشهر", "Collected this month")} value={vm.collected.value} unit={kwd} icon="receipt" delta={vm.collected.delta} />
+            <Kpi label={tr("بانتظار التحويل", "To be transferred")} value={vm.toTransfer.value} unit={kwd} icon="cal" delta={vm.toTransfer.delta} tone="info" />
+            <Kpi label={tr("المحوَّل هذا الشهر", "Transferred this month")} value={vm.transferred.value} unit={kwd} icon="check" delta={vm.transferred.delta} tone="success" />
+            <Kpi label={tr("متأخرات مطلوب دفعها", "Overdue to be paid")} value={vm.overdue.value} unit={kwd} icon="flag" delta={vm.overdue.delta} tone="danger" />
           </KpiCarousel>
         )}
 
-        <section className="sec">
-          {tab === "payments" && !listQ.isError && mode === "mobile" && (
-            <div className="pf">
-              <div className="pf-q">
-                <div className="sbox">
-                  <Icon name="Search" size={18} />
-                  <input
-                    type="search"
-                    dir={dir}
-                    value={input.search}
-                    onChange={(e) => text("search")(e.target.value)}
-                    placeholder={tr("ابحث بالمرجع أو اسم المستأجر أو الهاتف", "Search by reference, tenant name or mobile")}
-                    aria-label={tr("البحث في المدفوعات", "Search payments")}
-                  />
-                  {input.search && (
-                    <button type="button" aria-label={tr("مسح", "Clear")} onClick={() => text("search")("")}>
-                      <Icon name="Close" size={16} />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <span className="pf-btn">
-                <Button variant="outline" onClick={() => setSheet(true)} style={{ height: 44 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                  </svg>
-                  {tr("التصفية", "Filters")}
-                  {nActive > 0 && <span className="pf-n">{nActive}</span>}
-                </Button>
-              </span>
+        {tab === "payments" && !listQ.isError && mode === "mobile" && (
+          <div className="pf">
+            <div className="sbox">
+              <DIcon name="search" size={16} />
+              <input
+                type="search"
+                className="pin"
+                dir={dir}
+                value={input.search}
+                onChange={(e) => text("search")(e.target.value)}
+                placeholder={tr("ابحث بالمرجع أو اسم المستأجر أو الهاتف", "Search by reference, tenant name or mobile")}
+                aria-label={tr("البحث في المدفوعات", "Search payments")}
+              />
+              {input.search && (
+                <button type="button" aria-label={tr("مسح", "Clear")} onClick={() => text("search")("")}>
+                  <DIcon name="close" size={14} />
+                </button>
+              )}
             </div>
-          )}
-          {tab === "transfers" && mode === "mobile" && (
-            <div className="pf pf-t">
-              <span className="pf-btn">
-                <Button variant="outline" onClick={() => setSheet(true)} style={{ height: 44 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                  </svg>
-                  {tr("التصفية", "Filters")}
-                  {nPlace > 0 && <span className="pf-n">{nPlace}</span>}
-                </Button>
-              </span>
+            <Btn kind="out" className="pf-btn" onClick={() => setSheet(true)}>
+              <DIcon name="funnel" size={16} />
+              {tr("التصفية", "Filters")}
+              {nActive > 0 && <span className="pf-n num">{nActive}</span>}
+            </Btn>
+          </div>
+        )}
+        {tab === "transfers" && mode === "mobile" && (
+          <div className="pf pf-t">
+            <Btn kind="out" className="pf-btn" onClick={() => setSheet(true)}>
+              <DIcon name="funnel" size={16} />
+              {tr("التصفية", "Filters")}
+              {nPlace > 0 && <span className="pf-n num">{nPlace}</span>}
+            </Btn>
+          </div>
+        )}
+        {(tab === "transfers" || !listQ.isError) && tags.length > 0 && (
+          <div className="pf-tags">
+            {tags.map(([k, l]) => (
+              <Tag key={k} removeLabel={tr(`إزالة ${l}`, `Remove ${l}`)} onRemove={() => choose({ [k]: "" })}>
+                {l}
+              </Tag>
+            ))}
+            <button type="button" className="lnk" onClick={() => (tab === "payments" ? clear() : choose({ property: "", unit: "" }))}>
+              {tr("مسح الفلاتر", "Clear filters")}
+            </button>
+          </div>
+        )}
+        {tab === "payments" && listQ.isError ? (
+          body
+        ) : (
+          <section className="wcard" aria-label={tr("المدفوعات", "Payments")}>
+            <div className="tabs-h">
+              <Tabs
+                label={tr("المدفوعات والتحويلات", "Payments and transfers")}
+                active={tab}
+                onSelect={setTab}
+                items={[
+                  { key: "payments", label: tr("المدفوعات", "Payments"), count: statsLoading ? null : vm.total },
+                  { key: "transfers", label: tr("التحويلات البنكية", "Bank transfers"), count: trfCountQ.data ? trfCountQ.data.count : null },
+                ]}
+              />
             </div>
-          )}
-          {(tab === "transfers" || !listQ.isError) && tags.length > 0 && (
-            <div className="pf-tags">
-              {tags.map(([k, l]) => (
-                <Tag key={k} removeLabel={tr(`إزالة ${l}`, `Remove ${l}`)} onRemove={() => choose({ [k]: "" })}>
-                  {l}
-                </Tag>
-              ))}
-              <button type="button" className="lnk-b" onClick={() => (tab === "payments" ? clear() : choose({ property: "", unit: "" }))}>
-                {tr("مسح عوامل التصفية", "Clear filters")}
-              </button>
-            </div>
-          )}
-          {tab === "payments" && listQ.isError ? (
-            body
-          ) : (
-            <div className="wcard">
-              <div className="card-h tabs-h">
-                <Tabs
-                  label={tr("المدفوعات والتحويلات", "Payments and transfers")}
-                  active={tab}
-                  onSelect={setTab}
-                  items={[
-                    { key: "payments", label: tr("المدفوعات", "Payments"), count: statsLoading ? null : vm.total },
-                    { key: "transfers", label: tr("التحويلات البنكية", "Bank transfers"), count: trfCountQ.data ? trfCountQ.data.count : null },
-                  ]}
-                />
-              </div>
-              {tab === "payments" ? body : <TransfersPanel tr={tr} en={en} dir={dir} mode={mode} accounts={accounts} onOpen={(t) => setTrfId(t.id)} place={place} placeFields={placeFields} />}
-            </div>
-          )}
-        </section>
+            {tab === "payments" ? body : <TransfersPanel tr={tr} en={en} dir={dir} mode={mode} accounts={accounts} onOpen={(t) => setTrfId(t.id)} place={place} placeFields={placeFields} />}
+          </section>
+        )}
       </main>
 
       {sheet && (
@@ -584,7 +536,14 @@ function PaymentListPage() {
       {openId && opened && <PaymentModal row={opened} en={en} dir={dir} tr={tr} mode={mode} onClose={closeModal} />}
       {openId && !opened && oneQ.isFetched && (
         <div className="pay-modal">
-          <Modal open dir={dir} onClose={closeModal} closeLabel={tr("إغلاق", "Close")} title={tr("الدفعة غير موجودة", "Payment not found")} footer={<Button onClick={closeModal}>{tr("إغلاق", "Close")}</Button>}>
+          <Modal
+            open
+            dir={dir}
+            onClose={closeModal}
+            closeLabel={tr("إغلاق", "Close")}
+            title={tr("الدفعة غير موجودة", "Payment not found")}
+            footer={<Btn onClick={closeModal}>{tr("إغلاق", "Close")}</Btn>}
+          >
             {tr("لا توجد دفعة بهذا الرقم، أو ليست ضمن عقاراتك.", "There's no payment with this number, or it isn't on your properties.")}
           </Modal>
         </div>

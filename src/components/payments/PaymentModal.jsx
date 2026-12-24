@@ -1,21 +1,23 @@
-// The details window of one payment, ported from the design's PaymentModal
-// (pay/app.jsx): the amount, a note for unfinished payments, who paid, the
-// gateway references and the invoices it paid. A bottom sheet on phones.
+// The details window of one payment (Warba design: PaymentsBody.dc.html,
+// modal=payment / paymentFailed): the amount, a note for unfinished payments,
+// who paid, the gateway references and the invoices it paid. A bottom sheet on
+// phones. Styles in payments.css (.pay.py .pay-modal).
 import React from "react";
 import { Link } from "react-router-dom";
-import { Alert, Button, Modal } from "../auth/flow/ds";
-import { Badge, Icon, Method, Money, TransferCell, kd, useClosing } from "./parts";
+import { Modal } from "../auth/flow/ds";
+import { Btn, Icon, Method, Money, Note, Pill, TransferCell, kd, useClosing } from "./parts";
 
-function Kv({ k, children }) {
+// One fact in the two-column Details grid (design .tf / .tfl / .tfv).
+export function Fact({ k, children, wide, cls = "" }) {
   return (
-    <div className="kv">
-      <span>{k}</span>
-      <b>{children}</b>
+    <div className={`tf${wide ? " w2" : ""}`}>
+      <span className="tfl">{k}</span>
+      <span className={`tfv ${cls}`}>{children}</span>
     </div>
   );
 }
 
-const Ref = ({ v }) => (v ? <span className="ltr num">{v}</span> : <span className="muted">—</span>);
+const Ref = ({ v }) => (v ? <bdi dir="ltr">{v}</bdi> : <span className="muted">—</span>);
 
 export default function PaymentModal({ row, en, dir, tr, mode, onClose: done }) {
   const unit = tr("د.ك", "KD");
@@ -30,69 +32,80 @@ export default function PaymentModal({ row, en, dir, tr, mode, onClose: done }) 
         closeLabel={tr("إغلاق", "Close")}
         title={
           <span className="pd-t">
-            <span className="brand">
-              {tr("الدفعة", "Payment")} <bdi dir="ltr">№{row.no}</bdi>
+            <span className="num">
+              {tr("الدفعة رقم ", "Payment ")}
+              <bdi dir="ltr">№{row.no}</bdi>
             </span>
-            <Badge tone={row.tone}>{row.stLabel}</Badge>
+            <Pill tone={row.tone}>{row.stLabel}</Pill>
           </span>
         }
-        footer={<Button onClick={onClose}>{tr("إغلاق", "Close")}</Button>}
+        footer={
+          <Btn kind="out" onClick={onClose}>
+            {tr("إغلاق", "Close")}
+          </Btn>
+        }
       >
         <div className="pd">
           <div className="pd-hero">
-            <span className="ov">{tr("المبلغ", "Amount")}</span>
-            <span className="pd-amt">
+            <span className="lbl">{tr("المبلغ", "Amount")}</span>
+            <span className="pd-amt num">
               <span dir="ltr">{kd(row.amount)}</span>
               <small>{unit}</small>
             </span>
             <span className="pd-sub">
-              <span className="num">{row.dateTimeTxt}</span> · <Method row={row} />
+              <span className="num">{row.dateTimeTxt}</span>
+              <span aria-hidden="true">·</span>
+              <Method row={row} />
             </span>
           </div>
 
           {row.note && (
-            <Alert tone={row.note.tone} title={row.note.title}>
+            <Note tone={row.note.tone} title={row.note.title}>
               {row.note.body}
-            </Alert>
+            </Note>
           )}
 
-          <section className="pd-s">
-            <h3 className="ov">{tr("التفاصيل", "Details")}</h3>
-            <div className="kvs pd-kv">
-              <Kv k={tr("المستأجر", "Tenant")}>{row.tenant}</Kv>
-              <Kv k={tr("الوحدة", "Unit")}>{row.unitTxt || "—"}</Kv>
-              <Kv k={tr("الهاتف", "Mobile")}>{row.mobile ? <span className="ltr num">{row.mobile}</span> : "—"}</Kv>
-              <Kv k={tr("إيصال البريد", "Receipt email")}>{row.emailSent ? tr("تم الإرسال", "Sent") : <span className="muted">{tr("لم يُرسل", "Not sent")}</span>}</Kv>
-              <Kv k={tr("التحويل", "Transfer")}>
+          <section className="np-sec">
+            <h3 className="lbl">{tr("التفاصيل", "Details")}</h3>
+            <div className="kvg">
+              <Fact k={tr("المستأجر", "Tenant")}>{row.tenant}</Fact>
+              <Fact k={tr("الوحدة", "Unit")}>{row.unitTxt || "—"}</Fact>
+              <Fact k={tr("الهاتف", "Mobile")} cls="num">
+                {row.mobile ? <bdi dir="ltr">{row.mobile}</bdi> : "—"}
+              </Fact>
+              <Fact k={tr("إيصال البريد", "Receipt email")} cls={row.emailSent ? "ok" : "muted"}>
+                {row.emailSent ? tr("أُرسل", "Sent") : tr("لم يُرسل", "Not sent")}
+              </Fact>
+              <Fact k={tr("التحويل", "Transfer")}>
                 <TransferCell cell={row.transfer} />
-              </Kv>
+              </Fact>
             </div>
           </section>
 
-          <section className="pd-s">
-            <h3 className="ov">{tr("مراجع بوابة الدفع", "Gateway references")}</h3>
+          <section className="np-sec">
+            <h3 className="lbl">{tr("مراجع بوابة الدفع", "Gateway references")}</h3>
             {row.manual ? (
               <p className="help">{row.manualNote}</p>
             ) : (
-              <div className="kvs pd-kv">
-                <Kv k={tr("رمز المرجع", "Reference token")}>
+              <div className="kvg">
+                <Fact k={tr("رمز المرجع", "Reference token")} cls="mono">
                   <Ref v={row.refs.token} />
-                </Kv>
-                <Kv k={tr("رقم العملية", "Transaction ID")}>
+                </Fact>
+                <Fact k={tr("رقم العملية", "Transaction ID")} cls="mono">
                   <Ref v={row.refs.transaction} />
-                </Kv>
-                <Kv k={tr("مرجع البنك", "Bank reference")}>
+                </Fact>
+                <Fact k={tr("مرجع البنك", "Bank reference")} cls="mono">
                   <Ref v={row.refs.bank} />
-                </Kv>
-                <Kv k={tr("رقم التفويض", "Authorization ID")}>
+                </Fact>
+                <Fact k={tr("رقم التفويض", "Authorization ID")} cls="mono">
                   <Ref v={row.refs.auth} />
-                </Kv>
+                </Fact>
               </div>
             )}
           </section>
 
-          <section className="pd-s">
-            <h3 className="ov">{tr(`الفواتير (${row.invoices.length})`, `Invoices (${row.invoices.length})`)}</h3>
+          <section className="np-sec">
+            <h3 className="lbl">{tr(`الفواتير (${row.invoices.length})`, `Invoices (${row.invoices.length})`)}</h3>
             <div className="pd-inv">
               {row.invoices.map((i) => (
                 <div key={i.id} className="pd-ir">
@@ -100,7 +113,7 @@ export default function PaymentModal({ row, en, dir, tr, mode, onClose: done }) 
                     <Icon name={i.icon} size={18} />
                   </span>
                   <span className="stack pd-in">
-                    <Link to={i.href} className="strong">
+                    <Link to={i.href} className="ilink">
                       {i.title}
                     </Link>
                     <small className="num">

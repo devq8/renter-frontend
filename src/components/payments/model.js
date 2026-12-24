@@ -1,6 +1,6 @@
 // Turns the Payments page API responses into what the page shows. Pure, so it
-// is tested without rendering (see model.test.js). Design: pay/app.jsx in
-// src/design/Property Management Dashboard.
+// is tested without rendering (see model.test.js). Design:
+// ../mullak_frontend_web/src/design/mullak/PaymentsBody.dc.html.
 //
 // Inputs:
 //   payment: one row of /api/payments/all/ (AllPaymentSerializer, invoices
@@ -15,24 +15,24 @@ const pick = (en, english, arabic) => (en ? english || arabic : arabic || englis
 
 // Backend status → badge. "attempted" is a payment still on the gateway page.
 export const STATUS = {
-  captured: { tone: "success", en: "Paid", ar: "مدفوع" },
-  pending: { tone: "warning", en: "Pending", ar: "قيد الانتظار" },
+  captured: { tone: "success", en: "Paid", ar: "مدفوعة" },
+  pending: { tone: "warning", en: "Pending", ar: "قيد التأكيد" },
   // The tenant opened the payment page and didn't finish; often another
   // payment paid the same invoices afterwards.
   attempted: { tone: "neutral", en: "Attempted", ar: "محاولة" },
-  failed: { tone: "danger", en: "Failed", ar: "فشل" },
-  expired: { tone: "neutral", en: "Expired", ar: "منتهي" },
-  cancelled: { tone: "neutral", en: "Cancelled", ar: "ملغي" },
+  failed: { tone: "danger", en: "Failed", ar: "فشلت" },
+  expired: { tone: "neutral", en: "Expired", ar: "منتهية" },
+  cancelled: { tone: "neutral", en: "Cancelled", ar: "ملغاة" },
 };
 
 // Status filter values (backend: paid = captured; the others match exactly).
 export const STATUS_FILTERS = [
-  ["paid", "Paid", "مدفوع"],
-  ["pending", "Pending", "قيد الانتظار"],
+  ["paid", "Paid", "مدفوعة"],
+  ["pending", "Pending", "قيد التأكيد"],
   ["attempted", "Attempted", "محاولة"],
-  ["failed", "Failed", "فشل"],
-  ["expired", "Expired", "منتهي"],
-  ["cancelled", "Cancelled", "ملغي"],
+  ["failed", "Failed", "فشلت"],
+  ["expired", "Expired", "منتهية"],
+  ["cancelled", "Cancelled", "ملغاة"],
 ];
 
 export const METHODS = {
@@ -40,7 +40,7 @@ export const METHODS = {
   CREDITCARD: { en: "Credit card", ar: "بطاقة ائتمان", mark: "card" },
   APPLE_PAY: { en: "Apple Pay", ar: "أبل باي", mark: "apple" },
   CASH: { en: "Cash", ar: "نقداً", mark: "cash" },
-  DEPOSIT: { en: "Paid from deposit", ar: "مدفوع من التأمين", mark: "deposit" },
+  DEPOSIT: { en: "Paid from deposit", ar: "من التأمين", mark: "deposit" },
 };
 
 export const RANGES = [

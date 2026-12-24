@@ -1,6 +1,6 @@
 // Invoice details page: turns /api/invoices/<id>/page/ (backend rentals/invoice_page.py)
-// into what the page shows. Pure, tested in model.test.js. Design: src/design/
-// Property Management Dashboard/inv/*.jsx (drawn in Arabic; English is ours).
+// into what the page shows. Pure, tested in model.test.js. Design:
+// ../mullak_frontend_web/src/design/mullak/InvoiceDetailsBody.dc.html.
 import { fmtKD, parseDay } from "../model";
 import { METHODS } from "../../payments/model";
 

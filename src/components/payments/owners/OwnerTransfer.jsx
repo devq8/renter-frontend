@@ -1,18 +1,16 @@
 // One owner (admin): their bank account, cards, every online payment with its
 // split, their bank transfers, and the statement PDF, from
-// /api/payments/owners/<code>/. Design: the "Owner Transfers – MyFatoorah"
-// canvas (Owner artboard). A payment opens it on the Payments page; a
+// /api/payments/owners/<code>/. Warba design:
+// ../mullak_frontend_web/src/design/mullak/OwnerTransferBody.dc.html. A payment opens it on the Payments page; a
 // transfer opens the transfer window (transfers.jsx).
 import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import { Alert, Button } from "../../auth/flow/ds";
-import { StatCard, ChevronPattern } from "../../dashboard/home/parts";
 import KpiCarousel from "../../../utils/KpiCarousel";
 import { getOwnerStatement, getOwnerTransfer } from "../../../utils/api/payment";
 import { buildTransfer } from "../model";
-import { Badge, Icon, Money } from "../parts";
+import { Amt, Btn, DIcon, Kpi, KpiSkeleton, MethodMark, Note, Pill, kd } from "../parts";
 import { GCard, Select, WTable } from "../table";
 import { Tabs, TransferModal } from "../transfers";
 import { buildOwnerHead, buildOwnerLine, periodLabel } from "./model";
@@ -70,9 +68,9 @@ function Page({ en, dir, lang, tr, mode }) {
     return (
       <>
         <Crumbs en={en} tr={tr} items={[[tr("تحويلات الملاك", "Owner transfers"), back]]} />
-        <Alert tone={missing ? "warning" : "danger"} title={missing ? tr("المالك غير موجود", "Owner not found") : tr("تعذّر التحميل", "Couldn't load")}>
+        <Note tone={missing ? "warning" : "danger"} title={missing ? tr("المالك غير موجود", "Owner not found") : tr("تعذّر التحميل", "Couldn't load")}>
           {missing ? tr("لا يوجد حساب ماي فاتورة بهذا الرقم.", "There's no MyFatoorah account with this number.") : tr("حاول مرة أخرى.", "Please try again.")}
-        </Alert>
+        </Note>
       </>
     );
   }
@@ -83,29 +81,43 @@ function Page({ en, dir, lang, tr, mode }) {
       header: tr("الدفعة", "Payment"),
       nowrap: true,
       render: (l) => (
-        <span className="stack">
-          <bdi dir="ltr" className="num strong">№{l.no}</bdi>
-          <small>{l.methodTxt}</small>
+        <span className="stack ot-pay">
+          <bdi dir="ltr" className="num strong big">№{l.no}</bdi>
+          <small className="pm">
+            {l.row?.mark && <MethodMark mark={l.row.mark} />}
+            {l.methodTxt}
+          </small>
         </span>
       ),
     },
-    { key: "dt", header: tr("تاريخ الدفع", "Paid on"), nowrap: true, render: (l) => <span className="num">{l.dateTxt}</span> },
-    { key: "tn", header: tr("المستأجر / الوحدة", "Tenant / unit"), render: (l) => <span className="stack"><span className="ell">{l.tenant}</span><small className="ell">{l.unitTxt}</small></span> },
-    { key: "col", header: tr("المحصّل", "Collected"), align: "end", nowrap: true, render: (l) => <span className="num">{l.collectedTxt}</span> },
+    {
+      key: "dt",
+      header: tr("تاريخ الدفع", "Paid on"),
+      nowrap: true,
+      render: (l) => (
+        <span className="stack">
+          <span className="num strong-n">{l.dateTxt}</span>
+          {l.row?.timeTxt && <small className="num">{l.row.timeTxt}</small>}
+        </span>
+      ),
+    },
+    { key: "tn", header: tr("المستأجر / الوحدة", "Tenant / unit"), render: (l) => <span className="stack"><span className="strong ell">{l.tenant}</span><small className="ell">{l.unitTxt}</small></span> },
+    { key: "col", header: tr("المحصّل", "Collected"), align: "end", nowrap: true, render: (l) => <Amt txt={l.collectedTxt} unit={unit} /> },
     {
       key: "kept",
       header: tr("العمولة", "Commission"),
       align: "end",
       nowrap: true,
+      cls: "c-mut",
       render: (l) => (
-        <span className="stack" style={{ alignItems: "flex-end" }}>
-          <span className="num muted">{l.keptTxt}</span>
-          {l.keptNote && <small>{l.keptNote}</small>}
+        <span className="stack">
+          <Amt txt={l.keptTxt} unit={unit} />
+          {l.keptNote && <small className="sub-n">{l.keptNote}</small>}
         </span>
       ),
     },
-    { key: "fee", header: tr("رسوم ماي فاتورة", "MyFatoorah fee"), align: "end", nowrap: true, render: (l) => <span className="num muted">{l.mf_feeTxt}</span> },
-    { key: "share", header: tr("حصة المالك", "Owner's share"), align: "end", nowrap: true, render: (l) => <span className="num strong">{l.shareTxt}</span> },
+    { key: "fee", header: tr("رسوم ماي فاتورة", "MyFatoorah fee"), align: "end", nowrap: true, cls: "c-mut", render: (l) => <Amt txt={l.mf_feeTxt} unit={unit} /> },
+    { key: "share", header: tr("حصة المالك", "Owner's share"), align: "end", nowrap: true, cls: "c-strong", render: (l) => <Amt txt={l.shareTxt} unit={unit} /> },
     {
       key: "trf",
       header: tr("التحويل", "Transfer"),
@@ -113,25 +125,33 @@ function Page({ en, dir, lang, tr, mode }) {
       render: (l) =>
         l.done ? (
           <span className="stack ot-st">
-            <Badge tone="success">{tr("تم التحويل", "Transferred")}</Badge>
+            <Pill tone="success">{tr("تم التحويل", "Transferred")}</Pill>
             <small className="num">{l.transferTxt}</small>
           </span>
         ) : (
           <span className="stack ot-st">
-            <Badge tone="warning">{tr("بانتظار التحويل", "Waiting")}</Badge>
+            <Pill tone="warning">{tr("بانتظار التحويل", "Waiting")}</Pill>
             <small>{tr("عادةً خلال يوم إلى يومي عمل", "Usually within 1–2 working days")}</small>
           </span>
         ),
     },
   ];
   const tcols = [
-    { key: "ref", header: tr("التحويل", "Transfer"), nowrap: true, render: (t) => <bdi dir="ltr" className="num strong">{t.reference}</bdi> },
-    { key: "date", header: tr("تاريخ التحويل", "Transfer date"), nowrap: true, render: (t) => <span className="num">{t.dateTxt}</span> },
-    { key: "amt", header: tr("المبلغ", "Amount"), align: "end", nowrap: true, render: (t) => <Money v={t.amount} unit={unit} /> },
-    { key: "st", header: tr("الحالة", "Status"), nowrap: true, render: () => <Badge tone="success">{tr("تم التحويل", "Transferred")}</Badge> },
+    { key: "ref", header: tr("التحويل", "Transfer"), nowrap: true, render: (t) => <bdi dir="ltr" className="num strong big">{t.reference}</bdi> },
+    { key: "date", header: tr("تاريخ التحويل", "Transfer date"), nowrap: true, render: (t) => <span className="num strong-n">{t.dateTxt}</span> },
+    { key: "n", header: tr("المدفوعات", "Payments"), nowrap: true, render: (t) => <span className="num strong-n">{t.paymentsTxt}</span> },
+    { key: "amt", header: tr("المبلغ", "Amount"), align: "end", nowrap: true, cls: "c-strong", render: (t) => <Amt txt={kd(t.amount)} unit={unit} /> },
+    { key: "st", header: tr("الحالة", "Status"), nowrap: true, render: () => <Pill tone="success">{tr("تم التحويل", "Transferred")}</Pill> },
   ];
   const t = head.totals;
   const sum = (k) => shown.reduce((s, l) => s + l[k], 0).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const trTotal = transfers.reduce((s, x) => s + x.amount, 0);
+  const accKv = [
+    [tr("البنك", "Bank"), head.bank],
+    [tr("صاحب الحساب", "Account holder"), head.holder],
+    [tr("رقم الآيبان", "IBAN"), <bdi dir="ltr">{head.iban}</bdi>, "mono"],
+    [tr("طريقة التحويل", "Paid out"), tr("يومياً، عبر ماي فاتورة", "Daily, by MyFatoorah")],
+  ];
 
   return (
     <>
@@ -140,56 +160,46 @@ function Page({ en, dir, lang, tr, mode }) {
         <div className="phd-l">
           <span className="ot-av lg" aria-hidden="true">{head.initials}</span>
           <div className="phd-t">
-            <h1 className="brand">{oneQ.isLoading ? "…" : head.name}</h1>
+            <h1>{oneQ.isLoading ? "…" : head.name}</h1>
             <span className="phd-s">{head.sub}</span>
           </div>
         </div>
         <div className="phd-a">
           <PeriodFields f={f} set={set} tr={tr} en={en} />
-          <Button onClick={statement} loading={busy} disabled={oneQ.isLoading}>
-            <Icon name="CloudDownload" size={18} />
+          <Btn kind="out" className="ot-stmt" onClick={statement} loading={busy} disabled={oneQ.isLoading}>
+            {!busy && <DIcon name="download" size={18} />}
             {tr("كشف الحساب", "Statement")}
-          </Button>
+          </Btn>
         </div>
       </div>
 
-      <div className="wcard">
-        <div className="ot-acct">
-          <div><span className="ov">{tr("البنك", "BANK")}</span><b>{head.bank}</b></div>
-          <div><span className="ov">{tr("صاحب الحساب", "ACCOUNT HOLDER")}</span><b>{head.holder}</b></div>
-          <div><span className="ov">{tr("رقم الآيبان", "IBAN")}</span><b className="num"><bdi dir="ltr">{head.iban}</bdi></b></div>
-          <div><span className="ov">{tr("التحويل", "PAID OUT")}</span><b>{tr("يومياً عبر ماي فاتورة", "Daily, by MyFatoorah")}</b></div>
-          {head.status === "verified" && <Badge tone="success">{tr("موثّق", "Verified")}</Badge>}
-          {head.status === "pending" && <Badge tone="warning">{tr("قيد المراجعة", "Under review")}</Badge>}
-        </div>
-      </div>
+      <section className="ot-acct" aria-label={tr("الحساب البنكي", "Bank account")}>
+        <span className="ot-acct-ic" aria-hidden="true">
+          <DIcon name="bank" size={22} />
+        </span>
+        {accKv.map(([k, v, c]) => (
+          <div key={k}>
+            <span className="lbl">{k}</span>
+            <b className={c || ""}>{v}</b>
+          </div>
+        ))}
+        {head.status === "verified" && <Pill tone="success">{tr("موثّق", "Verified")}</Pill>}
+        {head.status === "pending" && <Pill tone="warning">{tr("قيد المراجعة", "Under review")}</Pill>}
+      </section>
 
       {oneQ.isLoading ? (
-        <div className="stats" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="skel" style={{ height: 128, borderRadius: 14 }} />
-          ))}
-        </div>
+        <KpiSkeleton />
       ) : (
-        <KpiCarousel className="stats" tr={tr}>
-          <div className="accent-stat wh-stat">
-            <StatCard accent label={tr("المحصّل إلكترونياً", "Collected online")} value={head.cards.collected.value} unit={unit} iconNode={<Icon name="Receipt" size={20} />} delta={head.cards.collected.delta} deltaDir="up" arrow={false} />
-            <ChevronPattern en={en} />
-          </div>
-          <div className="wh-stat">
-            <StatCard label={tr("العمولة والرسوم", "Commission and fees")} value={head.cards.kept.value} unit={unit} iconNode={<Icon name="Business" size={20} />} delta={head.cards.kept.delta} deltaDir="up" arrow={false} />
-          </div>
-          <div className="wh-stat">
-            <StatCard label={tr("بانتظار التحويل من ماي فاتورة", "Waiting at MyFatoorah")} value={head.cards.waiting.value} unit={unit} iconNode={<Icon name="Calendar" size={20} />} delta={head.cards.waiting.delta} deltaDir="up" arrow={false} />
-          </div>
-          <div className="wh-stat">
-            <StatCard label={tr("المحوَّل", "Transferred")} value={head.cards.transferred.value} unit={unit} iconNode={<Icon name="CheckmarkCircle" size={20} />} delta={head.cards.transferred.delta} deltaDir="up" arrow={false} />
-          </div>
+        <KpiCarousel className="stats" tr={tr} aria-label={tr("ملخص المالك", "Owner at a glance")}>
+          <Kpi navy label={tr("المحصّل إلكترونياً", "Collected online")} value={head.cards.collected.value} unit={unit} icon="card" delta={head.cards.collected.delta} />
+          <Kpi label={tr("العمولة والرسوم", "Commission and fees")} value={head.cards.kept.value} unit={unit} icon="percent" delta={head.cards.kept.delta} tone="muted" />
+          <Kpi label={tr("بانتظار التحويل من ماي فاتورة", "Waiting at MyFatoorah")} value={head.cards.waiting.value} unit={unit} icon="clock" delta={head.cards.waiting.delta} tone="warning" warn />
+          <Kpi label={tr("المحوَّل", "Transferred")} value={head.cards.transferred.value} unit={unit} icon="check" delta={head.cards.transferred.delta} tone="success" />
         </KpiCarousel>
       )}
 
-      <div className="wcard">
-        <div className="card-h tabs-h">
+      <section className="wcard" aria-label={head.name || tr("المالك", "Owner")}>
+        <div className="tabs-h">
           <Tabs
             label={tr("أموال المالك", "Owner money")}
             active={tab}
@@ -204,8 +214,8 @@ function Page({ en, dir, lang, tr, mode }) {
           <>
             <div className="ot-bar">
               <label className="sbox">
-                <Icon name="Search" size={18} />
-                <input type="search" dir={dir} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("رقم الدفعة أو المستأجر أو الوحدة", "Payment no., tenant or unit")} aria-label={tr("البحث في المدفوعات", "Search payments")} />
+                <DIcon name="search" size={16} />
+                <input type="search" className="pin" dir={dir} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("رقم الدفعة أو المستأجر أو الوحدة", "Payment no., tenant or unit")} aria-label={tr("البحث في المدفوعات", "Search payments")} />
               </label>
               {head.properties.length > 1 && (
                 <Select label={tr("العقار", "Property")} value={f.property} onChange={(property) => set({ property })} options={[["", tr("كل العقارات", "All properties")], ...head.properties]} />
@@ -213,7 +223,21 @@ function Page({ en, dir, lang, tr, mode }) {
               <Select label={tr("التحويل", "Transfer")} value={state} onChange={setState} options={STATES.map(([k, e, a]) => [k, en ? e : a])} />
             </div>
             {!oneQ.isLoading && !shown.length ? (
-              <div className="ot-empty">{lines.length ? tr("لا توجد مدفوعات مطابقة.", "No payments match.") : tr("لا توجد مدفوعات إلكترونية في هذه الفترة.", "No online payments in this period.")}</div>
+              <div className="empty">
+                <b className="hd">{lines.length ? tr("لا توجد مدفوعات مطابقة لهذه الفلاتر", "No payments match these filters") : tr("لا توجد مدفوعات إلكترونية في هذه الفترة.", "No online payments in this period.")}</b>
+                {lines.length > 0 && (
+                  <button
+                    type="button"
+                    className="lnk"
+                    onClick={() => {
+                      setQ("");
+                      setState("");
+                    }}
+                  >
+                    {tr("مسح الفلاتر", "Clear filters")}
+                  </button>
+                )}
+              </div>
             ) : mode === "mobile" ? (
               <div className="ot-cards">
                 {shown.map((l) => (
@@ -222,10 +246,10 @@ function Page({ en, dir, lang, tr, mode }) {
                     onClick={() => navigate(`/payment/${l.id}`)}
                     head={
                       <span className="stack" style={{ flex: 1 }}>
-                        <span>
-                          <bdi dir="ltr" className="num strong">№{l.no}</bdi>
-                        </span>
-                        <small>{l.dateTxt} · {l.tenant}</small>
+                        <bdi dir="ltr" className="num strong big">№{l.no}</bdi>
+                        <small className="num">
+                          {l.dateTxt} · {l.tenant}
+                        </small>
                       </span>
                     }
                     facts={[
@@ -233,39 +257,61 @@ function Page({ en, dir, lang, tr, mode }) {
                       [tr("حصة المالك", "Owner's share"), <span className="num">{l.shareTxt}</span>],
                       [tr("العمولة", "Commission"), <span className="num">{l.keptTxt}</span>],
                       [tr("رسوم ماي فاتورة", "MyFatoorah fee"), <span className="num">{l.mf_feeTxt}</span>],
-                      [tr("التحويل", "Transfer"), l.done ? l.transferTxt : tr("بانتظار التحويل", "Waiting"), "w2"],
+                      [
+                        tr("التحويل", "Transfer"),
+                        <span className="gc-st">
+                          <Pill tone={l.done ? "success" : "warning"}>{l.done ? tr("تم التحويل", "Transferred") : tr("بانتظار التحويل", "Waiting")}</Pill>
+                          {l.done && <small className="num">{l.transferTxt}</small>}
+                        </span>,
+                        "w2",
+                      ],
                     ]}
                   />
                 ))}
               </div>
             ) : (
               <WTable
+                mk
                 cols={cols}
                 rows={shown}
                 onRow={(l) => navigate(`/payment/${l.id}`)}
                 tr={tr}
                 dir={dir}
-                className="in-card"
+                className="in-card ot-t"
                 foot={{
                   no: tr(`الإجمالي · ${shown.length} دفعة`, `Total · ${shown.length} ${shown.length === 1 ? "payment" : "payments"}`),
-                  col: <span className="num">{sum("collected")}</span>,
-                  kept: <span className="num">{sum("kept")}</span>,
-                  fee: <span className="num">{sum("mf_fee")}</span>,
-                  share: <span className="num">{sum("share")}</span>,
+                  col: <Amt txt={sum("collected")} unit={unit} />,
+                  kept: <Amt txt={sum("kept")} unit={unit} />,
+                  fee: <Amt txt={sum("mf_fee")} unit={unit} />,
+                  share: <Amt txt={sum("share")} unit={unit} />,
                 }}
               />
             )}
-            <div className="ot-foot">
+            <div className="ot-foot num">
               <span>{tr(`المبالغ بالدينار الكويتي · ${period} · اضغط على دفعة لعرض تفاصيلها وفواتيرها`, `Amounts in KD · ${period} · click a payment to open its details and invoices`)}</span>
               {t.allowance + t.owner_fees > 0 && <span>{tr("العمولة تشمل المخصص الشهري المحتجز والرسوم المستحقة.", "Commission includes the monthly allowance kept and fees owed.")}</span>}
             </div>
           </>
         ) : !transfers.length ? (
-          <div className="ot-empty">{tr("لا توجد تحويلات في هذه الفترة.", "No transfers in this period.")}</div>
+          <div className="empty">
+            <b className="hd">{tr("لا توجد تحويلات في هذه الفترة.", "No transfers in this period.")}</b>
+          </div>
         ) : (
-          <WTable cols={tcols} rows={transfers} onRow={(x) => setTrfId(x.id)} tr={tr} dir={dir} className="in-card" />
+          <WTable
+            mk
+            cols={tcols}
+            rows={transfers}
+            onRow={(x) => setTrfId(x.id)}
+            tr={tr}
+            dir={dir}
+            className="in-card ot-t"
+            foot={{
+              ref: tr(`الإجمالي · ${transfers.length} تحويل`, `Total · ${transfers.length} ${transfers.length === 1 ? "transfer" : "transfers"}`),
+              amt: <Amt txt={kd(trTotal)} unit={unit} />,
+            }}
+          />
         )}
-      </div>
+      </section>
       {trfId && <TransferModal id={trfId} tr={tr} en={en} dir={dir} mode={mode} onClose={() => setTrfId(null)} onPayment={(row) => navigate(`/payment/${row.id}`)} />}
     </>
   );

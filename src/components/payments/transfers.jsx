@@ -4,14 +4,16 @@
 // rentals/supplier_transfers.py). A company can run several owners'
 // properties, so the bank account window lists every owner's account and the
 // transfers table names the account (instead of the design's single account).
+// Warba design: PaymentsBody.dc.html (view=transfers, modal=transfer / bank).
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Alert, Button, Modal, Spinner } from "../auth/flow/ds";
+import { Modal } from "../auth/flow/ds";
 import { getPaymentTransfer, getPaymentTransfers } from "../../utils/api/payment";
-import { getSiteFooter } from "../../utils/api/site";
+import brand from "../../config/brand";
 import { buildRow, buildTransfer } from "./model";
-import { Badge, Icon, Money, kd, useClosing } from "./parts";
+import { Amt, Btn, DIcon, Icon, Money, Note, Pill, Spin, kd, useClosing } from "./parts";
+import { Fact } from "./PaymentModal";
 import { WTable } from "./table";
 
 const PAGE_SIZE = 20;
@@ -34,14 +36,14 @@ export function Tabs({ items, active, onSelect, label }) {
   );
 }
 
-const TransferBadge = ({ tr }) => <Badge tone="success">{tr("تم التحويل", "Transferred")}</Badge>;
+const TransferBadge = ({ tr }) => <Pill tone="success">{tr("تم التحويل", "Transferred")}</Pill>;
 
 // Filtered by property / unit: its part, and the whole transfer under it.
 function TrfAmount({ t, unit, tr }) {
-  if (!t.part) return <Money v={t.amount} unit={unit} />;
+  if (!t.part) return <Amt txt={kd(t.amount)} unit={unit} />;
   return (
     <span className="stack trf-part">
-      <Money v={t.amount} unit={unit} />
+      <Amt txt={kd(t.amount)} unit={unit} />
       <small className="num">{tr(`من ${t.totalTxt}`, `of ${t.totalTxt}`)}</small>
     </span>
   );
@@ -102,18 +104,18 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}
       nowrap: true,
       w: 150,
       render: (t) => (
-        <bdi dir="ltr" className="num strong">
+        <bdi dir="ltr" className="num strong big">
           {t.reference}
         </bdi>
       ),
     },
-    { key: "date", sort: true, header: tr("تاريخ التحويل", "Transfer date"), nowrap: true, w: 150, render: (t) => <span className="num">{t.dateTxt}</span> },
+    { key: "date", sort: true, header: tr("تاريخ التحويل", "Transfer date"), nowrap: true, w: 150, render: (t) => <span className="num strong-n">{t.dateTxt}</span> },
     {
       key: "n",
       header: tr("المدفوعات", "Payments"),
       nowrap: true,
       pop: placeFields ? { active: placed, content: placeFields } : undefined,
-      render: (t) => <span className="num">{t.paymentsTxt}</span>,
+      render: (t) => <span className="num strong-n">{t.paymentsTxt}</span>,
     },
     ...(tablet
       ? []
@@ -136,18 +138,18 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}
   let body;
   if (listQ.isError) {
     body = (
-      <div style={{ padding: 20 }}>
-        <Alert tone="danger" title={tr("تعذّر تحميل التحويلات", "We couldn't load transfers")}>
-          <Button variant="outline" size="sm" onClick={() => listQ.refetch()}>
+      <div className="py-pad">
+        <Note tone="danger" title={tr("تعذّر تحميل التحويلات", "We couldn't load transfers")} action={
+          <button type="button" className="lnk" onClick={() => listQ.refetch()}>
             {tr("حاول مرة أخرى", "Try again")}
-          </Button>
-        </Alert>
+          </button>
+        } />
       </div>
     );
   } else if (listQ.isLoading) {
     body = (
-      <div className="sk-t">
-        <Spinner size={18} />
+      <div className="mk-inf" role="status">
+        <Spin />
         {tr("جارٍ تحميل التحويلات…", "Loading transfers…")}
       </div>
     );
@@ -155,9 +157,9 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}
     body = (
       <div className="empty">
         <span className="empty-ic">
-          <Icon name="Business" size={28} />
+          <DIcon name="bank" size={24} />
         </span>
-        <b className="hd">{term || placed ? tr("لا توجد تحويلات مطابقة", "No transfers match") : tr("لا توجد تحويلات بعد", "No transfers yet")}</b>
+        <b className="hd">{term || placed ? tr("لا توجد تحويلات مطابقة", "No transfers match these filters") : tr("لا توجد تحويلات بعد", "No transfers yet")}</b>
         <span>
           {term || placed
             ? tr("جرّب رقم تحويل أو عقاراً أو وحدة مختلفة.", "Try a different transfer number, property or unit.")
@@ -169,7 +171,7 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}
     body = (
       <div className="trf-m">
         {rows.map((t) => (
-          <div key={t.id} className="trf-r" role="button" tabIndex={0} onClick={() => onOpen(t)} onKeyDown={(e) => e.key === "Enter" && onOpen(t)}>
+          <button key={t.id} type="button" className="py-row" onClick={() => onOpen(t)}>
             <span className="stack">
               <bdi dir="ltr" className="num strong">
                 {t.reference}
@@ -183,13 +185,14 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}
               <TrfAmount t={t} unit={unit} tr={tr} />
               <TransferBadge tr={tr} />
             </span>
-          </div>
+          </button>
         ))}
       </div>
     );
   } else {
     body = (
       <WTable
+        mk
         cols={cols}
         rows={rows}
         onRow={onOpen}
@@ -207,8 +210,11 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}
   return (
     <>
       <div className="trf-h">
+        <span className="trf-ic" aria-hidden="true">
+          <DIcon name="bank" />
+        </span>
         <span className="stack">
-          <h2 className="brand">
+          <h2>
             {accounts && accounts.length > 1
               ? tr("التحويلات إلى الحسابات البنكية", "Transfers to bank accounts")
               : tr("التحويلات إلى حسابك البنكي", "Transfers to your bank account")}
@@ -218,10 +224,10 @@ export function TransfersPanel({ tr, en, dir, mode, accounts, onOpen, place = {}
       </div>
       {body}
       {hasNextPage && (
-        <div ref={setSent} className="more in-t">
+        <div ref={setSent} className="mk-inf" role="status">
           {isFetchingNextPage && (
             <>
-              <Spinner size={18} />
+              <Spin />
               {tr("جارٍ تحميل المزيد…", "Loading more…")}
             </>
           )}
@@ -253,21 +259,22 @@ export function TransferModal({ id, place = {}, places, tr, en, dir, mode, onClo
   );
   const cols = [
     { key: "no", header: tr("رقم الدفعة", "Payment no."), nowrap: true, w: 110, render: (it) => (it.row ? <bdi dir="ltr" className="num strong">№{it.row.no}</bdi> : <span className="muted num">MF {it.mf_invoice_id}</span>) },
-    { key: "dt", header: tr("تاريخ الدفع", "Paid on"), nowrap: true, w: 120, render: (it) => <span className="num">{it.row?.dateTxt || "—"}</span> },
+    { key: "dt", header: tr("تاريخ الدفع", "Paid on"), nowrap: true, w: 120, render: (it) => <span className="num strong-n">{it.row?.dateTxt || "—"}</span> },
     {
       key: "tn",
       header: tr("المستأجر / الوحدة", "Tenant / unit"),
       render: (it) => (
         <div className="stack">
-          <span className="strong ell">{it.row?.tenant || "—"}</span>
+          <span className="strong-n ell">{it.row?.tenant || "—"}</span>
           <small className="ell">{it.row?.unitTxt}</small>
         </div>
       ),
     },
     { key: "iv", header: tr("الفواتير", "Invoices"), w: 150, render: (it) => (it.row ? invLinks(it.row) : null) },
-    { key: "am", header: tr("المبلغ", "Amount"), align: "end", nowrap: true, w: 130, render: (it) => <Money v={it.amount} unit={unit} /> },
+    { key: "am", header: tr("المبلغ", "Amount"), align: "end", nowrap: true, w: 140, render: (it) => <Money v={it.amount} unit={unit} /> },
   ];
   const open = (it) => it.row && onPayment(it.row);
+  const vm = d ? buildTransfer(d, en) : null;
 
   return (
     <div className={`pay-modal${mode === "mobile" ? " bsheet-w" : ""}${closing ? " is-closing" : ""}`}>
@@ -279,72 +286,61 @@ export function TransferModal({ id, place = {}, places, tr, en, dir, mode, onClo
         closeLabel={tr("إغلاق", "Close")}
         title={
           <span className="pd-t">
-            <span className="brand">
-              {tr("التحويل", "Transfer")} <bdi dir="ltr">{d?.reference || ""}</bdi>
+            <span className="num">
+              {tr("التحويل ", "Transfer ")}
+              <bdi dir="ltr">{d?.reference || ""}</bdi>
             </span>
             {d && <TransferBadge tr={tr} />}
           </span>
         }
-        footer={<Button onClick={onClose}>{tr("إغلاق", "Close")}</Button>}
+        footer={
+          <Btn kind="out" onClick={onClose}>
+            {tr("إغلاق", "Close")}
+          </Btn>
+        }
       >
         {q.isLoading ? (
-          <div className="sk-t">
-            <Spinner size={18} />
+          <div className="mk-inf" role="status">
+            <Spin />
             {tr("جارٍ التحميل…", "Loading…")}
           </div>
         ) : q.isError || !d ? (
-          <Alert tone="danger" title={tr("تعذّر تحميل التحويل", "We couldn't load this transfer")} />
+          <Note tone="danger" title={tr("تعذّر تحميل التحويل", "We couldn't load this transfer")} />
         ) : (
           <div className="pd">
             <div className="pd-hero">
-              <span className="ov">{scope ? tr(`المبلغ المحوّل · ${scope}`, `Amount transferred · ${scope}`) : tr("المبلغ المحوّل", "Amount transferred")}</span>
-              <span className="pd-amt">
+              <span className="lbl">{scope ? tr(`المبلغ المحوَّل · ${scope}`, `Amount transferred · ${scope}`) : tr("المبلغ المحوَّل", "Amount transferred")}</span>
+              <span className="pd-amt num">
                 <span dir="ltr">{kd(d.amount)}</span>
                 <small>{unit}</small>
               </span>
-              <span className="pd-sub">
-                <span className="num">{buildTransfer(d, en).dateTxt}</span> · <span className="num">{nP(d.payments)}</span>
-                {buildTransfer(d, en).part && (
-                  <>
-                    {" · "}
-                    <span className="num">{tr(`من تحويل بقيمة ${buildTransfer(d, en).totalTxt} ${unit}`, `of a ${buildTransfer(d, en).totalTxt} ${unit} transfer`)}</span>
-                  </>
-                )}
+              <span className="pd-sub num">
+                {vm.dateTxt} · {nP(d.payments)}
+                {vm.part && <> · {tr(`من تحويل بقيمة ${vm.totalTxt} ${unit}`, `of a ${vm.totalTxt} ${unit} transfer`)}</>}
               </span>
             </div>
-            <section className="pd-s">
-              <h3 className="ov">{tr("التفاصيل", "Details")}</h3>
-              <div className="kvs pd-kv">
-                <div className="kv">
-                  <span>{tr("الحساب البنكي", "Bank account")}</span>
-                  <b>
-                    {(en ? a.bank?.en : a.bank?.ar) || ""} {a.iban_last4 && <span className="ltr num">•••• {a.iban_last4}</span>}
-                  </b>
-                </div>
-                <div className="kv">
-                  <span>{tr("اسم صاحب الحساب", "Account holder")}</span>
-                  <b>{a.holder || (en ? a.owner?.en : a.owner?.ar) || "—"}</b>
-                </div>
-                <div className="kv">
-                  <span>{tr("مرجع التحويل", "Transfer reference")}</span>
-                  <b>
-                    <span className="ltr num">{d.reference}</span>
-                  </b>
-                </div>
-                <div className="kv">
-                  <span>{tr("تاريخ التحويل", "Transfer date")}</span>
-                  <b className="num">{buildTransfer(d, en).dateTxt}</b>
-                </div>
+            <section className="np-sec">
+              <h3 className="lbl">{tr("التفاصيل", "Details")}</h3>
+              <div className="kvg k3">
+                <Fact k={tr("الحساب البنكي", "Bank account")}>
+                  {(en ? a.bank?.en : a.bank?.ar) || ""} {a.iban_last4 && <bdi dir="ltr" className="num">•••• {a.iban_last4}</bdi>}
+                </Fact>
+                <Fact k={tr("صاحب الحساب", "Account holder")}>{a.holder || (en ? a.owner?.en : a.owner?.ar) || "—"}</Fact>
+                <Fact k={tr("مرجع التحويل", "Transfer reference")} cls="num">
+                  <bdi dir="ltr">{d.reference}</bdi>
+                </Fact>
+                <Fact k={tr("تاريخ التحويل", "Transfer date")} cls="num">
+                  {vm.dateTxt}
+                </Fact>
                 {period && (
-                  <div className="kv">
-                    <span>{tr("فترة المدفوعات", "Payments period")}</span>
-                    <b className="num">{period}</b>
-                  </div>
+                  <Fact k={tr("فترة المدفوعات", "Payments period")} cls="num">
+                    {period}
+                  </Fact>
                 )}
               </div>
             </section>
-            <section className="pd-s">
-              <h3 className="ov">{tr(`المدفوعات (${items.length})`, `Payments (${items.length})`)}</h3>
+            <section className="np-sec">
+              <h3 className="lbl">{tr(`المدفوعات (${items.length})`, `Payments (${items.length})`)}</h3>
               <div className="pd-inv">
                 {mode === "mobile" ? (
                   <div className="td-list">
@@ -382,102 +378,98 @@ export function TransferModal({ id, place = {}, places, tr, en, dir, mode, onClo
 
 export function BankModal({ accounts, loading, tr, dir, mode, onClose: done }) {
   const [closing, onClose] = useClosing(done);
-  const footerQ = useQuery(["site-footer"], getSiteFooter, { staleTime: 60 * 60 * 1000 });
-  const wa = String(footerQ.data?.whatsapp || "").replace(/\D/g, "");
-  const support = () => wa && window.open(`https://wa.me/${wa}`, "_blank", "noopener");
+  const mail = `mailto:${brand.supportEmail}`;
   const cls = `pay-modal${mode === "mobile" ? " bsheet-w" : ""}${closing ? " is-closing" : ""}`;
-  const title = <span className="brand">{accounts && accounts.length > 1 ? tr("الحسابات البنكية", "Bank accounts") : tr("الحساب البنكي", "Bank account")}</span>;
+  const title = accounts && accounts.length > 1 ? tr("الحسابات البنكية", "Bank accounts") : tr("الحساب البنكي", "Bank account");
   const none = !loading && accounts && accounts.length === 0;
   return (
     <div className={cls}>
       <Modal
         open
         dir={dir}
-        width={560}
+        width={620}
         onClose={onClose}
         closeLabel={tr("إغلاق", "Close")}
         title={title}
         footer={
           none ? (
             <>
-              <Button variant="ghost" onClick={onClose}>
+              <Btn kind="ghost" onClick={onClose}>
                 {tr("إغلاق", "Close")}
-              </Button>
-              {wa && <Button onClick={support}>{tr("تواصل مع الدعم", "Contact support")}</Button>}
+              </Btn>
+              <a className="np-btn pri" href={mail}>
+                {tr("التواصل مع الدعم", "Contact support")}
+              </a>
             </>
           ) : (
-            <Button onClick={onClose}>{tr("تم", "Done")}</Button>
+            <Btn onClick={onClose}>{tr("تم", "Done")}</Btn>
           )
         }
       >
         {loading ? (
-          <div className="sk-t">
-            <Spinner size={18} />
+          <div className="mk-inf" role="status">
+            <Spin />
             {tr("جارٍ التحميل…", "Loading…")}
           </div>
         ) : none ? (
           <div className="empty compact">
-            <span className="empty-ic">
-              <Icon name="Business" size={28} />
+            <span className="empty-ic lg">
+              <DIcon name="bank" size={26} />
             </span>
             <b className="hd">{tr("لا يوجد حساب بنكي مرتبط", "No bank account linked")}</b>
             <span>
               {tr(
-                "تُحتجز المدفوعات الإلكترونية حتى يتم ربط حساب بنكي. لإضافة حساب، يجب التواصل مع فريق الدعم.",
-                "Online payments are held until a bank account is linked. To add one, please contact the support team.",
+                "اربط حساباً بنكياً لتصلك المدفوعات الإلكترونية. تواصل مع فريق الدعم لإضافته.",
+                "Link a bank account to receive online payments. Contact the support team to add one.",
               )}
             </span>
           </div>
         ) : (
           <div className="bk">
-            {accounts.some((a) => a.status === "pending") && (
-              <Alert tone="warning" title={tr("حساب بنكي قيد المراجعة", "A bank account is under review")}>
-                {tr("تُحتجز المدفوعات الإلكترونية لهذا الحساب حتى يتم التحقق منه.", "Online payments to it are held until the account is verified.")}
-              </Alert>
-            )}
             {accounts.map((a) => (
               <div key={a.code} className="bk-a">
                 <div className="bk-h">
-                  <span className="dd-tile">
-                    <Icon name="Business" size={18} />
+                  <span className="bk-tile" aria-hidden="true">
+                    <DIcon name="bank" size={22} />
                   </span>
                   <span className="stack">
                     <b>{a.bank}</b>
                     <small>{a.properties || tr("تُحوَّل المدفوعات الإلكترونية المحصّلة إلى هذا الحساب.", "Payments collected online are transferred to this account.")}</small>
                   </span>
                   {a.status === "pending" ? (
-                    <Badge tone="warning">{tr("قيد المراجعة", "Under review")}</Badge>
+                    <Pill tone="warning">{tr("قيد المراجعة", "Under review")}</Pill>
                   ) : a.status === "verified" ? (
-                    <Badge tone="success">{tr("موثّق", "Verified")}</Badge>
+                    <Pill tone="success">{tr("موثّق", "Verified")}</Pill>
                   ) : null}
                 </div>
-                <div className="kvs bk-kv">
-                  <div className="kv">
-                    <span>{tr("اسم صاحب الحساب", "Account holder")}</span>
-                    <b>{a.holder}</b>
-                  </div>
-                  {a.owner && a.owner !== a.holder && (
-                    <div className="kv">
-                      <span>{tr("المالك", "Owner")}</span>
-                      <b>{a.owner}</b>
-                    </div>
-                  )}
-                  <div className="kv">
-                    <span>IBAN</span>
-                    <b className="bk-iban">
-                      <span className="ltr num">{a.iban}</span>
-                    </b>
-                  </div>
+                <div className="kvg">
+                  <Fact k={tr("صاحب الحساب", "Account holder")}>{a.holder}</Fact>
+                  {a.owner && a.owner !== a.holder && <Fact k={tr("المالك", "Owner")}>{a.owner}</Fact>}
+                  <Fact k={tr("رقم الآيبان", "IBAN")} wide cls="mono">
+                    <bdi dir="ltr">{a.iban}</bdi>
+                  </Fact>
                   {a.since && (
-                    <div className="kv">
-                      <span>{tr("مرتبط منذ", "Linked since")}</span>
-                      <b className="num">{a.since}</b>
-                    </div>
+                    <Fact k={tr("مرتبط منذ", "Linked since")} cls="num">
+                      {a.since}
+                    </Fact>
                   )}
                 </div>
               </div>
             ))}
-            <p className="help">{tr("لتغيير حساب، يجب التواصل مع فريق الدعم.", "To change an account, please contact the support team.")}</p>
+            {accounts.some((a) => a.status === "pending") && (
+              <Note tone="warning" title={tr("حساب بنكي قيد المراجعة", "A bank account is under review")}>
+                {tr("تُحتجز المدفوعات الإلكترونية لهذا الحساب حتى يتم التحقق منه.", "Online payments to it are held until the account is verified.")}
+              </Note>
+            )}
+            <div className="py-help">
+              <DIcon name="info" size={18} />
+              <span>
+                {tr("لتغيير الحساب، يرجى التواصل مع فريق الدعم:", "To change an account, please contact the support team:")}{" "}
+                <a href={mail}>
+                  <bdi dir="ltr">{brand.supportEmail}</bdi>
+                </a>
+              </span>
+            </div>
           </div>
         )}
       </Modal>

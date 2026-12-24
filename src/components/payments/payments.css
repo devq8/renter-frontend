@@ -1,16 +1,19 @@
-/* Payments page. Ported rule for rule from the Claude Design files
-   src/design/Property Management Dashboard/ten/ten.css (shared table, cards,
-   filters) and pay/pay.css, scoped under .pay. The layout classes is-desktop /
-   is-tablet / is-mobile come from the page width, as in the design. */
+/* Payments page styles.
+   Part 1 (this part, scoped under .pay): the shared base the earlier design
+   used. Tenants and meters pages still sit on .pay and use it, so it stays
+   until they are self-contained.
+   Part 2 (end of file, scoped under .pay.py): the Warba design
+   (../mullak_frontend_web/src/design/mullak/PaymentsBody.dc.html, OwnerTransfersBody.dc.html,
+   OwnerTransferBody.dc.html) for the Payments and Owner transfers pages.
+   The layout classes is-desktop / is-tablet / is-mobile come from the page
+   width (parts.jsx useMode: the design's 1023px and 639px breakpoints). */
 
-/* Fonts (pay.css): Helvetica Neue / Geeza Pro for the page, IBM Plex for the
-   breadcrumb and title, Loew Next Arabic for the KPI cards. */
-.wh-root.pay{--font-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--font-arabic:"Geeza Pro","SF Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;--font-head:"Loew Next Arabic","Helvetica Neue",Arial,sans-serif;font-family:var(--font-sans);font-size:15px;line-height:1.6;color:var(--text-body)}
-.wh-root.pay[dir="rtl"]{--font-sans:var(--font-arabic)}
-.pay .page>nav,.pay .phd{--font-sans:"IBM Plex Sans Arabic","Helvetica Neue",Arial,sans-serif;--font-arabic:"IBM Plex Sans Arabic",Tahoma,sans-serif;--font-head:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif;font-family:var(--font-sans);font-size:15px;line-height:1.6}
+/* Fonts: Loew Next Arabic throughout (src/assets/warba/tokens.css). */
+.wh-root.pay{font-family:var(--font-sans);font-size:15px;line-height:1.6;color:var(--text-body)}
+.pay .page>nav,.pay .phd{font-family:var(--font-sans);font-size:15px;line-height:1.6}
 .pay.is-mobile{font-size:14px}
 .pay a{color:var(--text-link)}.pay a:hover{color:var(--accent-hover)}
-.pay .brand{font-family:"Loew Next Arabic","IBM Plex Sans Arabic",sans-serif}
+.pay .brand{font-family:var(--font-sans)}
 
 /* Helpers (ten.css) */
 .pay .num{font-variant-numeric:tabular-nums}
@@ -41,7 +44,7 @@
 .pay .sec{display:flex;flex-direction:column;gap:16px}
 
 /* KPI cards */
-.pay .stats{--font-sans:"Loew Next Arabic","Poppins","Helvetica Neue",Helvetica,Arial,sans-serif;font-family:var(--font-sans);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;--kc-bleed-t:24px;--kc-bleed-m:16px}
+.pay .stats{font-family:var(--font-sans);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;--kc-bleed-t:24px;--kc-bleed-m:16px}
 .pay.is-tablet .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pay.is-mobile .stats{grid-template-columns:minmax(0,1fr);gap:12px}
 .pay .accent-stat{--surface-inverse:#1c1f2a;--text-on-inverse:#ffffff}
@@ -304,3 +307,356 @@
 .pay a.phd-ico{color:#fff!important}
 /* The design's Breadcrumb is 13px with normal line height; .pay .page>nav (15px/1.6) must not win. */
 .pay .page>nav.wp-crumbs{font-size:var(--fs-body-sm);line-height:normal}
+
+/* ======================================================================
+   Part 2: Warba design (.pay.py). Colours are the design's own
+   var(--mk?-HEX,#HEX) values, mapped to dark mode in tokens.css.
+   ====================================================================== */
+.wh-root.pay.py{font-family:var(--font-sans);font-size:15px;line-height:1.6;color:var(--mkt-2A2D38,#2A2D38)}
+.pay.py.is-mobile{font-size:14px}
+.pay.py a{color:var(--mkt-1C1F2A,#1C1F2A);text-decoration:none}
+.pay.py :is(button,a,summary,[tabindex]):focus-visible{outline:2px solid var(--mkl-1C1F2A,#1C1F2A);outline-offset:2px;box-shadow:none!important}
+.pay.py .page{gap:24px}
+.pay.py.is-mobile .page{gap:16px}
+.pay.py .strong{font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .strong.big{font-size:15px}
+.pay.py .strong-n{color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .muted{color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .stack small{font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .sub-n{font-size:12px;color:var(--mkt-A4A5AA,#A4A5AA)!important}
+.pay.py .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.pay.py .lnk{border:0;background:transparent;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--mkt-2E7D9A,#2E7D9A);cursor:pointer}
+.pay.py .lnk:hover{color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .lbl{margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mkt-494C56,#494C56)}
+.pay.py[dir="rtl"] .lbl{font-size:13px;letter-spacing:0;text-transform:none}
+.pay.py .skel{display:block;width:70%;height:12px;border-radius:6px;background:var(--mkb-F7F6F2,#F7F6F2);animation:py-pulse 1.4s ease-in-out infinite}
+@keyframes py-pulse{50%{opacity:.55}}
+
+/* Breadcrumb and page head */
+.pay.py .page>nav.wp-crumbs{font-size:14px;line-height:1.6;min-height:20px}
+.pay.py .wp-crumbs a{font-weight:500;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .wp-crumbs a:hover{color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .wp-crumbs [aria-current]{font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .wp-crumbs .sep{color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .phd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.pay.py .phd-l{display:flex;align-items:center;gap:16px;min-width:0}
+.pay.py .phd-t{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:640px}
+.pay.py .phd h1{margin:0;font-size:34px;line-height:1.2;letter-spacing:-.02em;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py[dir="rtl"] .phd h1{font-size:36px;line-height:1.35;letter-spacing:0}
+.pay.py .phd-s{color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .phd-a{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-inline-start:auto}
+.pay.py.is-mobile .phd h1{font-size:26px}
+.pay.py.is-mobile:not(.ot-page) .phd{flex-wrap:nowrap;align-items:center}
+.pay.py.is-mobile:not(.ot-page) .phd-a{flex:0 0 auto;flex-wrap:nowrap;gap:8px;align-items:center}
+.pay.py.is-mobile .hb{width:44px;padding:0}
+.pay.py.is-mobile .py-lbl{display:none}
+.pay.py.is-mobile.ot-page .phd-a{width:100%;margin-inline-start:0}
+.pay.py.is-mobile.ot-page .ot-period{flex:1 1 100%}
+.pay.py.is-mobile.ot-page .ot-period .ds-field{flex:1 1 auto;width:auto;min-width:0}
+.pay.py.is-mobile.ot-page .ot-stmt{height:44px}
+
+/* Buttons (design .np-btn / .hbtn) */
+.pay.py .np-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;border:2px solid transparent;font:inherit;font-weight:500;font-size:15px;line-height:1;white-space:nowrap;cursor:pointer;flex-shrink:0;text-decoration:none;transition:background .15s,border-color .15s}
+.pay.py .np-btn.sm{height:36px;padding:0 14px;font-size:13px}
+.pay.py .np-btn:disabled{opacity:.5;cursor:not-allowed}
+.pay.py .np-btn.pri,.pay.py a.np-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--text-on-accent)}
+.pay.py .np-btn.pri:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+.pay.py .np-btn.out,.pay.py a.np-btn.out{background:transparent;color:var(--mkt-1C1F2A,#1C1F2A);border-color:var(--mkl-1C1F2A,#1C1F2A)}
+.pay.py .np-btn.out:hover:not(:disabled){background:var(--mkb-E3E1DC,#E3E1DC)}
+.pay.py .np-btn.ghost{background:transparent;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .np-btn.ghost:hover:not(:disabled){background:var(--mkb-E3E1DC,#E3E1DC)}
+.pay.py .np-btn.hb{padding:0 20px}
+.pay.py .ot-stmt{height:40px;font-size:14px;padding:0 20px}
+
+/* Spinner and "loading more" (design .mk-inf / .mk-spin) */
+.pay.py .mk-inf{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 0;font-size:13px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .mk-inf:empty{padding:0;min-height:1px}
+.pay.py .mk-spin{display:inline-block;flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-top-color:var(--mkt-1C1F2A,#1C1F2A);animation:py-spin .8s linear infinite}
+.pay.py .np-btn.pri .mk-spin{border-color:rgba(255,255,255,.35);border-top-color:#FFFFFF}
+@keyframes py-spin{to{transform:rotate(360deg)}}
+
+/* Notes and alerts (design bank alert, payment note, info boxes) */
+.pay.py .py-note{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-radius:12px;font-size:15px}
+.pay.py .py-note>svg{margin-top:2px}
+.pay.py .py-note-b{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pay.py .py-note-b b{font-weight:600}
+.pay.py .py-note-b span{font-size:14px;color:var(--mkt-2A2D38,#2A2D38)}
+.pay.py .py-note>button{flex:none;align-self:center}
+.pay.py .py-note.t-warning{background:var(--mkb-FBF1DE,#FBF1DE);color:var(--mkt-9A6A14,#9A6A14)}
+.pay.py .py-note.t-info{background:var(--mkb-E2EFF3,#E2EFF3);color:var(--mkt-2E7D9A,#2E7D9A)}
+.pay.py .py-note.t-danger{background:var(--mkb-FBE7E5,#FBE7E5);color:var(--mkt-B5271C,#B5271C)}
+.pay.py .py-note.t-success{background:var(--mkb-EAF6E4,#EAF6E4);color:var(--mkt-2F7D1B,#2F7D1B)}
+.pay.py.is-mobile .py-note{flex-wrap:wrap}
+.pay.py.is-mobile .py-note>button{flex-basis:100%;text-align:start;padding-inline-start:32px;min-height:44px}
+.pay.py .py-help{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--mkb-E2EFF3,#E2EFF3);color:var(--mkt-2E7D9A,#2E7D9A);font-size:14px}
+.pay.py .py-help>svg{margin-top:2px}
+.pay.py .py-help>span{color:var(--mkt-2A2D38,#2A2D38)}
+.pay.py .py-help a{color:var(--mkt-2E7D9A,#2E7D9A);font-weight:600;white-space:nowrap}
+.pay.py .page>.py-help{padding:16px 18px}
+.pay.py .py-pad{padding:16px}
+
+/* KPI cards (design: the navy card with the skyline, then white cards) */
+.pay.py .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;--kc-bleed-t:24px;--kc-bleed-m:16px}
+.pay.py .kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;border-radius:20px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .kpi.navy{background:var(--mkb-1C1F2A,#1C1F2A);border-color:transparent}
+.pay.py .kpi-sky{position:absolute;bottom:0;inset-inline-end:0;width:70%;height:70%;pointer-events:none}
+.pay.py .kpi-sky{opacity:.18}
+.pay.py .kpi-h,.pay.py .kpi-v,.pay.py .kpi-d{position:relative}
+.pay.py .kpi-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pay.py .kpi-l{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mkt-494C56,#494C56);min-width:0}
+.pay.py[dir="rtl"] .kpi-l{font-size:13px;letter-spacing:0;text-transform:none}
+.pay.py .kpi-ic{width:36px;height:36px;flex:none;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .kpi-v{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pay.py .kpi-v>.num{font-size:34px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .kpi-v>.num.warn{color:var(--mkt-9A6A14,#9A6A14)}
+.pay.py .kpi-u{font-size:15px;color:var(--mkt-494C56,#494C56)}
+.pay.py .kpi-d{font-size:13px;font-weight:500;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .kpi-d.t-info{color:var(--mkt-2E7D9A,#2E7D9A)}
+.pay.py .kpi-d.t-success{color:var(--mkt-2F7D1B,#2F7D1B)}
+.pay.py .kpi-d.t-danger{color:var(--mkt-B5271C,#B5271C)}
+.pay.py .kpi-d.t-warning{color:var(--mkt-9A6A14,#9A6A14)}
+.pay.py .kpi.navy .kpi-l,.pay.py .kpi.navy .kpi-u{color:rgba(255,255,255,.62)}
+.pay.py .kpi.navy .kpi-ic{background:var(--mkb-2F3340,#2F3340);color:#FFFFFF}
+.pay.py .kpi.navy .kpi-v>.num{color:#BD9A5F}
+.pay.py .kpi.navy .kpi-d{color:rgba(255,255,255,.72)}
+.pay.py .kpi-sk{width:auto;height:150px;border-radius:20px}
+.pay.py .kc-dots{gap:2px;margin-top:-12px}
+.pay.py .kc-dots .kc-dot{box-sizing:content-box;width:8px;height:8px;padding:8px;background:var(--mkb-D8D3C8,#D8D3C8);background-clip:content-box}
+.pay.py .kc-dots .kc-dot[data-on="true"]{width:20px;background-color:var(--mkb-1C1F2A,#1C1F2A)}
+
+/* Filters on phones, filter tags */
+.pay.py .pf{display:flex;align-items:center;gap:12px}
+.pay.py .pf-t{justify-content:flex-end}
+.pay.py .pf .sbox{flex:1 1 auto;max-width:none}
+.pay.py .pf .sbox .pin{height:44px}
+.pay.py .pf-btn{padding:0 16px}
+.pay.py .pf-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--mkb-1C1F2A,#1C1F2A);color:#FFFFFF;font-size:12px;font-weight:600}
+.pay.py .pf-tags{gap:8px}
+.pay.py .pf-tags .lnk{margin-inline-start:4px}
+.pay.py .ds-tag{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0;padding-inline:12px 4px;border-radius:999px;background:var(--mkb-E3E1DC,#E3E1DC);box-shadow:none;color:var(--mkt-1C1F2A,#1C1F2A);font-size:13px;font-weight:500;white-space:nowrap}
+.pay.py .ds-tag button{width:24px;height:24px;border-radius:999px;align-items:center;justify-content:center;color:var(--mkt-494C56,#494C56)}
+.pay.py .ds-tag button:hover{background:var(--mkb-D8D3C8,#D8D3C8);color:var(--mkt-1C1F2A,#1C1F2A)}
+
+/* Search box (design .sbox + .pin) */
+.pay.py .sbox{position:relative;display:flex;align-items:center;gap:0;flex:1 1 260px;max-width:360px;min-width:0;height:auto;padding:0;border:0;background:transparent;box-shadow:none!important;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .sbox>svg{position:absolute;inset-inline-start:14px;pointer-events:none}
+.pay.py .sbox input,.pay.py .pin{width:100%;box-sizing:border-box;height:40px;padding:0 12px;padding-inline-start:36px;border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:999px;font:inherit;font-size:14px;color:var(--mkt-1C1F2A,#1C1F2A);background:var(--mkb-FFFFFF,#FFFFFF);outline:none}
+.pay.py .sbox input:focus{border-color:var(--mkl-1C1F2A,#1C1F2A)}
+.pay.py .sbox input::-webkit-search-cancel-button{display:none}
+.pay.py .sbox>button{position:absolute;inset-inline-end:10px;display:flex;padding:4px;border:0;border-radius:999px;background:transparent;color:var(--mkt-7A7D85,#7A7D85);cursor:pointer}
+.pay.py .sbox>button:hover{background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+
+/* Fields (design .np-field): the filter sheet, the period select */
+.pay.py .ds-field{gap:6px;font-size:14px;font-weight:500;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .ds-sel select,.pay.py .ot-date{width:100%;height:44px;box-sizing:border-box;padding:0 14px;padding-inline-end:40px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px;font:inherit;font-size:15px;color:var(--mkt-1C1F2A,#1C1F2A);outline:none;box-shadow:none}
+.pay.py .ot-date{padding-inline-end:12px;direction:ltr;text-align:start}
+.pay.py .ds-sel select:hover,.pay.py .ot-date:hover{border-color:var(--mkl-D8D3C8,#D8D3C8)}
+.pay.py .ds-sel select:focus,.pay.py .ot-date:focus{border-color:var(--mkl-1C1F2A,#1C1F2A);box-shadow:none}
+.pay.py .ds-sel::after{border-color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .ot-period{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.pay.py .ot-period .ds-field{width:200px;min-width:0;gap:6px}
+.pay.py .ot-period .ds-field.ot-d{width:160px}
+.pay.py .ot-period .ds-field>span:first-child{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .ot-period .ds-sel select,.pay.py .ot-period .ot-date{height:40px;font-size:14px;border-radius:999px;padding-inline:16px 38px}
+.pay.py .ot-period .ot-date{padding-inline:14px}
+/* Pill selects: the table filter bar and the column popovers */
+.pay.py :is(.ot-bar,.cf-x) .ds-sel select{height:40px;border-radius:999px;font-size:14px;padding-inline:16px 38px}
+
+/* The card around the tabs and table */
+.pay.py .wcard{background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:20px;box-shadow:none}
+.pay.py .tabs-h{display:block;padding:0 16px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .ds-tabs{gap:4px;flex-wrap:nowrap}
+.pay.py .ds-tab{height:54px;padding:0 12px;margin-bottom:-2px;gap:8px;font-size:15px;font-weight:500;color:var(--mkt-7A7D85,#7A7D85);transition:color .15s}
+.pay.py .ds-tab:hover{color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .ds-tab.on{font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .ds-tab-n{font-size:12px;font-weight:600;padding:0 8px;line-height:20px;border-radius:999px;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .ds-tab.on .ds-tab-n{background:var(--mkb-1C1F2A,#1C1F2A);color:#FFFFFF}
+.pay.py .ds-tab-u{height:2px;border-radius:0}
+.pay.py .ds-tab.on .ds-tab-u{background:var(--mkl-1C1F2A,#1C1F2A)}
+.pay.py.is-mobile .tabs-h{padding-inline:12px}
+.pay.py.is-mobile .ds-tab{flex:1 1 auto;justify-content:center}
+
+/* Table */
+.pay.py .pwt th{font-size:12px;font-weight:600;color:var(--mkt-7A7D85,#7A7D85);padding:10px 12px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA);letter-spacing:0;text-transform:none}
+.pay.py .pwt td{font-size:14px;padding:14px 12px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .pwt.in-card th{padding-block:10px}
+.pay.py .pwt.in-card td{padding-block:14px}
+.pay.py .pwt.in-card th:first-child,.pay.py .pwt.in-card td:first-child{padding-inline-start:16px}
+.pay.py .pwt.in-card th:last-child,.pay.py .pwt.in-card td:last-child{padding-inline-end:16px}
+.pay.py .pwt tbody tr:last-child td{border-bottom:0}
+.pay.py .pwt tbody+tfoot td,.pay.py .pwt .pwt-total td{border-top:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .pwt .pwt-total td{padding-block:12px;font-size:14px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A);background:var(--mkb-F7F6F2,#F7F6F2);border-bottom:0}
+.pay.py .prow:hover{background:var(--mkb-F7F6F2,#F7F6F2)}
+.pay.py .prow:hover .ot-name{text-decoration:underline}
+.pay.py .pwt td.c-mut{color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .pwt td.c-strong{font-weight:600}
+.pay.py .pwt td.c-ok,.pay.py .c-ok{color:var(--mkt-2F7D1B,#2F7D1B)}
+.pay.py .c-warn{color:var(--mkt-9A6A14,#9A6A14);font-weight:600}
+.pay.py .c-mut{color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .inv-a{color:var(--mkt-2E7D9A,#2E7D9A);font-weight:500;font-size:12px}
+.pay.py .inv-a:hover{color:var(--mkt-1C1F2A,#1C1F2A);text-decoration:underline}
+.pay.py .ib{border-radius:999px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .ib:hover{background:var(--mkb-E3E1DC,#E3E1DC);color:var(--mkt-1C1F2A,#1C1F2A)}
+/* Header pills: the column title is the filter / sort button (design .thf) */
+.pay.py .thf{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;margin-inline-start:-10px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--mkt-7A7D85,#7A7D85);cursor:pointer;white-space:nowrap;list-style:none;transition:background .15s,color .15s}
+.pay.py .thf::-webkit-details-marker{display:none}
+.pay.py .thf:hover,.pay.py .thf.on,.pay.py .cf[open]>.thf{background:var(--mkb-E3E1DC,#E3E1DC);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py th[style*="end"] .thf{margin-inline-start:0;margin-inline-end:-10px}
+.pay.py .th-ar{display:inline-flex}
+.pay.py .cf-pop.mk{padding:6px;gap:0;border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px;background:var(--mkb-FFFFFF,#FFFFFF);box-shadow:0 12px 32px rgba(28,31,42,.18),0 2px 6px rgba(28,31,42,.08);min-width:220px;line-height:1.6}
+.pay.py .cf-pop.mk .cf-o{min-height:40px;gap:10px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mkt-2A2D38,#2A2D38)}
+.pay.py .cf-pop.mk .cf-o:hover{background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .cf-pop.mk .cf-o.on{color:var(--mkt-1C1F2A,#1C1F2A);font-weight:600}
+.pay.py .cf-rd{width:16px;height:16px;flex:none;box-sizing:border-box;border-radius:999px;border:2px solid var(--mkl-D8D3C8,#D8D3C8)}
+.pay.py .cf-o.on .cf-rd{border:5px solid var(--mkl-1C1F2A,#1C1F2A)}
+.pay.py .cf-pop.mk.cf-s{padding:6px;min-width:260px}
+.pay.py .cf-pop.mk .sbox{max-width:none;flex:none}
+.pay.py .cf-pop.mk .pl-f{gap:10px;padding:8px 4px 4px;margin-top:4px;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .cf-pop.mk .ds-field{font-size:12px;font-weight:600;color:var(--mkt-7A7D85,#7A7D85)}
+
+/* Amounts: "KD 700.000" in English, "700.000 د.ك" in Arabic (design .kdp) */
+.pay.py .money{font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py[dir="ltr"] .money{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;gap:.3em}
+.pay.py .kdp{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
+.pay.py[dir="ltr"] .kdp{justify-content:flex-end;gap:.3em}
+.pay.py[dir="ltr"] .kdp>span:last-child{order:-1}
+.pay.py .trf-part{align-items:stretch}
+
+/* Status pill (design badge) */
+.pay.py .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;line-height:1.6;color:var(--mkt-2A2D38,#2A2D38);background:var(--mkb-F7F6F2,#F7F6F2)}
+.pay.py .pill-d{width:6px;height:6px;flex:none;border-radius:999px;background:currentColor}
+.pay.py .pill.t-success{color:var(--mkt-2F7D1B,#2F7D1B);background:var(--mkb-EAF6E4,#EAF6E4)}
+.pay.py .pill.t-warning{color:var(--mkt-9A6A14,#9A6A14);background:var(--mkb-FBF1DE,#FBF1DE)}
+.pay.py .pill.t-danger{color:var(--mkt-B5271C,#B5271C);background:var(--mkb-FBE7E5,#FBE7E5)}
+.pay.py .pill.t-info{color:var(--mkt-2E7D9A,#2E7D9A);background:var(--mkb-E2EFF3,#E2EFF3)}
+.pay.py .mini-b{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;color:var(--mkt-9A6A14,#9A6A14);background:var(--mkb-FBF1DE,#FBF1DE)}
+
+/* Method mark (design 36 x 22 tile) */
+.pay.py .pm{gap:8px;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .pm-ic,.pay.py .pm .pm-ic{width:36px;height:22px;border-radius:5px;border:1px solid var(--mkl-E6E2DA,#E6E2DA);background:#FFFFFF;padding:2px 3px}
+.pay.py .pm-cash{color:var(--mkt-2F7D1B,#2F7D1B);background:var(--mkb-EAF6E4,#EAF6E4)}
+.pay.py .pm-dep{color:var(--mkt-9A6A14,#9A6A14);background:var(--mkb-FBF1DE,#FBF1DE)}
+.pay.py .ot-pay .pm{gap:6px;font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+
+/* Footer of the list, empty and loading states */
+.pay.py .tfoot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:12px 16px;margin:0;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA);background:var(--mkb-F7F6F2,#F7F6F2);font-size:13px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .tf-done{margin:0}
+.pay.py .tf-done svg{color:var(--mkt-2F7D1B,#2F7D1B)}
+.pay.py .sk-r{padding:16px 20px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;text-align:center;color:var(--mkt-7A7D85,#7A7D85);font-size:14px}
+.pay.py .empty.compact{padding:20px 10px}
+.pay.py .empty .hd{font-size:16px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .empty.compact .hd{font-size:17px}
+.pay.py .empty .lnk{margin-top:4px}
+.pay.py .empty-ic{width:48px;height:48px;border-radius:999px;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .empty-ic.lg{width:56px;height:56px}
+.pay.py .empty.compact>span:last-child{max-width:380px}
+
+/* Bank transfers tab */
+.pay.py .trf-h{display:flex;align-items:center;gap:14px;padding:18px 16px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA);background:transparent}
+.pay.py .trf-ic{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .trf-h h2{margin:0;font-size:15px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .trf-h small{font-size:14px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py.is-mobile .trf-h{padding:14px 16px}
+.pay.py .py-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:12px 16px;border:0;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA);background:transparent;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.pay.py .py-row:first-child{border-top:0}
+.pay.py .py-row:hover{background:var(--mkb-F7F6F2,#F7F6F2)}
+.pay.py .trf-e{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+
+/* Phone cards (design .py-card / .ox-card) */
+.pay.py .tab-cards,.pay.py .ot-cards{display:flex;flex-direction:column;gap:10px;padding:12px}
+.pay.py .gcard{border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:20px;background:var(--mkb-FFFFFF,#FFFFFF);box-shadow:none}
+.pay.py .gcard.flat.link:hover{background:var(--mkb-F7F6F2,#F7F6F2)}
+.pay.py .gc-h{border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .fact .ov{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .fact b{font-size:14px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .fact b .stack small{font-weight:400}
+.pay.py .gc-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pay.py .pmore{display:flex;justify-content:center;padding:8px 0 4px;font-size:13px;color:var(--mkt-7A7D85,#7A7D85)}
+
+/* Windows (the DS Modal, drawn as the design's .py-box) */
+.pay.py .pay-modal [role="dialog"]{background:rgba(28,31,42,.55)!important;backdrop-filter:none!important}
+.pay.py .pay-modal [role="dialog"]>div{border-radius:20px!important;max-height:calc(100vh - 40px)!important;background:var(--mkb-FFFFFF,#FFFFFF)!important;box-shadow:0 24px 64px rgba(28,31,42,.28)!important;text-align:start}
+.pay.py .pay-modal [role="dialog"]>div>div:first-child{border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA)!important}
+.pay.py .pay-modal [role="dialog"]>div>div:first-child>div:first-child{font-size:20px!important;line-height:1.4;font-weight:600!important;color:var(--mkt-1C1F2A,#1C1F2A)!important}
+.pay.py .pay-modal [role="dialog"]>div>div:first-child>button{padding:6px!important;margin:-6px!important;border-radius:999px;color:var(--mkt-7A7D85,#7A7D85)!important}
+.pay.py .pay-modal [role="dialog"]>div>div:first-child>button:hover{color:var(--mkt-1C1F2A,#1C1F2A)!important;background:var(--mkb-F7F6F2,#F7F6F2)!important}
+.pay.py .pay-modal [role="dialog"]>div>div:nth-child(2){color:var(--mkt-2A2D38,#2A2D38)!important;font-size:15px!important}
+.pay.py .pay-modal [role="dialog"]>div>div:nth-child(3){padding:14px 22px!important;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA)!important;background:var(--mkb-FCFBF9,#FCFBF9)!important}
+.pay.py .bsheet-w [role="dialog"]>div{border-radius:20px 20px 0 0!important;max-height:92vh!important}
+.pay.py .bsheet-w [role="dialog"]>div>div:last-child{flex-wrap:wrap}
+.pay.py .bsheet-w [role="dialog"]>div>div:last-child>:is(button,a){flex:1;min-height:48px}
+.pay.py .pd-t{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pay.py .pd{gap:20px}
+.pay.py .pd-hero{gap:6px;padding:18px 20px;border:0;border-radius:12px;background:var(--mkb-F7F6F2,#F7F6F2)}
+.pay.py .pd-amt{display:flex;align-items:baseline;gap:.3em;font-family:inherit;font-size:32px;font-weight:600;line-height:1.1;letter-spacing:0;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .pd-amt small{margin:0;font:inherit;color:inherit}
+.pay.py[dir="ltr"] .pd-amt small{order:-1}
+.pay.py .pd-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .pd-sub .pm{color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .np-sec{display:flex;flex-direction:column;gap:14px}
+.pay.py .np-sec+.np-sec{padding-top:20px;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .kvg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.pay.py .kvg.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pay.py .tf{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pay.py .tf.w2{grid-column:1/-1}
+.pay.py .tfl{font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .tfv{font-size:14px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A);overflow-wrap:anywhere;text-align:start}
+.pay.py .tfv.mono{font-weight:600}
+.pay.py .tfv.ok{color:var(--mkt-2F7D1B,#2F7D1B)}
+.pay.py .tfv.muted{color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .tfv .stack small{font-weight:400}
+.pay.py.is-mobile .kvg,.pay.py.is-mobile .kvg.k3{grid-template-columns:minmax(0,1fr)}
+.pay.py .help{margin:0;font-size:14px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .pd-inv{border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px;overflow:hidden}
+.pay.py .pd-ir{gap:12px;padding:12px 14px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .dd-tile{width:36px;height:36px;border-radius:12px;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .ilink{font-size:14px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .ilink:hover{color:var(--mkt-494C56,#494C56);text-decoration:underline}
+.pay.py .pd-in small{font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .pd-tot{padding:12px 14px;border-radius:0;background:var(--mkb-F7F6F2,#F7F6F2);font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .td-scroll{border-radius:0}
+.pay.py .td-scroll thead th{background:var(--mkb-FCFBF9,#FCFBF9)}
+.pay.py .td-scroll .pwt td{padding-block:10px}
+.pay.py .td-r{border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA);padding:10px 14px}
+.pay.py .td-r:hover{background:var(--mkb-F7F6F2,#F7F6F2)}
+/* Bank account window */
+.pay.py .bk{gap:18px}
+.pay.py .bk-a{gap:18px}
+.pay.py .bk-a+.bk-a{padding-top:18px;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .bk-h{gap:14px;padding:16px 18px;border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px}
+.pay.py .bk-tile{width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--mkb-1C1F2A,#1C1F2A);color:#FFFFFF}
+.pay.py .bk-h b{font-size:16px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .bk-h small{font-size:13px;color:var(--mkt-7A7D85,#7A7D85)}
+/* The filter sheet */
+.pay.py .sh-f,.pay.py .sh-f .pl-f{gap:16px}
+
+/* Owner transfers */
+.pay.py .ot-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 16px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.pay.py .ot-bar h2{margin:0;margin-inline-end:auto;font-size:15px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py[dir="rtl"] .ot-bar h2{margin:0;margin-inline-end:auto}
+.pay.py .ot-bar h2 .muted{font-weight:500}
+.pay.py .ot-bar .sbox{height:auto;min-width:0}
+.pay.py .ot-bar .ds-field{min-width:170px}
+.pay.py.is-mobile .ot-bar{padding:12px}
+.pay.py.is-mobile .ot-bar>:is(.sbox,.ds-field){flex:1 1 100%;max-width:none;min-width:0}
+.pay.py.is-mobile .ot-bar :is(input,select){height:44px}
+.pay.py .ot-who{display:flex;align-items:center;gap:12px;min-width:0}
+.pay.py .ot-who>.stack{gap:2px;min-width:0}
+.pay.py .ot-nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pay.py .ot-name{font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py .ot-av{width:40px;height:40px;border-radius:999px;background:var(--mkb-1C1F2A,#1C1F2A);color:#FFFFFF;font-size:14px;font-weight:600}
+.pay.py .ot-av.lg{width:64px;height:64px;font-size:22px;box-shadow:inset 0 0 0 3px #BD9A5F}
+.pay.py .ot-st{align-items:flex-start;gap:4px}
+.pay.py .ot-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 16px;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA);font-size:13px;color:var(--mkt-7A7D85,#7A7D85)}
+.pay.py .ot-acct{display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;padding:18px 22px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:20px}
+.pay.py .ot-acct>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pay.py .ot-acct b{font-size:15px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A);text-align:start}
+.pay.py .ot-acct b.mono{font-size:13px}
+.pay.py .ot-acct>.pill{margin-inline-start:auto}
+.pay.py .ot-acct-ic{width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.pay.py.is-tablet .ot-t{min-width:720px}
+.pay.py .ot-t td .stack{align-items:stretch}
+.pay.py .ot-t td.c-strong .kdp,.pay.py .ot-t td .c-warn .kdp{font-weight:600}
+
+@media (prefers-reduced-motion:reduce){.pay.py .mk-spin,.pay.py .skel{animation:none}.pay.py .thf,.pay.py .ds-tab,.pay.py .np-btn{transition:none}}

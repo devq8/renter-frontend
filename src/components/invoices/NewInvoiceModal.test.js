@@ -96,7 +96,7 @@ test("dates are typed day first and the invoice can be created cancelled", async
   expect(due).toHaveValue("15/01/2027");
   fireEvent.change(screen.getByLabelText(/^Title \(English\)/), { target: { value: "Rent" } });
   fireEvent.click(screen.getByRole("switch", { name: "Cancel invoice" }));
-  expect(screen.getByText("The invoice is cancelled, so the tenant won't be notified.")).toBeInTheDocument();
+  expect(screen.getByText("The invoice is cancelled, so the tenant won't be notified")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Create cancelled invoice" }));
   await waitFor(() => expect(onCreated).toHaveBeenCalled());
   expect(createInvoice).toHaveBeenCalledWith(expect.objectContaining({ due_date: "2027-01-15", cancelled: true }));
@@ -164,6 +164,6 @@ test("rent: picks a range of months and creates one invoice per month", async ()
 test("rent: needs at least one month", async () => {
   setup({ contractId: "9", lockContract: true });
   await screen.findByText("Fahad Salem");
-  await screen.findByText("Choose at least one month to see the invoices.");
+  await screen.findByText("Choose at least one month to see the invoices");
   expect(screen.getByRole("button", { name: "Create invoice" })).toBeDisabled();
 });
