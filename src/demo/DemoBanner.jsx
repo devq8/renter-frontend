@@ -12,8 +12,8 @@ export default function DemoBanner() {
   const t = (key) => language[key][lan];
   return (
     <div className="demo-bn hide-on-print" dir={lan === "ar" ? "rtl" : "ltr"}>
-      {/* Text on top, buttons below, at every width: side by side the
-          buttons squeezed the text into a narrow column on tablets. */}
+      {/* One row on desktop, buttons at the end; on tablets and phones the
+          buttons drop below the text (demo-banner.css). */}
       <div className="demo-bn-card">
         <div className="demo-bn-top">
           <span className="demo-bn-badge">{t("demo.badge")}</span>
