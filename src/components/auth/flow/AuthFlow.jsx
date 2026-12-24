@@ -1,7 +1,7 @@
-// Sign in, forgot password and sign up, from the Claude Design "Auth" handoff
-// (src/design/project/Auth.html). One component serves /signin, /signup,
-// /forget-password and /reset-password/:uid/:reset_token; the steps in between
-// (OTP, account, plan, ...) are local state, as in the design's auth/app.jsx.
+// Sign in, forgot password and sign up, from ../mullak_frontend_web/src/design/mullak/AuthFlow.dc.html
+// (boards SignIn, SignUp, SignUpPlan and their Arabic variants). One component
+// serves /signin, /signup, /forget-password and /reset-password/:uid/:reset_token;
+// the steps in between (OTP, account, account type, plan popup) are local state.
 import React from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useUser } from "../../../utils/auth";
@@ -10,7 +10,7 @@ import "./auth.css";
 import { Button, Modal } from "./ds";
 import { LangProvider, useLang } from "./lang";
 import { TermsContext } from "./parts";
-import { Done, Forgot, NewPass, OtpScreen, Review, SignIn, Su1, Su2, Su3, Su4, TermsBody } from "./screens";
+import { Done, Forgot, NewPass, OtpScreen, SignIn, Su1, Su2, Su3, TermsBody } from "./screens";
 
 // Screens that have their own URL.
 const PATHS = { signin: "/signin", su1: "/signup", forgot: "/forget-password" };
@@ -47,7 +47,7 @@ function Flow({ initial }) {
   }, [user.isLoading, user.data, initial, navigate]);
 
   React.useEffect(() => {
-    document.title = en ? "Sign in · Warba United Co." : "تسجيل الدخول · وربة المتحدة العقارية";
+    document.title = en ? "Sign in · Warba" : "تسجيل الدخول · وربة";
   }, [en]);
 
   // Clear field errors when the language changes, so they don't show in the old one.
@@ -80,8 +80,6 @@ function Flow({ initial }) {
     su1: Su1,
     su2: Su2,
     su3: Su3,
-    su4: Su4,
-    review: Review,
   };
   let body;
   if (scr === "newpass-done") {
@@ -115,7 +113,7 @@ function Flow({ initial }) {
         title={doc && doc.kind === "privacy" ? tr("سياسة الخصوصية", "Privacy policy") : tr("الشروط والأحكام", "Terms & conditions")}
         onClose={() => setDoc(null)}
         footer={
-          <Button
+          <Button size="lg"
             onClick={() => {
               doc && doc.onAgree && doc.onAgree();
               setDoc(null);

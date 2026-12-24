@@ -1,4 +1,4 @@
-// Settings page (design set/app.jsx): tabs, the editable state of the Account
+// Settings page (design ../mullak_frontend_web/src/design/mullak/SettingsBody.dc.html): tabs, the editable state of the Account
 // and Notifications tabs, what changed, and the API payloads. Backend:
 // /api/profile/ and /api/settings/notifications/ (rentals/notification_settings.py).
 
@@ -43,7 +43,7 @@ export function toState(profile, ns) {
     nameAr: u.arabic_name || "",
     email: u.email || "",
     ch: { email: ns ? !!ns.email_on : true, wa: ns ? !!ns.whatsapp_on : true },
-    ev: ns ? JSON.parse(JSON.stringify(ns.events)) : {},
+    ev: ns?.events ? JSON.parse(JSON.stringify(ns.events)) : {},
     expDays: ns ? String(ns.expiring_days) : "60",
     rem: r
       ? {
@@ -92,3 +92,13 @@ export function validate(s, tr) {
 
 // Does the manager want this event in the app (the nav's notifications menu)?
 export const wantsInApp = (ns, k) => !ns || !ns.events || !ns.events[k] || !!ns.events[k][0];
+
+// Account status as the design names it (pending / ready / sent / active), from
+// /api/profile/'s onboarding: drives the tag on the Account activation tab.
+export function acctStatus(onboarding) {
+  if (!onboarding) return null;
+  if (onboarding.approved) return "active";
+  if (onboarding.submitted) return "sent";
+  if (onboarding.profile_complete && !(onboarding.missing || []).length) return "ready";
+  return "pending";
+}

@@ -1,26 +1,47 @@
-// Shared pieces of the auth screens, ported from src/design/project/auth/parts.jsx.
+// Shared pieces of the auth screens: the page shells (split sign-in, split
+// sign-up, centred card), fields, OTP boxes and choice cards. Markup follows
+// ../mullak_frontend_web/src/design/mullak/AuthFlow.dc.html; styles are in auth.css.
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Input, Icon, Logo, ProgressBar } from "./ds";
+import { Input } from "./ds";
 import { useLang } from "./lang";
 import { XI, GOOGLE_MARK } from "./xicons";
-import showContract from "../../../assets/warba/showcase/contract.webp";
-import showContractEn from "../../../assets/warba/showcase/contract-en.webp";
-import showInvoices from "../../../assets/warba/showcase/invoices.webp";
-import showInvoicesEn from "../../../assets/warba/showcase/invoices-en.webp";
-import showDashboard from "../../../assets/warba/showcase/dashboard.webp";
-import showDashboardEn from "../../../assets/warba/showcase/dashboard-en.webp";
-import showProperties from "../../../assets/warba/showcase/properties.webp";
-import showPropertiesEn from "../../../assets/warba/showcase/properties-en.webp";
+import brand from "../../../config/brand";
+import { logoReverse, logoAlt } from "../../../assets/warba/logos";
 
 // Served from public/ (the file has embedded metadata the SVG loader cannot parse).
 const kwFlag = process.env.PUBLIC_URL + "/warba/flags/kw.svg";
 
-// Warba's WhatsApp number (the sender in backend users/verify.py).
-export const WHATSAPP_URL = "https://wa.me/96566600499";
+// The support WhatsApp number (the sender in backend users/verify.py).
+export const WHATSAPP_URL = "https://wa.me/" + brand.whatsapp;
 
 export function XIcon({ name, size = 20, style }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={style} dangerouslySetInnerHTML={{ __html: XI[name] }} />;
+}
+
+// Stroke icons from the design (24px grid, currentColor).
+export const SI = {
+  alert: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01",
+  globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
+  time: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+  check: "M20 6L9 17l-5-5",
+  checkCircle: "M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3",
+  building: "M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v8h4M18 9h2a2 2 0 0 1 2 2v11h-4M10 6h4M10 10h4M10 14h4M10 18h4",
+  person: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  eyeOff: "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22",
+  arrowBack: "M19 12H5M12 19l-7-7 7-7",
+  arrowFwd: "M5 12h14M12 5l7 7-7 7",
+  chevBack: "M15 18l-6-6 6-6",
+  chevFwd: "M9 18l6-6-6-6",
+};
+
+export function SIcon({ d, size = 20, stroke = 2, color = "currentColor", style, className }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style} className={className}>
+      <path d={d} />
+    </svg>
+  );
 }
 
 export const fmtPhone = (d) => ((d || "").length > 4 ? d.slice(0, 4) + " " + d.slice(4) : d || "");
@@ -31,98 +52,131 @@ export const Ltr = ({ children }) => (
   </span>
 );
 
-export function LangLink({ className }) {
+export function LangLink({ className, icon }) {
   const { en, toggle } = useLang();
   return (
-    <a
-      href="#lang"
-      className={className}
-      lang={en ? "ar" : "en"}
-      onClick={(e) => {
-        e.preventDefault();
-        toggle();
-      }}
-    >
+    <button type="button" className={"au-link au-langlink" + (className ? " " + className : "")} lang={en ? "ar" : "en"} onClick={toggle}>
+      {icon && <SIcon d={SI.globe} size={icon} />}
       {en ? "عربي" : "English"}
-    </a>
+    </button>
   );
 }
 
-const SHOWCASE = [
-  { img: [showContract, showContractEn], t: ["العقود", "Contracts"], d: ["تابع كل عقد من مكان واحد: الوحدة، قيمة الإيجار، تواريخ الدفع، وحالة كل فاتورة.", "Track every contract in one place: the unit, rent amount, payment dates and the status of each invoice."] },
-  { img: [showInvoices, showInvoicesEn], t: ["الفواتير", "Invoices"], d: ["أصدر فواتير الإيجار والماء والكهرباء، وأرسل روابط الدفع والتذكيرات للمستأجرين تلقائياً.", "Issue rent, water and electricity invoices, and send tenants payment links and reminders automatically."] },
-  { img: [showDashboard, showDashboardEn], t: ["لوحة التحكم", "Dashboard"], d: ["نظرة سريعة على التحصيل والمبالغ المتأخرة وأداء عقاراتك.", "A quick view of collections, overdue amounts and how your properties are performing."] },
-  { img: [showProperties, showPropertiesEn], t: ["العقارات", "Properties"], d: ["أدر العقارات والوحدات والمستأجرين من مكان واحد.", "Manage properties, units and tenants from one place."] },
+// The navy product tour beside the sign-in and sign-up forms. The "screen" is a
+// drawn illustration (no real data): blocks for the nav, four KPI tiles and rows.
+const SLIDES = [
+  { t: ["العقود", "Contracts"], d: ["تابع كل عقد من مكان واحد: الوحدة، قيمة الإيجار، تواريخ الدفع، وحالة كل فاتورة.", "Track every contract in one place: the unit, rent amount, payment dates and the status of each invoice."], k: ["24", "6,970", "2", "3"] },
+  { t: ["الفواتير", "Invoices"], d: ["أصدر فواتير الإيجار والماء والكهرباء، وأرسل روابط الدفع والتذكيرات للمستأجرين تلقائياً.", "Issue rent, water and electricity invoices, and send tenants payment links and reminders automatically."], k: ["82", "71,770", "5", "91%"] },
+  { t: ["لوحة التحكم", "Dashboard"], d: ["نظرة سريعة على التحصيل والمبالغ المتأخرة وأداء عقاراتك.", "A quick view of collections, overdue amounts and how your properties are performing."], k: ["38,450", "6,120", "1,233", "91%"] },
+  { t: ["العقارات", "Properties"], d: ["أدر العقارات والوحدات والمستأجرين من مكان واحد.", "Manage properties, units and tenants from one place."], k: ["6", "104", "94", "90%"] },
 ];
+const CHIP_TONES = ["ok", "warn", "ok", "bad", "ok"];
 
-function Showcase() {
+function Showcase({ signup }) {
   const { en, tr } = useLang();
   const navigate = useNavigate();
   const [i, setI] = React.useState(0);
   const L = en ? 1 : 0;
-  const go = (n) => setI((n + SHOWCASE.length) % SHOWCASE.length);
-  const s = SHOWCASE[i];
+  const go = (n) => setI((n + SLIDES.length) % SLIDES.length);
+  const s = SLIDES[i];
   return (
-    <aside className="au-show" aria-label={tr("جولة في النظام", "Product tour")}>
+    <aside className={"navy au-show" + (signup ? " su" : "")} aria-label={tr("جولة في النظام", "Product tour")}>
+      <svg className="au-sky" aria-hidden="true">
+        <defs>
+          <pattern id="au-sky" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
+            <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#au-sky)" opacity="0.18" />
+      </svg>
       <div className="au-show-top">
-        <LangLink className="au-show-lang" />
-        <Button size="lg" onClick={() => navigate("/signup")}>
-          {tr("إنشاء حساب", "Sign up")}
-        </Button>
+        <img src={logoReverse(en)} alt={logoAlt(en)} />
+        <button type="button" className="au-gold" onClick={() => navigate(signup ? "/signin" : "/signup")}>
+          {signup ? tr("تسجيل الدخول", "Sign in") : tr("إنشاء حساب", "Sign up")}
+        </button>
       </div>
-      <div className="au-dev">
+      {signup && (
+        <div className="au-show-hero">
+          <h2>
+            {tr("تعبت من ملاحقة الإيجارات؟", "Tired of chasing rent?")}
+            <span>{tr("حان وقت الراحة!", "It's time to relax!")}</span>
+          </h2>
+          <p>{tr("وربة تحصّل الإيجارات وتذكّر المستأجرين وتتابع العقود عنك، وأنت ترتاح.", "Warba collects rent, reminds tenants and tracks contracts for you, so you can relax.")}</p>
+        </div>
+      )}
+      <div className="au-dev" aria-hidden="true">
         <div className="au-dev-scr">
-          {SHOWCASE.map((x, k) => (
-            <img key={k + "-" + L} src={x.img[L]} alt="" aria-hidden="true" decoding="async" className={k === i ? "on" : ""} />
-          ))}
+          <div className="au-dev-nav">
+            <span className="b1" />
+            <span className="b2" />
+            <span className="b3" />
+            <span className="b3" />
+          </div>
+          <div className="au-dev-body" key={i}>
+            <span className="au-dev-t">{s.t[L]}</span>
+            <div className="au-dev-kpis">
+              {s.k.map((v, k) => (
+                <div key={k} className={k === 0 ? "on" : ""}>
+                  <span className="l" />
+                  <span className="num v" dir="ltr">
+                    {v}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="au-dev-rows">
+              {[62, 88, 45, 100, 73].map((w, k) => (
+                <div key={k}>
+                  <span className="av" />
+                  <span className="nm" style={{ width: 70 + ((k * 17) % 40) }} />
+                  <span className="bar">
+                    <span style={{ width: ((w + i * 9) % 100 || 40) + "%" }} />
+                  </span>
+                  <span className={"chip " + CHIP_TONES[(k + i) % 5]} />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-      <div className="au-show-txt" key={i}>
-        <div className="au-show-h">
-          <h2>{s.t[L]}</h2>
-          <span className="num" dir="ltr">
-            {String(i + 1).padStart(2, "0")}/{String(SHOWCASE.length).padStart(2, "0")}
-          </span>
+      {!signup && (
+        <div className="au-show-txt" key={i}>
+          <div className="au-show-h">
+            <h2>{s.t[L]}</h2>
+            <span className="num" dir="ltr">
+              {String(i + 1).padStart(2, "0")}/{String(SLIDES.length).padStart(2, "0")}
+            </span>
+          </div>
+          <p>{s.d[L]}</p>
         </div>
-        <p>{s.d[L]}</p>
-      </div>
+      )}
       <div className="au-show-nav">
-        <button type="button" onClick={() => go(i - 1)}>
-          <Icon name={en ? "ChevronBack" : "ChevronForward"} size={18} />
+        <button type="button" className="au-shownav" onClick={() => go(i - 1)}>
+          <SIcon d={en ? SI.chevBack : SI.chevFwd} size={18} />
           {tr("السابق", "Previous")}
         </button>
         <div className="au-dots">
-          {SHOWCASE.map((x, k) => (
-            <button key={k} type="button" aria-label={x.t[L]} className={k === i ? "on" : ""} onClick={() => go(k)} />
+          {SLIDES.map((x, k) => (
+            <button key={k} type="button" aria-label={x.t[L]} aria-current={k === i || undefined} className={k === i ? "on" : ""} onClick={() => go(k)} />
           ))}
         </div>
-        <button type="button" onClick={() => go(i + 1)}>
+        <button type="button" className="au-shownav" onClick={() => go(i + 1)}>
           {tr("التالي", "Next")}
-          <Icon name={en ? "ChevronForward" : "ChevronBack"} size={18} />
+          <SIcon d={en ? SI.chevFwd : SI.chevBack} size={18} />
         </button>
       </div>
     </aside>
   );
 }
 
-function AuLogo({ height }) {
-  const { lang, tr } = useLang();
-  return <Logo lang={lang} height={height} alt={tr("وربة المتحدة العقارية", "Warba United Co.")} />;
-}
-
 function FootLinks({ onTerms }) {
   const { tr } = useLang();
   return (
     <React.Fragment>
-      <a
-        href="#terms"
-        onClick={(e) => {
-          e.preventDefault();
-          onTerms && onTerms();
-        }}
-      >
+      <button type="button" className="au-link" onClick={onTerms}>
         {tr("الشروط والأحكام", "Terms & conditions")}
-      </a>
+      </button>
       <span aria-hidden="true">·</span>
       <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
         {tr("سياسة الخصوصية", "Privacy policy")}
@@ -138,14 +192,23 @@ function FootLinks({ onTerms }) {
 // The terms modal lives in AuthFlow; Shell reaches it through this context.
 export const TermsContext = React.createContext(() => {});
 
+// Header of the white panes: language link on desktop; on narrow screens a navy bar with the logo.
+function PaneTop({ className }) {
+  const { en } = useLang();
+  return (
+    <header className={"au-mtop " + className}>
+      <img className="au-mlogo" src={logoReverse(en)} alt={logoAlt(en)} />
+      <LangLink icon={16} />
+    </header>
+  );
+}
+
 function SplitShell({ children }) {
   const openTerms = React.useContext(TermsContext);
   return (
     <div className="au-split">
       <section className="au-pane">
-        <header className="au-pane-top">
-          <AuLogo height={52} />
-        </header>
+        <PaneTop className="au-pane-top au-mtop-pane" />
         <main className="au-pane-main">
           <div className="au-pane-form">{children}</div>
         </main>
@@ -158,54 +221,92 @@ function SplitShell({ children }) {
   );
 }
 
-export function Shell({ w = 400, step, total, onBack, split, children }) {
+function Progress({ step, total, onBack }) {
   const { en, tr } = useLang();
+  const pct = Math.round((step / total) * 100);
+  const label = tr("الخطوة " + step + " من " + total, "Step " + step + " of " + total);
+  return (
+    <div className="au-prog">
+      <div className="au-prog-row">
+        {onBack && (
+          <button type="button" className="au-back" aria-label={tr("رجوع", "Back")} onClick={onBack}>
+            <SIcon d={en ? SI.arrowBack : SI.arrowFwd} />
+          </button>
+        )}
+        {step && (
+          <span className="au-step">
+            {tr("الخطوة", "Step")} <span className="num">{step}</span> {tr("من", "of")} <span className="num">{total}</span>
+          </span>
+        )}
+      </div>
+      {step && (
+        <div className="au-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+          <span style={{ width: pct + "%" }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// `split` = the sign-in layout (form beside the product tour).
+// `signup` = the owner sign-up layout (white page beside the tour, with the "Owner sign up" title).
+// Otherwise a centred card under a navy header.
+export function Shell({ w = 400, step, total, onBack, split, signup, children }) {
+  const { tr, en } = useLang();
   const openTerms = React.useContext(TermsContext);
   if (split) return <SplitShell>{children}</SplitShell>;
+  const prog = (step || onBack) && <Progress step={step} total={total} onBack={onBack} />;
+  if (signup) {
+    return (
+      <div className="au-split">
+        <div className="au-page su">
+          <PaneTop className="au-sutop" />
+          <main className="au-main">
+            <div className="au-card">
+              <div className="au-head">
+                <h1 className="au-h1big">{tr("تسجيل الملّاك", "Owner sign up")}</h1>
+                <p>{tr("أنشئ حسابك وابدأ بإدارة عقاراتك.", "Create your account and start managing your properties.")}</p>
+              </div>
+              {prog}
+              {children}
+            </div>
+          </main>
+          <footer className="au-foot au-mfoot su">
+            <FootLinks onTerms={() => openTerms("terms")} />
+          </footer>
+        </div>
+        <Showcase signup />
+      </div>
+    );
+  }
   return (
     <div className="au-page">
-      <header className="au-top">
-        <AuLogo height={56} />
+      <header className="navy au-mtop au-mnavy">
+        <img src={logoReverse(en)} alt={logoAlt(en)} />
+        <LangLink className="au-mlang" icon={16} />
       </header>
       <main className="au-main">
         <div className="au-card" style={{ "--w": w + "px" }}>
-          {(step || onBack) && (
-            <div className="au-prog">
-              <div className="au-prog-row">
-                {onBack && (
-                  <button type="button" className="au-back" aria-label={tr("رجوع", "Back")} onClick={onBack}>
-                    <Icon name={en ? "ArrowBack" : "ArrowForward"} size={20} />
-                  </button>
-                )}
-                {step && (
-                  <span className="au-step">
-                    {tr("الخطوة", "Step")} <span className="num">{step}</span> {tr("من", "of")} <span className="num">{total}</span>
-                  </span>
-                )}
-              </div>
-              {step && <ProgressBar value={(step / total) * 100} height={4} />}
-            </div>
-          )}
+          {prog}
           {children}
         </div>
       </main>
-      <footer className="au-foot">
+      <footer className="au-foot au-mfoot">
         <FootLinks onTerms={() => openTerms("terms")} />
-        <span aria-hidden="true">·</span>
-        <span className="au-lang">
-          <XIcon name="globe" size={14} />
-          <LangLink />
+        <span className="au-flang" aria-hidden="true">
+          ·
         </span>
+        <LangLink className="au-flang" icon={14} />
       </footer>
     </div>
   );
 }
 
-export function Head({ icon, tone, lg, center, title, children }) {
+export function Head({ icon, tone, lg, center, big, title, children }) {
   return (
     <div className={"au-head" + (center || icon ? " c" : "")}>
       {icon && <div className={"au-ico " + (tone || "") + (lg ? " lg" : "")}>{icon}</div>}
-      <h1>{title}</h1>
+      <h1 className={big ? "au-h1big" : "au-h1"}>{title}</h1>
       {children && <p>{children}</p>}
     </div>
   );
@@ -213,14 +314,14 @@ export function Head({ icon, tone, lg, center, title, children }) {
 
 export const Err = ({ children }) => (
   <span className="au-err" role="alert">
-    <XIcon name="alert" size={14} />
+    <SIcon d={SI.alert} size={14} stroke={2.2} />
     <span>{children}</span>
   </span>
 );
 
-export function Field({ id, label, err, hint, ltr, children }) {
+export function Field({ id, label, err, hint, ltr, className, children }) {
   return (
-    <div className="au-fld">
+    <div className={"au-fld" + (className ? " " + className : "")}>
       <label className="au-lbl" htmlFor={id}>
         {label}
       </label>
@@ -317,7 +418,7 @@ export function PhoneField({ id = "phone", label, hint, value, onChange, err, on
     </span>
   );
   return (
-    <Field id={id} label={label || tr("رقم الهاتف", "Phone number")} err={err} hint={hint} ltr>
+    <Field id={id} className="au-phone" label={label || tr("رقم الهاتف", "Phone number")} err={err} hint={hint} ltr>
       <Input
         id={id}
         size="lg"
@@ -361,8 +462,8 @@ export function PassField({ id, label, value, onChange, err, onBlur, disabled, a
           dir={dir}
           onChange={(e) => onChange(e.target.value)}
           suffix={
-            <button type="button" className="au-eye" aria-label={show ? tr("إخفاء كلمة المرور", "Hide password") : tr("إظهار كلمة المرور", "Show password")} onClick={() => setShow(!show)}>
-              {show ? <XIcon name="eyeOff" size={20} /> : <Icon name="Eye" size={20} />}
+            <button type="button" className="au-eye" aria-label={show ? tr("إخفاء كلمة المرور", "Hide password") : tr("إظهار كلمة المرور", "Show password")} aria-pressed={show} onClick={() => setShow(!show)}>
+              <SIcon d={show ? SI.eyeOff : SI.eye} />
             </button>
           }
         />
@@ -397,7 +498,7 @@ export function Rules({ value }) {
   if (passOk(value)) {
     return (
       <span className="au-strong">
-        <XIcon name="check" size={14} />
+        <SIcon d={SI.check} size={14} stroke={2.5} />
         {tr("كلمة مرور قوية", "Strong password")}
       </span>
     );
@@ -408,7 +509,7 @@ export function Rules({ value }) {
         const ok = test(value || "");
         return (
           <li key={k} className={ok ? "ok" : ""}>
-            {ok ? <XIcon name="checkCircle" size={14} /> : <span className="dot" />}
+            {ok ? <SIcon d={SI.check} size={14} stroke={2.5} /> : <span className="dot" />}
             {tr(ar, en)}
           </li>
         );
@@ -511,7 +612,7 @@ export function Choice({ on, onClick, icon, title, desc }) {
     <button type="button" role="radio" aria-checked={on} className={"au-choice " + (on ? "on " : "")} onClick={onClick}>
       {on ? (
         <span className="tick">
-          <XIcon name="check" size={14} />
+          <SIcon d={SI.check} size={14} stroke={3} />
         </span>
       ) : (
         <span className="rad" />

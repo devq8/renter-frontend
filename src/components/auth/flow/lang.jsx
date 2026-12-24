@@ -37,7 +37,7 @@ export function LangProvider({ children }) {
 
 export const useLang = () => React.useContext(LangContext);
 
-const CHANGE = "warba-lang-change";
+const CHANGE = "mullak-lang-change";
 
 // For UI outside any LangProvider (e.g. the app-wide ToastContainer).
 export function useStoredLang() {

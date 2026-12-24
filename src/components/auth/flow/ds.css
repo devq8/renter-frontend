@@ -1,0 +1,79 @@
+/* Shared form pieces (ds.jsx), in the Warba look of ../mullak_frontend_web/src/design/mullak/AuthFlow.dc.html:
+   pill buttons, 2px lines, 12px fields, 20px dialogs. Global: these components are
+   used by many screens, not only inside .au-root. */
+
+/* Spinner */
+.ds-spin{display:inline-block;flex:none;border-style:solid;border-color:var(--mkl-E3E1DC,#E3E1DC);border-radius:50%;animation:wb-spin .7s linear infinite}
+
+/* Button */
+.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;box-sizing:border-box;font-family:var(--font-sans);font-weight:500;font-size:15px;line-height:1;white-space:nowrap;border:2px solid transparent;border-radius:999px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s,transform .1s}
+.ds-btn:active:not(:disabled){transform:translateY(1px)}
+.ds-btn:disabled{cursor:not-allowed}
+.ds-btn.ds-btn--block{display:flex;width:100%}
+.ds-btn.ds-btn--sm{height:36px;padding:0 14px;font-size:14px;gap:6px}
+.ds-btn.ds-btn--lg{height:48px;padding:0 24px;font-size:15px}
+.ds-btn.ds-btn--primary{background:var(--accent);color:var(--text-on-accent)}
+.ds-btn.ds-btn--primary:hover:not(:disabled){background:var(--accent-hover)}
+.ds-btn.ds-btn--primary:disabled{opacity:.5}
+.ds-btn.ds-btn--secondary{background:var(--mkb-2F3340,#2F3340);color:#FFFFFF}
+.ds-btn.ds-btn--secondary:hover:not(:disabled){background:var(--mkb-494C56,#494C56)}
+.ds-btn.ds-btn--secondary:disabled{opacity:.5}
+.ds-btn.ds-btn--outline{background:var(--mkb-FFFFFF,#FFFFFF);border-color:var(--mkl-1C1F2A,#1C1F2A);color:var(--mkt-1C1F2A,#1C1F2A)}
+.ds-btn.ds-btn--outline:hover:not(:disabled){background:var(--mkb-F7F6F2,#F7F6F2)}
+.ds-btn.ds-btn--outline:disabled,.ds-btn.ds-btn--ghost:disabled{opacity:.5}
+.ds-btn.ds-btn--ghost{background:transparent;color:var(--mkt-1C1F2A,#1C1F2A)}
+.ds-btn.ds-btn--ghost:hover:not(:disabled){background:var(--mkb-F7F6F2,#F7F6F2)}
+
+/* Input */
+.ds-in{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;box-sizing:border-box;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px;font-family:var(--font-sans);transition:border-color .15s}
+.ds-in:hover{border-color:var(--mkl-D8D3C8,#D8D3C8)}
+.ds-in:focus-within{border-color:var(--mkl-1C1F2A,#1C1F2A)}
+.ds-in.err,.ds-in.err:hover{border-color:var(--mkl-B5271C,#B5271C)}
+.ds-in.dis{background:var(--mkb-F7F6F2,#F7F6F2);opacity:.6}
+.ds-in--sm{height:36px;padding:0 12px;border-radius:10px}
+.ds-in--lg{height:56px;padding:0 16px}
+.ds-in input,.ds-in input:focus{flex:1;min-width:0;height:100%;margin:0;padding:0;border:0;outline:none;box-shadow:none;background:transparent;font-family:var(--font-sans);font-size:15px;color:var(--mkt-1C1F2A,#1C1F2A)}
+.ds-in input::placeholder{color:var(--mkt-A4A5AA,#A4A5AA)}
+.ds-in .ds-in-pfx{flex:none;color:var(--mkt-7A7D85,#7A7D85);font-size:15px}
+.ds-in .ds-in-sfx{flex:none;color:var(--mkt-7A7D85,#7A7D85);font-size:14px;font-weight:500}
+
+/* Checkbox */
+.ds-chk{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-family:var(--font-sans);user-select:none}
+.ds-chk.dis{cursor:not-allowed;opacity:.5}
+.ds-chk input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.ds-chk-box{width:22px;height:22px;flex:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-D8D3C8,#D8D3C8);color:#FFFFFF;transition:background .15s,border-color .15s}
+.ds-chk.on .ds-chk-box{background:var(--mkb-1C1F2A,#1C1F2A);border-color:var(--mkl-1C1F2A,#1C1F2A)}
+.ds-chk input:focus-visible+.ds-chk-box{outline:2px solid var(--mkl-1C1F2A,#1C1F2A);outline-offset:2px}
+.ds-chk-lbl{font-size:14px;color:var(--mkt-2A2D38,#2A2D38)}
+
+/* ProgressBar */
+.ds-prog{width:100%;border-radius:999px;overflow:hidden;background:var(--mkb-E3E1DC,#E3E1DC)}
+.ds-prog>span{display:block;height:100%;border-radius:999px;background:var(--mkb-1C1F2A,#1C1F2A);transition:width var(--duration-slow,.3s) var(--ease-out,ease-out)}
+
+/* Alert */
+.ds-alert{display:flex;gap:12px;padding:14px 16px;border-radius:12px;font-family:var(--font-sans);font-size:14px;line-height:1.6;text-align:start}
+.ds-alert>svg{flex:none;margin-top:2px}
+.ds-alert-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ds-alert-b>b{font-weight:600}
+.ds-alert-b>div{color:var(--mkt-2A2D38,#2A2D38)}
+.ds-alert--danger{background:var(--mkb-FBE7E5,#FBE7E5);color:var(--mkt-B5271C,#B5271C)}
+.ds-alert--warning{background:var(--mkb-FBF1DE,#FBF1DE);color:var(--mkt-9A6A14,#9A6A14)}
+.ds-alert--success{background:var(--mkb-EAF6E4,#EAF6E4);color:var(--mkt-2F7D1B,#2F7D1B)}
+.ds-alert--info{background:var(--mkb-E2EFF3,#E2EFF3);color:var(--mkt-2E7D9A,#2E7D9A)}
+.ds-alert--info .ds-alert-b>b{color:var(--mkt-1C1F2A,#1C1F2A)}
+
+/* Logo */
+.ds-logo{width:auto;display:block;object-fit:contain}
+
+/* Modal */
+.ds-modal{position:fixed;inset:0;z-index:var(--z-modal,1000);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(28,31,42,0.55);font-family:var(--font-sans);animation:wb-fade-in var(--duration,.2s) var(--ease-standard,ease)}
+.ds-modal-box{max-width:100%;max-height:90vh;display:flex;flex-direction:column;background:var(--mkb-FFFFFF,#FFFFFF);border-radius:20px;box-shadow:0 24px 64px rgba(28,31,42,0.28);overflow:hidden;text-align:start;color:var(--mkt-2A2D38,#2A2D38);animation:wb-rise var(--duration-slow,.3s) var(--ease-out,ease-out)}
+.ds-modal-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:2px solid var(--mkl-E6E2DA,#E6E2DA)}
+.ds-modal-t{margin:0;font-size:20px;font-weight:600;line-height:1.35;color:var(--mkt-1C1F2A,#1C1F2A)}
+.ds-modal-x{display:flex;border:0;background:transparent;padding:6px;margin:-6px;border-radius:999px;cursor:pointer;color:var(--mkt-7A7D85,#7A7D85)}
+.ds-modal-x:hover{color:var(--mkt-1C1F2A,#1C1F2A);background:var(--mkb-F7F6F2,#F7F6F2)}
+.ds-modal-bd{padding:22px;overflow-y:auto;font-size:14px;line-height:1.7}
+.ds-modal-ft{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:2px solid var(--mkl-E6E2DA,#E6E2DA);background:var(--mkb-FCFBF9,#FCFBF9)}
+/* Bottom sheet on phones, as the design's np-* modals. */
+@media (max-width:639px){.ds-modal{align-items:flex-end;padding:0}.ds-modal-box{width:100%!important;max-height:92vh;border-radius:20px 20px 0 0}}
+@media (prefers-reduced-motion:reduce){.ds-modal,.ds-modal-box{animation:none}.ds-btn{transition:none}}

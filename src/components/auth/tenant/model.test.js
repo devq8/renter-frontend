@@ -104,7 +104,7 @@ describe("signup request", () => {
 
 describe("invite and errors", () => {
   test("manager name: legal name, else the account holder in the page language", () => {
-    expect(managerName({ legal_name: "Warba United", user: { english_name: "Khaled" } }, true)).toBe("Warba United");
+    expect(managerName({ legal_name: "Al Noor Real Estate", user: { english_name: "Khaled" } }, true)).toBe("Al Noor Real Estate");
     expect(managerName({ legal_name: "", user: { english_name: "Khaled", arabic_name: "خالد" } }, false)).toBe("خالد");
     expect(managerName({ legal_name: null, user: { english_name: "Khaled" } }, false)).toBe("Khaled");
     expect(managerName(undefined, true)).toBe("");

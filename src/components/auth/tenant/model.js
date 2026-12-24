@@ -1,6 +1,6 @@
 // Tenant registration from a company's invite link (/signup/tenant/:uid): the rules and
-// the request, kept apart from the screens so they can be tested. Design: "Tenant
-// Registration - Frames" (src/design/Property Management Dashboard/ten/register.jsx).
+// the request, kept apart from the screens so they can be tested. Design:
+// ../mullak_frontend_web/src/design/mullak/TenantRegister.dc.html.
 //
 // Backend: users/APIs (TenantCreateSerializer, POST /api/auth/signup/tenant/<uid>/,
 // multipart). The company's own uid identifies who invited the tenant.

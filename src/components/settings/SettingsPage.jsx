@@ -1,5 +1,6 @@
-// Settings (Claude Design set/app.jsx): Account, Account activation,
-// Notifications, Security and Late payment tabs at /settings/:tab. Account and
+// Settings, ported to the Warba design (../mullak_frontend_web/src/design/mullak/SettingsBody.dc.html):
+// Account, Account activation, Notifications, Security and the Overdue
+// follow-up policy (late payment) tabs at /settings/:tab. Account and
 // Notifications save together from the "unsaved changes" bar; activation
 // autosaves (ActivationView), password and late payment have their own buttons.
 // Backend: /api/profile/, /api/settings/notifications/, /api/late-payment-policy/.
@@ -10,22 +11,20 @@ import "../../assets/warba/tokens.css";
 import "../auth/flow/auth.css";
 import "../activation/activation.css";
 import "./settings.css";
+import brand from "../../config/brand";
 import { LangProvider, useLang } from "../auth/flow/lang";
-import { Button, Checkbox, Input, Modal, Spinner } from "../auth/flow/ds";
-import { Err, Field, fmtPhone, Otp, PassField, PhoneField, phoneError, passOk, Rules, XIcon, e164 } from "../auth/flow/parts";
-import { Icon } from "../invoices/details/parts";
+import { Err, fmtPhone, Otp, passOk, PhoneField, phoneError, e164 } from "../auth/flow/parts";
 import { ActivationView } from "../activation/ActivationPage";
-import { activationTag } from "../activation/model";
-import { Radio, Select, Switch } from "./ds";
+import { Btn, Checkbox, Field, IC, PassInput, Radio, Rules, Select, Spin, Svg, Switch, TextInput } from "./ds";
 import { notify } from "../../utils/toast/notify";
 import { changePassword, getProfile, updateProfile } from "../../utils/api/profile";
 import { changeMobile, getNotificationSettings, updateNotificationSettings } from "../../utils/api/settings";
 import { sendSignupCode, verifySignupCode } from "../../utils/api/auth";
 import { getLatePaymentPolicy, resetLatePaymentPolicy, updateLatePaymentPolicy } from "../../utils/api/latePayment";
-import { days, EVENT_GROUPS, isDirty, payloads, TABS, toState, validate } from "./model";
+import { acctStatus, days, EVENT_GROUPS, isDirty, payloads, TABS, toState, validate } from "./model";
 
 const Ltr = ({ children }) => (
-  <span dir="ltr" style={{ unicodeBidi: "isolate", whiteSpace: "nowrap" }}>
+  <span dir="ltr" className="st-ltr">
     {children}
   </span>
 );
@@ -35,18 +34,30 @@ const apiError = (e, tr, fallbackAr, fallbackEn) => {
   return tr(b.error_ar || b.error || b.detail || fallbackAr, b.error || b.detail || fallbackEn);
 };
 
-function Section({ id, title, desc, action, children }) {
+function Section({ id, title, desc, action, flush, children }) {
   return (
-    <section className="ac-sec" aria-labelledby={id + "-h"}>
+    <section className="st-sec" aria-labelledby={id + "-h"}>
       <header>
-        <div>
+        <div className="st-grow">
           <h2 id={id + "-h"}>{title}</h2>
           {desc && <p>{desc}</p>}
         </div>
         {action && <div className="st-sec-act">{action}</div>}
       </header>
-      <div className="ac-body">{children}</div>
+      <div className={"st-bd" + (flush ? " flush" : "")}>{children}</div>
     </section>
+  );
+}
+
+function Tag({ tone, children }) {
+  return <span className={"st-tag " + (tone || "")}>{children}</span>;
+}
+
+function Loading() {
+  return (
+    <div className="st-loading" role="status" aria-busy="true">
+      <Spin size={28} />
+    </div>
   );
 }
 
@@ -61,6 +72,16 @@ function PhoneModal({ onClose, onDone }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const full = e164(cc, phone);
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
   const send = async () => {
     const pe = phoneError(phone, cc, tr);
     if (pe) return setErr(pe);
@@ -88,43 +109,58 @@ function PhoneModal({ onClose, onDone }) {
     }
   };
   return (
-    <Modal
-      title={tr("تغيير رقم الهاتف", "Change phone number")}
-      onClose={onClose}
-      dir={dir}
-      closeLabel={tr("إغلاق", "Close")}
-      footer={
-        step === "phone" ? (
-          <Button loading={busy} onClick={send}>
-            {tr("إرسال الرمز", "Send code")}
-          </Button>
-        ) : (
-          <Button loading={busy} disabled={code.length !== 4} onClick={() => verify(code)}>
-            {tr("تأكيد", "Confirm")}
-          </Button>
-        )
-      }
-    >
-      <div className="au-root st-modal" dir={dir}>
-        {step === "phone" ? (
-          <>
-            <p className="st-modal-p">{tr("سنرسل رمز تحقق عبر واتساب إلى الرقم الجديد. ستستخدمه لتسجيل الدخول.", "We'll send a verification code by WhatsApp to the new number. You'll use it to sign in.")}</p>
-            <PhoneField id="st-new-phone" label={tr("رقم الهاتف الجديد", "New phone number")} value={phone} cc={cc} onCc={setCc} onChange={(v) => {
-                setPhone(v);
-                setErr("");
-              }} err={err} autoFocus />
-          </>
-        ) : (
-          <>
-            <p className="st-modal-p">
-              {tr("أدخل الرمز المرسل إلى", "Enter the code sent to")} <Ltr>{cc + " " + fmtPhone(phone)}</Ltr>
-            </p>
-            <Otp value={code} onChange={setCode} state={busy ? "checking" : err ? "error" : "idle"} onComplete={verify} autoFocus />
-            {err && <Err>{err}</Err>}
-          </>
-        )}
+    <div className="st-ov" onClick={onClose}>
+      <div className="st-box" role="dialog" aria-modal="true" aria-labelledby="st-ph-title" dir={dir} onClick={(e) => e.stopPropagation()}>
+        <div className="st-box-h">
+          <h2 id="st-ph-title">{tr("تغيير رقم الهاتف", "Change phone number")}</h2>
+          <button type="button" className="st-x" onClick={onClose} aria-label={tr("إغلاق", "Close")}>
+            <Svg d={IC.close} size={20} />
+          </button>
+        </div>
+        <div className="st-box-b">
+          {step === "phone" ? (
+            <>
+              <p className="st-box-p">{tr("سنرسل رمز تحقق عبر واتساب إلى الرقم الجديد. ستستخدمه لتسجيل الدخول.", "We'll send a verification code by WhatsApp to the new number. You'll use it to sign in.")}</p>
+              <PhoneField
+                id="st-new-phone"
+                label={tr("رقم الهاتف الجديد", "New phone number")}
+                value={phone}
+                cc={cc}
+                onCc={setCc}
+                onChange={(v) => {
+                  setPhone(v);
+                  setErr("");
+                }}
+                err={err}
+                autoFocus
+              />
+            </>
+          ) : (
+            <>
+              <p className="st-box-p">
+                {tr("أدخل الرمز المرسل إلى", "Enter the code sent to")} <Ltr>{cc + " " + fmtPhone(phone)}</Ltr>
+              </p>
+              <Otp value={code} onChange={setCode} state={busy ? "checking" : err ? "error" : "idle"} onComplete={verify} autoFocus />
+              {err && <Err>{err}</Err>}
+            </>
+          )}
+        </div>
+        <div className="st-box-f">
+          <Btn variant="gh" onClick={onClose}>
+            {tr("إلغاء", "Cancel")}
+          </Btn>
+          {step === "phone" ? (
+            <Btn loading={busy} onClick={send}>
+              {tr("إرسال الرمز", "Send code")}
+            </Btn>
+          ) : (
+            <Btn loading={busy} disabled={code.length !== 4} onClick={() => verify(code)}>
+              {tr("تأكيد", "Confirm")}
+            </Btn>
+          )}
+        </div>
       </div>
-    </Modal>
+    </div>
   );
 }
 
@@ -133,6 +169,10 @@ function AccountTab({ s, set, err, profile, onProfile }) {
   const [phoneOpen, setPhoneOpen] = useState(false);
   const qc = useQueryClient();
   const u = profile.user;
+  // TODO(mullak): the design locks name and email (and hides "Change" for the
+  // phone) once the account is active, with a note to email brand.email. The
+  // backend (rentals/APIs/profile.py) still accepts these edits, so they stay
+  // editable until it enforces the lock.
   const setLang = async (next) => {
     if ((next === "en") !== en) toggle();
     try {
@@ -141,55 +181,54 @@ function AccountTab({ s, set, err, profile, onProfile }) {
       /* the interface language still switched */
     }
   };
+  const emailChanged = s.email.trim() !== (u.email || "");
   return (
     <>
       <Section id="st-prof" title={tr("الملف الشخصي", "Profile")}>
         <div className="st-g2">
           <Field id="st-name-en" label={tr("الاسم (إنجليزي)", "Name (English)")} err={err.nameEn}>
-            <Input id="st-name-en" size="lg" dir="ltr" error={!!err.nameEn} value={s.nameEn} onChange={(e) => set({ nameEn: e.target.value })} />
+            <TextInput id="st-name-en" dir="ltr" err={err.nameEn} value={s.nameEn} onChange={(e) => set({ nameEn: e.target.value })} />
           </Field>
           <Field id="st-name-ar" label={tr("الاسم (عربي)", "Name (Arabic)")} err={err.nameAr}>
-            <Input id="st-name-ar" size="lg" dir="rtl" error={!!err.nameAr} value={s.nameAr} onChange={(e) => set({ nameAr: e.target.value })} />
+            <TextInput id="st-name-ar" dir="rtl" err={err.nameAr} value={s.nameAr} onChange={(e) => set({ nameAr: e.target.value })} />
           </Field>
           <Field
             id="st-email"
             label={tr("البريد الإلكتروني", "Email")}
             err={err.email}
             hint={
-              u.email_verified && s.email.trim() === (u.email || "") ? (
+              u.email_verified && !emailChanged ? (
                 <span className="st-ver">
-                  <XIcon name="checkCircle" size={14} />
+                  <Svg d={IC.check} size={14} sw={2.2} />
                   {tr("تم التحقق", "Verified")}
                 </span>
-              ) : s.email.trim() !== (u.email || "") ? (
+              ) : emailChanged ? (
                 tr("سنطلب منك تأكيد البريد الجديد.", "We'll ask you to verify the new email.")
               ) : null
             }
           >
-            <Input id="st-email" size="lg" dir="ltr" error={!!err.email} value={s.email} onChange={(e) => set({ email: e.target.value })} />
+            <TextInput id="st-email" dir="ltr" type="email" err={err.email} value={s.email} onChange={(e) => set({ email: e.target.value })} />
           </Field>
         </div>
-        <div className="st-rows">
-          <div className="st-row">
-            <span className="st-tile">
-              <Icon name="Call" size={20} />
+        <div className="st-row st-row-top">
+          <span className="st-tile">
+            <Svg d={IC.phone} />
+          </span>
+          <div className="st-tx">
+            <b>{tr("رقم الهاتف", "Phone number")}</b>
+            <span>
+              <Ltr>{showPhone(u.mobile)}</Ltr>
             </span>
-            <div className="st-tx">
-              <b>{tr("رقم الهاتف", "Phone number")}</b>
-              <span>
-                <Ltr>{showPhone(u.mobile)}</Ltr>
-              </span>
-            </div>
-            <button type="button" className="st-link" onClick={() => setPhoneOpen(true)}>
-              {tr("تغيير", "Change")}
-            </button>
           </div>
+          <button type="button" className="st-link" onClick={() => setPhoneOpen(true)}>
+            {tr("تغيير", "Change")}
+          </button>
         </div>
       </Section>
       <Section id="st-lang" title={tr("اللغة", "Language")} desc={tr("لغة الواجهة والرسائل المرسلة إليك.", "Language of the interface and messages sent to you.")}>
         <div className="st-chips" role="radiogroup" aria-labelledby="st-lang-h">
-          <Radio id="st-l-ar" name="st-lang" checked={!en} onChange={() => setLang("ar")} label="العربية" />
-          <Radio id="st-l-en" name="st-lang" checked={en} onChange={() => setLang("en")} label="English" />
+          <Radio id="st-l-ar" checked={!en} onChange={() => setLang("ar")} label="العربية" />
+          <Radio id="st-l-en" checked={en} onChange={() => setLang("en")} label="English" />
         </div>
       </Section>
       {phoneOpen && (
@@ -213,73 +252,68 @@ function NotificationsTab({ s, set, err, ns }) {
   const t = (pair) => tr(pair[0], pair[1]);
   const waReady = !!ns.whatsapp_ready;
   const cols = [
-    { k: "app", t: tr("التطبيق", "In-app"), ic: <Icon name="Notifications" size={18} />, on: true },
-    { k: "email", t: tr("البريد", "Email"), ic: <XIcon name="mail" size={18} />, on: s.ch.email },
-    { k: "wa", t: tr("واتساب", "WhatsApp"), ic: <XIcon name="wa" size={18} />, on: waReady && s.ch.wa, soon: !waReady },
+    { k: "app", t: tr("التطبيق", "In-app"), ic: IC.bell, on: true },
+    { k: "email", t: tr("البريد", "Email"), ic: IC.mail, on: s.ch.email },
+    { k: "wa", t: tr("واتساب", "WhatsApp"), ic: IC.wa, on: waReady && s.ch.wa, soon: !waReady },
   ];
   const tog = (k, i) => set({ ev: { ...s.ev, [k]: s.ev[k].map((v, j) => (j === i ? (v ? 0 : 1) : v)) } });
   const setCh = (k, v) => set({ ch: { ...s.ch, [k]: v } });
   const r = s.rem;
   const setR = (p) => set({ rem: { ...r, ...p } });
+  const remLive = r && r.on && ns.can_edit_reminders;
   return (
     <>
-      <Section id="st-ch" title={tr("طرق الاستلام", "Delivery channels")} desc={tr("أين نرسل تنبيهاتك.", "Where we send your notifications.")}>
-        <div className="st-rows">
-          <div className="st-row">
-            <span className="st-tile">
-              <Icon name="Notifications" size={20} />
-            </span>
-            <div className="st-tx">
-              <b>{tr("داخل التطبيق", "In-app")}</b>
-              <span>{tr("تظهر في قائمة التنبيهات أعلى الصفحة.", "Shown in the notifications menu at the top of the page.")}</span>
-            </div>
-            <span className="ac-st ok">{tr("مفعّل دائماً", "Always on")}</span>
+      <Section id="st-ch" flush title={tr("طرق الاستلام", "Delivery channels")} desc={tr("أين نرسل تنبيهاتك.", "Where we send your notifications.")}>
+        <div className="st-row">
+          <span className="st-tile">
+            <Svg d={IC.bell} />
+          </span>
+          <div className="st-tx">
+            <b>{tr("داخل التطبيق", "In-app")}</b>
+            <span>{tr("تظهر في قائمة التنبيهات أعلى الصفحة.", "Shown in the notifications menu at the top of the page.")}</span>
           </div>
-          <div className="st-row">
-            <span className="st-tile">
-              <XIcon name="mail" size={20} />
+          <Tag tone="ok">{tr("مفعّل دائماً", "Always on")}</Tag>
+        </div>
+        <div className="st-row">
+          <span className="st-tile">
+            <Svg d={IC.mail} />
+          </span>
+          <div className="st-tx">
+            <b>{tr("البريد الإلكتروني", "Email")}</b>
+            <span>
+              <bdi dir="ltr">{ns.email}</bdi>
             </span>
-            <div className="st-tx">
-              <b>{tr("البريد الإلكتروني", "Email")}</b>
-              <span>
-                <bdi dir="ltr">{ns.email}</bdi>
-              </span>
-            </div>
-            <Switch id="st-ch-email" aria-label={tr("البريد الإلكتروني", "Email")} checked={s.ch.email} onChange={(e) => setCh("email", e.target.checked)} />
           </div>
-          <div className="st-row">
-            <span className="st-tile">
-              <XIcon name="wa" size={20} />
+          <Switch id="st-ch-email" aria-label={tr("البريد الإلكتروني", "Email")} checked={s.ch.email} onChange={(v) => setCh("email", v)} />
+        </div>
+        <div className="st-row">
+          <span className="st-tile">
+            <Svg d={IC.wa} />
+          </span>
+          <div className="st-tx">
+            <b>{tr("واتساب", "WhatsApp")}</b>
+            <span>
+              <Ltr>{showPhone(ns.mobile)}</Ltr>
             </span>
-            <div className="st-tx">
-              <b>{tr("واتساب", "WhatsApp")}</b>
-              <span>
-                <Ltr>{showPhone(ns.mobile)}</Ltr>
-              </span>
-            </div>
-            {waReady ? (
-              <Switch id="st-ch-wa" aria-label={tr("واتساب", "WhatsApp")} checked={s.ch.wa} onChange={(e) => setCh("wa", e.target.checked)} />
-            ) : (
-              <span className="ac-st">{tr("قريباً", "Coming soon")}</span>
-            )}
           </div>
+          {waReady ? <Switch id="st-ch-wa" aria-label={tr("واتساب", "WhatsApp")} checked={s.ch.wa} onChange={(v) => setCh("wa", v)} /> : <Tag>{tr("قريباً", "Coming soon")}</Tag>}
         </div>
       </Section>
 
-      <Section id="st-ev" title={tr("التنبيهات التي تصلك", "Notifications you receive")} desc={tr("اختر طريقة الاستلام لكل نوع من التنبيهات.", "Choose how you receive each type of notification.")}>
+      <Section id="st-ev" flush title={tr("التنبيهات التي تصلك", "Notifications you receive")} desc={tr("اختر طريقة الاستلام لكل نوع من التنبيهات.", "Choose how you receive each type of notification.")}>
         <div className="st-mx" role="table" aria-labelledby="st-ev-h">
           <div className="st-mx-r st-mx-h" role="row">
             <span role="columnheader" />
             {cols.map((c) => (
               <span key={c.k} role="columnheader" className={"c" + (c.on ? "" : " off")}>
-                {c.ic}
+                <Svg d={c.ic} size={18} />
                 <span className="l">{c.t}</span>
                 {!c.on && <small>{c.soon ? tr("قريباً", "Soon") : tr("موقوف", "Off")}</small>}
               </span>
             ))}
           </div>
           {EVENT_GROUPS.map((g) => (
-            <React.Fragment key={g.g[1]}>
+            <div key={g.g[1]} role="rowgroup" className="st-mx-gr">
               <div className="st-mx-g" role="row">
                 <span role="rowheader">{t(g.g)}</span>
               </div>
@@ -289,15 +323,15 @@ function NotificationsTab({ s, set, err, ns }) {
                     <b>{t(row.t)}</b>
                     <span>{t(row.d)}</span>
                     {row.exp && (
-                      <span className="st-inline">
+                      <span className="st-inl">
                         {tr("نبّهني قبل الانتهاء بـ", "Remind me")}
-                        <Select id="st-exp" size="sm" aria-label={tr("مدة التنبيه قبل انتهاء العقد", "Lead time before contract ends")} value={s.expDays} onChange={(e) => set({ expDays: e.target.value })} options={days([30, 60, 90], tr)} />
+                        <Select id="st-exp" aria-label={tr("مدة التنبيه قبل انتهاء العقد", "Lead time before contract ends")} value={s.expDays} onChange={(e) => set({ expDays: e.target.value })} options={days([30, 60, 90], tr)} />
                         {tr("", "before it ends")}
                       </span>
                     )}
                     {row.lock && (
-                      <span className="st-inline st-lock">
-                        <XIcon name="lock" size={13} />
+                      <span className="st-inl st-lock">
+                        <Svg d={IC.lock} size={13} />
                         {tr("التطبيق والبريد مطلوبان لحماية حسابك.", "In-app and email are required to protect your account.")}
                       </span>
                     )}
@@ -319,7 +353,7 @@ function NotificationsTab({ s, set, err, ns }) {
                   })}
                 </div>
               ))}
-            </React.Fragment>
+            </div>
           ))}
         </div>
       </Section>
@@ -329,31 +363,33 @@ function NotificationsTab({ s, set, err, ns }) {
           id="st-rem"
           title={tr("تذكيرات المستأجرين", "Tenant reminders")}
           desc={ns.can_edit_reminders ? tr("نرسل للمستأجرين تذكيرات تلقائية برابط الدفع.", "We send tenants automatic reminders with the payment link.") : tr("يغيّرها المدير العام للشركة.", "The company's general manager changes these.")}
-          action={<Switch id="st-rem-on" aria-label={tr("تذكيرات المستأجرين", "Tenant reminders")} checked={r.on} disabled={!ns.can_edit_reminders} onChange={(e) => setR({ on: e.target.checked })} />}
+          action={<Switch id="st-rem-on" aria-label={tr("تذكيرات المستأجرين", "Tenant reminders")} checked={r.on} disabled={!ns.can_edit_reminders} onChange={(v) => setR({ on: v })} />}
         >
-          <div className={"st-opts" + (r.on && ns.can_edit_reminders ? "" : " st-off")} aria-disabled={!r.on || !ns.can_edit_reminders}>
-            <div className="st-opt">
-              <Checkbox id="st-rem-before" checked={r.before} onChange={(e) => setR({ before: e.target.checked })} label={tr("قبل تاريخ الاستحقاق بـ", "Before the due date by")} />
-              <Select id="st-rem-bd" size="sm" aria-label={tr("عدد الأيام قبل الاستحقاق", "Days before due date")} value={r.beforeDays} onChange={(e) => setR({ beforeDays: e.target.value })} options={days([1, 3, 5, 7], tr)} />
+          <div className={remLive ? "" : "st-off"} aria-disabled={!remLive}>
+            <div className="st-opts">
+              <div className="st-opt">
+                <Checkbox id="st-rem-before" checked={r.before} onChange={(v) => setR({ before: v })} label={tr("قبل تاريخ الاستحقاق بـ", "Before the due date by")} />
+                <Select id="st-rem-bd" aria-label={tr("عدد الأيام قبل الاستحقاق", "Days before due date")} value={r.beforeDays} onChange={(e) => setR({ beforeDays: e.target.value })} options={days([1, 3, 5, 7], tr)} />
+              </div>
+              <div className="st-opt">
+                <Checkbox id="st-rem-due" checked={r.due} onChange={(v) => setR({ due: v })} label={tr("في يوم الاستحقاق", "On the due date")} />
+              </div>
+              {/* Not in the Warba design (it shows only "before" and "on the due date"), kept because the API still has it. */}
+              <div className="st-opt">
+                <Checkbox id="st-rem-after" checked={r.after} onChange={(v) => setR({ after: v })} label={tr("بعد التأخر، كل", "When overdue, every")} />
+                <Select id="st-rem-ad" aria-label={tr("تكرار التذكير بعد التأخر", "Overdue reminder frequency")} value={r.afterDays} onChange={(e) => setR({ afterDays: e.target.value })} options={days([1, 3, 7], tr)} />
+                <span className="st-opt-t">{tr("حتى السداد", "until paid")}</span>
+              </div>
             </div>
-            <div className="st-opt">
-              <Checkbox id="st-rem-due" checked={r.due} onChange={(e) => setR({ due: e.target.checked })} label={tr("في يوم الاستحقاق", "On the due date")} />
-            </div>
-            <div className="st-opt">
-              <Checkbox id="st-rem-after" checked={r.after} onChange={(e) => setR({ after: e.target.checked })} label={tr("بعد التأخر، كل", "When overdue, every")} />
-              <Select id="st-rem-ad" size="sm" aria-label={tr("تكرار التذكير بعد التأخر", "Overdue reminder frequency")} value={r.afterDays} onChange={(e) => setR({ afterDays: e.target.value })} options={days([1, 3, 7], tr)} />
-              <span className="st-inline" style={{ margin: 0 }}>
-                {tr("حتى السداد", "until paid")}
-              </span>
-            </div>
-            <div className="st-sub">
+            {/* The design says "The way chosen in each tenant's contract"; the API still keeps company-wide channels, so they stay editable here. */}
+            <div className="st-sub st-sub-gap">
               <b>{tr("تُرسل إلى المستأجر عبر", "Sent to the tenant by")}</b>
               <div className="st-chips">
-                <Checkbox id="st-rem-wa" checked={r.wa} onChange={(e) => setR({ wa: e.target.checked })} label={tr("واتساب", "WhatsApp")} />
-                <Checkbox id="st-rem-sms" checked={r.sms} onChange={(e) => setR({ sms: e.target.checked })} label={tr("رسالة نصية", "SMS")} />
-                <Checkbox id="st-rem-em" checked={r.email} onChange={(e) => setR({ email: e.target.checked })} label={tr("البريد الإلكتروني", "Email")} />
+                <Checkbox id="st-rem-wa" checked={r.wa} onChange={(v) => setR({ wa: v })} label={tr("واتساب", "WhatsApp")} />
+                <Checkbox id="st-rem-sms" checked={r.sms} onChange={(v) => setR({ sms: v })} label={tr("رسالة نصية", "SMS")} />
+                <Checkbox id="st-rem-em" checked={r.email} onChange={(v) => setR({ email: v })} label={tr("البريد الإلكتروني", "Email")} />
               </div>
-              {err.rem && <Err>{err.rem}</Err>}
+              {err.rem && <span className="st-err">{err.rem}</span>}
             </div>
           </div>
         </Section>
@@ -389,41 +425,66 @@ function SecurityTab({ toast }) {
       setBusy(false);
     }
   };
+  const showLbl = tr("إظهار كلمة المرور", "Show password");
   return (
     <Section id="st-pw" title={tr("كلمة المرور", "Password")}>
       <div className="st-pw">
-        <PassField id="st-pw-cur" label={tr("كلمة المرور الحالية", "Current password")} value={pw.cur} err={err.cur} onChange={(v) => {
-            setPw({ ...pw, cur: v });
-            setErr({ ...err, cur: "" });
-          }} />
-        <div className="au-fld" style={{ gap: 8 }}>
-          <PassField id="st-pw-new" label={tr("كلمة المرور الجديدة", "New password")} autoComplete="new-password" value={pw.nw} err={err.nw} onChange={(v) => {
+        <Field id="st-pw-cur" label={tr("كلمة المرور الحالية", "Current password")} err={err.cur}>
+          <PassInput
+            id="st-pw-cur"
+            err={err.cur}
+            value={pw.cur}
+            showLabel={showLbl}
+            onChange={(v) => {
+              setPw({ ...pw, cur: v });
+              setErr({ ...err, cur: "" });
+            }}
+          />
+        </Field>
+        <Field id="st-pw-new" label={tr("كلمة المرور الجديدة", "New password")} err={err.nw} style={{ gap: 8 }}>
+          <PassInput
+            id="st-pw-new"
+            err={err.nw}
+            value={pw.nw}
+            autoComplete="new-password"
+            showLabel={showLbl}
+            onChange={(v) => {
               setPw({ ...pw, nw: v });
               setErr({ ...err, nw: "" });
-            }} />
-          <Rules value={pw.nw} />
-        </div>
-        <div className="st-pw-act">
-          <Button loading={busy} onClick={save}>
+            }}
+          />
+        </Field>
+        <Rules value={pw.nw} tr={tr} />
+        <div>
+          <Btn loading={busy} onClick={save}>
             {tr("تغيير كلمة المرور", "Change password")}
-          </Button>
+          </Btn>
         </div>
       </div>
     </Section>
   );
 }
 
-// ---------- Late payment ----------
+// ---------- Overdue follow-up policy (late payment) ----------
 
 function LateTab({ toast }) {
   const { tr } = useLang();
   const qc = useQueryClient();
-  const { data: p, isLoading } = useQuery(["latePaymentPolicy"], getLatePaymentPolicy, { retry: false });
+  const { data: p, isLoading, isError, refetch } = useQuery(["latePaymentPolicy"], getLatePaymentPolicy, { retry: false });
   const [v, setV] = useState(null);
   const [busy, setBusy] = useState("");
   useEffect(() => {
     if (p) setV({ on: !!p.auto_block_enabled, day: String(p.auto_block_day || 20) });
   }, [p]);
+  if (isError)
+    return (
+      <div className="st-sec st-empty" role="alert">
+        <span>{tr("تعذّر تحميل سياسة متابعة المتأخرات.", "Couldn't load the overdue follow-up policy.")}</span>
+        <Btn variant="out" onClick={() => refetch()}>
+          {tr("إعادة المحاولة", "Try again")}
+        </Btn>
+      </div>
+    );
   if (isLoading || !v) return <Loading />;
   const def = p.default || {};
   const changed = v.on !== !!p.auto_block_enabled || v.day !== String(p.auto_block_day);
@@ -431,7 +492,7 @@ function LateTab({ toast }) {
     setBusy(kind);
     try {
       qc.setQueryData(["latePaymentPolicy"], await fn());
-      toast(kind === "reset" ? tr("تُطبَّق الآن الإعدادات الافتراضية", "The default now applies") : tr("تم حفظ سياسة التأخر", "Late payment policy saved"));
+      toast(kind === "reset" ? tr("تُطبَّق الآن الإعدادات الافتراضية", "The default now applies") : tr("تم حفظ سياسة متابعة المتأخرات", "Overdue follow-up policy saved"));
     } catch (e) {
       notify.error(apiError(e, tr, "تعذّر الحفظ", "Couldn't save"));
     } finally {
@@ -439,52 +500,42 @@ function LateTab({ toast }) {
     }
   };
   const dayOpts = Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: tr("يوم ", "Day ") + (i + 1) }));
+  const title = tr("إيقاف العقود المتأخرة تلقائياً", "Auto-block overdue contracts");
   return (
     <Section
       id="st-late"
-      title={tr("إيقاف العقود المتأخرة تلقائياً", "Auto-block overdue contracts")}
-      desc={tr("يُوقف العقد ورابط الدفع عندما يبقى على المستأجر مبلغ متأخر في هذا اليوم من الشهر، ويُرسل إليك تقرير بالمستأجرين المتأخرين.", "On this day of the month, contracts with an overdue balance are blocked along with their payment link, and you get a report of the late tenants.")}
-      action={<Switch id="st-late-on" aria-label={tr("إيقاف العقود المتأخرة تلقائياً", "Auto-block overdue contracts")} checked={v.on} onChange={(e) => setV({ ...v, on: e.target.checked })} />}
+      title={title}
+      desc={tr(
+        "يُوقف العقد ورابط الدفع عندما يبقى على المستأجر مبلغ متأخر في هذا اليوم من الشهر، ويُرسل إليك تقرير بالمستأجرين الذين يحتاجون متابعة.",
+        "On this day of the month, contracts with an overdue balance are blocked along with their payment link, and you get a report of the tenants who need follow-up."
+      )}
+      action={<Switch id="st-late-on" aria-label={title} checked={v.on} onChange={(on) => setV({ ...v, on })} />}
     >
-      <div className={"st-opts" + (v.on ? "" : " st-off")}>
+      <div className={v.on ? "" : "st-off"}>
         <div className="st-opt">
-          <span className="st-inline" style={{ margin: 0 }}>
-            {tr("إيقاف العقود في", "Block contracts on")}
-          </span>
-          <Select id="st-late-day" size="sm" aria-label={tr("يوم الإيقاف", "Block day")} value={v.day} onChange={(e) => setV({ ...v, day: e.target.value })} options={dayOpts} />
-          <span className="st-inline" style={{ margin: 0 }}>
-            {tr("من كل شهر", "of each month")}
-          </span>
+          <span className="st-opt-t">{tr("إيقاف العقود في", "Block contracts on")}</span>
+          <Select id="st-late-day" aria-label={tr("يوم الإيقاف", "Block day")} value={v.day} onChange={(e) => setV({ ...v, day: e.target.value })} options={dayOpts} />
+          <span className="st-opt-t">{tr("من كل شهر", "of each month")}</span>
         </div>
       </div>
       <div className="st-sub">
-        <span className="st-tx">
-          <span>
-            {p.uses_default
-              ? tr("تستخدم الإعداد الافتراضي: ", "You're using the default: ") + (def.auto_block_enabled ? tr("الإيقاف في يوم ", "block on day ") + def.auto_block_day : tr("بدون إيقاف تلقائي", "no auto-block"))
-              : tr("لديك إعداد خاص بشركتك.", "Your company has its own setting.")}
-          </span>
+        <span className="st-note">
+          {p.uses_default
+            ? tr("تستخدم الإعداد الافتراضي: ", "You're using the default: ") + (def.auto_block_enabled ? tr("الإيقاف في يوم ", "block on day ") + def.auto_block_day : tr("بدون إيقاف تلقائي", "no auto-block"))
+            : tr("لديك إعداد خاص بحسابك.", "Your account has its own setting.")}
         </span>
-        <div className="st-pw-act">
-          <Button loading={busy === "save"} disabled={!changed && !p.uses_default} onClick={() => run("save", () => updateLatePaymentPolicy({ auto_block_enabled: v.on, auto_block_day: Number(v.day) }))}>
+        <div className="st-acts">
+          <Btn loading={busy === "save"} disabled={!changed && !p.uses_default} onClick={() => run("save", () => updateLatePaymentPolicy({ auto_block_enabled: v.on, auto_block_day: Number(v.day) }))}>
             {tr("حفظ", "Save")}
-          </Button>
+          </Btn>
           {!p.uses_default && (
-            <Button variant="outline" loading={busy === "reset"} onClick={() => run("reset", resetLatePaymentPolicy)}>
+            <Btn variant="out" loading={busy === "reset"} onClick={() => run("reset", resetLatePaymentPolicy)}>
               {tr("استخدام الافتراضي", "Use the default")}
-            </Button>
+            </Btn>
           )}
         </div>
       </div>
     </Section>
-  );
-}
-
-function Loading() {
-  return (
-    <div className="ac-loading">
-      <Spinner size={32} />
-    </div>
   );
 }
 
@@ -498,16 +549,22 @@ function SettingsView() {
   const { data: profile, isLoading: pl, error: pe } = useQuery(["profile"], getProfile, { retry: false });
   const { data: ns, isLoading: nl } = useQuery(["notificationSettings"], getNotificationSettings, { retry: false });
   const hasCompany = !!profile?.company;
+  const status = acctStatus(profile?.onboarding);
   const tabs = useMemo(
     () =>
       [
-        ["account", tr("الحساب", "Account"), <Icon name="Person" size={18} />],
-        hasCompany && ["activation", tr("تفعيل الحساب", "Account activation"), <Icon name="CheckmarkCircle" size={18} />],
-        ["notifications", tr("التنبيهات", "Notifications"), <Icon name="Notifications" size={18} />],
-        ["security", tr("الأمان", "Security"), <XIcon name="lock" size={18} />],
-        hasCompany && ["late-payment", tr("سياسة التأخر", "Late payment"), <Icon name="Time" size={18} />],
+        ["account", tr("الحساب", "Account"), IC.person],
+        hasCompany && [
+          "activation",
+          tr("تفعيل الحساب", "Account activation"),
+          IC.check,
+          status && (status === "active" ? [tr("مفعّل", "Active"), "ok"] : status === "sent" ? [tr("قيد المراجعة", "In review"), "warn"] : [tr("غير مكتمل", "Incomplete"), "warn"]),
+        ],
+        ["notifications", tr("التنبيهات", "Notifications"), IC.bell],
+        ["security", tr("الأمان", "Security"), IC.lock],
+        hasCompany && ["late-payment", tr("سياسة متابعة المتأخرات", "Overdue follow-up policy"), IC.clock],
       ].filter(Boolean),
-    [tr, hasCompany]
+    [tr, hasCompany, status]
   );
   const sec = TABS.includes(raw) ? raw : "account";
 
@@ -521,7 +578,7 @@ function SettingsView() {
     if (saved && !s) setS(saved);
   }, [saved, s]);
   useEffect(() => {
-    document.title = tr("الإعدادات · وربة المتحدة العقارية", "Settings · Warba United Co.");
+    document.title = tr("الإعدادات · " + brand.name.ar, "Settings · " + brand.name.en);
   }, [tr]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const toast = (m) => {
@@ -563,10 +620,16 @@ function SettingsView() {
   };
 
   if (raw && !TABS.includes(raw)) return <Navigate to="/settings/account" replace />;
-  const act = activationTag(profile?.onboarding, tr);
 
   let panel;
-  if (pl || nl || !s) panel = pe ? <div className="ac-sec ac-empty">{tr("تعذّر تحميل الإعدادات.", "Couldn't load the settings.")}</div> : <Loading />;
+  if (pl || nl || !s)
+    panel = pe ? (
+      <div className="st-sec st-empty" role="alert">
+        {tr("تعذّر تحميل الإعدادات.", "Couldn't load the settings.")}
+      </div>
+    ) : (
+      <Loading />
+    );
   else if (sec === "account") panel = <AccountTab s={s} set={set} err={err} profile={profile} onProfile={(d) => qc.setQueryData(["profile"], d)} />;
   else if (sec === "activation") panel = hasCompany ? <ActivationView embed /> : <Navigate to="/settings/account" replace />;
   else if (sec === "notifications") panel = <NotificationsTab s={s} set={set} err={err} ns={ns} />;
@@ -575,35 +638,35 @@ function SettingsView() {
 
   return (
     <div className="au-root acp stp" dir={dir} lang={lang}>
-      <main className={"ac-main st-main" + (sec === "activation" ? " wide" : "")} style={{ paddingBottom: dirty ? 120 : undefined }}>
+      <main className={"st-main" + (dirty ? " has-bar" : "")}>
         <nav className="st-crumbs" aria-label={tr("مسار التنقل", "Breadcrumb")}>
           <Link to="/">{tr("الرئيسية", "Home")}</Link>
-          <Icon name={en ? "ChevronForward" : "ChevronBack"} size={14} />
+          <span aria-hidden="true" className="st-crumb-sep">
+            <Svg d={en ? IC.chevR : IC.chevL} size={15} />
+          </span>
           <span aria-current="page">{tr("الإعدادات", "Settings")}</span>
         </nav>
-        <div className="ac-hd">
-          <h1>{tr("الإعدادات", "Settings")}</h1>
-        </div>
+        <h1 className="st-h1">{tr("الإعدادات", "Settings")}</h1>
         <div className="st-grid">
           <nav className="st-side" aria-label={tr("أقسام الإعدادات", "Settings sections")}>
-            {tabs.map(([k, l, ic]) => (
+            {tabs.map(([k, l, ic, tag]) => (
               <button
                 key={k}
                 type="button"
-                className={"st-tab" + (sec === k ? " on" : "")}
+                className="st-tab"
                 aria-current={sec === k ? "page" : undefined}
                 onClick={() => {
                   navigate("/settings/" + k);
                   window.scrollTo({ top: 0 });
                 }}
               >
-                <span className="ic">{ic}</span>
+                <Svg d={ic} size={18} style={{ flex: "none" }} />
                 <span className="st-grow">{l}</span>
-                {k === "activation" && act && act[1] !== "on" && <span className={"wn-acttag " + act[1]}>{act[0]}</span>}
+                {tag && <Tag tone={tag[1]}>{tag[0]}</Tag>}
               </button>
             ))}
           </nav>
-          <div className="st-panel" data-screen-label={sec}>
+          <div className={"st-panel" + (sec === "activation" ? " act" : "")} data-screen-label={sec}>
             {panel}
           </div>
         </div>
@@ -611,19 +674,24 @@ function SettingsView() {
       {dirty ? (
         <div className="st-bar" role="region" aria-label={tr("تغييرات غير محفوظة", "Unsaved changes")}>
           <span>{tr("لديك تغييرات غير محفوظة", "You have unsaved changes")}</span>
-          <button type="button" className="ghost" onClick={() => {
+          <button
+            type="button"
+            className="st-bar-gh"
+            onClick={() => {
               setS(saved);
               setErr({});
-            }}>
+            }}
+          >
             {tr("تجاهل", "Discard")}
           </button>
-          <Button loading={busy} onClick={save}>
+          <button type="button" className="st-bar-save" disabled={busy} aria-busy={busy || undefined} onClick={save}>
+            {busy && <span className="st-spin" aria-hidden="true" />}
             {tr("حفظ التغييرات", "Save changes")}
-          </Button>
+          </button>
         </div>
       ) : msg ? (
         <div className="st-toast" role="status">
-          <XIcon name="checkCircle" size={18} />
+          <Svg d={IC.check} size={18} sw={2.2} stroke="#BD9A5F" />
           {msg}
         </div>
       ) : null}

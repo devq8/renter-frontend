@@ -73,7 +73,7 @@ async function walkToReview() {
 }
 
 function happyBackend() {
-  getManagerName.mockResolvedValue({ data: { legal_name: "Warba United Co.", user: {} } });
+  getManagerName.mockResolvedValue({ data: { legal_name: "Gulf Line Trading Co.", user: {} } });
   sendOTPCode.mockResolvedValue({ data: {} });
   verifyOTPCode.mockResolvedValue({ data: { phone_token: "tok-1" } });
   addTenant.mockResolvedValue({ data: {} });
@@ -82,7 +82,7 @@ function happyBackend() {
 test("registers a tenant through every step", async () => {
   happyBackend();
   open();
-  expect(await screen.findByText("Warba United Co.")).toBeInTheDocument();
+  expect(await screen.findByText("Gulf Line Trading Co.")).toBeInTheDocument();
   // Next stays disabled until a type is chosen.
   expect(screen.getByRole("button", { name: /^Next/ })).toBeDisabled();
   await walkToReview();
@@ -108,8 +108,8 @@ test("a refused registration shows the backend's message in Arabic, and the form
   });
   open();
   localStorage.setItem("lang", "ar");
-  fireEvent.click(await screen.findByRole("button", { name: "عربي" }));
-  await screen.findByText("Warba United Co.");
+  fireEvent.click(await screen.findByRole("button", { name: "العربية" }));
+  await screen.findByText("Gulf Line Trading Co.");
   await walkToReview();
   fireEvent.click(screen.getByRole("button", { name: "تسجيل" }));
   expect(await screen.findByText("رقم الهاتف مسجل بحساب آخر.")).toBeInTheDocument();
@@ -117,11 +117,11 @@ test("a refused registration shows the backend's message in Arabic, and the form
 });
 
 test("a wrong code shows the error and keeps the step locked", async () => {
-  getManagerName.mockResolvedValue({ data: { legal_name: "Warba", user: {} } });
+  getManagerName.mockResolvedValue({ data: { legal_name: "Al Noor", user: {} } });
   sendOTPCode.mockResolvedValue({ data: {} });
   verifyOTPCode.mockRejectedValue({ response: { status: 400 } });
   open();
-  await screen.findByText("Warba");
+  await screen.findByText("Al Noor");
   fireEvent.click(screen.getByLabelText(/Individual/));
   next();
   type("English name", "Fahad");
@@ -140,7 +140,7 @@ test("an expired number check sends the tenant back to verify WhatsApp again", a
   happyBackend();
   addTenant.mockRejectedValue({ response: { status: 400, data: { phone_token: ["Verify your mobile number first."] } } });
   open();
-  await screen.findByText("Warba United Co.");
+  await screen.findByText("Gulf Line Trading Co.");
   await walkToReview();
   fireEvent.click(screen.getByRole("button", { name: "Register" }));
   expect(await screen.findByRole("button", { name: /Send code/ })).toBeInTheDocument();

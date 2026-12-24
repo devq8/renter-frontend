@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SettingsPage from "./SettingsPage";
-import { isDirty, payloads, toState, validate, wantsInApp } from "./model";
+import { acctStatus, isDirty, payloads, toState, validate, wantsInApp } from "./model";
 import * as profileApi from "../../utils/api/profile";
 import * as settingsApi from "../../utils/api/settings";
 import * as lateApi from "../../utils/api/latePayment";
@@ -48,6 +48,11 @@ test("model: state, payloads, validation, in-app", () => {
   expect(Object.keys(validate({ ...saved, email: "x", rem: { ...saved.rem, wa: false } }, tr)).sort()).toEqual(["email", "rem"]);
   expect(wantsInApp(ns({ events: { ...ns().events, overdue: [0, 1, 1] } }), "overdue")).toBe(false);
   expect(wantsInApp(undefined, "overdue")).toBe(true);
+  expect(acctStatus(null)).toBeNull();
+  expect(acctStatus({ approved: true })).toBe("active");
+  expect(acctStatus({ submitted: true })).toBe("sent");
+  expect(acctStatus({ profile_complete: true, missing: [] })).toBe("ready");
+  expect(acctStatus({ profile_complete: true, missing: ["civil_id"] })).toBe("pending");
 });
 
 function renderAt(path) {
@@ -92,7 +97,10 @@ test("notifications: matrix, WhatsApp coming soon, reminders", async () => {
   expect(screen.getByLabelText("Security alerts · Email")).toBeDisabled();
   expect(screen.getByLabelText("Payment received · WhatsApp")).toBeDisabled();
   expect(screen.getAllByText("Coming soon").length).toBeGreaterThan(0);
+  expect(paidEmail).toHaveAttribute("role", "checkbox");
+  expect(paidEmail).toHaveAttribute("aria-checked", "true");
   fireEvent.click(paidEmail);
+  expect(paidEmail).toHaveAttribute("aria-checked", "false");
   fireEvent.change(screen.getByLabelText("Days before due date"), { target: { value: "5" } });
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(settingsApi.updateNotificationSettings).toHaveBeenCalled());
@@ -106,6 +114,13 @@ test("security: password rules and change", async () => {
   renderAt("/settings/security");
   fireEvent.click(await screen.findByRole("button", { name: "Change password" }));
   expect(await screen.findByText("Enter your current password")).toBeInTheDocument();
+  expect(screen.getByText("The new password doesn't meet the requirements")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Current password"), { target: { value: "old-pass1" } });
+  fireEvent.change(screen.getByLabelText("New password"), { target: { value: "new-pass12" } });
+  expect(screen.getByText("Strong password")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+  await waitFor(() => expect(profileApi.changePassword).toHaveBeenCalledWith({ currentPassword: "old-pass1", newPassword: "new-pass12" }));
+  expect(await screen.findByText("Password changed")).toBeInTheDocument();
   expect(screen.queryByText("Google")).not.toBeInTheDocument();
 });
 
@@ -116,6 +131,27 @@ test("late payment tab saves the block day", async () => {
   fireEvent.change(await screen.findByLabelText("Block day"), { target: { value: "12" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(lateApi.updateLatePaymentPolicy).toHaveBeenCalledWith({ auto_block_enabled: true, auto_block_day: 12 }));
+  expect(await screen.findByText("Overdue follow-up policy saved")).toBeInTheDocument();
+  const side = within(screen.getByRole("navigation", { name: "Settings sections" }));
+  expect(side.getByRole("button", { name: /Overdue follow-up policy/ })).toHaveAttribute("aria-current", "page");
+  expect(side.getByText("In review")).toBeInTheDocument();
+});
+
+test("late payment: auto-block switch and the default", async () => {
+  lateApi.getLatePaymentPolicy.mockResolvedValue({ auto_block_enabled: true, auto_block_day: 20, uses_default: false, default: { auto_block_enabled: true, auto_block_day: 20 } });
+  lateApi.updateLatePaymentPolicy.mockResolvedValue({ auto_block_enabled: false, auto_block_day: 20, uses_default: false, default: {} });
+  lateApi.resetLatePaymentPolicy.mockResolvedValue({ auto_block_enabled: true, auto_block_day: 20, uses_default: true, default: {} });
+  renderAt("/settings/late-payment");
+  const sw = await screen.findByRole("switch", { name: "Auto-block overdue contracts" });
+  expect(screen.getByText("Your account has its own setting.")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  fireEvent.click(sw);
+  expect(sw).toHaveAttribute("aria-checked", "false");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(lateApi.updateLatePaymentPolicy).toHaveBeenCalledWith({ auto_block_enabled: false, auto_block_day: 20 }));
+  fireEvent.click(screen.getByRole("button", { name: "Use the default" }));
+  await waitFor(() => expect(lateApi.resetLatePaymentPolicy).toHaveBeenCalled());
+  expect(await screen.findByText("The default now applies")).toBeInTheDocument();
 });
 
 test("users without a company: no activation, late payment or tenant reminders", async () => {
