@@ -63,7 +63,10 @@ const icons = {
   "ArrowDown": {
     "viewBox": "0 0 24 24",
     "body": "<path d=\"M 9.466 0 L 9.466 13.034 L 15.091 7.409 L 16.682 9 L 8.341 17.341 L 0 9 L 1.591 7.409 L 7.216 13.034 L 7.216 0 L 9.466 0 Z\" fill=\"currentColor\" fill-rule=\"evenodd\" transform=\"matrix(1 0 0 1 3.659 3.563)\"/>"
+  },
+  "Pencil": {
+    "viewBox": "0 0 24 24",
+    "body": "<path d=\"M 2.578 19.5 L 0 19.5 L 0 16.922 L 14.538 2.348 L 17.152 4.963 L 2.578 19.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 2.250)\"/><path d=\"M 17.706 4.406 L 15.094 1.794 L 16.578 0.357 C 16.807 0.127 17.159 0 17.484 0 C 17.645 0 17.804 0.031 17.952 0.092 C 18.1 0.154 18.235 0.244 18.348 0.357 L 19.145 1.154 C 19.258 1.267 19.347 1.401 19.408 1.549 C 19.469 1.697 19.501 1.856 19.5 2.016 C 19.5 2.344 19.373 2.693 19.143 2.923 L 17.706 4.406 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 2.250)\"/>"
   }
 };
-
 export default icons;

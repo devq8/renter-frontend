@@ -46,6 +46,8 @@ test("row: design texts in both languages", () => {
   const ar = buildRow(contract({ status: "ENDED", move_out_date: "2026-07-31", total_overdue_amount: 400, total_overdue_invoices: 1 }), false, TODAY);
   expect(ar).toMatchObject({ tenant: "أمل جاسم", prop: "خيطان ١٣", unitTxt: "وحدة 512", stLabel: "منتهي", leftTxt: "منذ 3 أشهر", owedSub: "فاتورة متأخرة", payTxt: "ثابت" });
   expect(buildRow(contract(), true, TODAY)).toMatchObject({ owedTxt: "—", owedSub: "None" });
+  expect(buildRow(contract({ rent_discount: "30.000" }), true, TODAY)).toMatchObject({ netTxt: "370.000", discTxt: "Discount 30.000" });
+  expect(buildRow(contract({ rent_discount: "30.000" }), false, TODAY).discTxt).toBe("خصم 30.000");
   // Older backend without the count: the amount shows, the count is left out.
   expect(buildRow(contract({ total_overdue_amount: 5, total_overdue_invoices: undefined }), true, TODAY).owedSub).toBe("");
 });

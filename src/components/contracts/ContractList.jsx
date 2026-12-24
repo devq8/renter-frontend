@@ -4,9 +4,8 @@
 // /api/contracts/ (all pages); filtering, sorting and the stat cards are done
 // here. See listModel.js for how each figure is derived.
 //
-// The design's row menu also has "Edit contract" and "Renew contract"; the
-// backend has no endpoints for them yet (as on the contract page), so the
-// menu offers New invoice and End contract.
+// The row menu opens Edit / Renew / End on the contract page (?edit=1,
+// ?renew=1, ?end=1), where those dialogs live.
 import React, { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -408,6 +407,12 @@ function ContractListPage() {
                             </td>
                             <td className="wct-menu">
                               <RowMenu label={tr("خيارات", "Options")}>
+                                {r.status !== "ended" && (
+                                  <>
+                                    <MenuItem icon="Pencil" label={tr("تعديل العقد", "Edit contract")} onClick={() => navigate(`/contracts/${r.id}?edit=1`)} />
+                                    <MenuItem icon="Calendar" label={tr("تجديد العقد", "Renew contract")} onClick={() => navigate(`/contracts/${r.id}?renew=1`)} />
+                                  </>
+                                )}
                                 <MenuItem icon="Receipt" label={tr("فاتورة جديدة", "New invoice")} onClick={() => navigate(`/contracts/${r.id}/new_invoice`)} />
                                 {r.status !== "ended" && (
                                   <>

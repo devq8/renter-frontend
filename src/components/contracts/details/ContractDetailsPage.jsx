@@ -22,6 +22,7 @@ import { getInvoices } from "../../../utils/api/invoices";
 import { fmtKD } from "../../dashboard/home/model";
 import { buildContract, waNumber } from "./model";
 import EndContractModal from "../end/EndContractModal";
+import { EditContractModal, RenewContractModal } from "../terms/TermsModals";
 import DepositCard from "./DepositCard";
 import { useAccount } from "../../../utils/auth/account";
 import icons from "./icons";
@@ -146,7 +147,7 @@ function MoreMenu({ label, children }) {
   );
 }
 
-function Header({ vm, en, tr, onNewInvoice, onEnd, onPayLink }) {
+function Header({ vm, en, tr, onNewInvoice, onEnd, onPayLink, onEdit, onRenew }) {
   const signed = vm.docs.find((d) => d.signed) || vm.docs[0];
   return (
     <div className="wc-head">
@@ -182,6 +183,14 @@ function Header({ vm, en, tr, onNewInvoice, onEnd, onPayLink }) {
       </div>
       <div className="wc-actions">
         <MoreMenu label={tr("المزيد", "More")}>
+          {vm.status !== "ended" && (
+            <button type="button" className="wc-mi" role="menuitem" onClick={onEdit}>
+              <span className="wc-tile">
+                <Icon name="Pencil" size={16} />
+              </span>
+              {tr("تعديل العقد", "Edit contract")}
+            </button>
+          )}
           {signed && (
             <a href={signed.url} target="_blank" rel="noopener noreferrer" download className="wc-mi" role="menuitem">
               <span className="wc-tile">
@@ -213,10 +222,17 @@ function Header({ vm, en, tr, onNewInvoice, onEnd, onPayLink }) {
             <span className="wc-blbl">{tr("رابط الدفع", "Payment link")}</span>
           </Button>
         )}
-        <Button variant="primary" onClick={onNewInvoice} aria-label={tr("فاتورة جديدة", "New invoice")}>
-          <Icon name="Receipt" size={18} />
-          <span className="wc-blbl">{tr("فاتورة جديدة", "New invoice")}</span>
-        </Button>
+        {vm.status !== "ended" ? (
+          <Button variant="primary" onClick={onRenew} aria-label={tr("تجديد العقد", "Renew contract")}>
+            <Icon name="Calendar" size={18} />
+            <span className="wc-blbl">{tr("تجديد العقد", "Renew contract")}</span>
+          </Button>
+        ) : (
+          <Button variant="primary" onClick={onNewInvoice} aria-label={tr("فاتورة جديدة", "New invoice")}>
+            <Icon name="Receipt" size={18} />
+            <span className="wc-blbl">{tr("فاتورة جديدة", "New invoice")}</span>
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -633,15 +649,25 @@ function ContractDetailsView() {
   const navigate = useNavigate();
   const { en, dir, lang, tr } = useLang();
   const isAdmin = !!useAccount().data?.is_admin;
-  // ?end=1 opens the End contract modal (the old /contracts/:id/end route lands here).
+  // ?end=1 / ?edit=1 / ?renew=1 open those dialogs (the Contracts list's row menu
+  // and the old /contracts/:id/end route land here).
   const [params, setParams] = useSearchParams();
   const [ending, setEnding] = useState(params.get("end") === "1");
-  const closeEnd = () => {
-    setEnding(false);
-    if (params.has("end")) {
-      params.delete("end");
+  const [dialog, setDialog] = useState(params.get("edit") === "1" ? "edit" : params.get("renew") === "1" ? "renew" : null);
+  const dropParam = (k) => {
+    if (params.has(k)) {
+      params.delete(k);
       setParams(params, { replace: true });
     }
+  };
+  const closeEnd = () => {
+    setEnding(false);
+    dropParam("end");
+  };
+  const closeDialog = () => {
+    setDialog(null);
+    dropParam("edit");
+    dropParam("renew");
   };
 
   const contractQ = useQuery(["contract", id], () => getContractDetails(id).then((r) => r.data));
@@ -662,6 +688,13 @@ function ContractDetailsView() {
       </span>
     </nav>
   );
+
+  // The deposit's paid date for the edit dialog (the deposit summary has none).
+  const depPaidAt = (() => {
+    const dep = contractQ.data?.deposit;
+    if (!dep?.invoice_id || !contractQ.data) return "";
+    return buildContract({ contract: contractQ.data, invoices: invoicesQ.data || [], en }).depPaidAt;
+  })();
 
   let body;
   if (contractQ.isLoading) {
@@ -699,6 +732,8 @@ function ContractDetailsView() {
           onNewInvoice={() => navigate(`/contracts/${vm.id}/new_invoice`)}
           onEnd={() => setEnding(true)}
           onPayLink={() => navigate(`/checkout/${vm.payId}`)}
+          onEdit={() => setDialog("edit")}
+          onRenew={() => setDialog("renew")}
         />
         {vm.alert && (
           <Alert tone={vm.alert.tone} title={vm.alert.title} style={{ width: "100%" }}>
@@ -766,6 +801,12 @@ function ContractDetailsView() {
         {crumbs}
         {body}
       </main>
+      {contractQ.data && contractQ.data.status !== "ENDED" && (
+        <>
+          <EditContractModal open={dialog === "edit"} contract={contractQ.data} depPaidAt={depPaidAt} onClose={closeDialog} en={en} dir={dir} />
+          <RenewContractModal open={dialog === "renew"} contract={contractQ.data} onClose={closeDialog} en={en} dir={dir} />
+        </>
+      )}
       <EndContractModal open={ending} contractId={id} onClose={closeEnd} onDone={() => { closeEnd(); invoicesQ.refetch(); contractQ.refetch(); }} en={en} dir={dir} />
     </div>
   );

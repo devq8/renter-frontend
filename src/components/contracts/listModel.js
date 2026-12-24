@@ -42,6 +42,7 @@ export function texts(en) {
           return `Since ${p(y, "year", "years")}${m ? ` ${p(m, "month", "months")}` : ""}`;
         },
         noDisc: "No discount",
+        disc: (n) => `Discount ${n}`,
         od1: "1 overdue invoice",
         odN: (n) => `${n} overdue invoices`,
         none: "None",
@@ -71,6 +72,7 @@ export function texts(en) {
           return "منذ " + arYr2(y) + (m ? " و" + arMo2(m) : "");
         },
         noDisc: "بدون خصم",
+        disc: (n) => `خصم ${n}`,
         od1: "فاتورة متأخرة",
         odN: (n) => `${n} فواتير متأخرة`,
         none: "لا يوجد",
@@ -125,7 +127,8 @@ export function buildRow(c, en, today = dayjs()) {
   const left = Math.round((stop - now) / DAY);
   const upTo = status === "ended" ? Math.min(now, stop) : now;
   const elapsed = end > start ? Math.max(0, Math.min(100, Math.round(((upTo - start) / (end - start)) * 100))) : 100;
-  const net = Number(c.rent || 0);
+  const disc = Number(c.rent_discount || 0);
+  const net = Math.max(0, Number(c.rent || 0) - disc);
   const owed = Number(c.total_overdue_amount || 0);
   const owedN = Number(c.total_overdue_invoices ?? (owed > 0 ? NaN : 0));
   const st = ST[status];
@@ -165,7 +168,8 @@ export function buildRow(c, en, today = dayjs()) {
     leftC: status === "expiring" ? "#9A6A14" : "var(--text-muted)",
     net,
     netTxt: kd(net),
-    discTxt: t.noDisc,
+    disc,
+    discTxt: disc ? t.disc(kd(disc)) : t.noDisc,
     owed,
     owedN: Number.isNaN(owedN) ? null : owedN,
     owedTxt: owed ? kd(owed) : "—",

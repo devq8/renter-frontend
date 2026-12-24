@@ -49,3 +49,20 @@ export function uploadContractDocument(contractId, { file, document_type, title 
   if (title) body.append("title", title);
   return instance.post(`/api/contracts/${contractId}/documents/`, body).then((res) => res.data);
 }
+
+// Edit contract terms (backend rentals/contract_terms.py). `body` has only the
+// fields that changed (dates yyyy-mm-dd, money "0.000", notify: bool). Answers
+// the updated contract; a refused edit is a 400 with {field: message, message}.
+export function editContractTerms(contractId, body) {
+  return instance.patch(`/api/contracts/${contractId}/terms/`, body).then((res) => res.data);
+}
+
+// Renew = extend the same contract: {months, rent, rent_discount, flexible, notify}.
+export function renewContract(contractId, body) {
+  return instance.post(`/api/contracts/${contractId}/renew/`, body).then((res) => res.data);
+}
+
+// [{id, name, name_ar}] for the contract's usage purpose select.
+export function getUsagePurposes() {
+  return instance.get(`/api/usage_purposes/`).then((res) => res.data);
+}
