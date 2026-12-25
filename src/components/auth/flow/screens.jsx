@@ -507,6 +507,13 @@ export function Su2({ a }) {
   );
 }
 
+const MAX_COUNT = 100000;
+const toDigits = (v) =>
+  v
+    .replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15)
+    .replace(/\D/g, "")
+    .slice(0, 6);
+
 export function Su3({ a }) {
   const { tr } = useLang();
   const openTerms = React.useContext(TermsContext);
@@ -514,9 +521,21 @@ export function Su3({ a }) {
   const { E, setErr, check } = useForm(a);
   const [pop, setPop] = React.useState(false);
   const closePop = React.useCallback(() => setPop(false), []);
+  const countError = (v, emptyMsg) => {
+    if (!v) return emptyMsg;
+    const n = Number(v);
+    if (!n || n < 1) return tr("أدخل رقماً أكبر من صفر", "Enter a number greater than zero");
+    if (n > MAX_COUNT) return tr("الرقم كبير جداً", "Number is too large");
+    return "";
+  };
+  const counts = [
+    { k: "buildings", label: tr("عدد المباني", "Number of buildings"), empty: tr("أدخل عدد المباني", "Enter number of buildings") },
+    { k: "units", label: tr("عدد الوحدات", "Number of units"), empty: tr("أدخل عدد الوحدات", "Enter number of units") },
+  ];
   const submit = () =>
     check([
       ["type", "su3-type", f.type ? "" : tr("اختر نوع الحساب", "Choose an account type")],
+      ...counts.map((c) => [c.k, "su3-" + c.k, countError(f[c.k], c.empty)]),
       ["agree", "su3-agree", f.agree ? "" : tr("يجب الموافقة على الشروط للمتابعة", "Agree to the terms to continue")],
     ]) && setPop(true);
   const pick = (type) => {
@@ -542,6 +561,22 @@ export function Su3({ a }) {
             <Choice on={f.type === "personal"} onClick={() => pick("personal")} icon={<SIcon d={SI.person} size={22} stroke={1.8} />} title={tr("ملكية شخصية", "Personally owned")} desc={tr("عقارات باسم أفراد، مملوكة لك أو تديرها للغير.", "Properties in personal names, owned by you or managed for others.")} />
           </div>
           {E.type && <Err>{E.type}</Err>}
+        </div>
+        <div className="au-grid2">
+          {counts.map((c) => (
+            <Field key={c.k} id={"su3-" + c.k} label={c.label} err={E[c.k]}>
+              <Input
+                id={"su3-" + c.k}
+                size="lg"
+                inputMode="numeric"
+                autoComplete="off"
+                error={!!E[c.k]}
+                value={f[c.k] || ""}
+                onChange={(e) => a.set({ [c.k]: toDigits(e.target.value) })}
+                onBlur={() => f[c.k] && setErr(c.k, countError(f[c.k], c.empty))}
+              />
+            </Field>
+          ))}
         </div>
         <div className="au-agree">
           <div className="au-agree-row">

@@ -224,6 +224,8 @@ export default function PlanPopup({ a, onClose }) {
         password: f.spass,
         plan: k,
         account_type: f.type,
+        declared_buildings: f.buildings ? Number(f.buildings) : undefined,
+        declared_units: f.units ? Number(f.units) : undefined,
         phone_token: f.phoneToken,
       },
       {
