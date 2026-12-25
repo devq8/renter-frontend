@@ -64,6 +64,12 @@ export function texts(en) {
         ctSub: (a, b) => `${a} expired · ${b} expiring within 60 days`,
         odSub: (n) => (n ? `${n} unpaid · act now to keep the month on track` : "All tenants are up to date"),
         shown: (a, b) => `Showing ${a} of ${b} units`,
+        monthLine: (m, y, p) => `${m} ${y} · ${p}% of due`,
+        left: (a) => `KD ${a} left to collect`,
+        allIn: "All collected",
+        tenantsUpTo: (n, d) => `${n === 1 ? "1 tenant" : `${n} tenants`} · up to ${d} days`,
+        unitsOf: (a, b) => `${a}/${b} units`,
+        vacUnits: (n) => (n === 1 ? "1 vacant unit" : `${n} vacant units`),
       }
     : {
         kd: "د.ك",
@@ -91,6 +97,12 @@ export function texts(en) {
         ctSub: (a, b) => `${a} منتهية · ${b} تنتهي خلال 60 يوماً`,
         odSub: (n) => (n ? "تصرّف الآن لإبقاء الشهر على المسار" : "جميع المستأجرين ملتزمون"),
         shown: (a, b) => `عرض ${a} من ${b} وحدة`,
+        monthLine: (m, y, p) => `${m} ${y} · ${p}% من المستحق`,
+        left: (a) => `متبقٍ ${a} د.ك للتحصيل`,
+        allIn: "تم تحصيل المستحق بالكامل",
+        tenantsUpTo: (n, d) => `${n === 1 ? "مستأجر واحد" : n === 2 ? "مستأجران" : n <= 10 ? `${n} مستأجرين` : `${n} مستأجراً`} · حتى ${d} يوماً`,
+        unitsOf: (a, b) => `${a}/${b} وحدة`,
+        vacUnits: (n) => (n === 1 ? "وحدة شاغرة" : n === 2 ? "وحدتان شاغرتان" : n <= 10 ? `${n} وحدات شاغرة` : `${n} وحدة شاغرة`),
       };
 }
 
@@ -228,6 +240,14 @@ export function buildPropertyDetails({ property, units = [], overdue = [], en, n
       occ: String(occupied),
       occUnit: t.ofUnits(total),
       occDelta: `${pctOf(occupied, total)}% · ${total > occupied ? t.vacU(total - occupied) : t.full}`,
+      // The design's card lines (PropertyDetailsBody.dc.html KPI row).
+      monthLine: t.monthLine(monthName(curMonth, en), curMonth.getFullYear(), pctOf(curColl, curDue)),
+      leftLine: curDue > curColl ? t.left(fmtKD(curDue - curColl)) : t.allIn,
+      owedLine: ods.length ? t.tenantsUpTo(ods.length, Math.max(...ods.map((r) => r.late))) : t.none,
+      occPct: String(pctOf(occupied, total)),
+      occExtra: t.unitsOf(occupied, total),
+      occLine: total > occupied ? t.vacUnits(total - occupied) : t.full,
+      vacant: total - occupied,
     },
     rows,
     counts: { all: total, let: occupied, overdue: ods.length, vacant: total - occupied },
@@ -249,9 +269,32 @@ export function buildPropertyDetails({ property, units = [], overdue = [], en, n
   };
 }
 
-// Rows for the units filter: all, let (has a contract), overdue, vacant.
+// Rows for the units filter: all, let (has a contract), paid, due, overdue,
+// vacant. paid and due are let units without overdue rent: paid when nothing
+// is pending on the contract, due otherwise.
 export function filterRows(rows, key) {
   if (key === "let") return rows.filter((r) => r.k !== "vacant");
   if (key === "overdue" || key === "vacant") return rows.filter((r) => r.k === key);
+  if (key === "paid") return rows.filter((r) => r.k === "let" && r.tone === "success");
+  if (key === "due") return rows.filter((r) => r.k === "let" && r.tone === "warning");
   return rows;
+}
+
+// Payment type filter: all, flex (flexible payment) or fixed. Vacant units
+// have no payment type, so they only show under "all".
+export function filterPay(rows, key) {
+  if (key === "flex") return rows.filter((r) => r.k !== "vacant" && r.flexible);
+  if (key === "fixed") return rows.filter((r) => r.k !== "vacant" && !r.flexible);
+  return rows;
+}
+
+// The units table's column filters (design: search by unit and tenant, then
+// the payment type and status menus).
+export function filterUnits(rows, { unit = "", tenant = "", pay = "all", status = "all" } = {}) {
+  const u = unit.trim().toLowerCase();
+  const tq = tenant.trim().toLowerCase();
+  let out = filterPay(filterRows(rows, status), pay);
+  if (u) out = out.filter((r) => `${r.unit} ${r.raw?.number ?? ""} ${r.raw?.number_ar ?? ""}`.toLowerCase().includes(u));
+  if (tq) out = out.filter((r) => r.k !== "vacant" && String(r.tenant).toLowerCase().includes(tq));
+  return out;
 }

@@ -1,54 +1,46 @@
 // Contracts list, ported from the Claude Design file
-// src/design/Property Management Dashboard/warba/ContractsAR.dc.html (Arabic
-// RTL, with the English LTR variant). Every contract comes from
-// /api/contracts/ (all pages); filtering, sorting and the stat cards are done
-// here. See listModel.js for how each figure is derived.
+// ../mullak_frontend_web/src/design/mullak/ContractsBody.dc.html (Contracts / ContractsAr boards).
+// Every contract comes from /api/contracts/ (all pages); filtering, sorting and
+// the KPI cards are done here. See listModel.js for how each figure is derived.
 //
-// The design's row menu also has "Edit contract" and "Renew contract"; the
-// backend has no endpoints for them yet (as on the contract page), so the
-// menu offers New invoice and End contract.
+// The row menu opens Edit / Renew / End on the contract page (?edit=1,
+// ?renew=1, ?end=1), where those dialogs live.
 import React, { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import "../../assets/warba/tokens.css";
-import "../invoices/invoices.css";
 import "./contracts.css";
-import {
-  Icon,
-  SearchBox,
-  Select,
-  Badge,
-  EmptyState,
-  Breadcrumb,
-  FilterIcon,
-  useDismiss,
-  useHeadFilters,
-  HeadFilter,
-  HeadOpt,
-  HeadSearch,
-  placeHeadPop,
-} from "../invoices/listParts";
+import { useDismiss, useHeadFilters, HeadOpt, HeadSearch, placeHeadPop } from "./headFilters";
 import { LangProvider, useLang } from "../auth/flow/lang";
-import { Button } from "../auth/flow/ds";
-import { StatCard, ChevronPattern } from "../dashboard/home/parts";
-import InitialsAvatar from "../../utils/InitialsAvatar";
 import KpiCarousel from "../../utils/KpiCarousel";
+import { initialsOf } from "../../utils/InitialsAvatar";
 import { getContracts } from "../../utils/api/contracts";
 import { ContractModal } from "../properties/details/ContractModal";
-import { EMPTY_FILTERS, ST, ST_ORDER, TABS, buildRow, buildStats, filterRows, shownTotals, texts } from "./listModel";
+import { Badge, Btn, Crumbs, Dots, IC, Ico, Kpi, Pop } from "./ui";
+import { EMPTY_FILTERS, ST, ST_ORDER, TABS, amt, buildRow, buildStats, filterRows, shownTotals, texts } from "./listModel";
 
-function RowMenu({ label, children }) {
+// Initials circle (design: 36px / 40px, navy on E4E9F0).
+function Av({ name, size = 36 }) {
+  return (
+    <span className="cl-av" aria-hidden="true" style={{ width: size, height: size }}>
+      {initialsOf(name).map((ch, i) => (
+        <span key={i}>{ch}</span>
+      ))}
+    </span>
+  );
+}
+
+// Column-header filter (design button.thf + its fixed popover). A <details> so
+// the shared useHeadFilters() closes it on a click outside, Escape or scroll.
+function ThFilter({ label, title, kind = "filter", on, popClass = "", children }) {
   const ref = useRef(null);
   return (
-    <details className="wi-thf wct-rmenu" ref={ref} onToggle={() => placeHeadPop(ref.current)} onClick={(e) => e.stopPropagation()}>
-      <summary aria-label={label} title={label}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="12" cy="5" r="2" />
-          <circle cx="12" cy="12" r="2" />
-          <circle cx="12" cy="19" r="2" />
-        </svg>
+    <details className="wi-thf cl-thf" ref={ref} onToggle={() => placeHeadPop(ref.current)}>
+      <summary aria-label={title} title={title} data-on={on ? "true" : "false"}>
+        <span>{label}</span>
+        <Ico d={IC[kind]} size={14} sw={2.2} />
       </summary>
-      <div className="wi-thf-pop" role="menu" style={{ minWidth: 190 }}>
+      <div className={`wi-thf-pop cl-hpop ${popClass}`} role="menu">
         {children}
       </div>
     </details>
@@ -57,19 +49,9 @@ function RowMenu({ label, children }) {
 
 function MenuItem({ icon, label, onClick, danger }) {
   return (
-    <button
-      type="button"
-      role="menuitem"
-      className={`wi-thf-o${danger ? " wct-del" : ""}`}
-      onClick={(e) => {
-        e.stopPropagation();
-        const d = e.currentTarget.closest("details");
-        if (d) d.open = false;
-        onClick();
-      }}
-    >
-      <Icon name={icon} size={16} />
-      <span>{label}</span>
+    <button type="button" role="menuitem" className={`ct-mi${danger ? " del" : ""}`} onClick={onClick}>
+      <Ico d={icon} size={16} />
+      {label}
     </button>
   );
 }
@@ -117,404 +99,348 @@ function ContractListPage() {
     ["blocked", tr("محظورة", "Blocked")],
   ];
   const phoneActive = [f.tab, f.prop].filter((x) => x !== "all").length;
-  const kdU = t.kd;
-  const loadingVal = (v) => (loading ? "—" : v);
+  const dash = (v) => (loading ? "—" : v);
+  const newLabel = tr("عقد جديد", "New contract");
+  const hasRows = !loading && !q.isError && rows.length > 0;
 
   return (
-    <div className="wi-root wct" dir={dir} lang={lang} style={{ fontFamily: en ? "var(--font-sans)" : "var(--font-arabic)" }}>
-      <main className="wi-main">
-        <Breadcrumb en={en} tr={tr} current={tr("العقود", "Contracts")} />
+    <div className="ct-page cl" dir={dir} lang={lang}>
+      <main className="ct-main">
+        <Crumbs en={en} tr={tr} items={[{ label: tr("العقود", "Contracts") }]} />
 
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <h1 className="brand greet" style={{ margin: 0, fontSize: 34, lineHeight: 1.2, fontWeight: 700, color: "var(--text-strong)" }}>
-              {tr("العقود", "Contracts")}
-            </h1>
-            <span style={{ color: "var(--text-muted)" }}>{tr("جميع عقود الإيجار في عقاراتك", "All lease contracts across your properties")}</span>
+        <div className="cl-head">
+          <div className="cl-title">
+            <h1 className="ct-h1">{tr("العقود", "Contracts")}</h1>
+            <span className="cl-sub">{tr("جميع عقود الإيجار في عقاراتك", "All lease contracts across your properties")}</span>
           </div>
-          <div className="wi-hacts" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <Button onClick={() => setNewOpen(true)} aria-label={tr("عقد جديد", "New contract")} title={tr("عقد جديد", "New contract")}>
-              <Icon name="AddCircle" size={18} />
-              <span className="wi-newlbl">{tr("عقد جديد", "New contract")}</span>
-            </Button>
-          </div>
+          <Btn className="cl-new" onClick={() => setNewOpen(true)} aria-label={newLabel} title={newLabel}>
+            <Ico d={IC.plusCircle} size={18} />
+            <span className="cl-newlbl">{newLabel}</span>
+          </Btn>
         </div>
 
-        <KpiCarousel className="wi-stats stats" tr={tr} aria-busy={loading || undefined}>
-          <div className="wi-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
-            <StatCard
-              accent
-              label={tr("العقود السارية", "Contracts in force")}
-              value={loadingVal(s.active)}
-              unit={loading ? "" : s.activeU}
-              iconNode={<Icon name="DocumentText" size={20} />}
-              delta={loading ? null : s.activeD}
-            />
-            <ChevronPattern en={en} />
-          </div>
-          <div className="wi-stat">
-            <StatCard
-              label={tr("قيمة الإيجارات الشهرية", "Monthly contract value")}
-              value={loadingVal(s.rent)}
-              unit={kdU}
-              iconNode={<Icon name="StatsChart" size={20} />}
-              delta={loading ? null : s.rentD}
-            />
-          </div>
-          <div className="wi-stat">
-            <StatCard
-              label={tr("الإيجارات المتأخرة", "Overdue rent")}
-              value={loadingVal(s.owed)}
-              unit={kdU}
-              iconNode={<Icon name="Notifications" size={20} />}
-              delta={loading ? null : s.owedD}
-              deltaDir="down"
-            />
-          </div>
-          <div className="wi-stat">
-            <StatCard
-              label={tr("تنتهي خلال 60 يوماً", "Expiring within 60 days")}
-              value={loadingVal(s.exp)}
-              unit={s.expU}
-              iconNode={<Icon name="Calendar" size={20} />}
-              delta={loading ? null : s.expD}
-              deltaDir="down"
-            />
-          </div>
+        <KpiCarousel className="cl-kpis" tr={tr} aria-label={tr("ملخص العقود", "Contracts at a glance")} aria-busy={loading || undefined}>
+          <Kpi navy label={tr("العقود السارية", "Contracts in force")} icon={IC.doc} value={dash(s.active)} unit={loading ? "" : s.activeU} delta={loading ? null : s.activeD} />
+          <Kpi label={tr("قيمة الإيجارات الشهرية", "Monthly contract value")} icon={IC.chart} value={dash(s.rent)} unit={t.kd} delta={loading ? null : s.rentD} />
+          <Kpi
+            label={tr("الإيجارات المتأخرة", "Overdue rent")}
+            icon={IC.bell}
+            value={dash(s.owed)}
+            unit={t.kd}
+            delta={loading ? null : s.owedD}
+            deltaTone="danger"
+          />
+          <Kpi label={tr("تنتهي خلال 60 يوماً", "Expiring within 60 days")} icon={IC.cal} value={dash(s.exp)} unit={s.expU} delta={loading ? null : s.expD} deltaTone="warning" />
         </KpiCarousel>
 
-        <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* Phones: search and the filter popover (wider screens filter from the column headers). */}
-          <div className="wi-tool">
-            <div className="srch">
-              <SearchBox
-                value={f.q}
-                onChange={(e) => set("q")(e.target.value)}
-                onClear={() => set("q")("")}
-                placeholder={tr("ابحث بالمستأجر أو رقم العقد أو الوحدة", "Search tenant, contract or unit")}
-                clearLabel={tr("مسح البحث", "Clear search")}
-              />
-            </div>
-            <div style={{ flex: "1 1 0", minWidth: 0 }} />
-            <details className="wi-fltr" ref={fltrRef}>
-              <summary aria-label={tr("تصفية", "Filter")} title={tr("تصفية", "Filter")}>
-                <span className="wi-fbtn">
-                  <FilterIcon />
-                </span>
-                {phoneActive > 0 && <span className="wi-fcount">{phoneActive}</span>}
-              </summary>
-              <div className="wi-fpop">
-                <div className="wi-fpop-h">
-                  <b>{tr("تصفية", "Filter")}</b>
-                  <Button variant="ghost" size="sm" onClick={() => setF((x) => ({ ...x, tab: "all", prop: "all" }))}>
-                    {tr("إعادة تعيين", "Reset")}
-                  </Button>
-                </div>
-                <label className="wi-ff" htmlFor="wct-f-status">
-                  <span>{tr("الحالة", "Status")}</span>
-                  <Select
-                    id="wct-f-status"
-                    options={tabs.map(([k, l]) => ({ value: k, label: `${l} (${cnt(TABS[k])})` }))}
-                    value={f.tab}
-                    onChange={(e) => set("tab")(e.target.value)}
-                  />
-                </label>
-                <label className="wi-ff" htmlFor="wct-f-prop">
-                  <span>{tr("العقار", "Property")}</span>
-                  <Select
-                    id="wct-f-prop"
-                    options={[{ value: "all", label: tr("جميع العقارات", "All properties") }, ...props]}
-                    value={f.prop}
-                    onChange={(e) => set("prop")(e.target.value)}
-                  />
-                </label>
-              </div>
-            </details>
+        {/* Phones: search and the filter popover (wider screens filter from the column headers). */}
+        <div className="cl-tool">
+          <div className="cl-srch">
+            <Ico d={IC.search} size={16} className="cl-srch-ic" />
+            <input
+              className="cl-q"
+              type="search"
+              dir={dir}
+              value={f.q}
+              onChange={(e) => set("q")(e.target.value)}
+              placeholder={tr("ابحث بالمستأجر أو رقم العقد أو الوحدة", "Search tenant, contract or unit")}
+              aria-label={tr("ابحث بالمستأجر أو رقم العقد أو الوحدة", "Search tenant, contract or unit")}
+            />
           </div>
+          <details className="cl-fltr" ref={fltrRef}>
+            <summary className="cl-fbtn" aria-label={tr("تصفية", "Filter")} title={tr("تصفية", "Filter")}>
+              <Ico d={IC.funnel} size={20} sw={1.8} />
+              {phoneActive > 0 && (
+                <span className="cl-fcount num" aria-hidden="true">
+                  {phoneActive}
+                </span>
+              )}
+            </summary>
+            <div className="cl-fpop" role="dialog" aria-label={tr("تصفية", "Filter")}>
+              <div className="cl-fpop-h">
+                <b>{tr("تصفية", "Filter")}</b>
+                <button type="button" className="ct-lnk" onClick={() => setF((x) => ({ ...x, tab: "all", prop: "all" }))}>
+                  {tr("إعادة تعيين", "Reset")}
+                </button>
+              </div>
+              <div className="cl-field">
+                <label htmlFor="cl-f-status">{tr("الحالة", "Status")}</label>
+                <div className="ctl">
+                  <select id="cl-f-status" value={f.tab} onChange={(e) => set("tab")(e.target.value)}>
+                    {tabs.map(([k, l]) => (
+                      <option key={k} value={k}>{`${l} (${cnt(TABS[k])})`}</option>
+                    ))}
+                  </select>
+                  <Ico d="M6 9l6 6 6-6" size={18} className="caret" />
+                </div>
+              </div>
+              <div className="cl-field">
+                <label htmlFor="cl-f-prop">{tr("العقار", "Property")}</label>
+                <div className="ctl">
+                  <select id="cl-f-prop" value={f.prop} onChange={(e) => set("prop")(e.target.value)}>
+                    {[{ value: "all", label: tr("جميع العقارات", "All properties") }, ...props].map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <Ico d="M6 9l6 6 6-6" size={18} className="caret" />
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
 
-          <div className={`wi-card${!loading && !q.isError && rows.length ? " wct-hasrows" : ""}`}>
-            {q.isError ? (
-              <p role="alert" style={{ margin: 0, padding: 20, color: "var(--error)" }}>
-                {tr("تعذّر تحميل العقود. حاول مرة أخرى.", "Could not load contracts. Please try again.")}
-              </p>
-            ) : (
-              <>
-                <div className="wi-tablewrap" style={{ overflowX: "auto" }}>
-                  <table className="wct-table">
-                    <thead>
-                      <tr>
-                        <th className="nw" style={{ width: "1%" }}>
-                          <HeadFilter
-                            label={tr("العقد", "Contract")}
-                            title={th.noPh}
-                            search
-                            on={f.qNo || f.hPay !== "all"}
-                            popStyle={{ minWidth: 240, padding: 6 }}
-                            role="menu"
-                          >
-                            <div className="wi-thf-qrow" style={{ padding: 0 }}>
-                              <HeadSearch value={f.qNo} onChange={set("qNo")} placeholder={th.noPh} clearLabel={th.clr} dir="ltr" />
-                            </div>
-                            <span className="wi-thf-div" />
-                            <span className="wi-thf-lbl">{tr("نوع الدفع", "PAYMENT TYPE")}</span>
-                            {[
-                              ["all", all_, all.length],
-                              ["flex", t.flex, cnt((r) => r.flex)],
-                              ["fixed", t.fixed, cnt((r) => !r.flex)],
-                            ].map(([k, l, n]) => (
-                              <HeadOpt key={k} on={f.hPay === k} label={l} count={n} onPick={() => set("hPay")(k)} />
-                            ))}
-                          </HeadFilter>
-                        </th>
-                        <th style={{ minWidth: 200 }}>
-                          <HeadFilter label={tr("المستأجر", "Tenant")} title={th.tenPh} search on={f.qTen} popClass="wi-thf-qrow">
+        <section className={`cl-card${hasRows ? " cl-hasrows" : ""}`} aria-label={tr("العقود", "Contracts")}>
+          {q.isError ? (
+            <p role="alert" className="cl-err">
+              {tr("تعذّر تحميل العقود. حاول مرة أخرى.", "Could not load contracts. Please try again.")}
+            </p>
+          ) : (
+            <>
+              <div className="cl-scroll">
+                <table className="cl-table">
+                  <thead>
+                    <tr>
+                      <th className="nw w1">
+                        <ThFilter label={tr("العقد", "Contract")} title={th.noPh} kind="search" on={f.qNo || f.hPay !== "all"} popClass="w260">
+                          <div className="wi-thf-qrow">
+                            <HeadSearch value={f.qNo} onChange={set("qNo")} placeholder={th.noPh} clearLabel={th.clr} dir="ltr" />
+                          </div>
+                          <span className="ct-mdiv" />
+                          <span className="cl-plbl">{tr("نوع الدفع", "Payment type")}</span>
+                          {[
+                            ["all", all_, all.length],
+                            ["flex", t.flex, cnt((r) => r.flex)],
+                            ["fixed", t.fixed, cnt((r) => !r.flex)],
+                          ].map(([k, l, n]) => (
+                            <HeadOpt key={k} on={f.hPay === k} label={l} count={n} onPick={() => set("hPay")(k)} />
+                          ))}
+                        </ThFilter>
+                      </th>
+                      <th className="mw200">
+                        <ThFilter label={tr("المستأجر", "Tenant")} title={th.tenPh} kind="search" on={!!f.qTen} popClass="w280">
+                          <div className="wi-thf-qrow">
                             <HeadSearch value={f.qTen} onChange={set("qTen")} placeholder={th.tenPh} clearLabel={th.clr} dir={dir} />
-                          </HeadFilter>
-                        </th>
-                        <th className="nw" style={{ width: "1%" }}>
-                          <HeadFilter label={tr("العقار · الوحدة", "Property · unit")} title={th.prop} on={f.prop !== "all"} role="menu">
-                            <div className="wi-thf-list" style={{ maxHeight: 320 }}>
-                              {[{ value: "all", label: all_ }, ...props].map((o) => (
-                                <HeadOpt
-                                  key={o.value}
-                                  on={f.prop === o.value}
-                                  label={o.label}
-                                  count={o.value === "all" ? all.length : cnt((r) => r.pid === o.value)}
-                                  onPick={() => set("prop")(o.value)}
-                                />
-                              ))}
-                            </div>
-                          </HeadFilter>
-                        </th>
-                        <th style={{ minWidth: 220 }}>
-                          <HeadFilter label={tr("مدة العقد", "Term")} title={th.st} on={f.hSt !== "all"} role="menu">
-                            <HeadOpt on={f.hSt === "all"} label={all_} count={all.length} onPick={() => set("hSt")("all")} />
-                            {ST_ORDER.map((k) => (
+                          </div>
+                        </ThFilter>
+                      </th>
+                      <th className="nw w1">
+                        <ThFilter label={tr("العقار · الوحدة", "Property · unit")} title={th.prop} on={f.prop !== "all"}>
+                          <div className="cl-plist">
+                            {[{ value: "all", label: all_ }, ...props].map((o) => (
                               <HeadOpt
-                                key={k}
-                                on={f.hSt === k}
-                                label={ST[k][en ? "en" : "ar"]}
-                                count={cnt((r) => r.status === k)}
-                                onPick={() => set("hSt")(k)}
+                                key={o.value}
+                                on={f.prop === o.value}
+                                label={o.label}
+                                count={o.value === "all" ? all.length : cnt((r) => r.pid === o.value)}
+                                onPick={() => set("prop")(o.value)}
                               />
                             ))}
-                          </HeadFilter>
-                        </th>
-                        <th className="nw" style={{ width: "1%" }}>
-                          {tr("الإيجار الشهري", "Monthly rent")}
-                        </th>
-                        <th className="nw" style={{ width: "1%" }}>
-                          <HeadFilter label={tr("المتأخر", "Overdue")} title={th.owed} on={f.hOw !== "all" || f.hSort !== "none"} role="menu">
-                            <span className="wi-thf-lbl">{tr("الترتيب", "SORT")}</span>
-                            {[
-                              ["none", tr("الترتيب الافتراضي", "Default order")],
-                              ["desc", tr("الأعلى أولاً", "Highest first")],
-                              ["asc", tr("الأقل أولاً", "Lowest first")],
-                            ].map(([k, l]) => (
-                              <HeadOpt key={k} on={f.hSort === k} label={l} onPick={() => set("hSort")(k)} />
-                            ))}
-                            <span className="wi-thf-div" />
-                            <span className="wi-thf-lbl">{tr("التصفية", "FILTER")}</span>
-                            {[
-                              ["all", all_, all.length],
-                              ["yes", tr("عليه مبلغ متأخر", "Has overdue amount"), cnt((r) => r.owed > 0)],
-                              ["no", tr("لا يوجد مبلغ متأخر", "No overdue amount"), cnt((r) => r.owed === 0)],
-                            ].map(([k, l, n]) => (
-                              <HeadOpt key={k} on={f.hOw === k} label={l} count={n} onPick={() => set("hOw")(k)} />
-                            ))}
-                          </HeadFilter>
-                        </th>
-                        <th className="wct-menu">
-                          <span className="sr-only">{tr("خيارات", "Options")}</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    {!loading && rows.length > 0 && (
-                      <tbody>
-                        {rows.map((r) => (
-                          <tr key={r.id} onClick={() => navigate(r.href)}>
-                            <td className="nw">
-                              <div className="wi-col" style={{ alignItems: "flex-start", gap: 4 }}>
-                                <Link className="wi-no num" to={r.href} onClick={(e) => e.stopPropagation()}>
-                                  <span style={{ whiteSpace: "nowrap" }}>№{r.no}</span>
-                                </Link>
-                                <span
-                                  className="wi-chip"
-                                  style={
-                                    r.flex
-                                      ? { background: "var(--accent-soft)", color: "var(--accent-press)" }
-                                      : { background: "var(--surface-sunken)", color: "var(--text-muted)" }
-                                  }
-                                >
-                                  {r.payTxt}
-                                </span>
-                              </div>
-                            </td>
-                            <td>
-                              <div className="wi-who">
-                                <span className="wct-av">
-                                  <InitialsAvatar name={r.tenant} size={36} />
-                                </span>
-                                <div className="wct-ctn" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                                  <span className="wi-strong" title={r.tenant}>
-                                    {r.tenant}
-                                  </span>
-                                  <span className="num wi-mut" dir="ltr" style={{ textAlign: "start" }}>
-                                    {r.phone}
-                                  </span>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="nw">
-                              <div className="wct-cpu" style={{ display: "flex", flexDirection: "column" }}>
-                                <span className="wi-strong">{r.prop}</span>
-                                <span className="wi-mut">{[r.unitTxt, r.typeTxt].filter(Boolean).join(" · ")}</span>
-                              </div>
-                            </td>
-                            <td>
-                              <div className="wct-term">
-                                <div className="wct-dates">
-                                  <span className="num">
-                                    <span dir="ltr">{r.startTxt}</span> – <span dir="ltr">{r.endTxt}</span>
-                                  </span>
-                                </div>
-                                <div className="wct-bar">
-                                  <span style={{ width: `${r.elapsed}%`, background: r.barC }} />
-                                </div>
-                                <div className="wct-st">
-                                  <span style={{ color: r.stC }}>
-                                    <span aria-hidden="true" className="dot" />
-                                    {r.stLabel}
-                                  </span>
-                                  <span style={{ color: r.leftC, whiteSpace: "nowrap" }}>{r.leftTxt}</span>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="nw">
-                              <div className="wct-amt">
-                                <span className="num wi-strong">
-                                  <span dir="ltr">{r.netTxt}</span> {kdU}
-                                </span>
-                                <span className="wi-mut">{r.discTxt}</span>
-                              </div>
-                            </td>
-                            <td className="nw">
-                              <div className="wct-amt">
-                                <span className="num" style={{ fontWeight: 700, color: r.owedC }}>
-                                  <span dir="ltr">{r.owedTxt}</span> {r.owedCur}
-                                </span>
-                                <span className="wi-mut">{r.owedSub}</span>
-                              </div>
-                            </td>
-                            <td className="wct-menu">
-                              <RowMenu label={tr("خيارات", "Options")}>
-                                <MenuItem icon="Receipt" label={tr("فاتورة جديدة", "New invoice")} onClick={() => navigate(`/contracts/${r.id}/new_invoice`)} />
-                                {r.status !== "ended" && (
-                                  <>
-                                    <span className="wi-thf-div" />
-                                    <MenuItem
-                                      icon="Ban"
-                                      danger
-                                      label={tr("إنهاء العقد", "End contract")}
-                                      onClick={() => navigate(`/contracts/${r.id}?end=1`)}
-                                    />
-                                  </>
-                                )}
-                              </RowMenu>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    )}
-                    {!loading && rows.length > 0 && (
-                      <tfoot>
-                        <tr>
-                          <td colSpan={4} className="wi-tf" style={{ paddingInlineStart: 16 }}>
-                            {t.showing(rows.length, all.length)}
+                          </div>
+                        </ThFilter>
+                      </th>
+                      <th className="mw220">
+                        <ThFilter label={tr("مدة العقد", "Term")} title={th.st} on={f.hSt !== "all"}>
+                          <HeadOpt on={f.hSt === "all"} label={all_} count={all.length} onPick={() => set("hSt")("all")} />
+                          {ST_ORDER.map((k) => (
+                            <HeadOpt key={k} on={f.hSt === k} label={ST[k][en ? "en" : "ar"]} count={cnt((r) => r.status === k)} onPick={() => set("hSt")(k)} />
+                          ))}
+                        </ThFilter>
+                      </th>
+                      <th className="nw w1 kdc plain">{tr("الإيجار الشهري", "Monthly rent")}</th>
+                      <th className="nw w1 kdc">
+                        <ThFilter label={tr("المتأخر", "Overdue")} title={th.owed} kind="sort" on={f.hOw !== "all" || f.hSort !== "none"} popClass="w240">
+                          <span className="cl-plbl">{tr("الترتيب", "Sort")}</span>
+                          {[
+                            ["none", tr("الترتيب الافتراضي", "Default order")],
+                            ["desc", tr("الأعلى أولاً", "Highest first")],
+                            ["asc", tr("الأقل أولاً", "Lowest first")],
+                          ].map(([k, l]) => (
+                            <HeadOpt key={k} on={f.hSort === k} label={l} onPick={() => set("hSort")(k)} />
+                          ))}
+                          <span className="ct-mdiv" />
+                          <span className="cl-plbl">{tr("التصفية", "Filter")}</span>
+                          {[
+                            ["all", all_, all.length],
+                            ["yes", tr("عليه مبلغ متأخر", "Has overdue amount"), cnt((r) => r.owed > 0)],
+                            ["no", tr("لا يوجد مبلغ متأخر", "No overdue amount"), cnt((r) => r.owed === 0)],
+                          ].map(([k, l, n]) => (
+                            <HeadOpt key={k} on={f.hOw === k} label={l} count={n} onPick={() => set("hOw")(k)} />
+                          ))}
+                        </ThFilter>
+                      </th>
+                      <th className="cl-menu">
+                        <span className="ct-sr">{tr("خيارات", "Options")}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  {hasRows && (
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={r.id} className="crow" onClick={() => navigate(r.href)}>
+                          <td className="nw">
+                            <div className="cl-no">
+                              <Link className="cno num" to={r.href} onClick={(e) => e.stopPropagation()}>
+                                №{r.no}
+                              </Link>
+                              <span className={`cl-chip${r.flex ? " flex" : ""}`}>{r.payTxt}</span>
+                            </div>
                           </td>
-                          <td className="wi-tf num">
-                            <b style={{ color: "var(--text-strong)" }}>
-                              <span dir="ltr">{tot.rent}</span> {kdU}
-                            </b>
+                          <td>
+                            <div className="cl-who">
+                              <Av name={r.tenant} />
+                              <div className="cl-ctn">
+                                <span className="strong" title={r.tenant}>
+                                  {r.tenant}
+                                </span>
+                                <span className="num mut" dir="ltr">
+                                  {r.phone}
+                                </span>
+                              </div>
+                            </div>
                           </td>
-                          <td className="wi-tf num">
-                            <b style={{ color: tot.owedC }}>
-                              <span dir="ltr">{tot.owed}</span> {kdU}
-                            </b>
+                          <td className="nw">
+                            <div className="cl-cpu">
+                              <span className="strong">{r.prop}</span>
+                              <span className="mut">{[r.unitTxt, r.typeTxt].filter(Boolean).join(" · ")}</span>
+                            </div>
                           </td>
-                          <td className="wi-tf" />
+                          <td>
+                            <div className="cl-term" data-st={r.status}>
+                              <span className="num cl-dates">
+                                <span dir="ltr">{r.startTxt}</span> – <span dir="ltr">{r.endTxt}</span>
+                              </span>
+                              <div
+                                className="cl-bar"
+                                role="img"
+                                aria-label={tr(`مضى ${r.elapsed}% من مدة العقد`, `${r.elapsed}% of the term elapsed`)}
+                              >
+                                <span style={{ width: `${r.elapsed}%` }} />
+                              </div>
+                              <div className="cl-strow">
+                                <span className="cl-st">
+                                  <i aria-hidden="true" />
+                                  {r.stLabel}
+                                </span>
+                                <span className="cl-left">{r.leftTxt}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="nw kdc">
+                            <div className="cl-amt">
+                              <span className="num strong">{r.netAmt}</span>
+                              <span className="mut">{r.discTxt}</span>
+                            </div>
+                          </td>
+                          <td className="nw kdc">
+                            <div className="cl-amt">
+                              <span className={`num cl-owed${r.owed ? " on" : ""}`}>{r.owedAmt}</span>
+                              <span className="mut">{r.owedSub}</span>
+                            </div>
+                          </td>
+                          <td className="cl-menu">
+                            <Pop label={tr("خيارات", "Options")} button={<Dots />} btnClass="cl-rmb" minWidth={200}>
+                              {r.status !== "ended" && (
+                                <>
+                                  <MenuItem icon={IC.pencil} label={tr("تعديل العقد", "Edit contract")} onClick={() => navigate(`/contracts/${r.id}?edit=1`)} />
+                                  <MenuItem icon={IC.cal} label={tr("تجديد العقد", "Renew contract")} onClick={() => navigate(`/contracts/${r.id}?renew=1`)} />
+                                </>
+                              )}
+                              <MenuItem icon={IC.receipt} label={tr("فاتورة جديدة", "New invoice")} onClick={() => navigate(`/contracts/${r.id}/new_invoice`)} />
+                              {r.status !== "ended" && (
+                                <>
+                                  <span className="ct-mdiv" />
+                                  <MenuItem icon={IC.ban} danger label={tr("إنهاء العقد", "End contract")} onClick={() => navigate(`/contracts/${r.id}?end=1`)} />
+                                </>
+                              )}
+                            </Pop>
+                          </td>
                         </tr>
-                      </tfoot>
-                    )}
-                  </table>
-                </div>
+                      ))}
+                    </tbody>
+                  )}
+                  {hasRows && (
+                    <tfoot>
+                      <tr className="num">
+                        <td colSpan={4}>{t.showing(rows.length, all.length)}</td>
+                        <td className="kdc strong">{amt(tot.rentN, en)}</td>
+                        <td className={`kdc cl-owed${tot.owedN > 0 ? " on" : " zero"}`}>{amt(tot.owedN, en)}</td>
+                        <td />
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
 
-                {loading ? (
-                  <div aria-busy="true" style={{ padding: "8px 0" }}>
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <div key={i} className="wi-skel" />
-                    ))}
-                  </div>
-                ) : rows.length === 0 ? (
-                  <EmptyState
-                    icon="DocumentText"
-                    title={tr("لا توجد عقود مطابقة", "No contracts match")}
-                    message={tr("جرّب فلتراً أو كلمة بحث مختلفة.", "Try a different filter or search term.")}
-                  />
-                ) : null}
-              </>
-            )}
-          </div>
-          {!loading && !q.isError && rows.length > 0 && (
-            <div className="wct-grid">
-              {rows.map((r) => (
-                <Link key={r.id} className="wi-gcard" to={r.href}>
-                  <div style={{ padding: 16, display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid var(--border-hairline)" }}>
-                    <InitialsAvatar name={r.tenant} size={40} />
-                    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
-                      <span className="wi-strong" style={{ fontSize: 15 }}>
-                        {r.tenant}
-                      </span>
-                      <span className="wi-mut">
-                        <span className="num">№{r.no}</span>{" "}
-                        · {r.prop}
-                        {r.unitTxt && ` · ${r.unitTxt}`}
-                      </span>
-                    </div>
-                    <Badge tone={r.tone}>{r.stLabel}</Badge>
-                  </div>
-                  <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
-                      <div className="wi-fact">
-                        <span className="wi-ov">{tr("الإيجار الشهري", "Monthly rent")}</span>
-                        <b className="num">
-                          <span dir="ltr">{r.netTxt}</span> {kdU}
-                        </b>
-                      </div>
-                      <div className="wi-fact">
-                        <span className="wi-ov">{tr("المتأخر", "Overdue")}</span>
-                        <b className="num" style={{ color: r.owedC }}>
-                          <span dir="ltr">{r.owedTxt}</span> {r.owedCur}
-                        </b>
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13 }}>
-                        <span className="num" style={{ color: "var(--text-muted)" }}>
-                          <span dir="ltr">{r.startTxt}</span> – <span dir="ltr">{r.endTxt}</span>
-                        </span>
-                        <span style={{ color: r.leftC }}>{r.leftTxt}</span>
-                      </div>
-                      <div className="wct-bar">
-                        <span style={{ width: `${r.elapsed}%`, background: r.barC }} />
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+              {loading ? (
+                <div className="cl-loading" aria-busy="true">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <div key={i} className="ct-skel" />
+                  ))}
+                </div>
+              ) : rows.length === 0 ? (
+                <div className="cl-empty">
+                  <span className="ic" aria-hidden="true">
+                    <Ico d={IC.doc} size={24} />
+                  </span>
+                  <span className="tt">{tr("لا توجد عقود مطابقة", "No contracts match")}</span>
+                  <span className="bd">{tr("جرّب فلتراً أو كلمة بحث مختلفة.", "Try a different filter or search term.")}</span>
+                  {all.length > 0 && (
+                    <button type="button" className="ct-lnk cl-reset" onClick={() => setF(EMPTY_FILTERS)}>
+                      {tr("إعادة تعيين الفلاتر", "Reset filters")}
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </>
           )}
         </section>
+
+        {hasRows && (
+          <div className="cl-grid">
+            {rows.map((r) => (
+              <Link key={r.id} className="cl-gcard" to={r.href}>
+                <div className="cl-gh">
+                  <Av name={r.tenant} size={40} />
+                  <div className="cl-gt">
+                    <span className="strong">{r.tenant}</span>
+                    <span className="mut">
+                      <span className="num">№{r.no}</span> · {r.prop}
+                      {r.unitTxt && ` · ${r.unitTxt}`}
+                    </span>
+                  </div>
+                  <Badge tone={r.tone} lg>
+                    {r.stLabel}
+                  </Badge>
+                </div>
+                <div className="cl-gb" data-st={r.status}>
+                  <div className="cl-gfacts">
+                    <div>
+                      <span className="ct-ov">{tr("الإيجار الشهري", "Monthly rent")}</span>
+                      <b className="num">{r.netAmt}</b>
+                    </div>
+                    <div>
+                      <span className="ct-ov">{tr("المتأخر", "Overdue")}</span>
+                      <b className={`num cl-owed${r.owed ? " on" : ""}`}>{r.owedAmt}</b>
+                    </div>
+                  </div>
+                  <div className="cl-gterm">
+                    <div>
+                      <span className="num mut">
+                        <span dir="ltr">{r.startTxt}</span> – <span dir="ltr">{r.endTxt}</span>
+                      </span>
+                      <span className="cl-left">{r.leftTxt}</span>
+                    </div>
+                    <div className="cl-bar" role="img" aria-label={tr(`مضى ${r.elapsed}% من مدة العقد`, `${r.elapsed}% of the term elapsed`)}>
+                      <span style={{ width: `${r.elapsed}%` }} />
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </main>
       <ContractModal open={newOpen} onClose={() => setNewOpen(false)} en={en} dir={dir} />
     </div>

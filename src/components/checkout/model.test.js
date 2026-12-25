@@ -42,14 +42,14 @@ const contract = (id, invoices, extra = {}) => ({
   start_date: "2024-02-01",
   status: "ACTIVE",
   company_id: 1,
-  company_name: "Warba United",
-  company_name_ar: "وربة المتحدة",
+  company_name: "Al Noor Real Estate",
+  company_name_ar: "النور العقارية",
   unit: {
     number: "A-12",
     floor_name: "3rd floor",
     floor_name_ar: "الطابق الثالث",
     unit_type: { name: "Apartment", name_ar: "شقة" },
-    property_fk: { name: "Warba Complex", name_ar: "مجمع وربة", area: { name: "Salmiya", name_ar: "السالمية" } },
+    property_fk: { name: "Salmiya Complex", name_ar: "مجمع السالمية", area: { name: "Salmiya", name_ar: "السالمية" } },
   },
   invoices,
   ...extra,
@@ -211,7 +211,7 @@ describe("gateway", () => {
       orderReferenceNumber: "",
       variable1: "ContractIDs__#4",
       variable2: "Tenant__#7-Abdullah Al-Rashidi",
-      variable3: "Building__Warba_Complex",
+      variable3: "Building__Salmiya_Complex",
       variable4: "",
       variable5: "",
       invoices: [1],
@@ -348,6 +348,31 @@ describe("formatting", () => {
   });
   test("dates", () => {
     expect(fmtDate("2026-09-05", true)).toBe("05/09/2026");
-    expect(fmtDate("2026-09-05", false)).toBe("05‏/09‏/2026");
+    expect(fmtDate("2026-09-05", false)).toBe("05/09/2026");
+  });
+});
+
+describe("payment history filters", () => {
+  const { filterHistory, historyMonths, historyMethods, activeFilters, monthLabel, EMPTY_HISTORY_FILTER } = require("./model");
+  const list = [
+    { id: 1, at: "2026-10-01T10:00:00", method: "KNET", state: "ok" },
+    { id: 2, at: "2026-11-02T10:00:00", method: "apple_pay", state: "bad" },
+    { id: 3, at: "2026-11-20T10:00:00", method: "KNET", state: "wait" },
+  ];
+  test("newest first by default, oldest first on asc", () => {
+    expect(filterHistory(list).map((p) => p.id)).toEqual([3, 2, 1]);
+    expect(filterHistory(list, { ...EMPTY_HISTORY_FILTER, sort: "asc" }).map((p) => p.id)).toEqual([1, 2, 3]);
+  });
+  test("filters by month, method and status", () => {
+    expect(filterHistory(list, { ...EMPTY_HISTORY_FILTER, month: "2026-11" }).map((p) => p.id)).toEqual([3, 2]);
+    expect(filterHistory(list, { ...EMPTY_HISTORY_FILTER, method: "APPLE_PAY" }).map((p) => p.id)).toEqual([2]);
+    expect(filterHistory(list, { ...EMPTY_HISTORY_FILTER, st: "ok" }).map((p) => p.id)).toEqual([1]);
+    expect(activeFilters({ month: "2026-11", method: "", st: "ok" })).toBe(2);
+  });
+  test("options come from the list", () => {
+    expect(historyMonths(list)).toEqual(["2026-11", "2026-10"]);
+    expect(historyMethods(list)).toEqual(["KNET", "APPLE_PAY"]);
+    expect(monthLabel("2026-11", true)).toBe("November 2026");
+    expect(monthLabel("2026-11", false)).toBe("نوفمبر 2026");
   });
 });

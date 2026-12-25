@@ -1,47 +1,51 @@
-// Light / dark theme for the Warba pages. The design (src/design/project)
-// drives dark mode only through [data-theme="dark"] tokens, so the theme is
-// set as data-theme on <html>. The choice is kept in localStorage; with none
-// saved, the system preference is used.
+// Light / dark theme. The Warba design (../mullak_frontend_web/src/design/mullak) drives dark mode
+// only through [data-theme="dark"] tokens (src/assets/warba/tokens.css), so
+// the theme is set as data-theme on <html>.
 //
-// Pages not yet rebuilt on the Warba tokens (Tailwind/MUI) stay light: see
-// supportsDark().
+// The theme follows the system (prefers-color-scheme) and updates live when
+// the system changes. The switch in the user menu only stores an override
+// while it differs from the system: switching back to what the system shows
+// clears it, so the page is linked to the system again.
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
-const KEY = "theme";
-const CHANGE = "warba-theme-change";
+const KEY = "theme-choice";
+// The old key kept any toggle forever, cutting the page off from the system.
+const LEGACY_KEY = "theme";
+const CHANGE = "mullak-theme-change";
+const QUERY = "(prefers-color-scheme: dark)";
 
-export const readTheme = () => {
+const mql = () => {
   try {
-    const saved = localStorage.getItem(KEY);
-    if (saved === "dark" || saved === "light") return saved;
-  } catch (e) {}
-  try {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return typeof window !== "undefined" && window.matchMedia ? window.matchMedia(QUERY) : null;
   } catch (e) {
-    return "light";
+    return null;
   }
 };
 
-// Routes whose pages are built on the Warba tokens and so render correctly in
-// dark mode. Everything else is forced light.
-const DARK_ROUTES = [
-  /^\/dashboard\/?$/,
-  /^\/properties\/?$/,
-  /^\/properties\/[^/]+\/?$/,
-  /^\/contracts\/?$/,
-  /^\/contracts\/(?!new_contract)[^/]+\/?$/,
-  /^\/invoices\/?$/,
-  /^\/signin\/?$/,
-  /^\/signup\/?$/,
-  /^\/forget-password\/?$/,
-  /^\/reset-password\//,
-  /^\/signup\/tenant\/[^/]+\/?$/,
-  // Tenant checkout, the gateway's return page, and payment history and receipts.
-  /^\/checkout\//,
-  /^\/payments\//,
-];
-export const supportsDark = (pathname) => DARK_ROUTES.some((re) => re.test(pathname || ""));
+export const systemTheme = () => (mql()?.matches ? "dark" : "light");
+
+const savedChoice = () => {
+  try {
+    localStorage.removeItem(LEGACY_KEY);
+    const saved = localStorage.getItem(KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return null;
+};
+
+export const readTheme = () => savedChoice() || systemTheme();
+
+// Set the theme on <html> straight away (before React's first paint).
+export const applyInitialTheme = () => {
+  try {
+    document.documentElement.setAttribute("data-theme", readTheme());
+  } catch (e) {}
+};
+
+// Every page is built on the Warba tokens, so every route can render dark.
+// Kept as a function so a page that can't (a future legacy screen) can opt out.
+export const supportsDark = () => true;
 
 export function useTheme() {
   const [theme, setThemeState] = useState(readTheme);
@@ -50,15 +54,26 @@ export function useTheme() {
     const sync = () => setThemeState(readTheme());
     window.addEventListener(CHANGE, sync);
     window.addEventListener("storage", sync);
+    const m = mql();
+    if (m) {
+      if (m.addEventListener) m.addEventListener("change", sync);
+      else if (m.addListener) m.addListener(sync);
+    }
+    sync();
     return () => {
       window.removeEventListener(CHANGE, sync);
       window.removeEventListener("storage", sync);
+      if (m) {
+        if (m.removeEventListener) m.removeEventListener("change", sync);
+        else if (m.removeListener) m.removeListener(sync);
+      }
     };
   }, []);
 
   const setTheme = useCallback((next) => {
     try {
-      localStorage.setItem(KEY, next);
+      if (next === systemTheme()) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, next);
     } catch (e) {}
     setThemeState(next);
     window.dispatchEvent(new Event(CHANGE));

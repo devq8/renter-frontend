@@ -1,13 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@import url("https://fonts.googleapis.com/css2?family=Alexandria:wght@800&display=swap");
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -21,3 +18,7 @@ code {
    never the browser's blue outline. Shown for keyboard focus only. */
 .ds-btn:focus{outline:none}
 .ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring-focus,rgba(189,154,95,.35))}
+
+/* Warba chevron pattern on the dark cards (data-chev): it fades in towards the
+   end side, so mirror it in Arabic. */
+[data-chev]:dir(rtl){transform:scaleX(-1)}

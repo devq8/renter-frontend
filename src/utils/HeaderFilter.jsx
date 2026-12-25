@@ -1,20 +1,20 @@
 // Filter / search control inside a table column header, from the Warba design
-// (".thf" in warba/*AR.dc.html): the header text plus a small search or funnel
-// icon that turns camel while the filter is on. Clicking it opens a popover
+// (button.thf in ../mullak_frontend_web/src/design/mullak/ContractsBody.dc.html and the other list
+// bodies): the header text plus a small search or funnel icon in a pill that
+// fills while the filter is on. Clicking it opens a popover
 // under the header, kept inside the viewport. It closes on an outside click,
 // Escape or page scroll, and focuses its first input when it opens.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./header-filter.css";
 
-const SearchGlyph = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
-    <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+const SearchGlyph = ({ size = 14 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35" />
   </svg>
 );
 const FunnelGlyph = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 5h16l-6.2 7.4V18l-3.6 2v-7.6L4 5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M22 3H2l8 9.46V19l4 2v-8.54z" />
   </svg>
 );
 const ClearGlyph = () => (
@@ -80,6 +80,7 @@ export default function HeaderFilter({ label, title, icon = "search", active = f
         type="button"
         ref={btn}
         className="thf-s"
+        data-on={active ? "true" : "false"}
         aria-label={title}
         title={title}
         aria-expanded={open}
@@ -160,6 +161,9 @@ export function FilterOption({ checked, onSelect, children, count }) {
 export function HeaderSearch({ value, onChange, placeholder, clearLabel, dir }) {
   return (
     <div className="thf-row">
+      <span className="thf-si" aria-hidden="true">
+        <SearchGlyph size={16} />
+      </span>
       <input
         className="thf-in"
         type="search"

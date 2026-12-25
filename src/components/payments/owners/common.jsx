@@ -3,30 +3,16 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../../../assets/warba/tokens.css";
-import "../../dashboard/home/home.css";
 import "../payments.css";
 import "./owners.css";
 import { LangProvider, useLang } from "../../auth/flow/lang";
-import { Alert, Spinner } from "../../auth/flow/ds";
+import { Note, Spin } from "../parts";
 import { useAccount } from "../../../utils/auth/account";
-import { Icon } from "../parts";
+import { Icon, useMode } from "../parts";
 import { Select } from "../table";
 import { EMPTY_OWNER_FILTERS, OWNER_RANGES } from "./model";
 
-// The design's three layouts: phone < 640px, tablet < 1100px.
-export function useMode() {
-  const read = () => {
-    const w = typeof window === "undefined" ? 1440 : window.innerWidth;
-    return w < 640 ? "mobile" : w < 1100 ? "tablet" : "desktop";
-  };
-  const [mode, setMode] = useState(read);
-  useEffect(() => {
-    const on = () => setMode(read());
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  return mode;
-}
+export { useMode };
 
 const KEYS = Object.keys(EMPTY_OWNER_FILTERS);
 
@@ -61,15 +47,22 @@ export function useDebounced(value, ms = 350) {
   return v;
 }
 
+// The design's Period select (with its label above) and, for a custom range,
+// the From and To dates.
 export function PeriodFields({ f, set, tr, en }) {
   return (
     <div className="ot-period">
       <Select label={tr("الفترة", "Period")} value={f.range} onChange={(range) => set({ range })} options={OWNER_RANGES.map(([k, e, a]) => [k, en ? e : a])} />
       {f.range === "custom" && (
         <>
-          <input type="date" className="ot-date" aria-label={tr("من تاريخ", "From")} value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} />
-          <span className="muted" aria-hidden="true">–</span>
-          <input type="date" className="ot-date" aria-label={tr("إلى تاريخ", "To")} value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} />
+          <label className="ds-field ot-d">
+            <span>{tr("من", "From")}</span>
+            <input type="date" className="ot-date" aria-label={tr("من تاريخ", "From")} value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} />
+          </label>
+          <label className="ds-field ot-d">
+            <span>{tr("إلى", "To")}</span>
+            <input type="date" className="ot-date" aria-label={tr("إلى تاريخ", "To")} value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} />
+          </label>
         </>
       )}
     </div>
@@ -103,16 +96,21 @@ function Gate({ children }) {
   const mode = useMode();
   const account = useAccount();
   let body;
-  if (account.isLoading) body = <div className="ot-empty"><Spinner /></div>;
+  if (account.isLoading)
+    body = (
+      <div className="mk-inf" role="status">
+        <Spin />
+      </div>
+    );
   else if (!account.data?.is_admin)
     body = (
-      <Alert tone="warning" title={tr("غير متاح", "Not available")}>
+      <Note tone="warning" title={tr("غير متاح", "Not available")}>
         {tr("هذه الصفحة متاحة لمسؤولي النظام فقط.", "This page is for administrators only.")}
-      </Alert>
+      </Note>
     );
   else body = children({ en, dir, lang, tr, mode });
   return (
-    <div className={`wh-root pay ot-page is-${mode}`} dir={dir} lang={lang}>
+    <div className={`wh-root pay py ot-page is-${mode}`} dir={dir} lang={lang}>
       <main className="page">{body}</main>
     </div>
   );

@@ -1,10 +1,14 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import "./assets/warba/tokens.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
+import { applyInitialTheme } from "./utils/theme";
 import { ThemeProvider } from "@material-tailwind/react";
 import ScrollTop from "./utils/scrollTop/ScrollTop";
+
+applyInitialTheme();
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

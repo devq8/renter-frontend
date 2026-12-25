@@ -1,15 +1,15 @@
-// Properties list, ported from the Claude Design file
-// src/design/project/warba/PropertiesAR.dc.html (Arabic RTL, with the English
-// LTR variant). A table on desktop and tablet, cards on phones. See model.js
-// for how each figure is derived. "New property" opens NewPropertyModal, for
-// company accounts only; /properties?new=1 opens it straight away.
+// Properties list, ported from the Warba design
+// ../mullak_frontend_web/src/design/mullak/PropertiesBody.dc.html (boards "Properties" and
+// "Properties AR"): breadcrumb, header, KPI cards and the properties table
+// with its Property-column search. See model.js for how each figure is
+// derived. "New property" opens NewPropertyModal, for company accounts only;
+// /properties?new=1 opens it straight away.
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import "../../assets/warba/tokens.css";
 import "../dashboard/home/home.css";
 import "./properties.css";
-import { Icon, StatCard, ChevronPattern } from "../dashboard/home/parts";
 import { LangProvider, useLang } from "../auth/flow/lang";
 import { getAllCollections } from "../../utils/api/dashboard";
 import { useIsCompanyAccount } from "../../utils/auth/account";
@@ -17,193 +17,109 @@ import KpiCarousel from "../../utils/KpiCarousel";
 import HeaderFilter, { HeaderSearch } from "../../utils/HeaderFilter";
 import { buildProperties } from "./model";
 import NewPropertyModal from "./NewPropertyModal";
-
-const S = {
-  strong: { fontWeight: 700, color: "var(--text-strong)" },
-  muted: { fontSize: 12, color: "var(--text-muted)" },
-};
+import { MkIcon, Chevron, Kpi, KpiNavy, Amount } from "./mk";
 
 function Breadcrumb({ en, tr }) {
   return (
-    <nav className="wp-crumbs" aria-label={tr("مسار التنقل", "Breadcrumb")}>
+    <nav className="pb-crumb" aria-label={tr("مسار التنقل", "Breadcrumb")}>
       <Link to="/dashboard">{tr("الرئيسية", "Home")}</Link>
       <span className="sep" aria-hidden="true">
-        <Icon name={en ? "ChevronForward" : "ChevronBack"} size={15} />
+        <Chevron en={en} />
       </span>
       <span aria-current="page">{tr("العقارات", "Properties")}</span>
     </nav>
   );
 }
 
-function Badge({ tone, children }) {
+// A thin progress bar (occupancy, collection rate).
+function Bar({ pct, color, label }) {
   return (
-    <span className={`wp-badge ${tone}`}>
-      <i />
-      {children}
-    </span>
-  );
-}
-
-function Money({ value, unit, style }) {
-  return (
-    <span className="num" style={{ whiteSpace: "nowrap", ...style }}>
-      <span dir="ltr">{value}</span> {unit}
-    </span>
-  );
-}
-
-function PropertyName({ p, size = 15 }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
-      <span dir="auto" style={{ ...S.strong, fontSize: size, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textAlign: "start" }}>
-        {p.name}
-      </span>
-      <span dir="auto" style={{ ...S.muted, textAlign: "start", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {p.area}
-      </span>
+    <div className="pb-bar" role="img" aria-label={label}>
+      <div style={{ width: `${Math.min(pct, 100)}%`, background: color }} />
     </div>
   );
 }
 
-function PropertyRow({ p, vm }) {
+function PropertyRow({ p, en, tr }) {
   const navigate = useNavigate();
   const go = () => navigate(`/properties/${p.id}`);
   return (
     <tr
-      className="wp-row"
+      className="pb-row"
       tabIndex={0}
+      aria-label={tr(`تفاصيل ${p.name}`, `${p.name} details`)}
       onClick={go}
       onKeyDown={(e) => {
         if (e.key === "Enter") go();
       }}
     >
       <td className="c-prop">
-        <div className="c-prop-in" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className="wp-prop-ic">
-            <Icon name="Business" size={20} />
+        <div className="pb-prop">
+          <span className="pb-prop-ic">
+            <MkIcon d="building" />
           </span>
-          <PropertyName p={p} />
+          <div className="pb-prop-t">
+            <span className="n" dir="auto">
+              {p.name}
+            </span>
+            <span className="a" dir="auto">
+              {p.area}
+            </span>
+          </div>
         </div>
       </td>
-      <td style={{ minWidth: 80, maxWidth: 200, overflow: "hidden" }}>
-        <span dir="auto" style={{ fontSize: 13, color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "block" }}>{p.company}</span>
+      <td>
+        <span className="pb-company" dir="auto">
+          {p.company}
+        </span>
       </td>
-      <td style={{ minWidth: 110 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13 }}>
-            <span className="num" style={S.strong}>
-              <span dir="ltr">
-                {p.occupied}/{p.units}
-              </span>
+      <td>
+        <div className="pb-stack">
+          <div className="pb-line">
+            <span className="num strong" dir="ltr">
+              {p.occupied}/{p.units}
             </span>
-            <span className="num" style={{ color: "var(--text-muted)" }} dir="ltr">
+            <span className="num muted" dir="ltr">
               {p.occPct}%
             </span>
           </div>
-          <div className="wp-bar">
-            <span style={{ width: `${p.occPct}%`, background: "var(--raisin-black)" }} />
-          </div>
-          <span style={S.muted}>{p.vacantTxt}</span>
+          <Bar
+            pct={p.occPct}
+            color="var(--mkt-1C1F2A,#1C1F2A)"
+            label={tr(`${p.occupied} من ${p.units} وحدات مشغولة`, `${p.occupied} of ${p.units} units occupied`)}
+          />
+          <span className="pb-sub2">{p.vacantTxt}</span>
         </div>
       </td>
-      <td style={{ width: 130 }}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-          <Money value={p.rentTxt} unit={vm.unit} style={S.strong} />
-          <span style={S.muted}>{p.rentDelta}</span>
+      <td className="kdc">
+        <div className="pb-col">
+          <Amount value={p.rentTxt} en={en} className="strong" />
+          <span className="pb-sub2 num">{p.rentDelta}</span>
         </div>
       </td>
-      <td style={{ minWidth: 120 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 8px", fontSize: 13 }}>
-            <Money value={p.collTxt} unit={vm.unit} style={S.strong} />
-            <span className="num" dir="ltr" style={{ fontWeight: 700, color: p.pctColor }}>
+      <td className="kdc">
+        <div className="pb-stack">
+          <div className="pb-line kdr">
+            <Amount value={p.collTxt} en={en} className="strong" />
+            <span className="num" dir="ltr" style={{ fontWeight: 600, color: p.pctColor }}>
               {p.billed ? `${p.pct}%` : "—"}
             </span>
           </div>
-          <div className="wp-bar">
-            <span style={{ width: `${p.pct}%`, background: p.pctColor }} />
-          </div>
-          <span style={S.muted}>{p.prevTxt}</span>
+          <Bar pct={p.pct} color={p.pctColor} label={tr(`نسبة التحصيل ${p.pct}%`, `Collection rate ${p.pct}%`)} />
+          <span className="pb-sub2 num">{p.prevTxt}</span>
         </div>
       </td>
-      <td className="c-end" style={{ width: "1%" }}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-          <Money value={p.owedTxt} unit={p.owedCur} style={{ fontWeight: 700, color: p.owedColor }} />
-          <span style={{ ...S.muted, whiteSpace: "nowrap" }}>{p.owedSub}</span>
+      <td className="kdc c-end">
+        <div className="pb-col">
+          {p.owed ? (
+            <Amount value={p.owedTxt} en={en} style={{ fontWeight: 600, color: p.owedColor }} />
+          ) : (
+            <span className="muted">—</span>
+          )}
+          <span className="pb-sub2 nowrap">{p.owedSub}</span>
         </div>
       </td>
     </tr>
-  );
-}
-
-function PropertyCard({ p, vm, tr }) {
-  return (
-    <Link className="wp-gcard" to={`/properties/${p.id}`}>
-      <div style={{ padding: 16, display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid var(--border-hairline)" }}>
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 40,
-            height: 40,
-            borderRadius: 10,
-            background: "var(--sec-bg)",
-            color: "var(--camel)",
-            flexShrink: 0,
-          }}
-        >
-          <Icon name="Business" size={20} />
-        </span>
-        <PropertyName p={p} size={16} />
-        <Badge tone={p.tone}>{p.status}</Badge>
-      </div>
-      <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
-        {p.company && (
-          <span dir="auto" style={{ fontSize: 12, color: "var(--text-muted)" }}>{p.company}</span>
-        )}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
-          <div className="wp-fact">
-            <span className="wp-ov">{tr("الإيجار الشهري", "Monthly rent")}</span>
-            <b>
-              <Money value={p.rentTxt} unit={vm.unit} />
-            </b>
-          </div>
-          <div className="wp-fact">
-            <span className="wp-ov">{tr("إيجارات متأخرة", "Overdue rent")}</span>
-            <b style={{ color: p.owedColor }}>
-              <Money value={p.owedTxt} unit={p.owedCur} />
-            </b>
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-            <span style={{ color: "var(--text-muted)" }}>
-              {tr("الإشغال", "Occupancy")} · {p.vacantTxt}
-            </span>
-            <span className="num" style={S.strong}>
-              <span dir="ltr">
-                {p.occupied}/{p.units}
-              </span>
-            </span>
-          </div>
-          <div className="wp-bar">
-            <span style={{ width: `${p.occPct}%`, background: "var(--raisin-black)" }} />
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-            <span style={{ color: "var(--text-muted)" }}>{vm.collHeader}</span>
-            <span className="num" dir="ltr" style={{ fontWeight: 700, color: p.pctColor }}>
-              {p.billed ? `${p.pct}%` : "—"}
-            </span>
-          </div>
-          <div className="wp-bar">
-            <span style={{ width: `${p.pct}%`, background: p.pctColor }} />
-          </div>
-        </div>
-      </div>
-    </Link>
   );
 }
 
@@ -231,182 +147,160 @@ function PropertyListPage() {
   const loading = collectionsQ.isLoading;
   const s = vm.stats;
   const tot = vm.total;
-  const th = (ar, english, extra) => <th {...extra}>{tr(ar, english)}</th>;
+  const unit = vm.unit;
 
   let body;
   if (collectionsQ.isError) {
     body = (
-      <p style={{ margin: 0, color: "var(--error)" }}>
+      <div className="pb-state err" role="alert">
         {tr("تعذّر تحميل العقارات. حاول مرة أخرى.", "Could not load your properties. Please try again.")}
-      </p>
+      </div>
     );
   } else if (loading) {
     body = (
-      <div aria-busy="true" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div aria-busy="true" className="pb-skels">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="wp-skel" />
+          <div key={i} className="pb-skel" />
         ))}
       </div>
     );
   } else if (vm.allCount === 0) {
     body = (
-      <div className="wp-empty">
-        {tr("لا توجد عقارات بعد.", "No properties yet.")}
+      <div className="pb-state">
+        <span className="pb-state-ic">
+          <MkIcon d="building" size={24} />
+        </span>
+        <span className="t">{tr("لا توجد عقارات بعد.", "No properties yet.")}</span>
         {canAdd && (
-          <>
-            {" "}
-            <button type="button" className="wp-link" onClick={() => setNpOpen(true)}>
-              {tr("أضف عقاراً", "Add a property")}
-            </button>
-          </>
+          <button type="button" className="pb-link" onClick={() => setNpOpen(true)}>
+            {tr("أضف عقاراً", "Add a property")}
+          </button>
         )}
       </div>
     );
   } else {
     body = (
-      <>
-        <div className="wp-table-card">
-          <div style={{ overflowX: "auto" }}>
-            <table className="wp-table">
-              <thead>
+      <section className="pb-card" aria-label={tr("العقارات", "Properties")}>
+        <div className="pb-scroll">
+          <table className="pb-table">
+            <thead>
+              <tr>
+                <th className="c-prop">
+                  <HeaderFilter
+                    label={tr("العقار", "Property")}
+                    title={tr("البحث في العقارات", "Search properties")}
+                    active={!!query.trim()}
+                  >
+                    <HeaderSearch
+                      value={query}
+                      onChange={setQuery}
+                      dir={dir}
+                      placeholder={tr("اسم العقار أو المنطقة", "Property name or area")}
+                      clearLabel={tr("مسح", "Clear")}
+                    />
+                  </HeaderFilter>
+                </th>
+                <th className="c-company">{tr("الشركة", "Company")}</th>
+                <th className="c-occ">{tr("الإشغال", "Occupancy")}</th>
+                <th className="kdc c-rent">{tr("الإيجار الشهري", "Monthly rent")}</th>
+                <th className="kdc c-coll">{vm.collHeader}</th>
+                <th className="kdc c-end">{tr("إيجارات متأخرة", "Overdue rent")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vm.rows.map((p) => (
+                <PropertyRow key={p.id} p={p} en={en} tr={tr} />
+              ))}
+              {vm.rows.length === 0 && (
                 <tr>
-                  <th className="c-prop">
-                    <HeaderFilter
-                      label={tr("العقار", "Property")}
-                      title={tr("البحث في العقارات", "Search properties")}
-                      active={!!query.trim()}
-                    >
-                      <HeaderSearch
-                        value={query}
-                        onChange={setQuery}
-                        dir={dir}
-                        placeholder={tr("اسم العقار أو المنطقة", "Property name or area")}
-                        clearLabel={tr("مسح", "Clear")}
-                      />
-                    </HeaderFilter>
-                  </th>
-                  {th("الشركة", "Company", { style: { minWidth: 80 } })}
-                  {th("الإشغال", "Occupancy", { style: { minWidth: 110 } })}
-                  {th("الإيجار الشهري", "Monthly rent", { style: { width: 130 } })}
-                  <th style={{ minWidth: 120 }}>{vm.collHeader}</th>
-                  {th("إيجارات متأخرة", "Overdue rent", { className: "c-end", style: { width: "1%" } })}
-                </tr>
-              </thead>
-              <tbody>
-                {vm.rows.map((p) => (
-                  <PropertyRow key={p.id} p={p} vm={vm} />
-                ))}
-                {vm.rows.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="wp-nomatch">
-                      {tr("لا توجد عقارات مطابقة للبحث.", "No properties match your search.")}{" "}
-                      <button type="button" className="wp-link" onClick={() => setQuery("")}>
-                        {tr("مسح البحث", "Clear search")}
-                      </button>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td>{tot.label}</td>
-                  <td />
-                  <td className="num">
-                    <span dir="ltr">
-                      {tot.occupied}/{tot.units}
-                    </span>{" "}
-                    · <span dir="ltr">{tot.occPct}%</span>
-                  </td>
-                  <td>
-                    <Money value={tot.rent} unit={vm.unit} />
-                  </td>
-                  <td>
-                    <Money value={tot.coll} unit={vm.unit} /> · <span dir="ltr">{tot.pct}%</span>
-                  </td>
-                  <td className="c-end" style={{ color: "var(--error)" }}>
-                    <Money value={tot.owed} unit={vm.unit} />
+                  <td colSpan={6} className="pb-nomatch">
+                    {tr("لا توجد عقارات مطابقة للبحث.", "No properties match your search.")}{" "}
+                    <button type="button" className="pb-link" onClick={() => setQuery("")}>
+                      {tr("مسح البحث", "Clear search")}
+                    </button>
                   </td>
                 </tr>
-              </tfoot>
-            </table>
-          </div>
+              )}
+            </tbody>
+            <tfoot>
+              <tr className="num">
+                <td className="c-prop">{tot.label}</td>
+                <td />
+                <td>
+                  {vm.rows.length ? (
+                    <>
+                      <span dir="ltr">
+                        {tot.occupied}/{tot.units}
+                      </span>{" "}
+                      · <span dir="ltr">{tot.occPct}%</span>
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+                <td className="kdc">
+                  <Amount value={tot.rent} en={en} />
+                </td>
+                <td className="kdc">
+                  <Amount value={tot.coll} en={en} /> · <span dir="ltr">{tot.pct}%</span>
+                </td>
+                <td className="kdc c-end pb-owed-tot">
+                  <Amount value={tot.owed} en={en} />
+                </td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
-        {/* Phones have no search box, so the cards always list every property. */}
-        <div className="wp-grid">
-          {vm.allRows.map((p) => (
-            <PropertyCard key={p.id} p={p} vm={vm} tr={tr} />
-          ))}
-        </div>
-      </>
+      </section>
     );
   }
 
   return (
-    <div className="wh-root" dir={dir} lang={lang} style={{ fontFamily: en ? "var(--font-sans)" : "var(--font-arabic)" }}>
-      <main className="wh-main">
+    <div className="wh-root pb" dir={dir} lang={lang}>
+      <main className="wh-main pb-main">
         <Breadcrumb en={en} tr={tr} />
-        <div className="wp-head">
-          <div className="wp-head-t" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <h1
-              className="brand greet"
-              style={{ margin: 0, fontSize: 34, lineHeight: 1.2, fontWeight: 700, color: "var(--text-strong)" }}
-            >
-              {tr("العقارات", "Properties")}
-            </h1>
-            <span className="wp-sub" style={{ color: "var(--text-muted)" }}>{!loading && vm.sub}</span>
+        <div className="pb-head">
+          <div className="pb-head-t">
+            <h1 className="pb-h1 greet">{tr("العقارات", "Properties")}</h1>
+            <span className="pb-sub num">{!loading && vm.sub}</span>
           </div>
           {canAdd && (
             <button
               type="button"
-              className="wh-cta wp-new"
+              className="pb-new"
               aria-label={tr("عقار جديد", "New property")}
               title={tr("عقار جديد", "New property")}
               onClick={() => setNpOpen(true)}
             >
-              <Icon name="AddCircle" size={18} />
-              <span className="wp-new-t">{tr("عقار جديد", "New property")}</span>
+              <MkIcon d="addCircle" size={18} />
+              <span className="pb-new-t">{tr("عقار جديد", "New property")}</span>
             </button>
           )}
         </div>
 
-        <KpiCarousel className="wp-stats stats" tr={tr}>
-          <div className="wh-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
-            <StatCard accent label={s.collected.label} value={s.collected.value} unit={vm.unit} icon="Receipt" delta={s.collected.delta} />
-            <ChevronPattern en={en} />
-          </div>
-          <div className="wh-stat">
-            <StatCard
-              label={tr("المبالغ المستحقة", "Amounts due")}
-              value={s.due.value}
-              unit={vm.unit}
-              icon="StatsChart"
-              delta={s.due.delta}
-              deltaDir={s.due.dir}
-            />
-          </div>
-          <div className="wh-stat">
-            <StatCard
-              label={tr("الإيجارات المتأخرة", "Overdue rent")}
-              value={s.overdue.value}
-              unit={vm.unit}
-              icon="Notifications"
-              delta={s.overdue.delta}
-              deltaDir={s.overdue.dir}
-            />
-          </div>
-          <div className="wh-stat">
-            <StatCard
-              label={tr("نسبة الإشغال", "Occupancy rate")}
-              value={s.occupancy.value}
-              unit={s.occupancy.unit}
-              icon="Business"
-              delta={s.occupancy.delta}
-              deltaDir={s.occupancy.dir}
-            />
-          </div>
+        <KpiCarousel className="mk-kpis" tr={tr} aria-label={tr("ملخص العقارات", "Properties at a glance")}>
+          <KpiNavy label={s.collected.label} value={s.collected.value} unit={unit} delta={s.collected.delta} icon="receipt" />
+          <Kpi label={tr("المبالغ المستحقة", "Amounts due")} value={s.due.value} unit={unit} icon="chart" delta={s.due.delta} tone="success" />
+          <Kpi
+            label={tr("الإيجارات المتأخرة", "Overdue rent")}
+            value={s.overdue.value}
+            unit={unit}
+            icon="bell"
+            delta={s.overdue.delta}
+            tone={s.overdue.dir === "down" ? "error" : "success"}
+          />
+          <Kpi
+            label={tr("نسبة الإشغال", "Occupancy rate")}
+            value={s.occupancy.value}
+            unit={s.occupancy.unit}
+            extra={s.occupancy.extra}
+            icon="building"
+            delta={s.occupancy.delta}
+            tone={s.occupancy.dir === "down" ? "warning" : "success"}
+          />
         </KpiCarousel>
 
-        <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>{body}</section>
+        {body}
       </main>
       <NewPropertyModal open={modalOpen} onClose={closeModal} />
     </div>

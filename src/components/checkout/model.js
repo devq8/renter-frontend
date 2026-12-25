@@ -343,6 +343,40 @@ export function shapePayment(p) {
   };
 }
 
+// ---------- payment history filters ----------
+
+// Filters on the history page: month (YYYY-MM), method (METHOD key), status
+// (payState) and sort by date. Empty values mean "all".
+export const EMPTY_HISTORY_FILTER = { month: "", method: "", st: "", sort: "desc" };
+export const payMonth = (p) => String((p && p.at) || "").slice(0, 7);
+export const historyMonths = (list) =>
+  [...new Set(list.map(payMonth).filter((m) => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+export const historyMethods = (list) =>
+  [...new Set(list.map((p) => String(p.method || "").toUpperCase()).filter(Boolean))];
+export const activeFilters = (f) => ["month", "method", "st"].filter((k) => f[k]).length;
+
+export function filterHistory(list, f = EMPTY_HISTORY_FILTER) {
+  const dir = f.sort === "asc" ? 1 : -1;
+  return list
+    .filter(
+      (p) =>
+        (!f.month || payMonth(p) === f.month) &&
+        (!f.method || String(p.method || "").toUpperCase() === f.method) &&
+        (!f.st || p.state === f.st)
+    )
+    .sort((a, b) => dir * (String(a.at).localeCompare(String(b.at)) || num(a.id) - num(b.id)));
+}
+
+const MONTHS = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+};
+export function monthLabel(ym, en) {
+  const [y, m] = String(ym || "").split("-");
+  const name = MONTHS[en ? "en" : "ar"][Number(m) - 1];
+  return name ? `${name} ${y}` : String(ym || "");
+}
+
 // ---------- dates ----------
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -350,7 +384,8 @@ export function fmtDate(s, en) {
   if (!s) return "";
   const [y, m, d] = String(s).slice(0, 10).split("-");
   if (!d) return String(s);
-  return en ? `${d}/${m}/${y}` : `${d}‏/${m}‏/${y}`;
+  // Plain dd/mm/yyyy in both languages (see invoices/model.js fmtDate).
+  return `${d}/${m}/${y}`;
 }
 export function fmtDateTime(s, en) {
   if (!s) return "";

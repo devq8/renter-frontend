@@ -1,4 +1,5 @@
-// "New property" modal, ported from src/design/project/warba/new-property.js.
+// "New property" modal, ported from the Warba design (../mullak_frontend_web/src/design/mullak/Main.dc.html,
+// modal="newProperty", the np-* rules; boards PropertiesNew / PropertiesNewAr).
 // Saves through POST /api/properties/add/ (PropertyCreateSerializer): type,
 // Arabic/English names and official names, area, PACI, addresses and any
 // documents. On success it opens the new property's page, where floors and
@@ -8,18 +9,15 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import "./new-property.css";
-import { Icon } from "../dashboard/home/parts";
+import { MkIcon } from "./mk";
 import { TextField, SelectField, UploadButton, DocItem, FormSection, FormGrid2 } from "../../utils/form/wf";
 import { useLang } from "../auth/flow/lang";
 import { getAreas } from "../../utils/api/utils";
 import { createProperty } from "../../utils/api/properties";
 
-const FACTORY =
-  '<path d="M3 20.5V10.5l5 3v-3l5 3v-3l5 3V4.5h3v16H3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 17h2M11 17h2M15 17h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
-
 const TYPES = [
-  { value: "residential", icon: "Home", ar: ["سكني", "شقق وبنايات سكنية"], en: ["Residential", "Apartment buildings"] },
-  { value: "commercial", icon: "Business", ar: ["تجاري", "محلات ومكاتب"], en: ["Commercial", "Shops and offices"] },
+  { value: "residential", icon: "home", ar: ["سكني", "شقق وبنايات سكنية"], en: ["Residential", "Apartment buildings"] },
+  { value: "commercial", icon: "building", ar: ["تجاري", "محلات ومكاتب"], en: ["Commercial", "Shops and offices"] },
   { value: "industrial", icon: "factory", ar: ["صناعي", "مخازن وورش"], en: ["Industrial", "Warehouses and workshops"] },
 ];
 
@@ -153,12 +151,12 @@ function NewPropertyForm({ onClose }) {
         <div className="np-head">
           <h2 id="np-title">{tr("عقار جديد", "New property")}</h2>
           <button type="button" className="np-x" onClick={close} aria-label={tr("إغلاق", "Close")}>
-            <Icon name="Close" size={20} />
+            <MkIcon d="close" size={20} />
           </button>
         </div>
         <div className="np-body">
           <div className="np">
-            <FormSection label={<span id="np-type">{tr("نوع العقار", "PROPERTY TYPE")}</span>}>
+            <FormSection label={<span id="np-type">{tr("نوع العقار", "Property type")}</span>}>
               <div className="np-types" role="radiogroup" aria-labelledby="np-type">
                 {TYPES.map((x) => {
                   const on = s.type === x.value;
@@ -172,19 +170,11 @@ function NewPropertyForm({ onClose }) {
                       className="np-type"
                       onClick={() => set({ type: x.value })}
                     >
-                      {on ? (
-                        <span className="tick">
-                          <Icon name="Checkmark" size={14} />
-                        </span>
-                      ) : (
-                        <span className="rad" />
-                      )}
-                      <span className="ic">
-                        {x.icon === "factory" ? (
-                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: FACTORY }} />
-                        ) : (
-                          <Icon name={x.icon} size={22} />
-                        )}
+                      <span className="mark" aria-hidden="true">
+                        {on && <MkIcon d="check" size={14} sw={3} />}
+                      </span>
+                      <span className="ic" aria-hidden="true">
+                        <MkIcon d={x.icon} size={22} sw={1.8} />
                       </span>
                       <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <b>{label}</b>
@@ -196,7 +186,7 @@ function NewPropertyForm({ onClose }) {
               </div>
             </FormSection>
 
-            <FormSection label={tr("بيانات العقار", "PROPERTY DETAILS")}>
+            <FormSection label={tr("بيانات العقار", "Property details")}>
               <FormGrid2>
                 <TextField
                   id="np-name-ar"
@@ -246,7 +236,7 @@ function NewPropertyForm({ onClose }) {
               </FormGrid2>
             </FormSection>
 
-            <FormSection label={tr("العنوان", "ADDRESS")}>
+            <FormSection label={tr("العنوان", "Address")}>
               <FormGrid2>
                 <SelectField
                   id="np-area"
@@ -295,7 +285,7 @@ function NewPropertyForm({ onClose }) {
               </FormGrid2>
             </FormSection>
 
-            <FormSection label={tr("المستندات", "DOCUMENTS")}>
+            <FormSection label={tr("المستندات", "Documents")}>
               <div className="np-up">
                 <TextField
                   id="np-doc-title"

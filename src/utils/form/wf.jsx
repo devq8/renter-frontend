@@ -1,7 +1,8 @@
-// Warba Form components — shared by all Warba-style modals.
+// Warba form components, shared by every modal. Styles (wf.css) follow the
+// design's np-* rules in ../mullak_frontend_web/src/design/mullak/Main.dc.html and the *Body files.
 // Usage:
 //   import { Field, TextField, SelectField, UploadButton, DocItem,
-//            ModalShell, FormSection, FormGrid2 } from '../../utils/form/wf';
+//            ModalShell, FormSection, FormGrid2, StatusPill, InlineLoader } from '../../utils/form/wf';
 import React, { useRef } from "react";
 import "./wf.css";
 import { Icon } from "../../components/dashboard/home/parts";
@@ -20,7 +21,7 @@ export function Field({ id, label, hint, error, required, children }) {
       )}
       <div className="ctl">{children}</div>
       {(error || hint) && (
-        <span className="hint" role={error ? "alert" : undefined} style={error ? { color: "var(--error)" } : undefined}>
+        <span className="hint" role={error ? "alert" : undefined}>
           {error || hint}
         </span>
       )}
@@ -41,7 +42,8 @@ export function AffixField({ id, label, hint, error, required, value, onChange, 
         value={value}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         data-ltr="1"
-        style={{ paddingLeft: (prefix || suffix) ? 52 : undefined, ...(error ? { borderColor: "var(--error)" } : null) }}
+        aria-invalid={error ? true : undefined}
+        style={{ paddingLeft: (prefix || suffix) ? 52 : undefined }}
         {...rest}
       />
       {suffix && <span className="np-affix np-affix-e">{suffix}</span>}
@@ -61,7 +63,6 @@ export function TextField({ id, label, hint, error, required, value, onChange, l
         aria-invalid={error ? true : undefined}
         data-ltr={ltr ? "1" : undefined}
         data-rtl={rtl ? "1" : undefined}
-        style={error ? { borderColor: "var(--error)" } : undefined}
         {...rest}
       />
     </Field>
@@ -80,7 +81,7 @@ export function SelectField({ id, label, hint, error, required, value, onChange,
         required={required}
         onChange={(e) => onChange(e.target.value)}
         disabled={loading}
-        style={error ? { borderColor: "var(--error)" } : undefined}
+        aria-invalid={error ? true : undefined}
       >
         {placeholder !== undefined && (
           <option value="" disabled>
@@ -125,7 +126,7 @@ export function DateField({ id, label, hint, error, required, value, onChange, p
         id={id}
         className={`np-date${value ? "" : " empty"}`}
         onClick={open}
-        style={error ? { borderColor: "var(--error)" } : undefined}
+        style={error ? { borderColor: "var(--mkl-B5271C, #B5271C)" } : undefined}
       >
         <span className="segs">
           {segs.map((s, i) => (
@@ -183,11 +184,11 @@ export function DocItem({ doc, onDelete, deleteLabel = "Delete" }) {
   return (
     <div className="np-doc">
       <span className="np-iic">
-        <Icon name="DocumentText" size={16} />
+        <Icon name="DocumentText" size={18} />
       </span>
       <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: 1 }}>
-        <span style={{ fontWeight: 700, color: "var(--text-strong)", fontSize: 14 }}>{doc.title}</span>
-        <span style={{ display: "flex", gap: 6, fontSize: 12, color: "var(--text-muted)", minWidth: 0 }}>
+        <span className="np-doc-t">{doc.title}</span>
+        <span className="np-doc-m">
           <bdi dir="ltr" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
             {doc.file.name}
           </bdi>
@@ -217,7 +218,7 @@ export function ModalShell({ titleId, children, onClose }) {
 
 // ── Layout helpers ────────────────────────────────────────────────────────────
 
-// A labelled section separated by a hairline from the next one.
+// A labelled section separated by a 2px line from the next one.
 export function FormSection({ label, children }) {
   return (
     <div className="np-sec">
@@ -250,6 +251,30 @@ export function ToggleRow({ title, desc, checked, onChange }) {
         {desc && <span className="np-tgrow-d">{desc}</span>}
       </div>
       <Switch checked={checked} onChange={onChange} label={title} />
+    </div>
+  );
+}
+
+// ── Status pill and inline loader ─────────────────────────────────────────────
+
+// Status badge from the design (r.badgeStyle in ContractsBody.dc.html): a tinted
+// pill with a dot. tone: "success" | "warning" | "danger" | "info" | "navy" |
+// "neutral" | "gold". size="sm" is the small chip used inside table cells.
+export function StatusPill({ tone = "neutral", dot = true, size, className = "", children, ...rest }) {
+  return (
+    <span className={`mk-pill${size === "sm" ? " sm" : ""}${className ? ` ${className}` : ""}`} data-tone={tone} {...rest}>
+      {dot && <i aria-hidden="true" />}
+      {children}
+    </span>
+  );
+}
+
+// "Loading more…" row under a list (the design's .mk-inf with .mk-spin).
+export function InlineLoader({ children }) {
+  return (
+    <div className="mk-inf" role="status">
+      <span className="mk-spin" aria-hidden="true" />
+      {children}
     </div>
   );
 }

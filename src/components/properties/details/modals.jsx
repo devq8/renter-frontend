@@ -1,4 +1,4 @@
-// Modals opened from the property details page (design: PropertyDetailsAR.dc.html).
+// Modals opened from the property details page (design: ../mullak_frontend_web/src/design/mullak/PropertyDetailsBody.dc.html, modal="settings" / "units").
 // Settings: PATCH name/PACI/address/area, upload documents.
 // Units:    add (all fields incl. number_ar, paci_no) + edit (all fields) + delete vacant.
 import React, { useEffect, useMemo, useState } from "react";
@@ -132,7 +132,7 @@ export function SettingsModal({ open, onClose, property, propertyId, en, tr, dir
     >
       <div className="pd-modal" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         <div className="pd-sec">
-          <span className="pd-ov" style={{ fontSize: 12 }}>{tr("بيانات العقار", "PROPERTY DETAILS")}</span>
+          <span className="pd-ov">{tr("بيانات العقار", "Property details")}</span>
           <FormGrid2>
             <TextField
               id="pd-name-ar"
@@ -190,7 +190,7 @@ export function SettingsModal({ open, onClose, property, propertyId, en, tr, dir
         {/* Documents */}
         <div className="pd-sec">
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
-            <span className="pd-ov" style={{ fontSize: 12 }}>{tr("مستندات العقار", "PROPERTY DOCUMENTS")}</span>
+            <span className="pd-ov">{tr("مستندات العقار", "Property documents")}</span>
             <span className="pd-hint">{en ? `${docs.length} ${docs.length === 1 ? "document" : "documents"}` : `${docs.length} مستند`}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -500,7 +500,7 @@ export function UnitsModal({ open, onClose, propertyId, units, en, tr, dir, focu
             </thead>
             <tbody>
               {units.map((u) => (
-                <tr key={u.id} style={{ background: edit && form.id === u.id ? "var(--accent-soft)" : undefined }}>
+                <tr key={u.id} style={{ background: edit && form.id === u.id ? "var(--mkb-F7F6F2,#F7F6F2)" : undefined }}>
                   <td className="c-first">
                     <span style={{ fontWeight: 700, color: "var(--text-strong)" }}>{u.unit}</span>
                     {u.raw.number_ar && <span style={{ display: "block", fontSize: 12, color: "var(--text-muted)" }} dir="rtl">{u.raw.number_ar}</span>}

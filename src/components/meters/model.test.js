@@ -6,7 +6,7 @@ const api = (o = {}) => ({
   type: "water",
   water_unit: "cubic_meter",
   unit: { en: "m³", ar: "م³" },
-  property: { id: 3, en: "Warba Tower", ar: "برج وربة" },
+  property: { id: 3, en: "Salmiya Tower", ar: "برج السالمية" },
   created_at: "2026-01-02T10:00:00Z",
   initial: { value: 100, date: "2026-01-02" },
   last: { value: 1520, date: "2026-11-20", usage: 40 },
@@ -23,10 +23,10 @@ const api = (o = {}) => ({
 
 test("a meter: type, unit, last reading, links", () => {
   const m = buildMeter(api(), true);
-  expect(m).toMatchObject({ no: "W-20410", type: "water", unitTxt: "m³", prop: "Warba Tower", share: 100, unitsTxt: "Flat 4 · Flat 2", readingsCount: 6 });
+  expect(m).toMatchObject({ no: "W-20410", type: "water", unitTxt: "m³", prop: "Salmiya Tower", share: 100, unitsTxt: "Flat 4 · Flat 2", readingsCount: 6 });
   expect(m.last).toEqual({ value: 1520, date: new Date(2026, 10, 20), usage: 40 });
   expect(m.links.map((l) => [l.unitTxt, l.share, l.status])).toEqual([["Flat 4", 60, "active"], ["Flat 2", 40, "expired"]]);
-  expect(buildMeter(api({ type: "electric", water_unit: null }), false)).toMatchObject({ type: "electricity", prop: "برج وربة" });
+  expect(buildMeter(api({ type: "electric", water_unit: null }), false)).toMatchObject({ type: "electricity", prop: "برج السالمية" });
 });
 
 test("summary, filters and sorting", () => {
@@ -38,6 +38,13 @@ test("summary, filters and sorting", () => {
   expect(filterMeters([a, b], { p: "3" }).map((m) => m.id)).toEqual([1]);
   expect(filterMeters([a, b]).map((m) => m.id)).toEqual([2, 1]);
   expect(sortMeters([a, b], { key: "l", dir: "desc" }).map((m) => m.id)).toEqual([1, 2]);
+  expect(filterMeters([a, b], { share: "off" }).map((m) => m.id)).toEqual([2]);
+  expect(filterMeters([a, b], { qU: "flat 2" }).map((m) => m.id)).toEqual([1]);
+  const today = new Date(2026, 0, 20);
+  expect(filterMeters([a, b], { cr: "d30" }, today).map((m) => m.id)).toEqual([2, 1]);
+  expect(filterMeters([a, b], { cr: "last" }, today)).toEqual([]);
+  // No reading goes last, whichever way the date sort runs.
+  expect(sortMeters([b, a], { key: "d", dir: "asc" }).map((m) => m.id)).toEqual([1, 2]);
 });
 
 test("edit: validation and payload", () => {

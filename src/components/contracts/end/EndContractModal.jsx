@@ -1,19 +1,21 @@
-// "End contract" modal in 5 steps (design: warba/end-contract.js): move-out date
-// (and the waiver form), meter readings, unpaid invoices, deposit, summary.
-// Everything comes from the backend preview and is sent in one request
-// (rentals/ending.py): nothing is saved unless the whole ending succeeds.
+// "End contract" wizard in 5 steps (design: ../mullak_frontend_web/src/design/mullak/ContractDetailsBody.dc.html,
+// modal=endContract): move-out date (and the waiver form), meter readings,
+// unpaid invoices, deposit, summary. Everything comes from the backend preview
+// and is sent in one request (rentals/ending.py): nothing is saved unless the
+// whole ending succeeds.
+// Not ported: the design's "what to do with the rest" choice under a partial
+// refund. TODO(mullak): needs backend field deposit.partial_rest.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import "../../../assets/warba/tokens.css";
 import "../../../utils/form/wf.css";
+import "../ui.css";
 import "./end-contract.css";
-import { Modal, Button, Checkbox, Alert } from "../../auth/flow/ds";
-import { DateField, SelectField, AffixField } from "../../../utils/form/wf";
+import { DateField, AffixField } from "../../../utils/form/wf";
 import { getEndingPreview, endContractNow } from "../../../utils/api/contracts";
-import icons from "./icons";
+import brand from "../../../config/brand";
+import { CtModal, Btn, Check, Ico, IC, chevBack, chevFwd } from "../ui";
 import {
-
   num,
   dateProblem,
   meterView,
@@ -27,10 +29,17 @@ import {
   stepForError,
 } from "./model";
 
-function Icon({ name, size = 16, style }) {
-  const d = icons[name];
-  if (!d) return null;
-  return <svg width={size} height={size} viewBox={d.viewBox} fill="none" aria-hidden="true" style={{ display: "block", flexShrink: 0, ...style }} dangerouslySetInnerHTML={{ __html: d.body }} />;
+// A tinted message box (design info / error rows).
+function Note({ tone = "info", title, children, role }) {
+  return (
+    <div className={`ec-al ${tone}`} role={role || (tone === "error" ? "alert" : undefined)}>
+      <Ico d={tone === "error" || tone === "warn" ? IC.alert : IC.info} size={16} />
+      <div className="ec-al-b">
+        {title && <b>{title}</b>}
+        {children}
+      </div>
+    </div>
+  );
 }
 
 const kd = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -75,6 +84,7 @@ const T = {
     cancelOk: (n, a) => "أؤكد إلغاء " + n + " بمبلغ " + a + " د.ك. لا يمكن التراجع عن هذا الإجراء.", cancelErr: "أكّد إلغاء الفواتير للمتابعة",
     dep: "تسوية مبلغ التأمين", depHint: "اختر ماذا تريد أن تفعل بمبلغ التأمين.",
     depOpts: { refund_all: "استرداد كامل للمستأجر", deduct: "خصم من الرصيد المستحق واسترداد الباقي", partial: "استرداد جزئي", keep_all: "مصادرة التأمين" },
+    depDesc: { refund_all: "إعادة كامل التأمين", deduct: "سداد الرصيد أولاً", partial: "اختر المبلغ المسترد", keep_all: "يحتفظ المالك بالتأمين ولن يتم سداد المبالغ المستحقة من هذا المبلغ" },
     depNone: "لا يوجد مبلغ تأمين على هذا العقد.", depUnpaid: (a) => "فاتورة التأمين (" + a + " د.ك) غير مدفوعة، وستُلغى مع إنهاء العقد.",
     depExisting: "يوجد طلب استرداد لتأمين هذا العقد بالفعل.",
     depOwnerDeduct: "التأمين لدى المالك ولم يُدفع إلى محفظته في ماي فاتورة، لذا لا يمكن خصم الفواتير منه.",
@@ -89,7 +99,7 @@ const T = {
     inv: (n) => (n === 0 ? "لا يوجد" : n === 1 ? "فاتورة واحدة" : n === 2 ? "فاتورتان" : n + " فواتير"),
     files: (n) => (n === 0 ? "لا يوجد" : n === 1 ? "صورة واحدة" : n === 2 ? "صورتان" : n + " صور"),
     confirm: (no) => "أؤكد إنهاء العقد №" + no + ". ستصبح الوحدة شاغرة ولا يمكن التراجع عن هذا الإجراء.",
-    back: "السابق", next: "التالي", cancel: "إلغاء", end: "إنهاء العقد", close: "إغلاق",
+    back: "السابق", next: "التالي", cancel: "إلغاء", end: "إنهاء العقد", close: "إغلاق", edit: "تعديل", stepsLbl: "خطوات إنهاء العقد",
     loadErr: "تعذّر تحميل بيانات الإنهاء.", retry: "إعادة المحاولة", cantEnd: "لا يمكن إنهاء هذا العقد",
     done: "تم إنهاء العقد", doneRefund: (a) => "أُرسل استرداد " + a + " د.ك إلى بطاقة المستأجر.", doneWait: "الاسترداد بانتظار رصيد ماي فاتورة، وسيُعاد إرساله تلقائياً بعد أول دفعة.",
     doneRefErr: (e) => "لم يُرسل الاسترداد: " + e, doneManual: (a) => "سجّل استرداد " + a + " د.ك كمدفوع بعد تسليمه للمستأجر.", doneOwnerWait: (a) => "استرداد " + a + " د.ك قيد الانتظار حتى يكفي رصيد محفظة المالك، ثم يُرسل تلقائياً إلى بطاقة المستأجر.", failed: "تعذّر إنهاء العقد",
@@ -125,6 +135,7 @@ const T = {
     cancelOk: (n, a) => "I confirm cancelling " + n + " totalling " + a + " KD. This can’t be undone.", cancelErr: "Confirm cancelling the invoices to continue",
     dep: "Security deposit settlement", depHint: "Choose what to do with the security deposit.",
     depOpts: { refund_all: "Full refund to tenant", deduct: "Deduct from balance, refund the rest", partial: "Partial refund", keep_all: "Forfeit deposit" },
+    depDesc: { refund_all: "Return the whole deposit", deduct: "Pay the balance first", partial: "Choose how much to return", keep_all: "The owner keeps the deposit. It is not used to pay the balance due." },
     depNone: "This contract has no security deposit.", depUnpaid: (a) => "The deposit invoice (" + a + " KD) is unpaid and will be cancelled when the contract ends.",
     depExisting: "A deposit refund already exists for this contract.",
     depOwnerDeduct: "The owner holds this deposit and it wasn’t paid to their MyFatoorah wallet, so it can’t pay invoices.",
@@ -139,7 +150,7 @@ const T = {
     inv: (n) => (n === 0 ? "None" : n === 1 ? "1 invoice" : n + " invoices"),
     files: (n) => (n === 0 ? "None" : n === 1 ? "1 photo" : n + " photos"),
     confirm: (no) => "I confirm ending contract №" + no + ". The unit will become vacant and this can’t be undone.",
-    back: "Back", next: "Next", cancel: "Cancel", end: "End contract", close: "Close",
+    back: "Back", next: "Next", cancel: "Cancel", end: "End contract", close: "Close", edit: "Edit", stepsLbl: "End contract steps",
     loadErr: "Couldn’t load the contract’s ending details.", retry: "Try again", cantEnd: "This contract can’t be ended",
     done: "Contract ended", doneRefund: (a) => "A refund of " + a + " KD was sent to the tenant’s card.", doneWait: "The refund is waiting for MyFatoorah balance and will be sent again after the next payment.",
     doneRefErr: (e) => "The refund wasn’t sent: " + e, doneManual: (a) => "Record the " + a + " KD refund as paid once the tenant has the money.", doneOwnerWait: (a) => "The " + a + " KD refund is pending until the owner’s wallet holds enough, then it goes to the tenant’s card automatically.", failed: "Couldn’t end the contract",
@@ -147,16 +158,28 @@ const T = {
   },
 };
 
+
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
-// The waiver form (design formHtml): a printable page with this contract's details.
+// The waiver form (design dlForm): a printable Warba page with this contract's details.
 function downloadWaiver({ en, c, date, owed, deposit }) {
+  const co = en ? brand.name.en : brand.name.ar;
   const L = en
-    ? { h: "Waiver and Vacating of the Leased Unit", intro: "I, the undersigned tenant, confirm that I waive the lease of the unit below and have vacated it and handed it over to the landlord in its condition on the date shown.", k: [["Contract no.", "№" + c.id], ["Tenant", c.tenant], ["Unit", `${c.unit} · ${c.property}`], ["Contract end date", dmy(c.end_date)], ["Vacating date", dmy(date)], ["Outstanding balance", kd(owed) + " KD"], ["Security deposit", kd(deposit) + " KD"]], note: "The tenant remains responsible for any outstanding amounts and utility bills up to the vacating date.", sT: "Tenant", sL: "Landlord / management", n: "Name", sg: "Signature", d: "Date", co: "Warba United Co." }
-    : { h: "تنازل وإخلاء الوحدة المؤجرة", intro: "أقر أنا المستأجر الموقّع أدناه بأنني تنازلت عن عقد إيجار الوحدة المبيّنة أدناه، وقمت بإخلائها وتسليمها للمؤجر بحالتها في التاريخ المذكور.", k: [["رقم العقد", "№" + c.id], ["المستأجر", c.tenant_ar || c.tenant], ["الوحدة", `${c.unit_ar || c.unit} · ${c.property_ar || c.property}`], ["تاريخ انتهاء العقد", dmy(c.end_date)], ["تاريخ الإخلاء", dmy(date)], ["الرصيد المستحق", kd(owed) + " د.ك"], ["مبلغ التأمين", kd(deposit) + " د.ك"]], note: "يبقى المستأجر مسؤولاً عن أي مبالغ مستحقة وفواتير خدمات حتى تاريخ الإخلاء.", sT: "المستأجر", sL: "المؤجر / الإدارة", n: "الاسم", sg: "التوقيع", d: "التاريخ", co: "وربة المتحدة العقارية" };
+    ? { h: "Waiver and Vacating of the Leased Unit", intro: "I, the undersigned tenant, confirm that I waive the lease of the unit below and have vacated it and handed it over to the landlord in its condition on the date shown.", k: [["Contract no.", "№" + c.id], ["Tenant", c.tenant], ["Unit", `${c.unit} · ${c.property}`], ["Contract end date", dmy(c.end_date)], ["Vacating date", dmy(date)], ["Outstanding balance", "KD " + kd(owed)], ["Security deposit", "KD " + kd(deposit)]], note: "The tenant remains responsible for any outstanding amounts and utility bills up to the vacating date.", sT: "Tenant", sL: "Landlord / management", n: "Name", sg: "Signature", d: "Date", by: "Issued through " + co }
+    : { h: "تنازل وإخلاء الوحدة المؤجرة", intro: "أقر أنا المستأجر الموقّع أدناه بأنني تنازلت عن عقد إيجار الوحدة المبيّنة أدناه، وقمت بإخلائها وتسليمها للمؤجر بحالتها في التاريخ المذكور.", k: [["رقم العقد", "№" + c.id], ["المستأجر", c.tenant_ar || c.tenant], ["الوحدة", `${c.unit_ar || c.unit} · ${c.property_ar || c.property}`], ["تاريخ انتهاء العقد", dmy(c.end_date)], ["تاريخ الإخلاء", dmy(date)], ["الرصيد المستحق", kd(owed) + " د.ك"], ["مبلغ التأمين", kd(deposit) + " د.ك"]], note: "يبقى المستأجر مسؤولاً عن أي مبالغ مستحقة وفواتير خدمات حتى تاريخ الإخلاء.", sT: "المستأجر", sL: "المؤجر / الإدارة", n: "الاسم", sg: "التوقيع", d: "التاريخ", by: "صادر عبر " + co };
   const rows = L.k.map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("");
   const sig = (who) => `<div class="sig"><b>${esc(who)}</b><p>${L.n}: ____________________</p><p>${L.sg}: ____________________</p><p>${L.d}: ____________________</p></div>`;
-  const html = `<!DOCTYPE html><html lang="${en ? "en" : "ar"}" dir="${en ? "ltr" : "rtl"}"><head><meta charset="utf-8"><title>${esc(L.h)} №${esc(c.id)}</title><style>body{font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;color:#1c1f2a;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.7}h1{font-size:24px;margin:0 0 4px}.co{color:#8a7a5c;font-weight:700;margin-bottom:24px}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border:1px solid #d9d4ca;padding:10px 12px;text-align:start}th{background:#f4f1eb;width:38%}.note{font-size:14px;color:#555}.sigs{display:flex;gap:32px;margin-top:40px}.sig{flex:1}.sig p{margin:14px 0}@media print{body{margin:0}}</style></head><body><div class="co">${L.co}</div><h1>${esc(L.h)}</h1><p>${L.intro}</p><table>${rows}</table><p class="note">${L.note}</p><div class="sigs">${sig(L.sT)}${sig(L.sL)}</div></body></html>`;
+  const css =
+    'body{font-family:"Loew Next Arabic",Tahoma,Arial,sans-serif;color:#2A2D38;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.7}' +
+    ".co{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:24px;border-bottom:2px solid #E6E2DA}" +
+    ".co b{font-size:18px;font-weight:700;color:#1C1F2A}.co span{font-size:13px;color:#7A7D85}" +
+    "h1{font-size:24px;font-weight:600;color:#1C1F2A;margin:0 0 8px}" +
+    "table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0;border:2px solid #E6E2DA;border-radius:12px;overflow:hidden}" +
+    "th,td{padding:10px 14px;text-align:start;border-top:2px solid #E6E2DA}tr:first-child th,tr:first-child td{border-top:0}" +
+    "th{background:#F7F6F2;width:38%;font-weight:500;color:#7A7D85}td{font-weight:600;color:#1C1F2A}" +
+    ".note{font-size:14px;color:#7A7D85}.sigs{display:flex;gap:32px;margin-top:40px}.sig{flex:1}.sig b{color:#1C1F2A}.sig p{margin:14px 0}" +
+    ".acc{height:4px;width:48px;border-radius:999px;background:#BD9A5F;margin:0 0 16px}@media print{body{margin:0}}";
+  const html = `<!DOCTYPE html><html lang="${en ? "en" : "ar"}" dir="${en ? "ltr" : "rtl"}"><head><meta charset="utf-8"><title>${esc(L.h)} №${esc(c.id)}</title><style>${css}</style></head><body><div class="co"><b>${esc(co)}</b><span>№${esc(c.id)}</span></div><div class="acc"></div><h1>${esc(L.h)}</h1><p>${L.intro}</p><table>${rows}</table><p class="note">${L.note}</p><div class="sigs">${sig(L.sT)}${sig(L.sL)}</div><p class="note">${esc(L.by)}</p></body></html>`;
   const blob = new Blob(["﻿" + html], { type: "text/html;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -274,35 +297,59 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
   };
   const back = () => set({ step: s.step - 1, tried: false, serverErr: null });
 
-  const money = (n, style) => (
-    <span style={{ whiteSpace: "nowrap", ...style }}>
-      <bdi dir="ltr">{kd(n)}</bdi> {t.kd}
+  const money = (n, cls) => (
+    <span className={`ec-money num${cls ? ` ${cls}` : ""}`}>
+      {en ? <>{t.kd} <bdi dir="ltr">{kd(n)}</bdi></> : <><bdi dir="ltr">{kd(n)}</bdi> {t.kd}</>}
     </span>
   );
-  const kv = (k, v, style) => (
+  // tone: ok | bad | mute (+ " big" for the balance-after line)
+  const kv = (k, v, tone) => (
     <div className="ec-kv" key={k}>
       <span>{k}</span>
-      <b style={style}>{v}</b>
+      <b className={tone || undefined}>{v}</b>
     </div>
   );
   const meterName = (m) => (m.meter_type === "water" ? t.water : t.elec);
   const meterShort = (m) => (m.meter_type === "water" ? (en ? "Water" : "الماء") : en ? "Electricity" : "الكهرباء");
   const unitOf = (m) => (en ? m.unit : m.unit_ar || m.unit);
   const pick = (a, b) => (en ? a || b : b || a);
-
-  // ── Steps header ─────────────────────────────────────────────────────────
+  // ── Steps header (design cx-steps) ───────────────────────────────────────
   const steps = (
-    <ol className="ec-steps" ref={topRef}>
+    <ol className="ec-steps" aria-label={t.stepsLbl}>
       {t.steps.map((lb, i) => (
-        <React.Fragment key={lb}>
-          {i > 0 && <div className="ec-bar" data-on={String(s.step >= i)} aria-hidden="true" />}
-          <li className="ec-step" aria-current={s.step === i ? "step" : undefined} data-s={s.step === i ? "cur" : s.step > i ? "done" : "todo"}>
-            <span className="ec-dot">{s.step > i ? <Icon name="Checkmark" size={16} /> : String(i + 1)}</span>
-            <span className="ec-lbl">{lb}</span>
-          </li>
-        </React.Fragment>
+        <li key={lb} className="ec-step" aria-current={s.step === i ? "step" : undefined} data-s={s.step === i ? "cur" : s.step > i ? "done" : "todo"}>
+          <span className="ec-dot">{s.step > i ? <Ico d={IC.tick} size={14} sw={3} /> : String(i + 1)}</span>
+          <span className="ec-lbl">{lb}</span>
+          {i < t.steps.length - 1 && <span className="ec-bar" aria-hidden="true" />}
+        </li>
       ))}
     </ol>
+  );
+
+  const ready = !!p && p.can_end;
+  const strip = ready && (
+    <div className="ec-strip">
+      <span className="ec-sic" aria-hidden="true">
+        <Ico d={IC.doc} size={18} />
+      </span>
+      <div className="ec-col">
+        <b className="num">
+          <bdi dir="ltr">№{c.id}</bdi> · {pick(c.tenant, c.tenant_ar)}
+        </b>
+        <span>
+          {pick(c.unit, c.unit_ar)} · {pick(c.property, c.property_ar)}
+        </span>
+      </div>
+    </div>
+  );
+
+  // A design np-type radio card.
+  const radio = (k, on, lb, d, onPick, disabled) => (
+    <button key={k} type="button" className="ec-type" role="radio" aria-checked={on} data-k={k} disabled={disabled} onClick={onPick}>
+      <span className="rd" aria-hidden="true" />
+      <b>{lb}</b>
+      {d && <span>{d}</span>}
+    </button>
   );
 
   let content;
@@ -310,75 +357,56 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
     content = <div className="ec-skel" aria-busy="true" />;
   } else if (previewQ.isError || !p) {
     content = (
-      <Alert tone="error" title={t.loadErr}>
-        <button type="button" className="np-btn np-outline" style={{ marginTop: 8 }} onClick={() => previewQ.refetch()}>
+      <Note tone="error" title={t.loadErr}>
+        <Btn variant="outline" size="sm" className="ec-retry" onClick={() => previewQ.refetch()}>
           {t.retry}
-        </button>
-      </Alert>
+        </Btn>
+      </Note>
     );
   } else if (!p.can_end) {
     content = (
-      <Alert tone="error" title={t.cantEnd}>
+      <Note tone="error" title={t.cantEnd}>
         {(p.problems || []).map((x) => (
           <div key={x.code}>{en ? x.error : x.error_ar || x.error}</div>
         ))}
-      </Alert>
+      </Note>
     );
   } else {
-    const strip = (
-      <div className="ec-strip">
-        <span className="ec-iic">
-          <Icon name="DocumentText" />
-        </span>
-        <div className="ec-col">
-          <b>
-            <bdi dir="ltr">№{c.id}</bdi> · {pick(c.tenant, c.tenant_ar)}
-          </b>
-          <span>
-            {pick(c.unit, c.unit_ar)} · {pick(c.property, c.property_ar)}
-          </span>
-        </div>
-      </div>
-    );
-
     // 1. Date + waiver form
     const s1 = (
-      <div className="ec-body">
-        {strip}
-        <DateField
-          id="ec-date"
-          label={t.date}
-          required
-          value={date}
-          onChange={(v) => set({ date: v })}
-          error={dateErr && (s.tried || dateErr !== "required") ? t.dateErr[dateErr] : ""}
-          hint={c.end_date ? t.dateHint(dmy(c.end_date)) : undefined}
-          placeholder={en ? ["DD", "MM", "YYYY"] : ["يوم", "شهر", "سنة"]}
-        />
+      <>
+        <div className="ec-date">
+          <DateField
+            id="ec-date"
+            label={t.date}
+            required
+            value={date}
+            onChange={(v) => set({ date: v })}
+            error={dateErr && (s.tried || dateErr !== "required") ? t.dateErr[dateErr] : ""}
+            hint={c.end_date ? t.dateHint(dmy(c.end_date)) : undefined}
+            placeholder={en ? ["DD", "MM", "YYYY"] : ["يوم", "شهر", "سنة"]}
+          />
+        </div>
         <div className="ec-form">
-          <span className="ec-iic">
-            <Icon name="DocumentText" />
+          <span className="ec-fic" aria-hidden="true">
+            <Ico d={IC.doc} size={20} />
           </span>
           <div className="ec-col">
             <b>{t.formT}</b>
             <span>{t.formD}</span>
           </div>
-          <Button variant="outline" onClick={() => downloadWaiver({ en, c, date, owed: num(p.owed), deposit: num(deposit?.amount) })}>
-            <Icon name="CloudDownload" size={18} />
+          <Btn variant="outline" size="sm" onClick={() => downloadWaiver({ en, c, date, owed: num(p.owed), deposit: num(deposit?.amount) })}>
+            <Ico d={IC.download} size={16} />
             {t.formBtn}
-          </Button>
+          </Btn>
         </div>
-      </div>
+      </>
     );
 
     // 2. Meters
     const s2 = (
-      <div className="ec-body">
-        {views.length === 0 ? (
-          <span className="ec-hint">{t.noMeters}</span>
-        ) : (
-          <span className="ec-hint">{t.mHint}</span>
-        )}
+      <>
+        <span className="ec-hint">{views.length === 0 ? t.noMeters : t.mHint}</span>
         {views.map((m) => {
           const f = s.ph[m.id];
           const un = unitOf(m);
@@ -389,27 +417,30 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
               : t.wLo(fmtN(m.use), fmtN(m.unusual.expected), un)
             : null;
           const show = (m.value != null && !m.low) || m.fee > 0;
+          const water = m.meter_type === "water";
           return (
             <div key={m.id} className="ec-meter" data-err={String(!!(err || m.dateClash || m.sharesBad))}>
               <div className="ec-meter-h">
-                <span className="ec-iic">
-                  <Icon name={m.meter_type === "water" ? "Water" : "Flash"} />
+                <span className={`ec-mic ${water ? "water" : "elec"}`} aria-hidden="true">
+                  <Ico d={water ? IC.water : IC.flash} size={18} />
                 </span>
-                <b>{meterName(m)}</b>
-                <bdi dir="ltr" className="ec-mno">
-                  {m.meter_number}
-                </bdi>
-                <button type="button" className="ec-phb" onClick={() => photoRefs.current[m.id]?.click()}>
-                  <Icon name={f ? "CheckmarkCircle" : "CloudUpload"} />
-                  <span>{t.photo}</span>
-                </button>
+                <div className="ec-col">
+                  <b>{meterName(m)}</b>
+                  <bdi dir="ltr" className="ec-mno num">
+                    {m.meter_number}
+                  </bdi>
+                </div>
+                <Btn variant="ghost" size="sm" onClick={() => photoRefs.current[m.id]?.click()}>
+                  <Ico d={f ? IC.check : IC.camera} size={16} />
+                  {t.photo}
+                </Btn>
                 <input
                   ref={(el) => {
                     photoRefs.current[m.id] = el;
                   }}
                   type="file"
                   accept=".jpg,.jpeg,.png,.pdf"
-                  style={{ display: "none" }}
+                  hidden
                   aria-label={t.photo}
                   onChange={(e) => {
                     const fl = e.target.files && e.target.files[0];
@@ -423,39 +454,39 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
               <div className="ec-mg">
                 <div className="ec-c">
                   <span className="ec-cl">{t.mPrev}</span>
-                  <b>
+                  <b className="num">
                     <bdi dir="ltr">{intTxt(m.last_reading)}</bdi> {un}
                   </b>
-                  <small>{m.last_reading_date ? `${t.mOn} ${dmy(m.last_reading_date)}` : t.mNever}</small>
+                  <small className="num">{m.last_reading_date ? `${t.mOn} ${dmy(m.last_reading_date)}` : t.mNever}</small>
                 </div>
                 <div className="ec-c">
                   <span className="ec-cl">{t.mAvg}</span>
                   {m.average_per_day != null ? (
                     <>
-                      <b>
+                      <b className="num">
                         <bdi dir="ltr">{fmtN(m.average_per_day)}</bdi> {un} / {t.perDay}
                       </b>
-                      <small>
+                      <small className="num">
                         ≈ <bdi dir="ltr">{fmtN(Math.round(m.average_per_day * 30))}</bdi> {un} {t.per30}
                       </small>
                     </>
                   ) : (
-                    <b style={{ color: "var(--text-muted)", fontWeight: 500 }}>{t.mAvgNone}</b>
+                    <b className="ec-muted">{t.mAvgNone}</b>
                   )}
                 </div>
-                <AffixField
-                  id={`ec-rd-${m.id}`}
-                  label={t.mNew}
-                  required
-                  value={m.raw}
-                  placeholder="0"
-                  inputMode="numeric"
-                  suffix={un}
-                  error={err}
-                  // Units like "ك.و.س" or "غالون" are wider than the field's default badge room.
-                  style={{ paddingLeft: 76, ...(err ? { borderColor: "var(--error)" } : null) }}
-                  onChange={(v) => set({ rd: { ...s.rd, [m.id]: { ...s.rd[m.id], reading: v.replace(/\D/g, "") } } })}
-                />
+                <div className={`ec-wide${err ? " bad" : ""}`}>
+                  <AffixField
+                    id={`ec-rd-${m.id}`}
+                    label={t.mNew}
+                    required
+                    value={m.raw}
+                    placeholder="0"
+                    inputMode="numeric"
+                    suffix={un}
+                    error={err}
+                    onChange={(v) => set({ rd: { ...s.rd, [m.id]: { ...s.rd[m.id], reading: v.replace(/\D/g, "") } } })}
+                  />
+                </div>
                 <AffixField
                   id={`ec-fee-${m.id}`}
                   label={t.fee}
@@ -467,52 +498,54 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
                 />
               </div>
               {m.dateClash && (
-                <div className="ec-mw bad" role="alert">
-                  <Icon name="Flag" size={14} />
+                <div className="ec-res bad" role="alert">
+                  <Ico d={IC.alert} size={16} />
                   <span>{t.mDate(dmy(m.last_reading_date))}</span>
                 </div>
               )}
               {m.sharesBad && (
-                <div className="ec-mw bad" role="alert">
-                  <Icon name="Flag" size={14} />
+                <div className="ec-res bad" role="alert">
+                  <Ico d={IC.alert} size={16} />
                   <span>{t.mShares(m.sharesTotal)}</span>
                 </div>
               )}
               {warn && (
-                <div className="ec-mw" role="status">
-                  <Icon name="Flag" size={14} />
+                <div className="ec-res warn" role="status">
+                  <Ico d={IC.alert} size={16} />
                   <span>{warn}</span>
                 </div>
               )}
               {show && (
-                <div className="ec-minv" data-on={String(m.total > 0)}>
-                  <Icon name={m.total > 0 ? "Receipt" : "CheckmarkCircle"} />
-                  <span>
-                    {m.value != null && !m.low
-                      ? m.use > 0
-                        ? t.mRes(intTxt(m.use), un, kd(m.total))
-                        : m.fee > 0
-                        ? t.feeOnly(kd(m.feeAmt))
-                        : t.mNoInv
-                      : t.feeOnly(kd(m.feeAmt))}
-                  </span>
-                  {m.use > 0 && m.fee > 0 && <small>{t.feeAdd(kd(m.feeAmt), m.share)}</small>}
-                  {m.shared && m.bills && <small>{t.mShare(m.share)}</small>}
+                <div className={`ec-res ${m.total > 0 ? "ok" : "mute"}`}>
+                  <Ico d={m.total > 0 ? IC.check : IC.info} size={16} />
+                  <div className="ec-res-b">
+                    <span className="num">
+                      {m.value != null && !m.low
+                        ? m.use > 0
+                          ? t.mRes(intTxt(m.use), un, kd(m.total))
+                          : m.fee > 0
+                          ? t.feeOnly(kd(m.feeAmt))
+                          : t.mNoInv
+                        : t.feeOnly(kd(m.feeAmt))}
+                    </span>
+                    {m.use > 0 && m.fee > 0 && <small>{t.feeAdd(kd(m.feeAmt), m.share)}</small>}
+                    {m.shared && m.bills && <small>{t.mShare(m.share)}</small>}
+                  </div>
                 </div>
               )}
               {f && (
                 <div className="ec-file">
-                  <span className="ec-iic ok">
-                    <Icon name="Image" />
+                  <span className="ec-fic ok" aria-hidden="true">
+                    <Ico d={IC.image} size={18} />
                   </span>
                   <div className="ec-col">
-                    <b style={{ fontSize: 14 }}>{t.photo}</b>
+                    <b>{t.photo}</b>
                     <span>
                       <bdi dir="ltr">{f.name}</bdi> · {sizeTxt(f.size)}
                     </span>
                   </div>
                   <button type="button" className="ec-del" aria-label={t.del} title={t.del} onClick={() => set({ ph: { ...s.ph, [m.id]: null } })}>
-                    <Icon name="Trash" />
+                    <Ico d={IC.trash} size={16} />
                   </button>
                 </div>
               )}
@@ -521,22 +554,15 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
         })}
         {shared.length > 0 && (
           <div className="ec-shared">
-            <b style={{ fontSize: 14, color: "var(--text-strong)" }}>{t.sharedT}</b>
-            <span className="ec-hint" style={{ fontSize: 13 }}>
-              {t.sharedD}
-            </span>
+            <b>{t.sharedT}</b>
+            <span>{t.sharedD}</span>
             <ul>
               {shared.flatMap((m) =>
                 m.others.map((o) => <li key={`${m.id}-${o.contract_id}`}>{t.sharedRow(m.meter_number, o.unit, pick(o.tenant, o.tenant_ar), o.percentage)}</li>)
               )}
             </ul>
-            <div className="ec-note">
-              <Icon name="InformationCircle" />
-              <span>{t.sharedAfter}</span>
-            </div>
-            <div className="ec-confirm warn">
-              <Checkbox id="ec-shok" checked={s.shOk} onChange={() => set({ shOk: !s.shOk })} label={t.sharedOk} />
-            </div>
+            <span>{t.sharedAfter}</span>
+            <Check id="ec-shok" checked={s.shOk} onChange={() => set({ shOk: !s.shOk })} label={t.sharedOk} bad={s.tried && !s.shOk} />
             {s.tried && !s.shOk && (
               <span role="alert" className="ec-err">
                 {t.sharedErr}
@@ -544,71 +570,51 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
             )}
           </div>
         )}
-      </div>
+      </>
     );
 
     // 3. Invoices + decision
-    const decOpt = (k, lb, d, onPick) => (
-      <label className="ec-dec" data-on={String(s.dec === k)} data-k={k}>
-        <input type="radio" name="ec-dec" checked={s.dec === k} onChange={onPick} />
-        <span className="ec-dec-r" />
-        <span className="ec-dec-b">
-          <b>{lb}</b>
-          <span>{d}</span>
-        </span>
-      </label>
-    );
     const s3 = (
-      <div className="ec-body">
-        <div className="ec-sec">
-          <span className="ec-ov">{t.secInv}</span>
-          {invs.rows.length > 0 && <span className="ec-hint" style={{ fontSize: 13 }}>{t.invHint}</span>}
-          {invs.rows.length > 0 ? (
+      <>
+        {invs.rows.length > 0 ? (
+          <>
+            <span className="ec-hint">{t.invHint}</span>
             <div className="ec-od">
+              <div className="ec-od-h ct-ov">{t.secInv}</div>
               {invs.rows.map((r) => (
                 <div key={r.key} className="ec-od-r">
-                  <span className={`ec-iic${r.isNew ? "" : " bad"}`}>
-                    <Icon name="Receipt" />
+                  <span className={`ec-iic${r.isNew ? " new" : " bad"}`} aria-hidden="true">
+                    <Ico d={IC.receipt} size={16} />
                   </span>
                   <div className="ec-od-b">
                     <b>
                       {r.isNew ? t.meterInv(meterShort(r.meter)) : pick(r.inv.title, r.inv.title_ar)}
                       {r.isNew && <span className="ec-new">{t.newTag}</span>}
                     </b>
-                    <span>
+                    <span className={`num${!r.isNew && r.inv.days_late > 0 ? " late" : ""}`}>
                       {r.isNew ? t.dueNow : `${t.dueOn(dmy(r.inv.due_date))}${r.inv.days_late > 0 ? " · " + t.late(r.inv.days_late) : ""}`}
                     </span>
                   </div>
-                  {money(r.amount, { fontWeight: 700, color: r.isNew ? "var(--text-strong)" : "var(--error)" })}
+                  {money(r.amount, "ec-amt")}
                 </div>
               ))}
-              <div className="ec-od-r ec-od-t">
-                <b>{t.invTot}</b>
-                {money(invs.total, { fontWeight: 800, color: "var(--error)" })}
+              <div className="ec-od-t">
+                <span>{t.invTot}</span>
+                {money(invs.total)}
               </div>
             </div>
-          ) : (
-            <span className="ec-hint">{t.invNone}</span>
-          )}
-          {upcoming.length > 0 && (
-            <div className="ec-note">
-              <Icon name="InformationCircle" />
-              <span>{t.upcoming(upcoming.length, kd(p.upcoming_total))}</span>
-            </div>
-          )}
-          {prepaid.length > 0 && (
-            <div className="ec-mw">
-              <Icon name="Flag" size={14} />
-              <span>{t.prepaid(prepaid.length)}</span>
-            </div>
-          )}
-        </div>
+          </>
+        ) : (
+          <span className="ec-hint">{t.invNone}</span>
+        )}
+        {upcoming.length > 0 && <Note>{t.upcoming(upcoming.length, kd(p.upcoming_total))}</Note>}
+        {prepaid.length > 0 && <Note tone="warn">{t.prepaid(prepaid.length)}</Note>}
         {invs.needDecision && (
           <div className="ec-sec">
-            <b style={{ fontSize: 14, color: "var(--text-strong)" }}>{t.decQ}</b>
-            <div className="ec-decs" role="radiogroup">
-              {decOpt("keep", t.decKeep, t.decKeepD, () => set({ dec: "keep", cOk: false }))}
-              {decOpt("cancel", t.decCancel, t.decCancelD, () => set({ dec: "cancel", cOk: false, dep: s.dep === "deduct" ? "refund_all" : s.dep }))}
+            <span className="ec-q">{t.decQ}</span>
+            <div className="ec-g2" role="radiogroup" aria-label={t.decQ}>
+              {radio("keep", s.dec === "keep", t.decKeep, t.decKeepD, () => set({ dec: "keep", cOk: false }))}
+              {radio("cancel", s.dec === "cancel", t.decCancel, t.decCancelD, () => set({ dec: "cancel", cOk: false, dep: s.dep === "deduct" ? "refund_all" : s.dep }))}
             </div>
             {s.tried && !s.dec && (
               <span role="alert" className="ec-err">
@@ -616,9 +622,7 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
               </span>
             )}
             {s.dec === "cancel" && (
-              <div className="ec-confirm">
-                <Checkbox id="ec-cok" checked={s.cOk} onChange={() => set({ cOk: !s.cOk })} label={t.cancelOk(t.inv(invs.rows.length), kd(invs.total))} />
-              </div>
+              <Check id="ec-cok" red checked={s.cOk} onChange={() => set({ cOk: !s.cOk })} label={t.cancelOk(t.inv(invs.rows.length), kd(invs.total))} bad={s.tried && !s.cOk} />
             )}
             {s.dec === "cancel" && s.tried && !s.cOk && (
               <span role="alert" className="ec-err">
@@ -627,36 +631,45 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
             )}
           </div>
         )}
-      </div>
+      </>
     );
 
     // 4. Deposit
-    const depOptions = Object.keys(t.depOpts)
-      .filter((k) => k !== "deduct" || (owed > 0 && canDeduct(deposit)))
-      .map((k) => ({ value: k, label: t.depOpts[k] }));
+    const depKeys = Object.keys(t.depOpts).filter((k) => k !== "deduct" || (owed > 0 && canDeduct(deposit)));
     const s4 = (
-      <div className="ec-body">
+      <>
         {mode === "none" && <span className="ec-hint">{t.depNone}</span>}
-        {mode === "unpaid" && (
-          <Alert tone="info">{t.depUnpaid(kd(deposit.amount))}</Alert>
-        )}
-        {mode === "existing" && <Alert tone="info">{t.depExisting}</Alert>}
+        {mode === "unpaid" && <Note>{t.depUnpaid(kd(deposit.amount))}</Note>}
+        {mode === "existing" && <Note>{t.depExisting}</Note>}
         {mode === "settle" && (
           <>
-            <div className="ec-sum">
-              {kv(t.sum.deposit, money(dm.amount))}
-              {kv(t.sum.owed, money(owed), owed ? { color: "var(--error)" } : null)}
+            <div className="ec-g2">
+              <div className="ec-tile">
+                <span>{t.sum.deposit}</span>
+                {money(dm.amount)}
+              </div>
+              <div className={`ec-tile${owed ? " bad" : ""}`}>
+                <span>{t.sum.owed}</span>
+                {money(owed)}
+              </div>
             </div>
             <div className="ec-sec">
-              <span className="ec-hint" style={{ fontSize: 13 }}>
-                {t.depHint}
+              <span className="ec-q" id="ec-dep-l">
+                {t.dep}
+                <span className="ec-req" aria-hidden="true">
+                  *
+                </span>
               </span>
-              <div className="ec-g2">
-                <SelectField id="ec-dep" label={t.dep} value={s.dep} onChange={(v) => set({ dep: v })} options={depOptions} />
-                {s.dep === "partial" ? (
+              <span className="ec-hint">{t.depHint}</span>
+              <div className="ec-g2" role="radiogroup" aria-labelledby="ec-dep-l">
+                {depKeys.map((k) => radio(k, s.dep === k, t.depOpts[k], t.depDesc[k], () => set({ dep: k })))}
+              </div>
+              {s.dep === "partial" && (
+                <div className="ec-g2">
                   <AffixField
                     id="ec-part"
                     label={t.partAmt}
+                    required
                     value={s.part}
                     placeholder="0.000"
                     inputMode="decimal"
@@ -665,52 +678,42 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
                     error={dm.partialBad ? t.partErr : s.tried && s.part === "" ? t.partReq : ""}
                     hint={dm.partialBad ? undefined : t.partHint(kd(dm.amount))}
                   />
-                ) : (
-                  <div />
-                )}
-              </div>
-              {owed > 0 && !canDeduct(deposit) && (
-                <div className="ec-note">
-                  <Icon name="InformationCircle" />
-                  <span>{t.depOwnerDeduct}</span>
                 </div>
               )}
-              <div className="ec-sum">
-                {dm.applied > 0 && kv(t.sum.applied, money(dm.applied))}
-                {dm.kept > 0 && kv(t.sum.kept, money(dm.kept))}
-                {kv(t.sum.refund, money(dm.refund), { color: dm.refund ? "var(--success)" : "var(--text-muted)" })}
-                {kv(t.sum.after, money(dm.after), { fontSize: 16, color: dm.after ? "var(--error)" : "var(--success)" })}
-              </div>
-              {s.dep === "deduct" && dm.applied > 0 && deposit.refund_route === "owner_wallet" && (
-                <div className="ec-note">
-                  <Icon name="InformationCircle" />
-                  <span>{t.walletFees}</span>
-                </div>
-              )}
-              {dm.refund > 0 && deposit.refund_route && (
-                <div className="ec-note">
-                  <Icon name="InformationCircle" />
-                  <span>
-                    {deposit.refund_route === "card"
-                      ? t.routeCard
-                      : deposit.refund_route === "owner_wallet"
-                      ? t.routeWallet
-                      : `${pick(deposit.route_reason, deposit.route_reason_ar)} ${t.routeManual}`}
-                  </span>
-                </div>
-              )}
+              {owed > 0 && !canDeduct(deposit) && <Note>{t.depOwnerDeduct}</Note>}
             </div>
+            <div className="ec-box">
+              {dm.applied > 0 && kv(t.sum.applied, money(dm.applied))}
+              {dm.kept > 0 && kv(t.sum.kept, money(dm.kept))}
+              {kv(t.sum.refund, money(dm.refund), dm.refund ? "ok" : "mute")}
+              {kv(t.sum.after, money(dm.after), dm.after ? "bad big" : "ok big")}
+            </div>
+            {s.dep === "deduct" && dm.applied > 0 && deposit.refund_route === "owner_wallet" && <Note>{t.walletFees}</Note>}
+            {dm.refund > 0 && deposit.refund_route && (
+              <Note>
+                {deposit.refund_route === "card"
+                  ? t.routeCard
+                  : deposit.refund_route === "owner_wallet"
+                  ? t.routeWallet
+                  : `${pick(deposit.route_reason, deposit.route_reason_ar)} ${t.routeManual}`}
+              </Note>
+            )}
           </>
         )}
-      </div>
+      </>
     );
 
-    // 5. Summary
-    const grp = (lb, rows) => (
-      <div className="ec-sec">
-        <span className="ec-ov">{lb}</span>
-        <div className="ec-sum">{rows}</div>
-      </div>
+    // 5. Summary: grouped rows with an Edit link back to each step (design sumRows).
+    const grp = (lb, stepNo, rows) => (
+      <React.Fragment key={lb}>
+        <div className="ec-sh">
+          <span className="ct-ov">{lb}</span>
+          <button type="button" className="ct-lnk" onClick={() => set({ step: stepNo, tried: false, serverErr: null })}>
+            {t.edit}
+          </button>
+        </div>
+        {rows}
+      </React.Fragment>
     );
     const depSummary =
       mode === "settle"
@@ -718,96 +721,108 @@ export default function EndContractModal({ open, contractId, onClose, onDone, en
             kv(t.sum.deposit, money(dm.amount)),
             kv(t.sum.depAct, t.depOpts[s.dep]),
             dm.applied > 0 && kv(t.sum.applied, money(dm.applied)),
-            kv(t.sum.refund, money(dm.refund), dm.refund ? { color: "var(--success)" } : null),
-            kv(t.sum.after, money(dm.after), { fontSize: 16, color: dm.after ? "var(--error)" : "var(--success)" }),
+            kv(t.sum.refund, money(dm.refund), dm.refund ? "ok" : null),
+            kv(t.sum.after, money(dm.after), dm.after ? "bad" : "ok"),
           ]
         : [kv(t.sum.deposit, mode === "none" ? t.none : mode === "unpaid" ? t.depUnpaid(kd(deposit.amount)) : t.depExisting)];
     const s5 = (
-      <div className="ec-body">
-        {grp(t.secC, [kv(t.sum.date, <bdi dir="ltr">{dmy(date)}</bdi>), kv(t.sum.upcoming, t.inv(upcoming.length))])}
-        {views.length > 0 &&
-          grp(t.secM, [
-            kv(
-              t.sum.meters,
-              <span className="ec-mv">
-                {views.map((m) => (
-                  <span key={m.id}>
-                    {meterName(m)}: <bdi dir="ltr">{intTxt(m.value)}</bdi> {unitOf(m)}
-                    {m.total > 0 ? " · " : ""}
-                    {m.total > 0 ? money(m.total) : null}
-                  </span>
-                ))}
-              </span>
-            ),
-            kv(
-              t.sum.fee,
-              feeViews.length ? (
+      <>
+        <div className="ec-sumt">
+          {grp(t.secC, 0, [kv(t.sum.date, <bdi dir="ltr">{dmy(date)}</bdi>), kv(t.sum.upcoming, t.inv(upcoming.length))])}
+          {views.length > 0 &&
+            grp(t.secM, 1, [
+              kv(
+                t.sum.meters,
                 <span className="ec-mv">
-                  {feeViews.map((m) => (
+                  {views.map((m) => (
                     <span key={m.id}>
-                      {meterName(m)}: {money(m.fee)}
+                      {meterName(m)}: <bdi dir="ltr">{intTxt(m.value)}</bdi> {unitOf(m)}
+                      {m.total > 0 ? " · " : ""}
+                      {m.total > 0 ? money(m.total) : null}
                     </span>
                   ))}
                 </span>
-              ) : (
-                t.noFee
-              )
-            ),
-            kv(t.sum.photos, t.files(photoCount)),
+              ),
+              kv(
+                t.sum.fee,
+                feeViews.length ? (
+                  <span className="ec-mv">
+                    {feeViews.map((m) => (
+                      <span key={m.id}>
+                        {meterName(m)}: {money(m.fee)}
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  t.noFee
+                )
+              ),
+              kv(t.sum.photos, t.files(photoCount)),
+            ])}
+          {grp(t.secI, 2, [
+            kv(t.sum.inv, invs.rows.length ? <span>{t.inv(invs.rows.length)} · {money(invs.total)}</span> : t.inv(0)),
+            invs.needDecision && kv(t.sum.dec, s.dec === "cancel" ? t.decCancel : t.decKeep, s.dec === "cancel" ? "bad" : null),
           ])}
-        {grp(t.secI, [
-          kv(t.sum.inv, invs.rows.length ? <span>{t.inv(invs.rows.length)} · {money(invs.total)}</span> : t.inv(0)),
-          invs.needDecision && kv(t.sum.dec, s.dec === "cancel" ? t.decCancel : t.decKeep, { color: s.dec === "cancel" ? "var(--error)" : "var(--text-strong)" }),
-        ])}
-        {grp(t.secD, depSummary)}
-        {s.serverErr && <Alert tone="error">{s.serverErr}</Alert>}
-        <div className="ec-confirm">
-          <Checkbox id="ec-ok" checked={s.ok} onChange={() => set({ ok: !s.ok })} label={t.confirm(c.id)} />
+          {grp(t.secD, 3, depSummary)}
         </div>
-      </div>
+        {s.serverErr && <Note tone="error">{s.serverErr}</Note>}
+        <Check id="ec-ok" checked={s.ok} onChange={() => set({ ok: !s.ok })} label={t.confirm(c.id)} />
+      </>
     );
 
     content = (
       <>
-        {s.serverErr && s.step < 4 && <Alert tone="error">{s.serverErr}</Alert>}
+        {s.serverErr && s.step < 4 && <Note tone="error">{s.serverErr}</Note>}
         {[s1, s2, s3, s4, s5][s.step]}
       </>
     );
   }
 
-  const ready = !!p && p.can_end;
   const footer = (
     <div className="ec-foot">
-      {s.step > 0 ? (
-        <Button variant="ghost" onClick={back} disabled={end.isLoading}>
-          <Icon name={en ? "ArrowBack" : "ArrowForward"} size={18} />
-          {t.back}
-        </Button>
-      ) : (
-        <Button variant="ghost" onClick={close}>
-          {t.cancel}
-        </Button>
-      )}
-      {s.step < 4 ? (
-        <Button onClick={next} disabled={!ready}>
-          {t.next}
-        </Button>
-      ) : (
-        <Button className="ec-danger" disabled={!s.ok || !ready} loading={end.isLoading} onClick={() => end.mutate()}>
-          <Icon name="Ban" size={18} />
-          {t.end}
-        </Button>
-      )}
+      <Btn variant="ghost" onClick={close} disabled={end.isLoading}>
+        {t.cancel}
+      </Btn>
+      <div className="ec-nav">
+        {s.step > 0 && (
+          <Btn variant="outline" onClick={back} disabled={end.isLoading}>
+            <Ico d={chevBack(en)} size={18} />
+            {t.back}
+          </Btn>
+        )}
+        {s.step < 4 ? (
+          <Btn onClick={next} disabled={!ready}>
+            {t.next}
+            <Ico d={chevFwd(en)} size={18} />
+          </Btn>
+        ) : (
+          <Btn variant="danger" disabled={!s.ok || !ready} loading={end.isLoading} onClick={() => end.mutate()}>
+            <Ico d={IC.ban} size={18} />
+            {t.end}
+          </Btn>
+        )}
+      </div>
     </div>
   );
 
   return (
-    <Modal open title={t.title} width={680} onClose={close} dir={dir} closeLabel={t.close} footer={footer}>
-      <div className="ec" dir={dir}>
-        {steps}
-        {content}
-      </div>
-    </Modal>
+    <CtModal
+      title={t.title}
+      width={820}
+      onClose={close}
+      dir={dir}
+      closeLabel={t.close}
+      bodyClass="ec"
+      sub={
+        <>
+          {steps}
+          {strip}
+        </>
+      }
+      footer={footer}
+    >
+      <div className="ec-top" ref={topRef} aria-hidden="true" />
+      {content}
+    </CtModal>
   );
 }
-

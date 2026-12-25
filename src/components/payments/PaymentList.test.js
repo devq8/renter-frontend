@@ -101,7 +101,8 @@ test("lists payments with the cards", async () => {
   expect(screen.getByText("1 payment")).toBeInTheDocument();
   expect(screen.getByText("85 payments in 3 transfers")).toBeInTheDocument();
   expect(t.getByLabelText("Open confirmation for payment №1286")).toHaveAttribute("href", "/payments/upi-66054190/1286");
-  expect(screen.getByText("Showing 3 of 3")).toBeInTheDocument();
+  expect(screen.getByText("Showing 3 of 3 payments")).toBeInTheDocument();
+  expect(screen.getByText("All loaded")).toBeInTheDocument();
 });
 
 test("a row opens its details, with the gateway references and invoices", async () => {

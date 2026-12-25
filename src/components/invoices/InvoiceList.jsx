@@ -1,27 +1,25 @@
 // Invoices list, ported from the Claude Design file
-// src/design/project/warba/InvoicesAR.dc.html (Arabic RTL, with the English
-// LTR variant). Rows come from /api/invoices/ a page at a time (more load as
-// you scroll); the stat cards, filter options and "Total shown" come from
-// /api/invoices/summary/. See model.js for how each figure is derived.
+// ../mullak_frontend_web/src/design/mullak/InvoicesBody.dc.html (Main.dc.html page=invoices; English
+// LTR and Arabic RTL). Rows come from /api/invoices/ a page at a time (more
+// load as you scroll); the stat cards, filter options and "Total shown" come
+// from /api/invoices/summary/. See model.js for how each figure is derived.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import "../../assets/warba/tokens.css";
 import "./invoices.css";
-import { Icon, SearchBox, Select, Badge, EmptyState, Breadcrumb, FilterIcon, useDismiss, useHeadFilters, HeadFilter, HeadOpt, HeadSearch } from "./listParts";
+import { useDismiss, useHeadFilters, HeadFilter, HeadOpt, HeadSearch, HeadLabel, HeadSep, HeadClear } from "./listParts";
+import { Ic, P, Pill, Money, fwd } from "./ui";
 import { LangProvider, useLang } from "../auth/flow/lang";
-import { Button } from "../auth/flow/ds";
-import { StatCard, ChevronPattern } from "../dashboard/home/parts";
-import InitialsAvatar from "../../utils/InitialsAvatar";
+import { initialsOf } from "../../utils/InitialsAvatar";
 import KpiCarousel from "../../utils/KpiCarousel";
 import { getInvoicesPage, getInvoiceSummary } from "../../utils/api/invoices";
-import { buildRow, buildSummary, countLabel } from "./model";
+import { buildRow, buildSummary } from "./model";
 import NewInvoiceModal from "./NewInvoiceModal";
 
 const PAGE_SIZE = 20;
 
-
-// "205 invoices" / "٢٠٥ فاتورة" with the design's Arabic number forms.
+// "205 invoices" / "205 فاتورة" with the design's Arabic number forms.
 export function itemsLabel(n, en) {
   if (en) return `${n} ${n === 1 ? "invoice" : "invoices"}`;
   if (n === 1) return "فاتورة واحدة";
@@ -30,6 +28,62 @@ export function itemsLabel(n, en) {
 }
 
 const TEXT_FILTERS = { q: "", number: "", tenantName: "", unit: "", description: "" };
+
+// Initials circle (design 36px avatar). Arabic initials stay separate letters.
+function Avatar({ name, size = 36 }) {
+  const ini = initialsOf(name);
+  return (
+    <span className="ib-av" aria-hidden="true" style={size !== 36 ? { width: size, height: size } : undefined}>
+      {ini.map((c, i) => (
+        <span key={i}>{c}</span>
+      ))}
+    </span>
+  );
+}
+
+// The navy card's Warba chevron pattern (design #iskyline).
+function Skyline() {
+  return (
+    <svg className="ib-sky" aria-hidden="true" focusable="false" data-chev>
+      <defs>
+        <pattern id="ib-skyline" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="#BD9A5F" />
+          <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="#BD9A5F" />
+        </pattern>
+        {/* Fades in from the text side, as in the Warba design. */}
+        <linearGradient id="ib-skylineg" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id="ib-skylinem">
+          <rect width="100%" height="100%" fill="url(#ib-skylineg)" />
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#ib-skyline)" mask="url(#ib-skylinem)" opacity="0.16" />
+    </svg>
+  );
+}
+
+function Kpi({ navy, label, value, unit, icon, delta, deltaTone }) {
+  return (
+    <div className={`ib-kpi${navy ? " navy" : ""}`}>
+      {navy && <Skyline />}
+      <div className="ib-kpi-h">
+        <span className="mk-ovl">{label}</span>
+        <span className="ib-kpi-ic">
+          <Ic d={icon} size={20} />
+        </span>
+      </div>
+      <div className="ib-kpi-v">
+        <span className="num" dir="ltr">
+          {value}
+        </span>
+        <span className="ib-kpi-u">{unit}</span>
+      </div>
+      {delta ? <div className={`num ib-kpi-d${deltaTone ? ` ${deltaTone}` : ""}`}>{delta}</div> : <div className="ib-kpi-d">&nbsp;</div>}
+    </div>
+  );
+}
 
 function InvoiceListPage() {
   const { en, dir, lang, tr } = useLang();
@@ -123,402 +177,373 @@ function InvoiceListPage() {
   const unit = tr("د.ك", "KD");
   const loading = listQ.isLoading;
   const statsLoading = summaryQ.isLoading;
-  const fl = {
-    title: tr("التصفية", "Filters"),
+  const t = {
+    filters: tr("تصفية", "Filters"),
     reset: tr("إعادة تعيين", "Reset"),
-    status: tr("حالة الفاتورة", "Invoice status"),
+    clear: tr("مسح", "Clear"),
+    status: tr("الحالة", "Status"),
     kind: tr("نوع الفاتورة", "Invoice type"),
     month: tr("الشهر", "Month"),
     prop: tr("العقار", "Property"),
-  };
-  const thq = {
-    prop: tr("التصفية حسب العقار أو الوحدة", "Filter by property or unit"),
     unit: tr("الوحدة", "Unit"),
-    unitPh: tr("رقم الوحدة", "Unit number"),
-    date: tr("التصفية حسب تاريخ الاستحقاق", "Filter by due date"),
     range: tr("نطاق التاريخ", "Date range"),
     from: tr("من", "From"),
     to: tr("إلى", "To"),
+  };
+  const th = {
     no: tr("البحث برقم الفاتورة", "Search by invoice number"),
     noPh: tr("رقم الفاتورة", "Invoice number"),
     ten: tr("البحث باسم المستأجر", "Search by tenant name"),
     tenPh: tr("اسم المستأجر", "Tenant name"),
-    desc: tr("البحث في البيان", "Search description"),
+    prop: tr("التصفية حسب العقار أو الوحدة", "Filter by property or unit"),
+    unitPh: tr("رقم الوحدة", "Unit number"),
+    desc: tr("التصفية حسب البيان", "Filter by description"),
     descPh: tr("البيان", "Description"),
-    clear: tr("مسح", "Clear"),
-    kind: tr("نوع الفاتورة", "INVOICE TYPE"),
+    due: tr("التصفية حسب تاريخ الاستحقاق", "Filter by due date"),
+    st: tr("التصفية حسب الحالة", "Filter by status"),
   };
   const statusOpts = vm.statusOpts.some((o) => o.value === status) ? vm.statusOpts : [...vm.statusOpts, { value: status, label: status }];
   const go = (href) => () => navigate(href);
   const itemsTxt = itemsLabel(count, en);
-  const shown = (
+  const shownAmt = statsLoading ? "—" : vm.shownAmt;
+  const shown = en ? (
     <>
-      <span dir="ltr">{statsLoading ? "—" : vm.shownAmt}</span> {unit}
+      KD <span dir="ltr">{shownAmt}</span>
     </>
+  ) : (
+    <>
+      <span dir="ltr">{shownAmt}</span> د.ك
+    </>
+  );
+  const dash = (v) => (statsLoading ? "—" : v);
+  const kind = (v) => <span className={`ib-chip${v.kindMain ? " main" : ""}`}>{v.kindTxt}</span>;
+  const dueSub = (v) => v.dueSub && <span className={`num ib-sub ${v.dueTone}`}>{v.dueSub}</span>;
+  const selectField = (id, label, value, onChange, options) => (
+    <div className="np-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="ctl">
+        <select id={id} value={value} onChange={onChange}>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <span className="caret">
+          <Ic d={P.caret} size={18} />
+        </span>
+      </div>
+    </div>
   );
 
   return (
-    <div className="wi-root" dir={dir} lang={lang} style={{ fontFamily: en ? "var(--font-sans)" : "var(--font-arabic)" }}>
-      <main className="wi-main">
-        <Breadcrumb en={en} tr={tr} />
+    <div className="mki ib" dir={dir} lang={lang}>
+      <main className="ib-main">
+        <nav className="ib-crumb" aria-label={tr("مسار التنقل", "Breadcrumb")}>
+          <Link to="/dashboard">{tr("الرئيسية", "Home")}</Link>
+          <span aria-hidden="true" className="ib-crumb-s">
+            <Ic d={fwd(en)} size={15} />
+          </span>
+          <span aria-current="page">{tr("الفواتير", "Invoices")}</span>
+        </nav>
 
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <h1 className="brand greet" style={{ margin: 0, fontSize: 34, lineHeight: 1.2, fontWeight: 700, color: "var(--text-strong)" }}>
-              {tr("الفواتير", "Invoices")}
-            </h1>
-            <span style={{ color: "var(--text-muted)" }}>{tr("جميع الفواتير الصادرة في عقاراتك", "All invoices issued across your properties")}</span>
+        <div className="ib-head">
+          <div className="ib-head-t">
+            <h1 className="ib-h1">{tr("الفواتير", "Invoices")}</h1>
+            <span className="ib-head-s">{tr("جميع الفواتير الصادرة في عقاراتك", "All invoices issued across your properties")}</span>
           </div>
-          <div className="wi-hacts" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <Button onClick={() => setNiOpen(true)} aria-label={tr("فاتورة جديدة", "New invoice")} title={tr("فاتورة جديدة", "New invoice")}>
-              <Icon name="AddCircle" size={18} />
-              <span className="wi-newlbl">{tr("فاتورة جديدة", "New invoice")}</span>
-            </Button>
-          </div>
+          <button type="button" className="ib-newbtn" onClick={() => setNiOpen(true)} aria-label={tr("فاتورة جديدة", "New invoice")} title={tr("فاتورة جديدة", "New invoice")}>
+            <Ic d={P.plus} size={18} />
+            <span className="ib-newlbl">{tr("فاتورة جديدة", "New invoice")}</span>
+          </button>
         </div>
 
-        <KpiCarousel className="wi-stats stats" tr={tr} aria-busy={statsLoading || undefined}>
-          <div className="wi-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
-            <StatCard
-              accent
-              label={s.owed.label}
-              value={statsLoading ? "—" : s.owed.value}
-              unit={unit}
-              iconNode={<Icon name="Notifications" size={20} />}
-              delta={statsLoading ? null : s.owed.delta}
-            />
-            <ChevronPattern en={en} />
-          </div>
-          <div className="wi-stat">
-            <StatCard
-              label={s.coll.label}
-              value={statsLoading ? "—" : s.coll.value}
-              unit={unit}
-              iconNode={<Icon name="CheckmarkCircle" size={20} />}
-              delta={statsLoading ? null : s.coll.delta}
-            />
-          </div>
-          <div className="wi-stat">
-            <StatCard
-              label={s.due.label}
-              value={statsLoading ? "—" : s.due.value}
-              unit={unit}
-              iconNode={<Icon name="Calendar" size={20} />}
-              delta={statsLoading ? null : s.due.delta}
-            />
-          </div>
-          <div className="wi-stat">
-            <StatCard
-              label={s.rate.label}
-              value={statsLoading ? "—" : s.rate.value}
-              unit="%"
-              iconNode={<Icon name="StatsChart" size={20} />}
-              delta={statsLoading ? null : s.rate.delta}
-            />
-          </div>
+        <KpiCarousel className="ib-kpis" tr={tr} aria-label={tr("ملخص الفواتير", "Invoices at a glance")} aria-busy={statsLoading || undefined}>
+          <Kpi navy label={s.owed.label} value={dash(s.owed.value)} unit={unit} icon={P.bell} delta={statsLoading ? null : s.owed.delta} />
+          <Kpi label={s.coll.label} value={dash(s.coll.value)} unit={unit} icon={P.check} delta={statsLoading ? null : s.coll.delta} deltaTone="ok" />
+          <Kpi label={s.due.label} value={dash(s.due.value)} unit={unit} icon={P.cal} delta={statsLoading ? null : s.due.delta} />
+          <Kpi label={s.rate.label} value={dash(s.rate.value)} unit="%" icon={P.chart} delta={statsLoading ? null : s.rate.delta} />
         </KpiCarousel>
 
-        <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* Phones: search, count and the filter popover (wider screens filter from the column headers). */}
-          <div className="wi-tool">
-            <div style={{ flex: "1 1 0", minWidth: 0 }} />
-            <div className="srch">
-              <SearchBox
-                value={text.q}
-                onChange={(e) => setT("q")(e.target.value)}
-                onClear={() => setT("q")("")}
-                placeholder={tr("ابحث برقم الفاتورة أو المستأجر أو الوحدة", "Search invoice, tenant or unit")}
-                clearLabel={tr("مسح البحث", "Clear search")}
-              />
-            </div>
-            <span className="wi-tcount num" aria-live="polite">
-              {loading ? "" : countLabel(count, en)}
-            </span>
-            <details className="wi-fltr" ref={fltrRef}>
-              <summary aria-label={fl.title} title={fl.title}>
-                <span className="wi-fbtn">
-                  <FilterIcon />
-                </span>
-                {active > 0 && <span className="wi-fcount">{active}</span>}
-              </summary>
-              <div className="wi-fpop">
-                <div className="wi-fpop-h">
-                  <b>{fl.title}</b>
-                  <Button variant="ghost" size="sm" onClick={resetFilters}>
-                    {fl.reset}
-                  </Button>
-                </div>
-                <label className="wi-ff" htmlFor="wi-f-status">
-                  <span>{fl.status}</span>
-                  <Select id="wi-f-status" options={statusOpts} value={status} onChange={(e) => setStatus(e.target.value)} />
-                </label>
-                <label className="wi-ff" htmlFor="wi-f-type">
-                  <span>{fl.kind}</span>
-                  <Select id="wi-f-type" options={vm.typeOpts} value={invoiceType} onChange={(e) => setInvoiceType(e.target.value)} />
-                </label>
-                <label className="wi-ff" htmlFor="wi-f-month">
-                  <span>{fl.month}</span>
-                  <Select id="wi-f-month" options={vm.monthOpts} value={dueMonth} onChange={(e) => pickMonth(e.target.value)} />
-                </label>
-                <label className="wi-ff" htmlFor="wi-f-prop">
-                  <span>{fl.prop}</span>
-                  <Select id="wi-f-prop" options={vm.propOpts} value={property} onChange={(e) => setProperty(e.target.value)} />
-                </label>
-              </div>
-            </details>
+        {/* Phones: search, count and the filter popover (wider screens filter from the column headers). */}
+        <div className="ib-tool">
+          <div className="ib-srch">
+            <Ic d={P.search} size={16} />
+            <input
+              className="pin"
+              type="search"
+              dir={dir}
+              value={text.q}
+              onChange={(e) => setT("q")(e.target.value)}
+              placeholder={tr("ابحث برقم الفاتورة أو المستأجر أو الوحدة", "Search invoice, tenant or unit")}
+              aria-label={tr("ابحث برقم الفاتورة أو المستأجر أو الوحدة", "Search invoice, tenant or unit")}
+            />
           </div>
+          <span className="ib-tcount num" aria-live="polite">
+            {loading ? "" : itemsTxt}
+          </span>
+          <details className="ib-fltr" ref={fltrRef}>
+            <summary className="ib-fbtn" aria-label={t.filters} title={t.filters}>
+              <Ic d={P.funnel} size={20} />
+              {active > 0 && <span className="ib-fcount num">{active}</span>}
+            </summary>
+            <div className="ib-fpop" role="dialog" aria-label={t.filters}>
+              <div className="ib-fpop-h">
+                <b>{t.filters}</b>
+                <button type="button" className="lnk" onClick={resetFilters}>
+                  {t.reset}
+                </button>
+              </div>
+              {selectField("ib-f-st", t.status, status, (e) => setStatus(e.target.value), statusOpts)}
+              {selectField("ib-f-kind", t.kind, invoiceType, (e) => setInvoiceType(e.target.value), vm.typeOpts)}
+              {selectField("ib-f-month", t.month, dueMonth, (e) => pickMonth(e.target.value), vm.monthOpts)}
+              {selectField("ib-f-prop", t.prop, property, (e) => setProperty(e.target.value), vm.propOpts)}
+            </div>
+          </details>
+        </div>
 
-          <div className="wi-card">
-            {listQ.isError ? (
-              <p role="alert" style={{ margin: 0, padding: 20, color: "var(--error)" }}>
-                {tr("تعذّر تحميل الفواتير. حاول مرة أخرى.", "Could not load invoices. Please try again.")}
-              </p>
-            ) : (
-              <>
-                <div className="wi-tablewrap" style={{ overflowX: "auto" }}>
-                  <table className="wi-table">
-                    <thead>
-                      <tr>
-                        <th className="nw" style={{ width: "1%" }}>
-                          <HeadFilter label={tr("الفاتورة", "Invoice")} title={thq.no} search on={typed.number || invoiceType} popStyle={{ minWidth: 240, padding: 6 }} role="menu">
-                            <div className="wi-thf-qrow" style={{ padding: 0 }}>
-                              <HeadSearch value={text.number} onChange={setT("number")} placeholder={thq.noPh} clearLabel={thq.clear} dir={dir} />
-                            </div>
-                            <span className="wi-thf-div" />
-                            <span className="wi-thf-lbl">{thq.kind}</span>
+        <section className="ib-card" aria-label={tr("الفواتير", "Invoices")}>
+          {listQ.isError ? (
+            <p role="alert" className="ib-error">
+              {tr("تعذّر تحميل الفواتير. حاول مرة أخرى.", "Could not load invoices. Please try again.")}
+            </p>
+          ) : (
+            <>
+              <div className="ib-tablewrap">
+                <table className="ib-tbl">
+                  <thead>
+                    <tr>
+                      <th className="c1">
+                        <HeadFilter label={tr("الفاتورة", "Invoice")} title={th.no} search on={typed.number} width={240}>
+                          <HeadSearch value={text.number} onChange={setT("number")} placeholder={th.noPh} dir="ltr" />
+                          {text.number && <HeadClear onClick={() => setT("number")("")}>{t.clear}</HeadClear>}
+                        </HeadFilter>
+                      </th>
+                      <th className="c2">
+                        <HeadFilter label={tr("المستأجر", "Tenant")} title={th.ten} search on={typed.tenantName} width={260}>
+                          <HeadSearch value={text.tenantName} onChange={setT("tenantName")} placeholder={th.tenPh} dir={dir} />
+                          {text.tenantName && <HeadClear onClick={() => setT("tenantName")("")}>{t.clear}</HeadClear>}
+                        </HeadFilter>
+                      </th>
+                      <th className="c3">
+                        <HeadFilter label={tr("العقار · الوحدة", "Property · unit")} title={th.prop} on={property || typed.unit} width={260}>
+                          <HeadLabel>{t.unit}</HeadLabel>
+                          <HeadSearch value={text.unit} onChange={setT("unit")} placeholder={th.unitPh} dir={dir} />
+                          <HeadSep />
+                          <HeadLabel>{t.prop}</HeadLabel>
+                          <div className="ib-thf-list">
+                            {vm.propChoices.map((o) => (
+                              <HeadOpt key={o.value || "all"} keepOpen on={property === o.value} label={o.label} count={o.count} onPick={() => setProperty(o.value)} />
+                            ))}
+                          </div>
+                          {(property || text.unit) && (
+                            <HeadClear
+                              onClick={() => {
+                                setProperty("");
+                                setT("unit")("");
+                              }}
+                            >
+                              {t.clear}
+                            </HeadClear>
+                          )}
+                        </HeadFilter>
+                      </th>
+                      <th className="c4">
+                        <HeadFilter label={tr("البيان", "Description")} title={th.desc} on={invoiceType || typed.description} width={240}>
+                          <HeadSearch value={text.description} onChange={setT("description")} placeholder={th.descPh} dir={dir} />
+                          <HeadSep />
+                          <HeadLabel>{t.kind}</HeadLabel>
+                          <div className="ib-thf-list">
                             {vm.typeChoices.map((o) => (
                               <HeadOpt key={o.value || "all"} on={invoiceType === o.value} label={o.label} count={o.count} onPick={() => setInvoiceType(o.value)} />
                             ))}
-                          </HeadFilter>
-                        </th>
-                        <th style={{ minWidth: 200 }}>
-                          <HeadFilter label={tr("المستأجر", "Tenant")} title={thq.ten} search on={typed.tenantName} popClass="wi-thf-qrow">
-                            <HeadSearch value={text.tenantName} onChange={setT("tenantName")} placeholder={thq.tenPh} clearLabel={thq.clear} dir={dir} />
-                          </HeadFilter>
-                        </th>
-                        <th style={{ minWidth: 150 }}>
-                          <HeadFilter label={tr("العقار · الوحدة", "Property · unit")} title={thq.prop} on={property || typed.unit} popClass="wi-thf-wide">
-                            <span className="wi-thf-lbl">{thq.unit}</span>
-                            <HeadSearch value={text.unit} onChange={setT("unit")} placeholder={thq.unitPh} clearLabel={thq.clear} dir={dir} clear={false} />
-                            <span className="wi-thf-div" />
-                            <span className="wi-thf-lbl">{fl.prop}</span>
-                            <div className="wi-thf-list">
-                              {vm.propChoices.map((o) => (
-                                <HeadOpt key={o.value || "all"} keepOpen on={property === o.value} label={o.label} count={o.count} onPick={() => setProperty(o.value)} />
-                              ))}
-                            </div>
-                          </HeadFilter>
-                        </th>
-                        <th className="wi-descth">
-                          <HeadFilter label={tr("البيان", "Description")} title={thq.desc} search on={typed.description} popClass="wi-thf-qrow">
-                            <HeadSearch value={text.description} onChange={setT("description")} placeholder={thq.descPh} clearLabel={thq.clear} dir={dir} />
-                          </HeadFilter>
-                        </th>
-                        <th className="nw">
-                          <HeadFilter label={tr("تاريخ الاستحقاق", "Due date")} title={thq.date} on={dueMonth || dueFrom || dueTo} popClass="wi-thf-wide">
-                            <span className="wi-thf-lbl">{thq.range}</span>
-                            <div className="wi-thf-rng">
-                              <label>
-                                <span>{thq.from}</span>
-                                <input className="wi-thf-in wi-thf-date" type="date" value={dueFrom} max={dueTo || undefined} onChange={setRange("from")} aria-label={thq.from} />
-                              </label>
-                              <label>
-                                <span>{thq.to}</span>
-                                <input className="wi-thf-in wi-thf-date" type="date" value={dueTo} min={dueFrom || undefined} onChange={setRange("to")} aria-label={thq.to} />
-                              </label>
-                            </div>
-                            <span className="wi-thf-div" />
-                            <span className="wi-thf-lbl">{fl.month}</span>
-                            <div className="wi-thf-list">
-                              {vm.monthChoices.map((o) => (
-                                <HeadOpt key={o.value || "all"} on={dueMonth === o.value} label={o.label} count={o.count} onPick={() => pickMonth(o.value)} />
-                              ))}
-                            </div>
-                            <button type="button" className="wi-freset" onClick={() => pickMonth("")}>
-                              {fl.reset}
-                            </button>
-                          </HeadFilter>
-                        </th>
-                        <th className="nw end">{tr("المبلغ", "Amount")}</th>
-                        <th className="nw wi-st">
-                          <HeadFilter label={tr("الحالة", "Status")} title={fl.status} on={status} role="menu">
-                            {vm.statusChoices.map((o) => (
-                              <HeadOpt key={o.value || "all"} on={status === o.value} label={o.label} count={o.count} onPick={() => setStatus(o.value)} />
+                          </div>
+                          {(invoiceType || text.description) && (
+                            <HeadClear
+                              onClick={() => {
+                                setInvoiceType("");
+                                setT("description")("");
+                              }}
+                            >
+                              {t.clear}
+                            </HeadClear>
+                          )}
+                        </HeadFilter>
+                      </th>
+                      <th className="c5">
+                        <HeadFilter label={tr("تاريخ الاستحقاق", "Due date")} title={th.due} on={dueMonth || dueFrom || dueTo} width={280} alignEnd>
+                          <HeadLabel>{t.range}</HeadLabel>
+                          <div className="ib-thf-rng">
+                            <label>
+                              {t.from}
+                              <input className="pin dt" type="date" value={dueFrom} max={dueTo || undefined} onChange={setRange("from")} aria-label={t.from} />
+                            </label>
+                            <label>
+                              {t.to}
+                              <input className="pin dt" type="date" value={dueTo} min={dueFrom || undefined} onChange={setRange("to")} aria-label={t.to} />
+                            </label>
+                          </div>
+                          <HeadSep />
+                          <HeadLabel>{t.month}</HeadLabel>
+                          <div className="ib-thf-list">
+                            {vm.monthChoices.map((o) => (
+                              <HeadOpt key={o.value || "all"} on={dueMonth === o.value} label={o.label} count={o.count} onPick={() => pickMonth(o.value)} />
                             ))}
-                          </HeadFilter>
-                        </th>
-                        <th className="wi-act">
-                          <span className="sr-only">{tr("التفاصيل", "Details")}</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    {!loading && rows.length > 0 && (
-                      <tbody>
-                        {rows.map((v) => (
-                          <tr key={v.id} onClick={go(v.href)}>
-                            <td className="nw">
-                              <div className="wi-col" style={{ alignItems: "flex-start" }}>
-                                <Link className="wi-no num" to={v.href} onClick={(e) => e.stopPropagation()}>
-                                  <span dir="ltr" style={{ whiteSpace: "nowrap" }}>
-                                    №{v.no}
-                                  </span>
-                                </Link>
-                                {v.kindTxt && (
-                                  <span
-                                    className="wi-chip"
-                                    style={
-                                      v.kindMain
-                                        ? { background: "var(--accent-soft)", color: "var(--accent-press)" }
-                                        : { background: "var(--surface-sunken)", color: "var(--text-muted)" }
-                                    }
-                                  >
-                                    {v.kindTxt}
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="wi-wrap">
-                              <div className="wi-who">
-                                <span style={{ display: "flex" }}>
-                                  <InitialsAvatar name={v.avatarName} size={36} />
-                                </span>
-                                <div className="wi-col" style={{ gap: 0, minWidth: 0 }}>
-                                  <span className="wi-strong">{v.tenant}</span>
-                                  <span className="num wi-mut">{v.ctr}</span>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="wi-wrap">
-                              <div className="wi-col">
-                                <span className="wi-strong">{v.prop}</span>
-                                <span className="wi-mut">{[v.unitTxt, v.typeTxt].filter(Boolean).join(" · ")}</span>
-                              </div>
-                            </td>
-                            <td className="wi-wrap">
-                              <div className="wi-col">
-                                <span className="wi-idesc wi-strong" title={v.desc}>
-                                  {v.desc}
-                                </span>
-                                <span className="num wi-mut wi-issued">{v.sub}</span>
-                              </div>
-                            </td>
-                            <td className="nw">
-                              <div className="wi-col">
-                                <span className="num" style={{ color: "var(--text-strong)" }}>
-                                  {v.dueTxt}
-                                </span>
-                                <span style={{ fontSize: 12, color: v.dueSubC }}>{v.dueSub}</span>
-                              </div>
-                            </td>
-                            <td className="num nw end wi-strong">
-                              <span dir="ltr">{v.amtTxt}</span> {unit}
-                            </td>
-                            <td className="nw wi-st">
-                              <Badge tone={v.tone}>{v.stLabel}</Badge>
-                            </td>
-                            <td className="wi-act">
-                              <Link
-                                to={v.href}
-                                onClick={(e) => e.stopPropagation()}
-                                aria-label={tr(`تفاصيل الفاتورة ${v.no}`, `Invoice ${v.no} details`)}
-                                title={tr("تفاصيل الفاتورة", "Invoice details")}
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  width: 32,
-                                  height: 32,
-                                  borderRadius: "var(--radius-sm)",
-                                  color: "var(--text-muted)",
-                                }}
-                              >
-                                <Icon name={en ? "ChevronForward" : "ChevronBack"} size={16} />
+                          </div>
+                          {(dueMonth || dueFrom || dueTo) && <HeadClear onClick={() => pickMonth("")}>{t.reset}</HeadClear>}
+                        </HeadFilter>
+                      </th>
+                      <th className="c6 ib-amt">{tr("المبلغ", "Amount")}</th>
+                      <th className="c7">
+                        <HeadFilter label={t.status} title={th.st} on={status} width={200} alignEnd role="menu">
+                          {vm.statusChoices.map((o) => (
+                            <HeadOpt key={o.value || "all"} on={status === o.value} label={o.label} count={o.count} onPick={() => setStatus(o.value)} />
+                          ))}
+                        </HeadFilter>
+                      </th>
+                    </tr>
+                  </thead>
+                  {!loading && rows.length > 0 && (
+                    <tbody>
+                      {rows.map((v) => (
+                        <tr key={v.id} className="irow" onClick={go(v.href)}>
+                          <td>
+                            <div className="ib-col ib-c-no">
+                              <Link className="ib-no num" to={v.href} onClick={(e) => e.stopPropagation()} aria-label={tr(`تفاصيل الفاتورة ${v.no}`, `Invoice ${v.no} details`)}>
+                                <span dir="ltr">№{v.no}</span>
                               </Link>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    )}
-                    {!loading && rows.length > 0 && (
-                      <tfoot>
-                        <tr>
-                          <td colSpan={5} className="wi-tf" style={{ paddingInlineStart: 16 }}>
-                            <b style={{ color: "var(--text-strong)" }}>{itemsTxt}</b>
+                              {v.kindTxt && kind(v)}
+                            </div>
                           </td>
-                          <td className="wi-tf num end">
-                            <b style={{ color: "var(--text-strong)" }}>{shown}</b>
+                          <td>
+                            <div className="ib-who">
+                              <Avatar name={v.avatarName} />
+                              <div className="ib-col">
+                                <span className="ib-strong">{v.tenant}</span>
+                                <span className="num ib-mut">{v.ctr}</span>
+                              </div>
+                            </div>
                           </td>
-                          <td colSpan={2} className="wi-tf" />
+                          <td>
+                            <div className="ib-col">
+                              <span className="ib-strong nw">{v.prop}</span>
+                              <span className="ib-mut nw">{[v.unitTxt, v.typeTxt].filter(Boolean).join(" · ")}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="ib-col">
+                              <span className="ib-desc ib-strong" title={v.desc}>
+                                {v.desc}
+                              </span>
+                              <span className="num ib-mut ib-iss">{v.sub}</span>
+                            </div>
+                          </td>
+                          <td className="nw">
+                            <div className="ib-col">
+                              <span className="num ib-due">
+                                <bdi dir="ltr">{v.dueTxt}</bdi>
+                              </span>
+                              {dueSub(v)}
+                            </div>
+                          </td>
+                          <td className="nw ib-amt ib-strong">
+                            <Money v={v.amount} en={en} />
+                          </td>
+                          <td className="nw">
+                            <Pill tone={v.tone}>{v.stLabel}</Pill>
+                          </td>
                         </tr>
-                      </tfoot>
-                    )}
-                  </table>
+                      ))}
+                    </tbody>
+                  )}
+                  {!loading && rows.length > 0 && (
+                    <tfoot>
+                      <tr className="num">
+                        <td colSpan={5}>{itemsTxt}</td>
+                        <td className="ib-amt">{shown}</td>
+                        <td />
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
+
+              {loading ? (
+                <div aria-busy="true" className="ib-skels">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <span key={i} className="mk-skel ib-skel" />
+                  ))}
                 </div>
-
-                {loading ? (
-                  <div aria-busy="true" style={{ padding: "8px 0" }}>
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <div key={i} className="wi-skel" />
-                    ))}
-                  </div>
-                ) : rows.length === 0 ? (
-                  <EmptyState
-                    title={tr("لا توجد فواتير مطابقة", "No invoices match")}
-                    message={tr("جرّب فلتراً أو كلمة بحث مختلفة.", "Try a different filter or search term.")}
-                  />
-                ) : (
-                  <div className="wi-grid">
-                    {rows.map((v) => (
-                      <Link key={v.id} className="wi-gcard" to={v.href}>
-                        <div style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid var(--border-hairline)" }}>
-                          <InitialsAvatar name={v.avatarName} size={36} />
-                          <div className="wi-col" style={{ gap: 0, minWidth: 0, flex: 1 }}>
-                            <span className="wi-strong">{v.tenant}</span>
-                            <span className="num wi-mut">
-                              <span dir="ltr" style={{ whiteSpace: "nowrap" }}>
-                                №{v.no}
-                              </span>{" "}
-                              · {v.prop} · {v.unitTxt}
-                            </span>
-                          </div>
-                          <Badge tone={v.tone}>{v.stLabel}</Badge>
+              ) : rows.length === 0 ? (
+                <div className="ib-empty">
+                  <span className="ib-empty-ic" aria-hidden="true">
+                    <Ic d={P.receipt} size={24} />
+                  </span>
+                  <span className="ib-empty-t">{tr("لا توجد فواتير مطابقة", "No invoices match")}</span>
+                  <span className="ib-empty-b">{tr("جرّب فلتراً أو كلمة بحث مختلفة.", "Try a different filter or search term.")}</span>
+                  <button
+                    type="button"
+                    className="lnk"
+                    onClick={() => {
+                      resetFilters();
+                      setT("q")("");
+                    }}
+                  >
+                    {tr("إعادة تعيين الفلاتر", "Reset filters")}
+                  </button>
+                </div>
+              ) : (
+                <div className="ib-grid">
+                  {rows.map((v) => (
+                    <Link key={v.id} className="ib-gcard" to={v.href} aria-label={tr(`تفاصيل الفاتورة ${v.no}`, `Invoice ${v.no} details`)}>
+                      <div className="ib-gcard-h">
+                        <Avatar name={v.avatarName} />
+                        <div className="ib-col" style={{ flex: 1 }}>
+                          <span className="ib-strong">{v.tenant}</span>
+                          <span className="num ib-mut">
+                            <span dir="ltr" className="nw">
+                              №{v.no}
+                            </span>{" "}
+                            · {v.prop} · {v.unitTxt}
+                          </span>
                         </div>
-                        <div style={{ padding: "14px 16px", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
-                          <div className="wi-fact">
-                            <span className="wi-ov">{tr("المبلغ", "Amount")}</span>
-                            <b className="num">
-                              <span dir="ltr">{v.amtTxt}</span> {unit}
-                            </b>
-                            <span className="wi-mut">{v.desc}</span>
-                          </div>
-                          <div className="wi-fact">
-                            <span className="wi-ov">{tr("تاريخ الاستحقاق", "Due date")}</span>
-                            <b className="num">{v.dueTxt}</b>
-                            <span style={{ fontSize: 12, color: v.dueSubC }}>{v.dueSub}</span>
-                          </div>
+                        <Pill tone={v.tone}>{v.stLabel}</Pill>
+                      </div>
+                      <div className="ib-gcard-b">
+                        <div className="ib-fact">
+                          <span className="ib-fact-l">{tr("المبلغ", "Amount")}</span>
+                          <b className="num">
+                            <Money v={v.amount} en={en} />
+                          </b>
+                          <span className="ib-mut">{v.desc}</span>
                         </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
+                        <div className="ib-fact">
+                          <span className="ib-fact-l">{tr("تاريخ الاستحقاق", "Due date")}</span>
+                          <b className="num">
+                            <bdi dir="ltr">{v.dueTxt}</bdi>
+                          </b>
+                          {dueSub(v)}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
 
-            {hasNextPage && rows.length > 0 && (
-              <div ref={moreRef} className="wi-more" aria-live="polite">
-                <span className="wi-spin" />
-                {tr("جارٍ تحميل المزيد…", "Loading more…")}
-              </div>
-            )}
-            {!loading && rows.length > 0 && (
-              <div className="wi-mfoot">
-                <b style={{ color: "var(--text-strong)" }}>{itemsTxt}</b>
-                <b className="num" style={{ color: "var(--text-strong)" }}>
-                  {shown}
-                </b>
-              </div>
-            )}
-          </div>
+          {hasNextPage && rows.length > 0 && (
+            <div ref={moreRef} className="ib-inf" role="status">
+              <span className="mk-spin" aria-hidden="true" />
+              {tr("جارٍ تحميل المزيد…", "Loading more…")}
+            </div>
+          )}
+          {!loading && rows.length > 0 && (
+            <div className="ib-mfoot num">
+              <b>{itemsTxt}</b>
+              <b>{shown}</b>
+            </div>
+          )}
         </section>
       </main>
       {niOpen && <NewInvoiceModal open onClose={() => setNiOpen(false)} en={en} dir={dir} tr={tr} />}

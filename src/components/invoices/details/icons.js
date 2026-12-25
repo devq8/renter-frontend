@@ -1,4 +1,4 @@
-// Icon glyphs for the Invoice details page: the Warba Design System bundle plus the
+// Icon glyphs for the Invoice details page: the original design-system icon bundle plus the
 // extra glyphs of the design's inv/parts.jsx (EXT_ICONS). Generated.
 const icons = {
   "Receipt": {

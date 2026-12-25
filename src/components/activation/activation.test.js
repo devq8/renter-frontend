@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ActivationPage from "./ActivationPage";
 import { activationTag, englishOk, fileProblem, ibanFmt, ibanOk, patchFor, percent, splitPhone, steps, toForm } from "./model";
 import * as api from "../../utils/api/profile";
+import brand from "../../config/brand";
 
 jest.mock("../../utils/api/profile");
 jest.mock("../../utils/toast/notify", () => ({ notify: { success: jest.fn(), info: jest.fn(), warning: jest.fn(), error: jest.fn() } }));
@@ -93,7 +94,7 @@ test("form: autosaves, uploads, and shows what's missing on submit", async () =>
   expect(await screen.findByRole("heading", { name: "Account activation" })).toBeInTheDocument();
   expect(await screen.findByText("0 of 5")).toBeInTheDocument();
 
-  fireEvent.change(screen.getByLabelText("Name as on the commercial license (English)"), { target: { value: "Rashidi Co" } });
+  fireEvent.change(screen.getByLabelText("Company legal name (English)"), { target: { value: "Rashidi Co" } });
   fireEvent.change(screen.getByLabelText("Address"), { target: { value: "Shuwaikh" } });
   await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith({ legal_name: "Rashidi Co", address: "Shuwaikh" }), { timeout: 2000 });
 
@@ -126,10 +127,9 @@ test("form: a complete request submits and turns into the review state", async (
   await waitFor(() => expect(api.submitActivation).toHaveBeenCalled());
   expect(api.updateProfile).not.toHaveBeenCalled();
   expect(await screen.findByText("Activation request submitted")).toBeInTheDocument();
-  expect(screen.getByText("Submitted details")).toBeInTheDocument();
-  expect(screen.getByText("KW81 CBKU 0000 0000 0000 1234 5601 01")).toBeInTheDocument();
-  expect(screen.getAllByRole("link", { name: /View/ })[0]).toHaveAttribute("href", "https://files.test/commercial_license.pdf");
-  expect(screen.getByRole("link", { name: "info@wuc.com.kw" })).toHaveAttribute("href", expect.stringContaining("mailto:info@wuc.com.kw"));
+  expect(screen.getByText("Warba review")).toBeInTheDocument();
+  expect(screen.getByText("Under review")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Submit for activation" })).not.toBeInTheDocument();
 });
 
 test("active account: banner and view-only details", async () => {
@@ -138,6 +138,18 @@ test("active account: banner and view-only details", async () => {
   api.getProfile.mockResolvedValue(p);
   renderPage();
   expect(await screen.findByText("Your account is activated")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Submit for activation" })).not.toBeInTheDocument();
+  expect(screen.getByText("Submitted details")).toBeInTheDocument();
+  expect(screen.getByText("KW81 CBKU 0000 0000 0000 1234 5601 01")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "View Commercial license" })).toHaveAttribute("href", "https://files.test/commercial_license.pdf");
+  expect(screen.getByRole("link", { name: brand.email })).toHaveAttribute("href", expect.stringContaining("mailto:" + brand.email));
+});
+
+test("view-only member: note and the submitted details", async () => {
+  api.getProfile.mockResolvedValue({ ...complete(), can_edit_company: false });
+  renderPage();
+  expect(await screen.findByText("Only the account manager can change activation details.")).toBeInTheDocument();
+  expect(screen.getByText("Submitted details")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Submit for activation" })).not.toBeInTheDocument();
 });
 

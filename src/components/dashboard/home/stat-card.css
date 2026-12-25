@@ -1,0 +1,36 @@
+/* KPI card (StatCard in parts.jsx), from the Warba design's KPI row
+   (../mullak_frontend_web/src/design/mullak/Main.dc.html, section.kc). White card with a 2px line,
+   or the navy card with a gold figure. */
+.wh-stat{position:relative;display:flex;flex-direction:column;min-width:0}
+.wh-stat>.mk-stat{flex:1}
+
+.mk-stat{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:20px;
+  background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);font-family:var(--font-sans);text-align:start}
+.mk-stat>*{position:relative;z-index:1}
+.mk-stat-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mk-stat-lbl{min-width:0;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.1em;text-transform:uppercase;color:var(--mkt-494C56,#494C56)}
+[dir="rtl"] .mk-stat-lbl,.mk-stat-lbl:lang(ar){font-size:13px;letter-spacing:0;text-transform:none}
+.mk-stat-ic{width:36px;height:36px;flex:none;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.mk-stat-ic svg{display:block}
+.mk-stat-val{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.mk-stat-v{font-size:34px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--mkt-1C1F2A,#1C1F2A);font-variant-numeric:tabular-nums;min-width:0}
+.mk-stat-u{font-size:15px;color:var(--mkt-494C56,#494C56)}
+.mk-stat-x{font-size:13px;color:var(--mkt-494C56,#494C56);white-space:nowrap}
+.mk-stat-d{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;line-height:1.5;color:var(--mkt-2F7D1B,#2F7D1B);min-width:0}
+.mk-stat-d svg{flex:none}
+.mk-stat-d[data-dir="down"]{color:var(--mkt-B5271C,#B5271C)}
+.mk-stat .num{font-variant-numeric:tabular-nums}
+
+/* Navy card */
+.mk-stat.navy{background:var(--mkb-1C1F2A,#1C1F2A);border-color:transparent;overflow:hidden}
+.mk-stat.navy .mk-stat-lbl{color:rgba(255,255,255,.62)}
+.mk-stat.navy .mk-stat-ic{background:var(--mkb-2F3340,#2F3340);color:#FFFFFF}
+.mk-stat.navy .mk-stat-v{color:#BD9A5F}
+.mk-stat.navy .mk-stat-u,.mk-stat.navy .mk-stat-x{color:rgba(255,255,255,.62)}
+.mk-stat.navy .mk-stat-d,.mk-stat.navy .mk-stat-d[data-dir="down"]{color:rgba(255,255,255,.72)}
+
+/* Warba chevron pattern behind the dark card's content (ChevronPattern). */
+.mk-sky{position:absolute;bottom:0;inset-inline-end:0;width:70%;height:70%;pointer-events:none;z-index:0;border-end-end-radius:20px;overflow:hidden}
+
+@media (max-width:1279px){.mk-stat-v{font-size:clamp(24px,2.6vw,34px)}}
+@media (max-width:1023px){.mk-stat-v{font-size:30px}}

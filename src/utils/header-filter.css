@@ -1,30 +1,50 @@
-/* Column-header filter (utils/HeaderFilter.jsx), from the Warba design's ".thf" rules.
+/* Column-header filter and row menu (utils/HeaderFilter.jsx), from the Warba
+   design's list bodies (../mullak_frontend_web/src/design/mullak/ContractsBody.dc.html: button.thf,
+   the data-pop popover, .ho options, .pin search box, .rmb row menu, .mi items).
    The input rules carry .thf-pop so they beat the Tailwind forms plugin's [type=search] styles. */
 .thf{position:relative;display:inline-block}
-.thf-s{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:2px 4px;margin:-2px -4px}
-.thf-s:hover,.thf-s[aria-expanded="true"]{background:var(--surface-sunken);color:var(--text-strong)}
-.thf-s:focus-visible{outline:3px solid var(--ring-focus,rgba(189,154,95,.35))}
-.thf-b{display:flex;color:var(--text-muted)}
-.thf-b[data-on="true"]{color:var(--camel,#bd9a5f)}
-.thf-pop{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:4px;min-width:240px;padding:6px;background:var(--surface-card);border:1px solid var(--border-hairline);border-radius:10px;box-shadow:var(--shadow-lg);font-size:14px;font-weight:500;color:var(--text-body);text-align:start}
-.thf-row{display:flex;align-items:center;gap:4px}
-.thf-pop .thf-in{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--border-hairline);border-radius:6px;background:var(--bg-page);font:inherit;font-size:14px;color:var(--text-strong);outline:none}
+.thf-s{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;margin:0;margin-inline-start:-10px;border:0;border-radius:999px;background:transparent;
+  font:inherit;font-size:12px;font-weight:600;color:var(--mkt-7A7D85,#7A7D85);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.thf-s:hover,.thf-s[aria-expanded="true"],.thf-s[data-on="true"]{background:var(--mkb-E3E1DC,#E3E1DC);color:var(--mkt-1C1F2A,#1C1F2A)}
+.thf-s:focus-visible{outline:2px solid var(--mkl-1C1F2A,#1C1F2A);outline-offset:2px}
+.thf-b{display:flex;color:inherit}
+.thf-b[data-on="true"]{color:var(--mkt-1C1F2A,#1C1F2A)}
+
+/* Popover */
+.thf-pop{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:2px;min-width:240px;padding:6px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px;
+  box-shadow:0 12px 32px rgba(28,31,42,.18),0 2px 6px rgba(28,31,42,.08);font-family:var(--font-sans);font-size:14px;font-weight:500;line-height:1.6;color:var(--mkt-2A2D38,#2A2D38);text-align:start}
+.thf-row{position:relative;display:flex;align-items:center;gap:4px;padding:6px}
+.thf-si{position:absolute;inset-inline-start:18px;display:flex;color:var(--mkt-7A7D85,#7A7D85);pointer-events:none}
+.thf-pop .thf-in{flex:1;min-width:0;height:40px;padding:0 12px;padding-inline-start:36px;border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:999px;background:var(--mkb-FFFFFF,#FFFFFF);
+  font:inherit;font-size:14px;color:var(--mkt-1C1F2A,#1C1F2A);outline:none;box-shadow:none}
+.thf-pop .thf-in::placeholder{color:var(--mkt-A4A5AA,#A4A5AA)}
 .thf-pop .thf-in::-webkit-search-cancel-button{display:none}
-.thf-pop .thf-in:focus{border-color:var(--camel,#bd9a5f);box-shadow:0 0 0 3px var(--ring-focus,rgba(189,154,95,.35));outline:none}
-.thf-x{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-muted);cursor:pointer}
-.thf-x:hover{background:var(--bg-page);color:var(--text-strong)}
-/* Options, labels and dividers inside a popover; the row menu (⋮). */
-.thf-pop .thf-o{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:6px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:start;width:100%}
-.thf-pop .thf-o:hover{background:var(--bg-page)}
-.thf-pop .thf-o[aria-checked="true"]{color:var(--text-strong);font-weight:700}
+.thf-pop .thf-in:focus{border-color:var(--mkl-1C1F2A,#1C1F2A);box-shadow:none;outline:none}
+.thf-x{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:var(--mkt-7A7D85,#7A7D85);cursor:pointer}
+.thf-x:hover{background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+
+/* Options, labels and dividers inside a popover */
+.thf-pop .thf-o{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--mkt-2A2D38,#2A2D38);cursor:pointer;text-align:start;width:100%}
+.thf-pop .thf-o:hover{background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.thf-pop .thf-o[aria-checked="true"]{color:var(--mkt-1C1F2A,#1C1F2A);font-weight:600}
 .thf-pop .thf-o[data-dis="true"]{opacity:.45;cursor:default}
 .thf-pop .thf-o[data-dis="true"]:hover{background:none}
-.thf-r{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border-strong);box-sizing:border-box}
-.thf-o[aria-checked="true"] .thf-r{border:5px solid var(--camel,#bd9a5f)}
-.thf-n{font-size:12px;color:var(--text-muted);font-weight:500}
-.thf-lbl{font-size:12px;font-weight:700;color:var(--text-muted);padding:2px 4px 0}
-.thf-div{height:1px;background:var(--border-hairline);margin:4px 0}
-.thf-list{display:flex;flex-direction:column;max-height:320px;overflow-y:auto}
-.rmenu .rmenu-b{width:28px;height:28px;justify-content:center;padding:0;margin:0;color:var(--text-muted)}
+.thf-pop .thf-o svg{flex:none}
+.thf-r{flex:none;width:16px;height:16px;border-radius:999px;border:2px solid var(--mkl-D8D3C8,#D8D3C8);box-sizing:border-box}
+.thf-o[aria-checked="true"] .thf-r{border:5px solid var(--mkl-1C1F2A,#1C1F2A)}
+.thf-n{margin-inline-start:auto;font-size:12px;color:var(--mkt-7A7D85,#7A7D85);font-weight:500}
+.thf-lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mkt-7A7D85,#7A7D85);padding:4px 10px 2px}
+[dir="rtl"] .thf-lbl,.thf-lbl:lang(ar){font-size:13px;letter-spacing:0;text-transform:none}
+.thf-div{height:2px;background:var(--mkb-E6E2DA,#E6E2DA);margin:4px 0}
+.thf-list{display:flex;flex-direction:column;gap:2px;max-height:320px;overflow-y:auto}
+/* "Clear" link at the bottom of a filter popover */
+.thf-clear{align-self:flex-end;border:0;background:transparent;padding:4px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--mkt-2E7D9A,#2E7D9A);cursor:pointer}
+.thf-clear:hover{color:var(--mkt-1C1F2A,#1C1F2A)}
+
+/* Row options menu (⋮) */
+.rmenu .rmenu-b{width:32px;height:32px;justify-content:center;padding:0;margin:0;border-radius:999px;color:var(--mkt-7A7D85,#7A7D85);background:transparent}
+.rmenu .rmenu-b:hover,.rmenu .rmenu-b[aria-expanded="true"]{background:var(--mkb-E3E1DC,#E3E1DC);color:var(--mkt-1C1F2A,#1C1F2A)}
 .rmenu-pop{min-width:190px}
-.thf-pop .rm-del{color:var(--error)}
+.rmenu-pop .thf-o{color:var(--mkt-1C1F2A,#1C1F2A)}
+.thf-pop .rm-del,.thf-pop .thf-o.rm-del{color:var(--mkt-B5271C,#B5271C)}
+.thf-pop .thf-o.rm-del:hover{background:var(--mkb-FBE7E5,#FBE7E5);color:var(--mkt-B5271C,#B5271C)}

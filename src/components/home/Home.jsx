@@ -11,7 +11,7 @@ import "../../assets/css/style.css";
 
 function Home() {
   return (
-    <div>
+    <div className="legacy-public">
       <NavBar />
       <Hero />
       <About />

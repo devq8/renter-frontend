@@ -1,5 +1,7 @@
-// "New invoice" modal, ported from src/design/project/warba/new-invoice.js
-// (WarbaNewInvoice). Used on the invoices page (pick a contract) and on
+// "New invoice" modal, ported from ../mullak_frontend_web/src/design/mullak/InvoicesBody.dc.html
+// (Main.dc.html modal=newInvoice: the contract, the rent-month picker, the
+// other-invoice details and documents). Used on the invoices page (pick a
+// contract), on a property's page (its contracts only) and on
 // /contracts/:id/new_invoice (contract locked). Creates the invoice, then
 // uploads its documents. Form logic lives in newInvoice.js.
 // Rent type: the manager picks a range of months instead (RentMonthPicker), and
@@ -9,9 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import "../../assets/warba/tokens.css";
 import "./new-invoice.css";
-import icons from "./icons";
-import { Button, Input, Modal } from "../auth/flow/ds";
-import { AffixField, ToggleRow } from "../../utils/form/wf";
+import { AffixInput, Btn, Field, Ic, MkModal, Money, P, SelectBox, ToggleRow, back, fwd } from "./ui";
 import { getContracts } from "../../utils/api/contracts";
 import { createInvoice, createRentMonths, getNewInvoiceTypes, getRentMonths, uploadInvoiceDocument } from "../../utils/api/invoices";
 import {
@@ -44,57 +44,6 @@ import {
   validate,
 } from "./newInvoice";
 
-function Icon({ name, size = 20, style }) {
-  const d = icons[name];
-  if (!d) return null;
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={d.viewBox}
-      fill="none"
-      aria-hidden="true"
-      style={{ display: "block", flex: "none", ...style }}
-      dangerouslySetInnerHTML={{ __html: d.body }}
-    />
-  );
-}
-
-function Field({ id, label, required, error, children }) {
-  return (
-    <div className="ni-field">
-      <label htmlFor={id}>
-        {label}
-        {required && <span aria-hidden="true"> *</span>}
-      </label>
-      {children}
-      {error && (
-        <span className="ni-err" id={`${id}-err`} role="alert">
-          {error}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function Select({ id, value, onChange, options, placeholder, error, disabled }) {
-  return (
-    <div className={`ni-select${error ? " bad" : ""}`}>
-      <select id={id} value={value} onChange={onChange} disabled={disabled} aria-invalid={error ? true : undefined}>
-        {placeholder != null && <option value="">{placeholder}</option>}
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
-  );
-}
-
 // A day-first date ("dd/mm/yyyy") typed as text, right to left in Arabic so
 // it reads day, month, year from the right. The calendar button opens the
 // browser's date picker as a shortcut.
@@ -113,9 +62,10 @@ function DateField({ id, label, value, onChange, error, en, tr }) {
   };
   return (
     <Field id={id} label={label} required error={error}>
-      <div className="ni-date">
-        <Input
+      <div className="ctl ni-date">
+        <input
           id={id}
+          className="num"
           dir={en ? "ltr" : "rtl"}
           inputMode="numeric"
           autoComplete="off"
@@ -123,14 +73,12 @@ function DateField({ id, label, value, onChange, error, en, tr }) {
           maxLength={14}
           value={showDate(value, en)}
           onChange={(e) => onChange(maskDate(e.target.value))}
-          error={error}
+          aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-err` : undefined}
-          suffix={
-            <button type="button" className="ni-cal" onClick={openPicker} aria-label={tr(`اختر ${label}`, `Pick ${label.toLowerCase()}`)} tabIndex={-1}>
-              <Icon name="Calendar" size={18} />
-            </button>
-          }
         />
+        <button type="button" className="calb" onClick={openPicker} aria-label={tr(`اختر ${label}`, `Pick ${label.toLowerCase()}`)} tabIndex={-1}>
+          <Ic d={P.cal} size={18} />
+        </button>
         <input
           ref={pickerRef}
           type="date"
@@ -148,6 +96,9 @@ function DateField({ id, label, value, onChange, error, en, tr }) {
   );
 }
 
+// "3 invoices" / "3 فواتير".
+const invoicesTxt = (n, en) => (en ? `${n} ${n === 1 ? "invoice" : "invoices"}` : `${n} ${n === 1 ? "فاتورة" : n <= 10 ? "فواتير" : "فاتورة"}`);
+
 // The rent months: a button that opens a year of month buttons. The first click
 // starts the range, the second ends it. Taken months and months outside the
 // contract can't be picked.
@@ -164,7 +115,12 @@ function RentMonthPicker({ info, sel, onPick, onClear, error, en, tr }) {
   useEffect(() => {
     if (!open) return undefined;
     const away = (e) => root.current && !root.current.contains(e.target) && setOpen(false);
-    const esc = (e) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
+    const esc = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      e.preventDefault();
+      setOpen(false);
+    };
     document.addEventListener("mousedown", away);
     document.addEventListener("keydown", esc, true);
     return () => {
@@ -175,48 +131,48 @@ function RentMonthPicker({ info, sel, onPick, onClear, error, en, tr }) {
   const minY = info ? Number(info.first.slice(0, 4)) : year;
   const maxY = info ? Number(info.last.slice(0, 4)) : year;
   const n = sel.months.length;
-  const count = en ? `${n} ${n === 1 ? "invoice" : "invoices"}` : `${n} ${n === 1 ? "فاتورة" : n <= 10 ? "فواتير" : "فاتورة"}`;
   return (
     <div className="mp" ref={root}>
       <span className="mp-l" id="ni-months-l">
         {tr("الأشهر", "Months")}
-        <span aria-hidden="true"> *</span>
+        <span className="req" aria-hidden="true">
+          *
+        </span>
       </span>
       <button
         type="button"
         id="ni-months"
-        className={`mp-btn${error ? " bad" : ""}`}
+        className={`mpb${n ? "" : " empty"}${error ? " bad" : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-labelledby="ni-months-l ni-months"
-        data-empty={!n}
         disabled={!info}
         onClick={() => setOpen((o) => !o)}
       >
-        <Icon name="Calendar" size={16} />
-        <span className="mp-v">{monthsText(sel.months, en)}</span>
-        <Icon name="CaretDown" size={14} />
+        <Ic d={P.cal} size={16} className="mp-ic" />
+        <span className="mpv num">{monthsText(sel.months, en)}</span>
+        <Ic d={P.caret} size={14} sw={2.2} className="mp-car" />
       </button>
       {open && info && (
         <div className="mp-pop" role="dialog" ref={pop} aria-label={tr("الأشهر", "Months")}>
           <div className="mp-nav">
-            <button type="button" className="mp-y" aria-label={tr("السنة السابقة", "Previous year")} disabled={year <= minY} onClick={() => setYear(year - 1)}>
-              <Icon name={en ? "ChevronBack" : "ChevronForward"} size={16} />
+            <button type="button" className="mpy" aria-label={tr("السنة السابقة", "Previous year")} disabled={year <= minY} onClick={() => setYear(year - 1)}>
+              <Ic d={back(en)} size={16} />
             </button>
             <b className="num">{year}</b>
-            <button type="button" className="mp-y" aria-label={tr("السنة التالية", "Next year")} disabled={year >= maxY} onClick={() => setYear(year + 1)}>
-              <Icon name={en ? "ChevronForward" : "ChevronBack"} size={16} />
+            <button type="button" className="mpy" aria-label={tr("السنة التالية", "Next year")} disabled={year >= maxY} onClick={() => setYear(year + 1)}>
+              <Ic d={fwd(en)} size={16} />
             </button>
           </div>
-          <div className="rm-grid">
+          <div className="mp-grid">
             {monthGrid(year, sel, info, en).map((m) => (
               <button
                 key={m.k}
                 type="button"
-                className="rm-m"
-                data-on={m.on && m.edge}
-                data-mid={m.on && !m.edge}
-                data-taken={m.taken}
+                className="mpm"
+                data-on={m.on && m.edge ? "true" : "false"}
+                data-mid={m.on && !m.edge ? "true" : "false"}
+                data-taken={m.taken ? "true" : "false"}
                 aria-pressed={m.on}
                 aria-label={m.taken ? `${m.name} · ${tr("مفوترة", "already invoiced")}` : m.name}
                 title={m.taken ? tr("يوجد فاتورة إيجار لهذا الشهر", "This month already has a rent invoice") : undefined}
@@ -228,23 +184,25 @@ function RentMonthPicker({ info, sel, onPick, onClear, error, en, tr }) {
             ))}
           </div>
           <div className="mp-foot">
-            <button type="button" className="mp-clr" onClick={onClear}>
+            <button type="button" className="lnk" onClick={onClear}>
               {tr("مسح", "Clear")}
             </button>
-            <span className="mp-n">{count}</span>
-            <button type="button" className="mp-ok" onClick={() => setOpen(false)}>
+            <span className="mp-n num">{invoicesTxt(n, en)}</span>
+            <Btn size="sm" onClick={() => setOpen(false)}>
               {tr("تم", "Done")}
-            </button>
+            </Btn>
           </div>
         </div>
       )}
       {error ? (
-        <span className="ni-err" role="alert">{error}</span>
+        <span className="err" role="alert">
+          {error}
+        </span>
       ) : (
-        <span className="rm-hint">
+        <span className="mp-hint">
           {tr(
-            "اختر شهر البداية ثم شهر النهاية، وتُضاف كل الأشهر بينهما. يُنشئ النظام عنوان كل فاتورة وتواريخها ومبلغها تلقائياً.",
-            "Choose the first month, then the last month. All months in between are included. The title, dates and amount of each invoice are filled in for you.",
+            "اختر شهر البداية ثم شهر النهاية، وتُضاف كل الأشهر بينهما. يُنشئ النظام عنوان كل فاتورة وتواريخها ومبلغها تلقائياً",
+            "Choose the first month, then the last month. All months in between are included. The title, dates and amount of each invoice are filled in for you",
           )}
         </span>
       )}
@@ -266,9 +224,7 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
   const typesQ = useQuery(["invoices", "types"], getNewInvoiceTypes, { enabled: open, staleTime: 10 * 60 * 1000 });
 
   const cts = useMemo(() => {
-    const list = propertyId == null
-      ? contractsQ.data
-      : (contractsQ.data || []).filter((c) => String(c.unit?.property_fk?.id) === String(propertyId));
+    const list = propertyId == null ? contractsQ.data : (contractsQ.data || []).filter((c) => String(c.unit?.property_fk?.id) === String(propertyId));
     return contractOptions(list, en, contractId);
   }, [contractsQ.data, en, contractId, propertyId]);
   const types = useMemo(() => typeOptions(typesQ.data, en), [typesQ.data, en]);
@@ -369,144 +325,139 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
   const cancelled = !isRent && form.cancel;
   const ph = titlePlaceholder(type, form.dueDate, false);
   const phEn = titlePlaceholder(type, form.dueDate, true);
-  const dateField = (k, label) => (
-    <DateField id={`ni-${k}`} label={label} value={form[k]} onChange={(v) => set({ [k]: v })} error={err(k)} en={en} tr={tr} />
+  const dateField = (k, label) => <DateField id={`ni-${k}`} label={label} value={form[k]} onChange={(v) => set({ [k]: v })} error={err(k)} en={en} tr={tr} />;
+  const many = rows.length > 1;
+
+  const typeField = (
+    <Field id="ni-type" label={tr("نوع الفاتورة", "Invoice type")} required error={err("type")}>
+      <SelectBox id="ni-type" value={form.type} onChange={(e) => set({ type: e.target.value })} options={types} error={err("type")} />
+    </Field>
   );
 
-  const contractSection =
-    lockContract && ct ? (
-      <div className="ni-sec">
-        <span className="ni-ov">{tr("العقد", "CONTRACT")}</span>
-        <div className="ni-lock">
-          <div className="ni-lock-h">
-            <span className="ni-iic">
-              <Icon name="DocumentText" size={16} />
-            </span>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-              <span style={{ fontWeight: 700, color: "var(--text-strong)", fontSize: 14 }}>{ct.tenant}</span>
-              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                <bdi dir="ltr">№{ct.value}</bdi> · {ct.unit}
-              </span>
-            </div>
-          </div>
-          {ct.rent != null && (
-            <div className="ni-lock-g">
-              <div>
-                <span>{tr("الإيجار", "Rent")}</span>
-                <b className="num">
-                  <bdi dir="ltr">{kd(ct.rent)}</bdi> {unit}
-                </b>
-              </div>
-            </div>
+  // The chosen contract: tenant, unit, rent and term (design hasCt strip).
+  const strip = ct && (
+    <div className="ni-strip">
+      <span className="ni-iic" aria-hidden="true">
+        <Ic d={P.doc} size={16} />
+      </span>
+      <div className="ni-meta">
+        <span className="ni-meta-t">{ct.tenant}</span>
+        <span>
+          {lockContract && (
+            <>
+              <bdi dir="ltr">№{ct.value}</bdi> ·{" "}
+            </>
           )}
-        </div>
-        <div className="ni-g2">
-          <Field id="ni-type" label={tr("نوع الفاتورة", "Invoice type")} required error={err("type")}>
-            <Select id="ni-type" value={form.type} onChange={(e) => set({ type: e.target.value })} options={types} error={err("type")} />
-          </Field>
-          <div />
-        </div>
-      </div>
-    ) : (
-      <div className="ni-sec">
-        <span className="ni-ov">{tr("العقد", "CONTRACT")}</span>
-        <div className="ni-g2">
-          <Field id="ni-contract" label={tr("العقد", "Contract")} required error={err("contract")}>
-            {contractsQ.isLoading ? (
-              <div className="ni-skel" />
-            ) : (
-              <Select
-                id="ni-contract"
-                value={form.contract}
-                onChange={(e) => set({ contract: e.target.value, amount: "" })}
-                options={cts}
-                placeholder={cts.length ? tr("اختر العقد", "Select a contract") : tr("لا توجد عقود سارية", "No running contracts")}
-                error={err("contract")}
-                disabled={lockContract}
-              />
-            )}
-          </Field>
-          <Field id="ni-type" label={tr("نوع الفاتورة", "Invoice type")} required error={err("type")}>
-            <Select id="ni-type" value={form.type} onChange={(e) => set({ type: e.target.value })} options={types} error={err("type")} />
-          </Field>
-        </div>
-        {ct && (
-          <div className="ni-strip">
-            <span className="ni-iic">
-              <Icon name="DocumentText" size={16} />
-            </span>
-            <div className="ni-meta">
-              <span style={{ fontWeight: 700, color: "var(--text-strong)" }}>{ct.tenant}</span>
-              <span>{ct.unit}</span>
-              {ct.rent != null && (
-                <span>
-                  {tr("الإيجار", "Rent")}:{" "}
-                  <b className="num" style={{ color: "var(--text-strong)" }}>
-                    <span dir="ltr">{kd(ct.rent)}</span> {unit}
-                  </b>
-                </span>
-              )}
-            </div>
-          </div>
+          {ct.unit}
+        </span>
+        {ct.rent != null && (
+          <span>
+            {tr("الإيجار", "Rent")}: <Money v={ct.rent} en={en} className="ni-b" />
+          </span>
+        )}
+        {ct.from && ct.to && (
+          <span>
+            {tr("مدة العقد", "Contract period")}:{" "}
+            <b className="num ni-b">
+              <bdi dir="ltr">{showDate(ct.from, en)}</bdi> – <bdi dir="ltr">{showDate(ct.to, en)}</bdi>
+            </b>
+          </span>
         )}
       </div>
-    );
+    </div>
+  );
+
+  const contractSection = (
+    <div className="np-sec">
+      <span className="mk-ovl">{tr("العقد", "Contract")}</span>
+      {lockContract && ct ? (
+        <>
+          {strip}
+          <div className="np-g2">
+            {typeField}
+            <div />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="np-g2">
+            <Field id="ni-contract" label={tr("العقد", "Contract")} required error={err("contract")}>
+              {contractsQ.isLoading ? (
+                <span className="mk-skel ni-skel" />
+              ) : (
+                <SelectBox
+                  id="ni-contract"
+                  value={form.contract}
+                  onChange={(e) => set({ contract: e.target.value, amount: "" })}
+                  options={cts}
+                  placeholder={cts.length ? tr("اختر العقد", "Select a contract") : tr("لا توجد عقود سارية", "No running contracts")}
+                  error={err("contract")}
+                  disabled={lockContract}
+                />
+              )}
+            </Field>
+            {typeField}
+          </div>
+          {strip}
+        </>
+      )}
+    </div>
+  );
+
+  const inform = cancelled ? (
+    <span>{tr("الفاتورة ملغاة، لن يتم إشعار المستأجر بها", "The invoice is cancelled, so the tenant won't be notified")}</span>
+  ) : ct?.ntf ? (
+    <span>
+      {many
+        ? tr(`سيتم إشعار المستأجر بالفواتير عبر ${ct.ntf.label} على`, `The tenant will be notified of these invoices via ${ct.ntf.label} at`)
+        : tr(`سيتم إشعار المستأجر بالفاتورة عبر ${ct.ntf.label} على`, `The tenant will be notified of this invoice via ${ct.ntf.label} at`)}{" "}
+      <bdi dir="ltr" className="num ni-to">
+        {ct.ntf.to}
+      </bdi>
+      .
+    </span>
+  ) : (
+    <span>{many ? tr("سيتم إشعار المستأجر بالفواتير", "The tenant will be notified of these invoices") : tr("سيتم إشعار المستأجر بالفاتورة", "The tenant will be notified of this invoice")}</span>
+  );
 
   return (
-    <Modal
-      open
-      width={820}
+    <MkModal
       dir={dir}
+      width={820}
       title={tr("فاتورة جديدة", "New invoice")}
       closeLabel={tr("إغلاق", "Close")}
-      onClose={busy ? undefined : onClose}
-      footer={
+      onClose={onClose}
+      busy={busy}
+      className="ni-dlg"
+      foot={
         <div className="ni-foot">
           <div className="ni-inform">
-            <span>
-              <Icon name="Notifications" size={16} />
+            <span className="ni-inform-ic" aria-hidden="true">
+              <Ic d={P.bell} size={16} />
             </span>
-            {cancelled ? (
-              <span>{tr("الفاتورة ملغاة، لن يتم إشعار المستأجر بها.", "The invoice is cancelled, so the tenant won't be notified.")}</span>
-            ) : ct?.ntf ? (
-              <span>
-                {rows.length > 1
-                  ? tr(`سيتم إشعار المستأجر بالفواتير عبر ${ct.ntf.label} على`, `The tenant will be notified of these invoices via ${ct.ntf.label} at`)
-                  : tr(`سيتم إشعار المستأجر بالفاتورة عبر ${ct.ntf.label} على`, `The tenant will be notified of this invoice via ${ct.ntf.label} at`)}{" "}
-                <bdi dir="ltr" style={{ fontWeight: 500, color: "var(--text-strong)", whiteSpace: "nowrap" }}>
-                  {ct.ntf.to}
-                </bdi>
-                .
-              </span>
-            ) : (
-              <span>
-                {rows.length > 1
-                  ? tr("سيتم إشعار المستأجر بالفواتير.", "The tenant will be notified of these invoices.")
-                  : tr("سيتم إشعار المستأجر بالفاتورة.", "The tenant will be notified of this invoice.")}
-              </span>
-            )}
+            {inform}
           </div>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
+          <Btn variant="ghost" onClick={onClose} disabled={busy}>
             {tr("إلغاء", "Cancel")}
-          </Button>
-          <Button onClick={submit} loading={busy} disabled={busy || discBad || (isRent && (!info || !rows.length))}>
+          </Btn>
+          <Btn onClick={submit} loading={busy} disabled={busy || discBad || (isRent && (!info || !rows.length))}>
             {cancelled
               ? tr("إنشاء فاتورة ملغاة", "Create cancelled invoice")
-              : rows.length > 1
+              : many
                 ? tr(`إنشاء ${rows.length} ${rows.length <= 10 ? "فواتير" : "فاتورة"}`, `Create ${rows.length} invoices`)
                 : tr("إنشاء الفاتورة", "Create invoice")}
-          </Button>
+          </Btn>
         </div>
       }
     >
-      <div className="ni" dir={dir}>
+      <div className="ni">
         {contractSection}
 
         {isRent ? (
-          <div className="ni-sec">
-            <span className="ni-ov">{tr("أشهر الإيجار", "RENT MONTHS")}</span>
+          <div className="np-sec">
+            <span className="mk-ovl">{tr("أشهر الإيجار", "Rent months")}</span>
             {!form.contract ? (
-              <div className="ni-none">{tr("اختر العقد لاختيار الأشهر.", "Select a contract to choose the months.")}</div>
+              <div className="ni-none">{tr("اختر العقد لاختيار الأشهر", "Select a contract to choose the months")}</div>
             ) : monthsQ.isError ? (
               <div className="ni-none">{tr("تعذّر تحميل أشهر العقد.", "Couldn't load the contract's months.")}</div>
             ) : (
@@ -523,149 +474,140 @@ export default function NewInvoiceModal({ open, onClose, onCreated, en, dir, tr,
                 tr={tr}
               />
             )}
-            <div className="ni-g3">
-              <AffixField id="ni-rent" label={tr("الإيجار الشهري (من العقد)", "Monthly rent (from contract)")}
-                suffix={unit} value={info ? kd(Number(info.rent)) : ""} className="ni-ro"
-                onChange={() => {}} readOnly disabled tabIndex={-1} />
-              <AffixField id="ni-discount" label={tr("الخصم", "Discount")} error={err("discount")}
-                suffix={unit} value={form.discount} placeholder="0.000" inputMode="decimal"
-                onChange={(v) => set({ discount: cleanAmount(v) })} />
-              <AffixField id="ni-net" label={tr("صافي المبلغ", "Net amount")}
-                suffix={unit} value={kd(Math.max(0, amt - (parseFloat(form.discount) || 0)))} className="ni-net"
-                onChange={() => {}} readOnly tabIndex={-1} />
+            <div className="np-g3">
+              <Field id="ni-rent" label={tr("الإيجار الشهري (من العقد)", "Monthly rent (from contract)")}>
+                <AffixInput id="ni-rent" suffix={unit} value={info ? kd(Number(info.rent)) : ""} readOnly tabIndex={-1} />
+              </Field>
+              <Field id="ni-discount" label={tr("الخصم", "Discount")} error={err("discount")}>
+                <AffixInput id="ni-discount" suffix={unit} value={form.discount} placeholder="0.000" inputMode="decimal" error={err("discount")} onChange={(v) => set({ discount: cleanAmount(v) })} />
+              </Field>
+              <Field id="ni-net" label={tr("صافي المبلغ", "Net amount")}>
+                <AffixInput id="ni-net" suffix={unit} value={kd(Math.max(0, amt - (parseFloat(form.discount) || 0)))} readOnly tabIndex={-1} className="ni-netv" />
+              </Field>
             </div>
             {rows.length ? (
-              <div className="rm-prev">
-                <div className="rm-ph">
+              <div className="ni-prev">
+                <div className="ni-prev-h">
                   <span>{tr("الفواتير التي ستُنشأ", "Invoices to create")}</span>
-                  <span>{en ? `${rows.length} ${rows.length === 1 ? "invoice" : "invoices"}` : `${rows.length} ${rows.length === 1 ? "فاتورة" : rows.length <= 10 ? "فواتير" : "فاتورة"}`}</span>
+                  <span className="num">{invoicesTxt(rows.length, en)}</span>
                 </div>
                 {rows.map((r) => (
-                  <div className="rm-r" key={r.k}>
-                    <span className="ni-iic">
-                      <Icon name="Receipt" size={16} />
+                  <div className="ni-prev-r" key={r.k}>
+                    <span className="ni-iic sm" aria-hidden="true">
+                      <Ic d={P.receipt} size={16} />
                     </span>
-                    <div className="rm-rb">
+                    <div className="ni-prev-b">
                       <b>{r.title}</b>
-                      <span>
-                        {tr("من", "From")} <bdi dir={dir}>{showDate(r.from, en)}</bdi> {tr("إلى", "to")} <bdi dir={dir}>{showDate(r.to, en)}</bdi> ·{" "}
-                        {tr("الاستحقاق", "due")} <bdi dir={dir}>{showDate(r.due, en)}</bdi>
+                      <span className="num">
+                        {tr("من", "From")} <bdi dir="ltr">{r.from}</bdi> {tr("إلى", "to")} <bdi dir="ltr">{r.to}</bdi> · {tr("الاستحقاق", "due")} <bdi dir="ltr">{r.due}</bdi>
                       </span>
                     </div>
-                    <b className="num rm-amt">
-                      <span dir="ltr">{kd(r.amt)}</span> {unit}
+                    <b className="ni-prev-a">
+                      <Money v={r.amt} en={en} />
                     </b>
                   </div>
                 ))}
-                <div className="rm-tot">
+                <div className="ni-prev-t">
                   <span>{tr("الإجمالي", "Total")}</span>
-                  <b className="num">
-                    <span dir="ltr">{kd(rows.reduce((a, r) => a + r.amt, 0))}</span> {unit}
+                  <b>
+                    <Money v={rows.reduce((a, r) => a + r.amt, 0)} en={en} />
                   </b>
                 </div>
               </div>
             ) : (
-              form.contract && <div className="ni-none">{tr("اختر شهراً واحداً على الأقل لعرض الفواتير.", "Choose at least one month to see the invoices.")}</div>
+              form.contract && <div className="ni-none">{tr("اختر شهراً واحداً على الأقل لعرض الفواتير", "Choose at least one month to see the invoices")}</div>
             )}
           </div>
         ) : (
-        <>
-        <div className="ni-sec">
-          <span className="ni-ov">{tr("تفاصيل الفاتورة", "INVOICE DETAILS")}</span>
-          <div className="ni-g2">
-            <Field id="ni-title-ar" label={tr("العنوان (عربي)", "Title (Arabic)")} required={!en || !form.titleEn.trim()} error={err("titleAr")}>
-              <Input id="ni-title-ar" dir="rtl" value={form.titleAr} placeholder={ph} onChange={(e) => set({ titleAr: e.target.value })} error={err("titleAr")} maxLength={255} />
-            </Field>
-            <Field id="ni-title-en" label={tr("العنوان (إنجليزي)", "Title (English)")}>
-              <Input id="ni-title-en" dir="ltr" value={form.titleEn} placeholder={phEn} onChange={(e) => set({ titleEn: e.target.value })} maxLength={255} />
-            </Field>
-            <Field id="ni-desc-ar" label={tr("الوصف (عربي)", "Description (Arabic)")}>
-              <textarea id="ni-desc-ar" dir="rtl" rows={3} value={form.descAr} onChange={(e) => set({ descAr: e.target.value })} />
-            </Field>
-            <Field id="ni-desc-en" label={tr("الوصف (إنجليزي)", "Description (English)")}>
-              <textarea id="ni-desc-en" dir="ltr" rows={3} value={form.descEn} onChange={(e) => set({ descEn: e.target.value })} />
-            </Field>
-          </div>
-          <div className="ni-g2">
-            {dateField("invoiceDate", tr("تاريخ الفاتورة", "Invoice date"))}
-            {dateField("dueDate", tr("تاريخ الاستحقاق", "Due date"))}
-            {dateField("fromDate", tr("من تاريخ", "From date"))}
-            {dateField("toDate", tr("إلى تاريخ", "To date"))}
-          </div>
-          <div className="ni-g3">
-            <AffixField id="ni-amount" label={tr("المبلغ", "Amount")} required error={err("amount")}
-              suffix={unit} value={form.amount} placeholder="0.000" inputMode="decimal"
-              onChange={(v) => set({ amount: cleanAmount(v) })} />
-            <AffixField id="ni-discount" label={tr("الخصم", "Discount")} error={err("discount")}
-              suffix={unit} value={form.discount} placeholder="0.000" inputMode="decimal"
-              onChange={(v) => set({ discount: cleanAmount(v) })} />
-            <AffixField id="ni-net" label={tr("صافي المبلغ", "Net amount")}
-              suffix={unit} value={kd(netAmount(form))} className="ni-net"
-              onChange={() => {}} readOnly tabIndex={-1} />
-          </div>
-          <ToggleRow
-            title={tr("إلغاء الفاتورة", "Cancel invoice")}
-            desc={tr(
-              "الفاتورة الملغاة لا تُحتسب ضمن المستحقات ولا تظهر للمستأجر كمبلغ مطلوب.",
-              "A cancelled invoice isn't counted as due and isn't shown to the tenant as payable.",
-            )}
-            checked={form.cancel}
-            onChange={(v) => set({ cancel: v })}
-          />
-        </div>
-
-        <div className="ni-sec">
-          <span className="ni-ov">{tr("مستندات الفاتورة", "INVOICE DOCUMENTS")}</span>
-          <div className="ni-up">
-            <Field id="ni-doc-title" label={tr("عنوان المستند", "Document title")} error={docError}>
-              <Input
-                id="ni-doc-title"
-                value={docTitle}
-                placeholder={tr("مثال: قراءة عداد الكهرباء", "e.g. Electricity meter reading")}
-                onChange={(e) => setDocTitle(e.target.value)}
+          <>
+            <div className="np-sec">
+              <span className="mk-ovl">{tr("تفاصيل الفاتورة", "Invoice details")}</span>
+              <div className="np-g2">
+                <Field id="ni-title-ar" label={tr("العنوان (عربي)", "Title (Arabic)")} required={!en || !form.titleEn.trim()} error={err("titleAr")}>
+                  <input id="ni-title-ar" dir="rtl" value={form.titleAr} placeholder={`مثال: ${ph}`} onChange={(e) => set({ titleAr: e.target.value })} aria-invalid={err("titleAr") ? true : undefined} maxLength={255} />
+                </Field>
+                <Field id="ni-title-en" label={tr("العنوان (إنجليزي)", "Title (English)")}>
+                  <input id="ni-title-en" dir="ltr" value={form.titleEn} placeholder={`e.g. ${phEn}`} onChange={(e) => set({ titleEn: e.target.value })} maxLength={255} />
+                </Field>
+                <Field id="ni-desc-ar" label={tr("الوصف (عربي)", "Description (Arabic)")}>
+                  <textarea id="ni-desc-ar" dir="rtl" rows={3} value={form.descAr} onChange={(e) => set({ descAr: e.target.value })} />
+                </Field>
+                <Field id="ni-desc-en" label={tr("الوصف (إنجليزي)", "Description (English)")}>
+                  <textarea id="ni-desc-en" dir="ltr" rows={3} value={form.descEn} onChange={(e) => set({ descEn: e.target.value })} />
+                </Field>
+              </div>
+              <div className="np-g2">
+                {dateField("invoiceDate", tr("تاريخ الفاتورة", "Invoice date"))}
+                {dateField("dueDate", tr("تاريخ الاستحقاق", "Due date"))}
+                {dateField("fromDate", tr("من تاريخ", "From date"))}
+                {dateField("toDate", tr("إلى تاريخ", "To date"))}
+              </div>
+              <div className="np-g3">
+                <Field id="ni-amount" label={tr("المبلغ", "Amount")} required error={err("amount")}>
+                  <AffixInput id="ni-amount" suffix={unit} value={form.amount} placeholder="0.000" inputMode="decimal" error={err("amount")} onChange={(v) => set({ amount: cleanAmount(v) })} />
+                </Field>
+                <Field id="ni-discount" label={tr("الخصم", "Discount")} error={err("discount")}>
+                  <AffixInput id="ni-discount" suffix={unit} value={form.discount} placeholder="0.000" inputMode="decimal" error={err("discount")} onChange={(v) => set({ discount: cleanAmount(v) })} />
+                </Field>
+                <Field id="ni-net" label={tr("صافي المبلغ", "Net amount")}>
+                  <AffixInput id="ni-net" suffix={unit} value={kd(netAmount(form))} readOnly tabIndex={-1} className="ni-netv" />
+                </Field>
+              </div>
+              <ToggleRow
+                title={tr("إلغاء الفاتورة", "Cancel invoice")}
+                desc={tr("الفاتورة الملغاة لا تُحتسب ضمن المستحقات ولا تظهر للمستأجر كمبلغ مطلوب", "A cancelled invoice isn't counted as due and isn't shown to the tenant as payable")}
+                checked={form.cancel}
+                onChange={(v) => set({ cancel: v })}
               />
-            </Field>
-            <Button variant="outline" onClick={() => fileRef.current && fileRef.current.click()}>
-              <Icon name="CloudUpload" size={18} />
-              {tr("رفع", "Upload")}
-            </Button>
-            <input ref={fileRef} type="file" accept={DOC_TYPES.join(",")} style={{ display: "none" }} onChange={addDoc} data-testid="ni-file" />
-          </div>
-          {form.docs.length ? (
-            <div>
-              {form.docs.map((d, i) => (
-                <div key={`${d.file.name}-${i}`} className="ni-doc">
-                  <span className="ni-iic ok">
-                    <Icon name="DocumentText" size={16} />
-                  </span>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: 1 }}>
-                    <span style={{ fontWeight: 700, color: "var(--text-strong)", fontSize: 14 }}>{d.title}</span>
-                    <span style={{ display: "flex", gap: 6, fontSize: 12, color: "var(--text-muted)", minWidth: 0 }}>
-                      <bdi dir="ltr" className="ni-fname">
-                        {d.file.name}
-                      </bdi>
-                      <span style={{ whiteSpace: "nowrap" }}>· {fileSize(d.file.size)}</span>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="ni-del"
-                    aria-label={tr(`حذف ${d.title}`, `Remove ${d.title}`)}
-                    title={tr("حذف", "Remove")}
-                    onClick={() => set({ docs: form.docs.filter((_, k) => k !== i) })}
-                  >
-                    <Icon name="Trash" size={16} />
-                  </button>
-                </div>
-              ))}
             </div>
-          ) : (
-            <div style={{ padding: "4px 0 8px", fontSize: 14, color: "var(--text-muted)" }}>{tr("لم يتم رفع أي مستندات بعد.", "No documents uploaded yet.")}</div>
-          )}
-        </div>
-        </>
+
+            <div className="np-sec">
+              <span className="mk-ovl">{tr("مستندات الفاتورة", "Invoice documents")}</span>
+              <div className="ni-up">
+                <Field id="ni-doc-title" label={tr("عنوان المستند", "Document title")} error={docError}>
+                  <input id="ni-doc-title" dir={dir} value={docTitle} placeholder={tr("مثال: قراءة عداد الكهرباء", "e.g. Electricity meter reading")} onChange={(e) => setDocTitle(e.target.value)} />
+                </Field>
+                <Btn variant="outline" onClick={() => fileRef.current && fileRef.current.click()}>
+                  <Ic d={P.upload} size={18} />
+                  {tr("رفع", "Upload")}
+                </Btn>
+                <input ref={fileRef} type="file" accept={DOC_TYPES.join(",")} style={{ display: "none" }} onChange={addDoc} data-testid="ni-file" />
+              </div>
+              {form.docs.length ? (
+                <div className="ni-docs">
+                  {form.docs.map((d, i) => (
+                    <div key={`${d.file.name}-${i}`} className="ni-doc">
+                      <span className="ni-iic sm" aria-hidden="true">
+                        <Ic d={P.doc} size={16} />
+                      </span>
+                      <div className="ni-doc-b">
+                        <b>{d.title}</b>
+                        <span>
+                          <bdi dir="ltr" className="ni-fname">
+                            {d.file.name}
+                          </bdi>
+                          <span className="nw">· {fileSize(d.file.size)}</span>
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="ni-del"
+                        aria-label={tr(`حذف ${d.title}`, `Remove ${d.title}`)}
+                        title={tr(`حذف ${d.title}`, `Remove ${d.title}`)}
+                        onClick={() => set({ docs: form.docs.filter((_, k) => k !== i) })}
+                      >
+                        <Ic d={P.trash} size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <span className="ni-nodocs">{tr("لم يتم رفع أي مستندات بعد", "No documents uploaded yet")}</span>
+              )}
+            </div>
+          </>
         )}
       </div>
-    </Modal>
+    </MkModal>
   );
 }

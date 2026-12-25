@@ -1,19 +1,24 @@
-// Payment history and receipt, ported from src/design/Property Management
-// Dashboard/co/history.jsx. The receipt is also the result screen after the
+// Payment history and receipt (../mullak_frontend_web/src/design/mullak/CheckoutBody.dc.html, views
+// "history" and "receipt"). The receipt is also the result screen after the
 // gateway sends the tenant back (/checkout/response).
 import React from "react";
 import { useLang } from "../auth/flow/lang";
-import { Button, Logo, Spinner } from "../auth/flow/ds";
-import { Icon, X, Ltr, Money, DateTime, Badge, EmptyState, Refs, Dl } from "./ui";
-import { methodLabel, kindLabel, invTitle, invDescription } from "./model";
+import { logoColor, logoReverse, logoAlt } from "../../assets/warba/logos";
+import { Svg, Ltr, Money, DateText, DateTime, PayStatus, PayMark, Refs, Spinner, Alert, StateCard } from "./ui";
+import {
+  methodLabel,
+  kindLabel,
+  invTitle,
+  invDescription,
+  EMPTY_HISTORY_FILTER,
+  filterHistory,
+  historyMonths,
+  historyMethods,
+  activeFilters,
+  monthLabel,
+  payMonth,
+} from "./model";
 import { notify } from "../../utils/toast/notify";
-
-export function PayStatus({ state }) {
-  const { tr } = useLang();
-  if (state === "ok") return <Badge tone="success">{tr("مدفوعة", "Paid")}</Badge>;
-  if (state === "wait") return <Badge tone="warning">{tr("قيد التأكيد", "Confirming")}</Badge>;
-  return <Badge tone="danger">{tr("فشلت", "Failed")}</Badge>;
-}
 
 // Print only the receipt card. It prints in the light theme: in dark mode the
 // text is white, and printers drop the dark background.
@@ -38,9 +43,9 @@ export async function downloadPdf(el, name) {
   if (!el) return;
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  // An off-screen copy at print width, inside .co-page so the page styles apply.
+  // An off-screen copy at print width, inside .co so the page styles apply.
   const wrap = document.createElement("div");
-  wrap.className = "co-page co-pdf-wrap";
+  wrap.className = "co co-page co-pdf-wrap";
   // A receipt prints on white paper, so it is drawn in the light theme even in dark mode.
   wrap.setAttribute("data-theme", "light");
   wrap.dir = el.closest("[dir]")?.getAttribute("dir") || document.documentElement.dir || "ltr";
@@ -78,7 +83,7 @@ export async function downloadPdf(el, name) {
 
 const HERO = {
   ok: ["check", "تم الدفع بنجاح", "Payment successful"],
-  wait: ["clock", "جارٍ تأكيد الدفع", "Confirming your payment"],
+  wait: ["clock", "الدفع قيد التأكيد", "Payment is being confirmed"],
   bad: ["x", "تم رفض الدفع", "Payment rejected"],
 };
 
@@ -94,69 +99,79 @@ export function Receipt({ p, tenantName, onBack, backLabel, onRetry }) {
   const hero = HERO[p.state] || HERO.bad;
   return (
     <div className="co-rc-page">
-      <aside ref={ref} tabIndex={-1} className="co-drawer" role="region" aria-labelledby="co-rc-h">
-        <header className="co-dr-hd co-noprint">
-          <button type="button" className="co-back" onClick={onBack}>
-            <Icon name={en ? "ArrowBack" : "ArrowForward"} size={20} />
-            {backLabel}
-          </button>
-        </header>
-        <div className="co-dr-bd">
+      {p.state === "bad" && (
+        <Alert tone="danger">{tr("لم تكتمل عملية الدفع. لم يتم خصم أي مبلغ.", "The payment wasn't completed. Nothing was charged.")}</Alert>
+      )}
+      {p.state === "wait" && (
+        <Alert tone="warning">
+          {tr("ستحصل على الإيصال بعد تأكيد البنك للدفع.", "You'll get the receipt once the bank confirms the payment.")}
+        </Alert>
+      )}
+      <section ref={ref} tabIndex={-1} className="co-card co-rc" aria-labelledby="co-rc-h">
+        <div className="co-rc-bd">
           <div className="co-rc-top">
-            <Logo lang={en ? "en" : "ar"} height={56} alt={tr("وربة المتحدة العقارية", "Warba United Co.")} />
-            <span className="ov">{tr("إيصال دفع", "Payment receipt")}</span>
+            <img className="lt" src={logoColor(en)} alt={logoAlt(en)} />
+            <img className="dk" src={logoReverse(en)} alt="" aria-hidden="true" />
+            <span className="co-ov">{tr("إيصال دفع", "Payment receipt")}</span>
           </div>
-          <div className={"co-rc-hero " + p.state} role="status">
+          <div className={"co-rc-hero " + (HERO[p.state] ? p.state : "bad")} role="status">
             <span className="mk">
-              <X name={hero[0]} size={30} />
+              <Svg name={hero[0]} size={30} w={2.6} />
             </span>
-            <b className="st">{en ? hero[2] : hero[1]}</b>
+            <h1 className="st">{en ? hero[2] : hero[1]}</h1>
             <Money v={p.amount} className="amt" />
-            {p.state === "wait" && (
-              <span className="meta">
-                {tr("سيصلك الإيصال عند تأكيد البنك للعملية.", "You'll get the receipt once the bank confirms the payment.")}
-              </span>
-            )}
             <span className="meta">
-              <span id="co-rc-h">
+              <span id="co-rc-h" className="no">
                 {tr("وصل الدفع #", "Receipt no.")} <Ltr>{p.no}</Ltr>
               </span>
               {p.at && <span aria-hidden="true">·</span>}
               {p.at && <DateTime d={p.at} />}
             </span>
           </div>
-          <Dl
-            rows={[
-              tenantName && [tr("المستأجر", "Tenant"), tenantName],
-              [tr("طريقة الدفع", "Method"), methodLabel(p.method, en)],
-              p.at && [tr("التاريخ والوقت", "Date & time"), <DateTime d={p.at} />],
-            ]}
-          />
+          <dl className="co-rc-dl">
+            {tenantName && (
+              <div>
+                <dt>{tr("المستأجر", "Tenant")}</dt>
+                <dd>{tenantName}</dd>
+              </div>
+            )}
+            <div>
+              <dt>{tr("طريقة الدفع", "Method")}</dt>
+              <dd>
+                <PayMark method={p.method} />
+                {methodLabel(p.method, en)}
+              </dd>
+            </div>
+          </dl>
           {p.contracts.length > 0 && (
-            <div className="co-rc-items">
-              <span className="ov">{tr("الفواتير", "Invoices")}</span>
+            <div className="co-rc-sec">
+              <span className="co-ov">{tr("الفواتير", "Invoices")}</span>
               {p.contracts.map((c) => (
                 <div key={c.id} className="co-rc-g">
                   <div className="co-rc-gh">
                     <b>{en ? c.propEn : c.propAr}</b>
                     <span>
                       {tr("الوحدة", "Unit")} <Ltr>{en ? c.unit : c.unitAr}</Ltr>
-                      {(en ? c.floorEn : c.floorAr) && <> · {en ? c.floorEn : c.floorAr}</>} · {tr("عقد رقم", "Contract no.")}{" "}
-                      <Ltr>{c.no}</Ltr>
+                      {(en ? c.floorEn : c.floorAr) && (
+                        <>
+                          {" "}
+                          · {tr("الدور", "Floor")} {en ? c.floorEn : c.floorAr}
+                        </>
+                      )}{" "}
+                      · {tr("رقم العقد", "Contract no.")} <Ltr>{c.no}</Ltr>
                     </span>
                   </div>
                   <ul>
                     {c.items.map((i) => (
                       <li key={i.id}>
-                        <span>
-                          <span className="tl">
-                            <b>
-                              {kindLabel(i, en) && <span className="ty">{kindLabel(i, en)} · </span>}
-                              {invTitle(i, en)}
-                            </b>
-                            <span className="d">
-                              {tr("فاتورة رقم", "Invoice no.")} <Ltr>{i.id}</Ltr>
-                            </span>
+                        <span className="tl">
+                          <b>
+                            {kindLabel(i, en) && <span className="ty">{kindLabel(i, en)}</span>}
+                            {kindLabel(i, en) && " · "}
+                            {invTitle(i, en)}
+                          </b>
+                          <span className="d">
+                            {tr("فاتورة رقم", "Invoice no.")} <Ltr>{i.id}</Ltr>
                           </span>
                           {invDescription(i, en) && <span className="d">{invDescription(i, en)}</span>}
                         </span>
@@ -166,7 +181,7 @@ export function Receipt({ p, tenantName, onBack, backLabel, onRetry }) {
                   </ul>
                 </div>
               ))}
-              <dl className="co-sum-dl">
+              <dl className="co-rc-tot">
                 <div>
                   <dt>{tr("المجموع الفرعي", "Subtotal")}</dt>
                   <dd>
@@ -188,8 +203,8 @@ export function Receipt({ p, tenantName, onBack, backLabel, onRetry }) {
               </dl>
             </div>
           )}
-          <div className="co-rc-refs">
-            <span className="ov">{tr("المراجع", "References")}</span>
+          <div className="co-rc-sec">
+            <span className="co-ov">{tr("المراجع", "References")}</span>
             <Refs
               rows={[
                 [tr("رقم الدفعة", "Payment no."), p.no],
@@ -202,133 +217,308 @@ export function Receipt({ p, tenantName, onBack, backLabel, onRetry }) {
             />
           </div>
         </div>
-        <footer className="co-dr-ft co-noprint">
-          {onRetry && <Button onClick={onRetry}>{tr("حاول مرة أخرى", "Try again")}</Button>}
+        <div className="co-rc-acts co-noprint">
+          {onRetry && (
+            <button type="button" className="co-btn pri" onClick={onRetry}>
+              {tr("حاول مرة أخرى", "Try again")}
+            </button>
+          )}
           {ok && (
-            <Button
-              variant="outline"
-              loading={saving}
+            <button type="button" className="co-btn out" onClick={() => printEl(ref.current)}>
+              <Svg name="print" size={18} />
+              {tr("طباعة", "Print")}
+            </button>
+          )}
+          {ok && (
+            <button
+              type="button"
+              className="co-btn out"
               disabled={saving}
+              aria-busy={saving || undefined}
               onClick={() => {
                 setSaving(true);
                 downloadPdf(ref.current, `Receipt-${p.no}`)
                   .catch(() =>
                     notify.error(
                       tr("تعذّر تنزيل الإيصال", "Couldn't download the receipt"),
-                      tr("حاول مرة أخرى، أو استخدم الطباعة.", "Try again, or use Print."),
-                    ),
+                      tr("حاول مرة أخرى، أو استخدم الطباعة.", "Try again, or use Print.")
+                    )
                   )
                   .finally(() => setSaving(false));
               }}
             >
-              <Icon name="CloudDownload" size={18} />
-              {tr("تنزيل الإيصال", "Download receipt")}
-            </Button>
+              {saving ? <Spinner size={18} /> : <Svg name="download" size={18} />}
+              {tr("تحميل الإيصال", "Download receipt")}
+            </button>
           )}
-          {ok && (
-            <Button variant="outline" onClick={() => printEl(ref.current)}>
-              <Icon name="Print" size={18} />
-              {tr("طباعة", "Print")}
-            </Button>
-          )}
-          <Button variant="ghost" onClick={onBack} style={{ marginInlineStart: "auto" }}>
-            {tr("رجوع", "Back")}
-          </Button>
-        </footer>
-      </aside>
+          <button type="button" className="co-btn gh co-rc-back" onClick={onBack}>
+            {backLabel || tr("رجوع", "Back")}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
 
+// ---------- history ----------
+
 const PER = 10;
+const ST = [
+  ["ok", "مدفوعة", "Paid"],
+  ["wait", "قيد التأكيد", "Confirming"],
+  ["bad", "فشلت", "Failed"],
+];
+
+// One radio option in a column-header menu.
+function Opt({ on, label, n, onPick }) {
+  return (
+    <button type="button" className="co-ho" role="menuitemradio" aria-checked={on} onClick={onPick}>
+      <span className="co-radio" aria-hidden="true" />
+      {label}
+      {n != null && <span className="n num">{n}</span>}
+    </button>
+  );
+}
 
 export function History({ list, loading, onOpen }) {
   const { tr, en } = useLang();
   const [n, setN] = React.useState(PER);
+  const [f, setF] = React.useState(EMPTY_HISTORY_FILTER);
+  const [pop, setPop] = React.useState(null); // open column menu: { k, top, x }
+  const [fl, setFl] = React.useState(false); // phone filter panel
+  const box = React.useRef(null);
   const end = React.useRef(null);
-  const more = n < list.length;
+
+  const rows = React.useMemo(() => filterHistory(list, f), [list, f]);
+  const more = n < rows.length;
+  const hasIO = typeof IntersectionObserver !== "undefined";
   React.useEffect(() => {
-    if (!more || !end.current || typeof IntersectionObserver === "undefined") return undefined;
+    if (!more || !end.current || !hasIO) return undefined;
     const io = new IntersectionObserver((es) => es[0].isIntersecting && setN((x) => x + PER), { rootMargin: "200px" });
     io.observe(end.current);
     return () => io.disconnect();
-  }, [more, n]);
+  }, [more, n, hasIO]);
 
-  if (loading)
-    return (
-      <div className="co-card" style={{ display: "flex", justifyContent: "center", padding: 48 }}>
-        <Spinner size={28} />
-      </div>
-    );
+  // Menus close on Escape and on a click outside them.
+  React.useEffect(() => {
+    if (!pop && !fl) return undefined;
+    const down = (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (pop && !t.closest("[data-pop]") && !t.closest("[data-hf]")) setPop(null);
+      if (fl && !t.closest("[data-fl]")) setFl(false);
+    };
+    const key = (e) => {
+      if (e.key !== "Escape") return;
+      if (pop) setPop(null);
+      else setFl(false);
+    };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("keydown", key);
+    };
+  }, [pop, fl]);
+
+  if (loading) return <StateCard busy wide title={tr("جارٍ التحميل…", "Loading…")} />;
   if (!list.length)
     return (
-      <div className="co-card">
-        <EmptyState
-          icon="Receipt"
-          title={tr("لا توجد مدفوعات بعد.", "No payments yet.")}
-          message={tr("ستظهر هنا مدفوعاتك وإيصالاتها بعد أول عملية دفع.", "Your payments and receipts will appear here after your first payment.")}
-        />
-      </div>
+      <StateCard
+        icon="receipt"
+        wide
+        title={tr("لا توجد مدفوعات بعد", "No payments yet")}
+        text={tr("ستظهر هنا مدفوعاتك وإيصالاتها بعد أول عملية دفع.", "Your payments and receipts will appear here after your first payment.")}
+      />
     );
-  const rows = list.slice(0, n);
-  const chev = <Icon name={en ? "ChevronForward" : "ChevronBack"} size={18} />;
-  const count = (p) => (
-    <>
-      <Ltr>{p.count}</Ltr> {tr("فواتير", p.count === 1 ? "invoice" : "invoices")}
-    </>
+
+  const set = (k, v) => {
+    setF((x) => ({ ...x, [k]: v }));
+    setN(PER);
+  };
+  const reset = () => {
+    setF(EMPTY_HISTORY_FILTER);
+    setPop(null);
+    setFl(false);
+    setN(PER);
+  };
+  const months = historyMonths(list);
+  const methods = historyMethods(list);
+  const count = (fn) => list.filter(fn).length;
+  const nFilters = activeFilters(f);
+  const shown = rows.slice(0, n);
+
+  const openMenu = (k) => (e) => {
+    if (pop && pop.k === k) return setPop(null);
+    const b = e.currentTarget.getBoundingClientRect();
+    const r = box.current ? box.current.getBoundingClientRect() : { top: 0, left: 0, right: 0 };
+    setPop({ k, top: b.bottom - r.top + 8, x: en ? b.left - r.left : r.right - b.right });
+  };
+  const hdr = (k, label, icon, on) => (
+    <button
+      type="button"
+      className={"co-thf" + (on || (pop && pop.k === k) ? " on" : "")}
+      data-hf={k}
+      aria-haspopup="menu"
+      aria-expanded={!!pop && pop.k === k}
+      onClick={openMenu(k)}
+    >
+      {label}
+      <Svg name={icon} size={14} w={2.2} />
+    </button>
   );
-  return (
-    <div className="co-hist">
-      <div className="co-card co-hist-t">
-        <table className="co-tbl">
-          <thead>
-            <tr>
-              <th>{tr("رقم الدفعة", "Payment no.")}</th>
-              <th>{tr("تاريخ الدفع", "Paid on")}</th>
-              <th>{tr("طريقة الدفع", "Method")}</th>
-              <th className="mid">{tr("الفواتير", "Invoices")}</th>
-              <th className="end">{tr("المبلغ", "Amount")}</th>
-              <th>{tr("الحالة", "Status")}</th>
-              <th aria-hidden="true" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((p) => (
-              <tr
-                key={p.id}
-                tabIndex={0}
-                onClick={() => onOpen(p)}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(p))}
-                aria-label={tr(`عرض إيصال الدفعة ${p.no}`, `Open receipt for payment ${p.no}`)}
-              >
-                <td>
-                  <b className="co-strong">
-                    <Ltr>{p.no}</Ltr>
-                  </b>
-                </td>
-                <td className="nw">
-                  <DateTime d={p.at} />
-                </td>
-                <td>{methodLabel(p.method, en)}</td>
-                <td className="mid">
-                  <Ltr>{p.count}</Ltr>
-                </td>
-                <td className="end nw">
-                  <Money v={p.amount} className="b" />
-                </td>
-                <td>
-                  <PayStatus state={p.state} />
-                </td>
-                <td>
-                  <span className="co-chev">{chev}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+  const pick = (k, v) => () => {
+    set(k, v);
+    setPop(null);
+  };
+  const methodOpts = [["", tr("كل الطرق", "All methods")], ...methods.map((m) => [m, methodLabel(m, en)])];
+  const stOpts = [["", tr("كل الحالات", "All statuses")], ...ST.map(([k, a, e]) => [k, en ? e : a])];
+  const monthOpts = [["", tr("كل الأشهر", "All months")], ...months.map((m) => [m, monthLabel(m, en)])];
+  const sel = (id, label, k, opts) => (
+    <div className="co-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="ctl">
+        <select id={id} value={f[k]} onChange={(e) => set(k, e.target.value)}>
+          {opts.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <span className="caret">
+          <Svg name="caretDown" size={18} />
+        </span>
       </div>
+    </div>
+  );
+
+  return (
+    <section className="co-card co-hist" ref={box}>
+      <div className="co-hist-hd">
+        <h1>{tr("سجل المدفوعات", "Payment history")}</h1>
+        <div className="co-fltr" data-fl="1">
+          <button
+            type="button"
+            className="co-fbtn"
+            aria-haspopup="dialog"
+            aria-expanded={fl}
+            aria-label={tr("تصفية", "Filters")}
+            title={tr("تصفية", "Filters")}
+            onClick={() => setFl(!fl)}
+          >
+            <Svg name="filter" size={20} />
+            {nFilters > 0 && <span className="co-fcount num">{nFilters}</span>}
+          </button>
+          {fl && (
+            <div className="co-fpop" role="dialog" aria-label={tr("تصفية", "Filters")}>
+              <div className="co-fpop-hd">
+                <b>{tr("تصفية", "Filters")}</b>
+                <button type="button" className="co-lnk" onClick={reset}>
+                  {tr("إعادة تعيين", "Reset")}
+                </button>
+              </div>
+              {sel("co-f-month", tr("تاريخ الدفع", "Paid on"), "month", monthOpts)}
+              {sel("co-f-method", tr("طريقة الدفع", "Method"), "method", methodOpts)}
+              {sel("co-f-st", tr("الحالة", "Status"), "st", stOpts)}
+            </div>
+          )}
+        </div>
+      </div>
+      {!rows.length && (
+        <div className="co-hist-none">
+          <b>{tr("لا توجد مدفوعات مطابقة", "No payments match")}</b>
+          <button type="button" className="co-lnk" onClick={reset}>
+            {tr("إعادة تعيين الفلاتر", "Reset filters")}
+          </button>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="co-hist-t">
+          <table>
+            <thead>
+              <tr>
+                <th>{tr("رقم الدفعة", "Payment no.")}</th>
+                <th>{hdr("date", tr("تاريخ الدفع", "Paid on"), "sort", !!f.month || f.sort === "asc")}</th>
+                <th>{hdr("method", tr("طريقة الدفع", "Method"), "lines", !!f.method)}</th>
+                <th>{tr("الفواتير", "Invoices")}</th>
+                <th>{tr("المبلغ", "Amount")}</th>
+                <th>{hdr("st", tr("الحالة", "Status"), "lines", !!f.st)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((p) => (
+                <tr
+                  key={p.id}
+                  tabIndex={0}
+                  onClick={() => onOpen(p)}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(p))}
+                  aria-label={tr(`عرض إيصال الدفعة ${p.no}`, `Open receipt for payment ${p.no}`)}
+                >
+                  <td className="strong">
+                    <Ltr>{p.no}</Ltr>
+                  </td>
+                  <td>
+                    <DateText d={p.at} />
+                  </td>
+                  <td>
+                    <span className="co-meth">
+                      <PayMark method={p.method} />
+                      {methodLabel(p.method, en)}
+                    </span>
+                  </td>
+                  <td>
+                    <Ltr>{p.count}</Ltr>
+                  </td>
+                  <td className="strong">
+                    <Money v={p.amount} />
+                  </td>
+                  <td>
+                    <PayStatus state={p.state} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {pop && (
+        <div
+          className="co-pop"
+          data-pop="1"
+          role="menu"
+          aria-label={{ date: tr("تاريخ الدفع", "Paid on"), method: tr("طريقة الدفع", "Method"), st: tr("الحالة", "Status") }[pop.k]}
+          style={{ top: pop.top, [en ? "left" : "right"]: Math.max(0, pop.x) }}
+        >
+          {pop.k === "date" && (
+            <>
+              <span className="co-pop-l">{tr("الشهر", "Month")}</span>
+              {monthOpts.map(([v, l]) => (
+                <Opt key={v} on={f.month === v} label={l} n={v ? count((p) => payMonth(p) === v) : list.length} onPick={pick("month", v)} />
+              ))}
+              <span className="co-pop-sep" />
+              <span className="co-pop-l">{tr("الترتيب", "Sort")}</span>
+              <Opt on={f.sort !== "asc"} label={tr("الأحدث أولاً", "Newest first")} onPick={pick("sort", "desc")} />
+              <Opt on={f.sort === "asc"} label={tr("الأقدم أولاً", "Oldest first")} onPick={pick("sort", "asc")} />
+            </>
+          )}
+          {pop.k === "method" &&
+            methodOpts.map(([v, l]) => (
+              <Opt
+                key={v}
+                on={f.method === v}
+                label={l}
+                n={v ? count((p) => String(p.method || "").toUpperCase() === v) : list.length}
+                onPick={pick("method", v)}
+              />
+            ))}
+          {pop.k === "st" &&
+            stOpts.map(([v, l]) => (
+              <Opt key={v} on={f.st === v} label={l} n={v ? count((p) => p.state === v) : list.length} onPick={pick("st", v)} />
+            ))}
+        </div>
+      )}
       <ul className="co-hist-c">
-        {rows.map((p) => (
+        {shown.map((p) => (
           <li key={p.id}>
             <button type="button" onClick={() => onOpen(p)}>
               <span className="a">
@@ -338,27 +528,35 @@ export function History({ list, loading, onOpen }) {
                 <PayStatus state={p.state} />
               </span>
               <span className="m">
-                <DateTime d={p.at} /> · {methodLabel(p.method, en)} · {count(p)}
+                <DateText d={p.at} /> ·{" "}
+                <span className="co-meth">
+                  <PayMark method={p.method} />
+                  {methodLabel(p.method, en)}
+                </span>{" "}
+                · <Ltr>{p.count}</Ltr> {tr("الفواتير", p.count === 1 ? "invoice" : "invoices")}
               </span>
               <span className="z">
                 <Money v={p.amount} className="b" />
-                {chev}
+                <Svg name={en ? "chevRight" : "chevLeft"} size={18} />
               </span>
             </button>
           </li>
         ))}
       </ul>
-      <div className="co-hist-ft" ref={end} aria-live="polite">
-        {more ? (
-          <Button variant="ghost" size="sm" onClick={() => setN((x) => x + PER)}>
-            {tr("عرض المزيد", "Show more")}
-          </Button>
-        ) : (
-          <span>
-            {tr("عرض جميع المدفوعات", "Showing all payments")} (<Ltr>{list.length}</Ltr>)
-          </span>
-        )}
-      </div>
-    </div>
+      {more && (
+        <div className="co-inf" ref={end} role="status">
+          {hasIO ? (
+            <>
+              <Spinner size={16} />
+              {tr("جارٍ تحميل المزيد…", "Loading more…")}
+            </>
+          ) : (
+            <button type="button" className="co-lnk" onClick={() => setN((x) => x + PER)}>
+              {tr("عرض المزيد", "Show more")}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

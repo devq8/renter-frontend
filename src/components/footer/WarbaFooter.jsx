@@ -1,28 +1,31 @@
-// Shared page footer, ported from the design's WarbaNav footer
-// (src/design/Property Management Dashboard/warba/nav.js, the `.wf` block).
-// Contacts and the copyright line come from the backend SiteFooter singleton
-// (GET /api/site/footer/, edited in Django admin); a blank value hides its icon.
+// Shared page footer, ported from the Warba design's footer
+// (../mullak_frontend_web/src/design/mullak/Main.dc.html, footer.navy / .wf-in): navy bar with the
+// reverse logo, the copyright line, the privacy link and the contact icons.
+// Contacts and the copyright line can be overridden by the backend SiteFooter
+// singleton (GET /api/site/footer/, edited in Django admin); until it loads,
+// or where a field is not a string, the Warba details in src/config/brand.js
+// are used. A blank value hides its icon.
 import React from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import "../../assets/warba/tokens.css";
 import "./warba-footer.css";
 import icons from "./footerIcons";
-import logoArDark from "../../assets/warba/logos/logo-ar-reverse-h.png";
-import logoEnDark from "../../assets/warba/logos/logo-en-reverse-h.png";
+import { logoReverse, logoAlt } from "../../assets/warba/logos";
+import brand from "../../config/brand";
 import { useLang } from "../auth/flow/lang";
 import { getSiteFooter } from "../../utils/api/site";
 
-// Shown until the settings load, or if the request fails. Mirrors the backend defaults.
+// Shown until the settings load, or if the request fails.
 const FALLBACK = {
-  email: "info@wuc.com.kw",
+  email: brand.email,
   phone: "",
-  whatsapp: "96566600499",
-  instagram_url: "https://www.instagram.com/wuc.com.kw/",
+  whatsapp: brand.whatsapp,
+  instagram_url: brand.instagram_url,
   x_url: "",
   linkedin_url: "",
-  rights_text_en: "Warba United Co. All rights reserved.",
-  rights_text_ar: "وربة المتحدة العقارية. جميع الحقوق محفوظة.",
+  rights_text_en: `${brand.name.en}. All rights reserved.`,
+  rights_text_ar: `${brand.name.ar}. جميع الحقوق محفوظة.`,
 };
 
 const digits = (v) => String(v || "").replace(/\D/g, "");
@@ -32,12 +35,12 @@ const CONTACTS = [
   ["Call", "phone", (v) => digits(v) && `tel:+${digits(v)}`, "اتصل بنا", "Call us"],
   ["Mail", "email", (v) => v && `mailto:${v}`, "راسلنا", "Email us"],
   ["Instagram", "instagram_url", (v) => v, "Instagram", "Instagram"],
-  ["X", "x_url", (v) => v, "X", "X"],
-  ["LinkedIn", "linkedin_url", (v) => v, "LinkedIn", "LinkedIn"],
+  ["X", "x_url", (v) => v, "إكس (تويتر)", "X (Twitter)"],
+  ["LinkedIn", "linkedin_url", (v) => v, "لينكدإن", "LinkedIn"],
   ["WhatsApp", "whatsapp", (v) => digits(v) && `https://wa.me/${digits(v)}`, "واتساب", "WhatsApp"],
 ];
 
-function Ic({ name, size = 18 }) {
+function Ic({ name, size = 20 }) {
   return (
     <svg
       width={size}
@@ -50,7 +53,7 @@ function Ic({ name, size = 18 }) {
 }
 
 export default function WarbaFooter() {
-  const { en, dir, tr } = useLang();
+  const { dir, tr, en } = useLang();
   const { data } = useQuery(["site-footer"], getSiteFooter, {
     staleTime: Infinity,
     retry: false,
@@ -64,28 +67,26 @@ export default function WarbaFooter() {
   }
 
   const label = tr("تذييل الصفحة", "Site footer");
-  const brand = tr("وربة المتحدة العقارية", "Warba United Co.");
   const rights = tr(cfg.rights_text_ar || FALLBACK.rights_text_ar, cfg.rights_text_en || FALLBACK.rights_text_en);
 
   return (
     <footer className="wf hide-on-print" dir={dir} aria-label={label}>
       <div className="wf-in">
-        <Link to="/dashboard" className="wf-logo" aria-label={tr("وربة المتحدة — الرئيسية", "Warba United — Home")}>
-          <img src={en ? logoEnDark : logoArDark} alt={brand} />
+        <Link to="/dashboard" className="wf-logo" aria-label={tr("وربة، الرئيسية", "Warba, Home")}>
+          <img src={logoReverse(en)} alt={logoAlt(en)} />
         </Link>
         <div className="wf-bot">
           <span className="wf-copy">
-            <Ic name="Copyright" size={14} />
-            <span dir="ltr">{new Date().getFullYear()}</span>
+            <span dir="ltr" className="num">
+              © {new Date().getFullYear()}
+            </span>
             <span>{rights}</span>
           </span>
-          <nav className="wf-legal" aria-label={label}>
-            <Link to="/privacy-policy" className="wf-l">
-              {tr("سياسة الخصوصية", "Privacy policy")}
-            </Link>
-          </nav>
+          <Link to="/privacy-policy" className="wf-l">
+            {tr("سياسة الخصوصية", "Privacy policy")}
+          </Link>
         </div>
-        <div className="wf-soc" aria-label={tr("الدعم والتواصل · تابعنا", "Support · Follow us")}>
+        <div className="wf-soc" role="group" aria-label={tr("الدعم والتواصل", "Support and contact")}>
           {CONTACTS.map(([icon, field, toHref, ar, enLabel]) => {
             const href = toHref(cfg[field]);
             if (!href) return null;

@@ -1,0 +1,48 @@
+/* Edit / Renew contract dialogs (design: ../mullak_frontend_web/src/design/mullak/ContractDetailsBody.dc.html,
+   mx edit modal: .mx-sec, .mx-h, .np-g3, .tgb, .mx-note, .mx-inform). The modal
+   shell, buttons and the .ct-seg segmented control come from ../ui.css; fields
+   from utils/form/wf.css (.np-field). */
+.ct-rn{display:flex;flex-direction:column;gap:22px;text-align:start}
+.ct-sec{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.ct-sec>.ct-g2,.ct-sec>.ct-g3{width:100%}
+.ct-lb{margin:0;font-size:15px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.ct-lb.ct-sub{font-size:13px;font-weight:500;color:var(--mkt-7A7D85,#7A7D85)}
+.ct-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.ct-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}
+.ct-g2>*,.ct-g3>*{min-width:0}
+.ct-delta{font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+.ctm-ov .np-field input.ct-net{background:var(--mkb-F7F6F2,#F7F6F2);font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A);cursor:default}
+
+.ct-per{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:12px;background:var(--mkb-F7F6F2,#F7F6F2)}
+.ct-per>div{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:start;align-items:flex-start}
+.ct-per small{font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+.ct-per b{font-size:15px;font-weight:600;color:var(--mkt-1C1F2A,#1C1F2A)}
+.ct-per>span{color:var(--mkt-7A7D85,#7A7D85);display:flex;font-size:18px}
+
+/* Toggle rows (design .tgb) */
+.ct-tgs{display:flex;flex-direction:column;gap:10px;width:100%}
+.ct-tg{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border:2px solid var(--mkl-E6E2DA,#E6E2DA);border-radius:12px;background:var(--mkb-FFFFFF,#FFFFFF)}
+.ct-tg+.ct-tg{margin-top:10px}
+.ct-tg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ct-tg b{font-size:14px;font-weight:500;color:var(--mkt-1C1F2A,#1C1F2A)}
+.ct-tg span{font-size:12px;color:var(--mkt-7A7D85,#7A7D85)}
+
+/* Notes (design .mx-note) */
+.ct-note{width:100%;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--mkb-F7F6F2,#F7F6F2);font-size:13px;line-height:1.6;color:var(--mkt-2A2D38,#2A2D38)}
+.ct-note.warn{background:var(--mkb-FBF1DE,#FBF1DE);color:var(--mkt-9A6A14,#9A6A14)}
+.ct-nb{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ct-nb>b{font-weight:600}
+.ct-ic{display:flex;color:var(--mkt-2E7D9A,#2E7D9A);flex-shrink:0;margin-top:2px}
+.ct-note.warn .ct-ic{color:inherit}
+
+.ct-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%}
+.ct-inform{display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin-inline-end:auto;font-size:13px;line-height:1.5;color:var(--mkt-7A7D85,#7A7D85)}
+.ct-inform .ct-ic{margin-top:0;color:var(--mkt-7A7D85,#7A7D85)}
+.ct-to{font-weight:500;color:var(--mkt-1C1F2A,#1C1F2A);white-space:nowrap}
+
+@media (max-width:639px){
+  .ct-g2,.ct-g3{grid-template-columns:minmax(0,1fr)}
+  .ct-foot{flex-wrap:wrap}
+  .ct-foot>.ct-inform{flex:1 1 100%}
+  .ct-foot>.ct-btn{flex:1 1 0}
+}

@@ -1,4 +1,4 @@
-// Extra glyphs from src/design/project/auth/parts.jsx (AU_XI, AU_G). Generated.
+// Extra glyphs (AU_XI, AU_G) from the original auth design. Generated.
 export const XI = {
   "lock": "<rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>",
   "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.7\"/><path d=\"m4 7.5 8 5.5 8-5.5\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",

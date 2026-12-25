@@ -28,12 +28,13 @@ export function parseDay(value) {
 
 const dayDiff = (a, b) => Math.round((a - b) / 86400000);
 
-// dd/mm/yyyy. In Arabic a right-to-left mark follows each slash so the parts
-// keep their order inside right-to-left text.
+// dd/mm/yyyy in both languages, as the design writes dates. No direction
+// marks: a plain date reads the same inside Arabic text and inside the
+// left-to-right number spans (<bdi dir="ltr">, .num) that many screens wrap it in,
+// where marks would scramble its parts.
 export function fmtDate(d, en) {
   if (!d) return "";
-  const s = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-  return en ? s : s.replace(/\//g, "/‏");
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 }
 
 // "2026-11" → "نوفمبر 2026" / "November 2026".
@@ -54,6 +55,8 @@ const STATUS = {
 };
 
 const SUB_COLOR = { overdue: "var(--error-fg)", upcoming: "var(--warning-fg)" };
+// The due-date line's colour class on the page (invoices.css .ib-sub.bad / .warn).
+const SUB_TONE = { overdue: "bad", upcoming: "warn" };
 
 function dueSubOf(status, due, paidOn, today, en) {
   const t = (ar, english) => (en ? english : ar);
@@ -111,6 +114,8 @@ export function buildRow(inv, { en, today = new Date() }) {
     dueTxt: fmtDate(due, en),
     dueSub: due ? dueSubOf(st.key, due, paidDate(inv.payments), day, en) : "",
     dueSubC: SUB_COLOR[st.key] || "var(--text-muted)",
+    dueTone: SUB_TONE[st.key] || "",
+    amount: num(inv.payable_amount),
     amtTxt: fmtKD(inv.payable_amount),
     tone: st.tone,
     stLabel: en ? st.en : st.ar,

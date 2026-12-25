@@ -1,5 +1,6 @@
-// "New contract" modal on the property details page (design: PropertyDetailsAR.dc.html,
-// cOpen / ccOpen; also the Contracts page, ContractsAR.dc.html). Steps: pick a unit, find the tenant by civil ID (or send the
+// "New contract" modal on the property details page and the Contracts page
+// (design: ../mullak_frontend_web/src/design/mullak/ContractsBody.dc.html, modal="newContract" and
+// "confirmContract"; boards ContractsNew / ContractsNewAr). Steps: pick a unit, find the tenant by civil ID (or send the
 // company registration link), set the terms, attach documents, review, create.
 // Contracts are created Active; documents upload right after the contract exists.
 import React, { useEffect, useMemo, useState } from "react";
@@ -8,12 +9,12 @@ import "../../dashboard/home/home.css";
 import "./property-details.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
-import { Modal, Button } from "../../auth/flow/ds";
 import { addContract, uploadContractDocument } from "../../../utils/api/contracts";
 import { listUnit } from "../../../utils/api/units";
 import { lookupTenantByCid, getTenantInviteUid, sendTenantInvite, updateTenant } from "../../../utils/api/tenants";
-import { Field, TextField, SelectField, DateField, UploadButton, FormGrid2, AffixField, ToggleRow } from "../../../utils/form/wf";
-import { Icon, Avatar, Badge } from "./parts";
+import { Field, TextField, SelectField, DateField, UploadButton, FormGrid2, AffixField, ToggleRow, StatusPill } from "../../../utils/form/wf";
+import { Avatar } from "./parts";
+import { MkIcon } from "../mk";
 import { findCc, ccFlag, ccLength, fmtPhone, phoneError } from "../../auth/flow/parts";
 import NationalityDropdown from "../../../utils/form/NationalityDropdown";
 import { NATIONALITIES } from "../../../utils/nationalities";
@@ -35,7 +36,7 @@ const DOC_TYPES = [
 
 const T = {
   en: {
-    title: "New contract", secUnit: "UNIT AND TENANT", unit: "Unit no.", unitPh: "Select a unit", noUnits: "No units in this property.", noUnitsAll: "You have no units yet.", vacTag: "vacant", letTag: "let",
+    title: "New contract", secUnit: "Unit and tenant", unit: "Unit no.", unitPh: "Select a unit", noUnits: "No units in this property.", noUnitsAll: "You have no units yet.", vacTag: "vacant", letTag: "let",
     civil: "Tenant civil ID", civilPh: "12-digit civil ID", find: "Find tenant", idErr: "Civil ID must be 12 digits",
     civilHint: "Tenants register through a link, so their details come from their profile.",
     reg: "Registered", since: (d) => `Registered since ${d}`, change: "Change", edit: "Edit details", saveInfo: "Save details", cancel: "Cancel",
@@ -48,14 +49,15 @@ const T = {
     sentT: (p) => <>Registration link sent on WhatsApp to {p}</>, sendFailed: "Couldn't send the WhatsApp message", alreadyOurs: "This number belongs to one of your registered tenants, so they've been selected.", registeredQ: "This number is already registered on Warba. They can't sign up again with it, but they can forward the invitation to the person who needs it. Send anyway?", sendAnyway: "Send anyway", recentlySent: "An invitation was already sent to this number in the last 24 hours.", numberLimit: "This number has received too many invitations today. Try again tomorrow.", otherNew: "Registered with another company. Creating this contract adds them to your tenants.", tooMany: "Too many invitations sent. Try again later.", sendOff: "WhatsApp invitations aren't set up yet. Copy the link and send it to the tenant.", code: "Country code",
     sentB: "After the tenant registers, search their civil ID again to continue.",
     copy: "Copy link", copied: "Link copied",
-    secTerms: "CONTRACT TERMS", date: "Contract date", start: "Start date", end: "End date", first: "First payment date",
+    secTerms: "Contract terms", date: "Contract date", start: "Start date", end: "End date", first: "First payment date",
     rent: "Monthly rent", kd: "KD", flex: "Flexible payment",
     flexD: "The tenant can choose which invoices to pay. When off, the tenant must pay all outstanding invoices together.",
     block: "Auto-block after 2 months of unpaid rent", blockD: "The tenant's access is blocked automatically when 2 monthly payments are missed.",
-    secDocs: "CONTRACT DOCUMENTS", docType: "Document type", upload: "Upload", docsNone: "No documents uploaded yet.", del: "Delete",
+    secDocs: "Contract documents", docType: "Document type", upload: "Upload", docsNone: "No documents uploaded yet.", del: "Delete",
     create: "Create contract",
     errEnd: "End date must be after the start date", errFirst: "First payment can't be before the start date", errRent: "Enter the monthly rent",
     ccTitle: "Confirm new contract", ccSub: "Review the contract details before creating it.", ccYes: "Confirm and create", back: "Back",
+    hintStart: "Select a unit and find the tenant by civil ID.", hintReady: "Fill in the contract terms, then create the contract.",
     tenant: "Tenant", yes: "Yes", no: "No", docsN: (n) => (n ? `${n} ${n === 1 ? "document" : "documents"}` : "None"),
     ccMsg: (n) => `A message will be sent to ${n} confirming the contract has been created.`,
     ccInv: (a, d) => `The first rent invoice of ${a} KD will be due on ${d}.`,
@@ -84,6 +86,7 @@ const T = {
     create: "إنشاء العقد",
     errEnd: "تاريخ النهاية يجب أن يكون بعد تاريخ البداية", errFirst: "لا يمكن أن تسبق أول دفعة تاريخ البداية", errRent: "أدخل الإيجار الشهري",
     ccTitle: "تأكيد إنشاء العقد", ccSub: "راجع بيانات العقد قبل إنشائه.", ccYes: "تأكيد وإنشاء العقد", back: "رجوع",
+    hintStart: "اختر الوحدة وابحث عن المستأجر برقمه المدني.", hintReady: "أكمل شروط العقد ثم أنشئ العقد.",
     tenant: "المستأجر", yes: "نعم", no: "لا", docsN: (n) => (n === 0 ? "لا يوجد" : n === 1 ? "مستند واحد" : n === 2 ? "مستندان" : `${n} مستندات`),
     ccMsg: (n) => `سيتم إرسال رسالة إلى ${n} تفيد بإنشاء العقد.`,
     ccInv: (a, d) => `أول فاتورة إيجار بقيمة ${a} د.ك تستحق بتاريخ ${d}.`,
@@ -110,6 +113,54 @@ const firstError = (err) => {
   const v = data.detail || data.error || Object.values(data)[0];
   return Array.isArray(v) ? v[0] : typeof v === "string" ? v : null;
 };
+
+// Pill button from the design's np-btn rules (utils/form/wf.css).
+function Btn({ variant = "primary", size, loading, disabled, children, ...rest }) {
+  const v = variant === "outline" ? "np-outline" : variant;
+  return (
+    <button type="button" className={`np-btn ${v}${size === "sm" ? " sm" : ""}`} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
+      {loading && <span className="np-spin" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+
+// The design's modal frame (np-overlay / np-box): title bar, scrolling body,
+// footer on the warm strip. Escape and a backdrop click close it (when onClose
+// is given); the page behind does not scroll while it is open.
+function Shell({ title, width, dir, onClose, closeLabel, footer, children }) {
+  useEffect(() => {
+    if (!onClose) return undefined;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+  return (
+    <div className="np-overlay ncm" role="dialog" aria-modal="true" aria-labelledby="nc-title" dir={dir} onClick={onClose}>
+      <div className="np-box" style={{ width }} onClick={(e) => e.stopPropagation()}>
+        <div className="np-head">
+          <h2 id="nc-title">{title}</h2>
+          {onClose && (
+            <button type="button" className="np-x" onClick={onClose} aria-label={closeLabel}>
+              <MkIcon d="close" size={20} />
+            </button>
+          )}
+        </div>
+        <div className="np-body">
+          {children}
+          <div className="np-foot">{footer}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Mobile number with a typed country code, as on the sign-in screen: flag +
 // editable "+965" then the number. Always left to right, whatever the page direction.
@@ -318,6 +369,8 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
     return d ? (en ? d[2] : d[1]) : k;
   };
 
+  if (!open) return null;
+
   if (confirming) {
     const rows = [
       [t.unit, unitRow ? `${unitRow.unit} · ${unitRow.where}` : "—"],
@@ -333,52 +386,50 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
       [en ? "Documents" : "المستندات", t.docsN(docs.length)],
     ];
     return (
-      <Modal open={open} onClose={create.isLoading ? undefined : () => setConfirming(false)} title={t.ccTitle} width={640} dir={dir} closeLabel={en ? "Close" : "إغلاق"}
+      <Shell onClose={create.isLoading ? undefined : () => setConfirming(false)} title={t.ccTitle} width={640} dir={dir} closeLabel={en ? "Close" : "إغلاق"}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirming(false)} disabled={create.isLoading}>{t.back}</Button>
-            <Button onClick={() => create.mutate()} loading={create.isLoading}>
-              <Icon name="CheckmarkCircle" size={18} />
+            <Btn variant="ghost" onClick={() => setConfirming(false)} disabled={create.isLoading}>{t.back}</Btn>
+            <Btn onClick={() => create.mutate()} loading={create.isLoading}>
+              <MkIcon d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3" size={18} />
               {t.ccYes}
-            </Button>
+            </Btn>
           </>
         }
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <span style={{ fontSize: 14, color: "var(--text-muted)" }}>{t.ccSub}</span>
+          <span className="nc-muted14">{t.ccSub}</span>
           <div className="pd-ccsum">
             {rows.map(([k, v, accent]) => (
               <div className="pd-ccrow" key={k}>
                 <span className="pd-tfl">{k}</span>
-                <span className="pd-tfv" dir="auto" style={accent ? { color: "var(--accent)" } : undefined}>{v}</span>
+                <span className={`pd-tfv num${accent ? " big" : ""}`} dir="auto">{v}</span>
               </div>
             ))}
           </div>
           <div className="pd-ccnote">
-            <div><span><Icon name="Notifications" size={18} /></span><span>{t.ccMsg(tenantName)}</span></div>
-            <div><span><Icon name="Receipt" size={18} /></span><span>{t.ccInv(fmtKD(terms.rent), firstDue(terms.first))}</span></div>
+            <div><span><MkIcon d="bell" size={18} /></span><span>{t.ccMsg(tenantName)}</span></div>
+            <div><span><MkIcon d="receipt" size={18} /></span><span className="num">{t.ccInv(fmtKD(terms.rent), firstDue(terms.first))}</span></div>
           </div>
         </div>
-      </Modal>
+      </Shell>
     );
   }
 
-  // .wh-root carries the page font and start alignment, so the modal looks the same
-  // on the Contracts page as inside the Property page.
   return (
-    <div className="wh-root" style={{ background: "none" }}>
-    <Modal open={open} onClose={onClose} title={t.title} width={820} dir={dir} closeLabel={en ? "Close" : "إغلاق"}
+    <Shell onClose={onClose} title={t.title} width={820} dir={dir} closeLabel={en ? "Close" : "إغلاق"}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>{t.cancel}</Button>
-          <Button disabled={!ready} onClick={() => validate() && setConfirming(true)}>{t.create}</Button>
+          <span className="hint">{ready ? t.hintReady : t.hintStart}</span>
+          <Btn variant="ghost" onClick={onClose}>{t.cancel}</Btn>
+          <Btn disabled={!ready} onClick={() => validate() && setConfirming(true)}>{t.create}</Btn>
         </>
       }
     >
-      <div className="pd-modal" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div className="np">
         {/* Unit and tenant */}
-        <div className="pd-sec">
-          <span className="pd-ov" style={{ fontSize: 12 }}>{t.secUnit}</span>
+        <div className="np-sec">
+          <span className="np-ov">{t.secUnit}</span>
           <FormGrid2>
             <SelectField id="nc-unit" label={t.unit} required value={unit} onChange={setUnit} options={unitOpts} placeholder={t.unitPh}
               hint={choices.length || (!units && allQ.isLoading) ? undefined : units ? t.noUnits : t.noUnitsAll} />
@@ -388,9 +439,9 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
                   <TextField id="nc-cid" label={t.civil} required value={cid} error={cidErr} placeholder={t.civilPh} ltr inputMode="numeric" maxLength={12}
                     onChange={(v) => { setCid(v.replace(/\D/g, "").slice(0, 12)); setCidErr(""); if (look === "none") setLook("idle"); }}
                     onKeyDown={(e) => e.key === "Enter" && find()} />
-                  <Button variant="outline" onClick={find} loading={lookup.isLoading}>
+                  <Btn variant="outline" onClick={find} loading={lookup.isLoading}>
                     {t.find}
-                  </Button>
+                  </Btn>
                 </div>
                 <span className="pd-hint">{t.civilHint}</span>
               </div>
@@ -403,20 +454,20 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
                 <Avatar name={tenantName} size={40} />
                 <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <span dir="auto" style={{ fontWeight: 700, fontSize: 16, color: "var(--text-strong)" }}>{tenantName}</span>
-                    <Badge tone="success">{t.reg}</Badge>
+                    <span dir="auto" className="nc-tname">{tenantName}</span>
+                    <StatusPill tone="success" size="sm">{t.reg}</StatusPill>
                   </div>
                   {tenant.created_at && <span className="pd-hint">{t.since(fmtDate(String(tenant.created_at).slice(0, 10)))}</span>}
                   {tenant.linked === false && <span className="pd-hint">{t.otherNew}</span>}
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
                   {tenant.editable !== false && (
-                    <Button variant="outline" size="sm" disabled={!!editing} onClick={() => setEditing({ ...tenant })}>
-                      <Icon name="Pencil" size={16} />
+                    <Btn variant="outline" size="sm" disabled={!!editing} onClick={() => setEditing({ ...tenant })}>
+                      <MkIcon d="pencil" size={16} />
                       {t.edit}
-                    </Button>
+                    </Btn>
                   )}
-                  <Button variant="ghost" size="sm" onClick={resetTenant}>{t.change}</Button>
+                  <Btn variant="ghost" size="sm" onClick={resetTenant}>{t.change}</Btn>
                 </div>
               </div>
               {!editing ? (
@@ -430,7 +481,7 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
                     <span className="pd-tfl">{t.phone}</span>
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span className="pd-tfv" dir="ltr">{tenant.mobile || "—"}</span>
-                      <span title={t.phoneLock} style={{ display: "flex", color: "var(--success)" }}><Icon name="CheckmarkCircle" size={14} /></span>
+                      <span title={t.phoneLock} className="nc-ok"><MkIcon d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3" size={14} sw={2.4} /></span>
                     </span>
                   </div>
                   {[
@@ -456,8 +507,8 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
                     <span className="pd-tfl">{t.phone}</span>
                     <div className="pd-lockfld">
                       <span className="pd-tfv" dir="ltr">{tenant.mobile || "—"}</span>
-                      <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 700, color: "var(--success)" }}>
-                        <Icon name="CheckmarkCircle" size={13} />{t.verified}
+                      <span className="nc-ok" style={{ alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600 }}>
+                        <MkIcon d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3" size={13} />{t.verified}
                       </span>
                     </div>
                     <span className="pd-hint">{t.phoneLock}</span>
@@ -468,8 +519,8 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
                   <TextField id="nc-t-paci" label={t.paci} value={editing.paci} ltr inputMode="numeric" maxLength={8}
                     onChange={(v) => setEditing((s) => ({ ...s, paci: v.replace(/\D/g, "").slice(0, 8) }))} />
                   <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                    <Button variant="ghost" size="sm" onClick={() => setEditing(null)} disabled={saveTenant.isLoading}>{t.cancel}</Button>
-                    <Button size="sm" onClick={() => saveTenant.mutate(editing)} loading={saveTenant.isLoading} disabled={!/^\d{12}$/.test(editing.cid || "")}>{t.saveInfo}</Button>
+                    <Btn variant="ghost" size="sm" onClick={() => setEditing(null)} disabled={saveTenant.isLoading}>{t.cancel}</Btn>
+                    <Btn size="sm" onClick={() => saveTenant.mutate(editing)} loading={saveTenant.isLoading} disabled={!/^\d{12}$/.test(editing.cid || "")}>{t.saveInfo}</Btn>
                   </div>
                 </div>
               )}
@@ -479,36 +530,36 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
           {look === "none" && !sent && (
             <div className="pd-nfbox">
               <div style={{ display: "flex", gap: 10 }}>
-                <span style={{ display: "flex", color: "var(--warning)", marginTop: 2 }}><Icon name="InformationCircle" size={18} /></span>
+                <span className="nc-ic warn"><MkIcon d="info" size={18} /></span>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <span style={{ fontWeight: 700, color: "var(--text-strong)" }}>{t.noneT}</span>
+                  <span className="nc-strong">{t.noneT}</span>
                   <span style={{ fontSize: 13 }}>{t.noneB}</span>
                 </div>
               </div>
               <div className="pd-uprow">
                 <PhoneField id="nc-phone" label={t.tPhone} codeLabel={t.code} cc={phoneCc} onCc={setPhoneCc} value={phone}
                   onChange={(v) => { setPhone(v); setPhoneTouched(false); setConfirmSend(false); }} error={phoneTouched ? phoneErr : undefined} />
-                <Button disabled={!phone} loading={invite.isLoading} onClick={() => {
+                <Btn disabled={!phone} loading={invite.isLoading} onClick={() => {
                   if (phoneErr) { setPhoneTouched(true); return; }
                   invite.mutate(false);
                 }}>
                   {t.send}
-                </Button>
+                </Btn>
               </div>
               {confirmSend && (
                 <div className="pd-confirmsend" role="alert">
                   <span>{t.registeredQ}</span>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <Button size="sm" loading={invite.isLoading} onClick={() => invite.mutate(true)}>{t.sendAnyway}</Button>
-                    <Button variant="ghost" size="sm" onClick={() => setConfirmSend(false)}>{t.cancel}</Button>
+                    <Btn size="sm" loading={invite.isLoading} onClick={() => invite.mutate(true)}>{t.sendAnyway}</Btn>
+                    <Btn variant="ghost" size="sm" onClick={() => setConfirmSend(false)}>{t.cancel}</Btn>
                   </div>
                 </div>
               )}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <Button variant="ghost" size="sm" disabled={!link} onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}>
+                <Btn variant="ghost" size="sm" disabled={!link} onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}>
                   {copied ? t.copied : t.copy}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={resetTenant}>{t.tryOther}</Button>
+                </Btn>
+                <Btn variant="ghost" size="sm" onClick={resetTenant}>{t.tryOther}</Btn>
               </div>
             </div>
           )}
@@ -516,37 +567,37 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
           {look === "none" && sent && (
             <div className="pd-sentbox">
               <div style={{ display: "flex", gap: 10 }}>
-                <span style={{ display: "flex", color: "var(--success)", marginTop: 2 }}><Icon name="CheckmarkCircle" size={18} /></span>
+                <span className="nc-ic ok"><MkIcon d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3" size={18} /></span>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <span style={{ fontWeight: 700, color: "var(--text-strong)" }}>{t.sentT(<bdi dir="ltr">{phoneCc} {fmtPhone(phone)}</bdi>)}</span>
+                  <span className="nc-strong">{t.sentT(<bdi dir="ltr">{phoneCc} {fmtPhone(phone)}</bdi>)}</span>
                   <span style={{ fontSize: 13 }}>{t.sentB}</span>
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <Button variant="outline" size="sm" onClick={() => {
+                <Btn variant="outline" size="sm" onClick={() => {
                   navigator.clipboard?.writeText(link).then(() => setCopied(true));
                 }}>
                   {copied ? t.copied : t.copy}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={resetTenant}>{t.tryOther}</Button>
+                </Btn>
+                <Btn variant="ghost" size="sm" onClick={resetTenant}>{t.tryOther}</Btn>
               </div>
             </div>
           )}
         </div>
 
         {/* Terms */}
-        <div className="pd-sec">
-          <span className="pd-ov" style={{ fontSize: 12 }}>{t.secTerms}</span>
+        <div className="np-sec">
+          <span className="np-ov">{t.secTerms}</span>
           {/* Same 3-column grid as the dates below, so it is as wide as the start date. */}
-          <div className="pd-grid3">
+          <div className="np-g3">
             <DateField id="nc-date" label={t.date} required value={terms.contract_date} onChange={setTerm("contract_date")} error={errs.contract_date?.trim()} placeholder={en ? ["DD", "MM", "YYYY"] : ["يوم", "شهر", "سنة"]} />
           </div>
-          <div className="pd-grid3">
+          <div className="np-g3">
             <DateField id="nc-start" label={t.start} required value={terms.start} onChange={setTerm("start")} error={errs.start?.trim()} placeholder={en ? ["DD", "MM", "YYYY"] : ["يوم", "شهر", "سنة"]} />
             <DateField id="nc-end" label={t.end} required value={terms.end} onChange={setTerm("end")} error={errs.end?.trim()} placeholder={en ? ["DD", "MM", "YYYY"] : ["يوم", "شهر", "سنة"]} />
             <DateField id="nc-first" label={t.first} required value={terms.first} onChange={setTerm("first")} error={errs.first?.trim()} placeholder={en ? ["DD", "MM", "YYYY"] : ["يوم", "شهر", "سنة"]} />
           </div>
-          <div className="pd-grid3">
+          <div className="np-g3">
             <AffixField id="nc-rent" label={t.rent} required suffix={t.kd} value={terms.rent} placeholder="0.000" inputMode="decimal" error={errs.rent}
               onChange={(v) => setTerms((s) => ({ ...s, rent: v.replace(/[^\d.]/g, "") }))} />
           </div>
@@ -557,9 +608,9 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
         </div>
 
         {/* Documents */}
-        <div className="pd-sec">
+        <div className="np-sec">
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
-            <span className="pd-ov" style={{ fontSize: 12 }}>{t.secDocs}</span>
+            <span className="np-ov">{t.secDocs}</span>
             <span className="pd-hint">{t.docsN(docs.length)}</span>
           </div>
           <div className="np-up">
@@ -569,24 +620,23 @@ export function ContractModal({ open, onClose, propertyId, units, en, dir }) {
           <div style={{ display: "flex", flexDirection: "column" }}>
             {docs.map((d, i) => (
               <div className="pd-docrow" key={`${d.file.name}-${i}`}>
-                <span className="pd-iic"><Icon name="DocumentText" size={16} /></span>
+                <span className="pd-iic"><MkIcon d="doc" size={16} /></span>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: 1 }}>
-                  <span style={{ fontWeight: 700, color: "var(--text-strong)", fontSize: 14 }}>{docLabel(d.type)}</span>
-                  <span style={{ display: "flex", gap: 6, fontSize: 12, color: "var(--text-muted)", minWidth: 0 }}>
+                  <span className="nc-strong" style={{ fontSize: 14 }}>{docLabel(d.type)}</span>
+                  <span className="nc-docm">
                     <bdi dir="ltr" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{d.file.name}</bdi>
                     <span style={{ whiteSpace: "nowrap" }}>· {d.file.size >= 1e6 ? `${(d.file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(d.file.size / 1024))} KB`}</span>
                   </span>
                 </div>
-                <button type="button" className="pd-ibtn ghost sm" aria-label={t.del} title={t.del} onClick={() => setDocs((s) => s.filter((_, j) => j !== i))}>
-                  <Icon name="Trash" size={16} />
+                <button type="button" className="np-del" aria-label={t.del} title={t.del} onClick={() => setDocs((s) => s.filter((_, j) => j !== i))}>
+                  <MkIcon d="trash" size={16} />
                 </button>
               </div>
             ))}
-            {!docs.length && <div style={{ padding: "8px 0", fontSize: 14, color: "var(--text-muted)" }}>{t.docsNone}</div>}
+            {!docs.length && <div className="nc-none">{t.docsNone}</div>}
           </div>
         </div>
       </div>
-    </Modal>
-    </div>
+    </Shell>
   );
 }

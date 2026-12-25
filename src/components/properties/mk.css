@@ -1,0 +1,25 @@
+/* Warba KPI cards and shared bits (mk.jsx), from ../mullak_frontend_web/src/design/mullak/PropertiesBody.dc.html
+   and PropertyDetailsBody.dc.html. The var(--mk?-HEX,#HEX) values flip in dark mode
+   (src/assets/warba/tokens.css). */
+.mk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.mk-kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:20px;background:var(--mkb-FFFFFF,#FFFFFF);border:2px solid var(--mkl-E6E2DA,#E6E2DA);box-sizing:border-box;min-width:0}
+.mk-kpi.navy{background:var(--mkb-1C1F2A,#1C1F2A);border-color:transparent}
+.mk-kpi>*{position:relative}
+.mk-kpi>.mk-sky{position:absolute;bottom:0;inset-inline-end:0;width:70%;height:70%;pointer-events:none}
+.mk-kpi-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mk-kpi-l{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mkt-494C56,#494C56)}
+[dir="rtl"] .mk-kpi-l{font-size:13px;letter-spacing:0;text-transform:none}
+.mk-kpi.navy .mk-kpi-l{color:rgba(255,255,255,.62)}
+.mk-kpi-ic{flex:none;width:36px;height:36px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--mkb-F7F6F2,#F7F6F2);color:var(--mkt-1C1F2A,#1C1F2A)}
+.mk-kpi.navy .mk-kpi-ic{background:var(--mkb-2F3340,#2F3340);color:#FFFFFF}
+.mk-kpi-v{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.mk-kpi-v>.num:first-child{font-size:34px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--mkt-1C1F2A,#1C1F2A)}
+.mk-kpi-v .u{font-size:15px;color:var(--mkt-494C56,#494C56)}
+.mk-kpi-v .x{font-size:13px;color:var(--mkt-494C56,#494C56)}
+.mk-kpi.navy .mk-kpi-v>.num:first-child{color:#BD9A5F}
+.mk-kpi.navy .mk-kpi-v .u{color:rgba(255,255,255,.62)}
+.mk-kpi-d{font-size:13px;font-weight:500;color:var(--mkt-494C56,#494C56)}
+.mk-kpi.navy .mk-kpi-d{color:rgba(255,255,255,.72)}
+.mk-kpi-d.success{color:var(--mkt-2F7D1B,#2F7D1B)}
+.mk-kpi-d.error{color:var(--mkt-B5271C,#B5271C)}
+.mk-kpi-d.warning{color:var(--mkt-9A6A14,#9A6A14)}

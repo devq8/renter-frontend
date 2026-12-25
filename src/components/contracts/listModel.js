@@ -1,6 +1,6 @@
 // Contracts list: turns /api/contracts/ rows into what the page shows, following
-// src/design/Property Management Dashboard/warba/ContractsAR.dc.html (its
-// renderVals) and warba/contracts-data.js. Pure functions, unit-tested.
+// ../mullak_frontend_web/src/design/mullak/ContractsBody.dc.html (its renderVals). Pure functions,
+// unit-tested.
 import dayjs from "dayjs";
 import { fmtMobile } from "../payments/model";
 
@@ -8,6 +8,9 @@ const DAY = 86400000;
 
 export const kd = (n) =>
   Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+// The design's amt(): "KD 700.000" in English, "700.000 د.ك" in Arabic.
+export const amt = (n, en) => (en ? `KD ${kd(n)}` : `${kd(n)} د.ك`);
 
 export const ST = {
   active: { ar: "ساري", en: "Active", tone: "success" },
@@ -42,6 +45,7 @@ export function texts(en) {
           return `Since ${p(y, "year", "years")}${m ? ` ${p(m, "month", "months")}` : ""}`;
         },
         noDisc: "No discount",
+        disc: (n) => `After KD ${n} discount`,
         od1: "1 overdue invoice",
         odN: (n) => `${n} overdue invoices`,
         none: "None",
@@ -71,6 +75,7 @@ export function texts(en) {
           return "منذ " + arYr2(y) + (m ? " و" + arMo2(m) : "");
         },
         noDisc: "بدون خصم",
+        disc: (n) => `بعد خصم ${n} د.ك`,
         od1: "فاتورة متأخرة",
         odN: (n) => `${n} فواتير متأخرة`,
         none: "لا يوجد",
@@ -80,7 +85,7 @@ export function texts(en) {
         showing: (a, b) => `عرض ${a} من ${b} عقد`,
         of: (n) => `من ${n} عقد`,
         s1d: (n) => `${n} تنتهي خلال 60 يوماً`,
-        s2d: (n) => `بعد الخصم · ${n} عقد`,
+        s2d: (n) => `بعد الخصم · ${n} عقود`,
         s3d: (c, i) => `${i} فواتير · ${c} عقود`,
         s4u: "عقود",
         s4d: "بحاجة إلى مراجعة التجديد",
@@ -125,7 +130,8 @@ export function buildRow(c, en, today = dayjs()) {
   const left = Math.round((stop - now) / DAY);
   const upTo = status === "ended" ? Math.min(now, stop) : now;
   const elapsed = end > start ? Math.max(0, Math.min(100, Math.round(((upTo - start) / (end - start)) * 100))) : 100;
-  const net = Number(c.rent || 0);
+  const disc = Number(c.rent_discount || 0);
+  const net = Math.max(0, Number(c.rent || 0) - disc);
   const owed = Number(c.total_overdue_amount || 0);
   const owedN = Number(c.total_overdue_invoices ?? (owed > 0 ? NaN : 0));
   const st = ST[status];
@@ -165,10 +171,13 @@ export function buildRow(c, en, today = dayjs()) {
     leftC: status === "expiring" ? "#9A6A14" : "var(--text-muted)",
     net,
     netTxt: kd(net),
-    discTxt: t.noDisc,
+    netAmt: amt(net, en),
+    disc,
+    discTxt: disc ? t.disc(kd(disc)) : t.noDisc,
     owed,
     owedN: Number.isNaN(owedN) ? null : owedN,
     owedTxt: owed ? kd(owed) : "—",
+    owedAmt: owed ? amt(owed, en) : "—",
     owedCur: owed ? t.kd : "",
     owedC: owed ? "var(--error)" : "var(--text-muted)",
     // Until the backend sends total_overdue_invoices the count is unknown.
@@ -240,9 +249,13 @@ export function buildStats(all, en) {
 
 // Footer totals for the rows on screen.
 export function shownTotals(rows) {
+  const rent = rows.reduce((a, r) => a + (inForce(r) ? r.net : 0), 0);
+  const owed = rows.reduce((a, r) => a + r.owed, 0);
   return {
-    rent: kd(rows.reduce((a, r) => a + (inForce(r) ? r.net : 0), 0)),
-    owed: kd(rows.reduce((a, r) => a + r.owed, 0)),
+    rent: kd(rent),
+    owed: kd(owed),
+    rentN: rent,
+    owedN: owed,
     owedC: rows.some((r) => r.owed > 0) ? "var(--error)" : "var(--text-strong)",
   };
 }

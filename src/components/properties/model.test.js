@@ -111,15 +111,17 @@ test("rows sort by weakest collection and totals add up", () => {
   expect(vm.total.coll).toBe("1,000.000");
   expect(vm.total.pct).toBe(71);
   expect(vm.total.owed).toBe("400.000");
-  expect(vm.stats.occupancy.value).toBe("16");
-  expect(vm.stats.occupancy.unit).toBe("of 20 units");
+  expect(vm.stats.occupancy.value).toBe("80");
+  expect(vm.stats.occupancy.unit).toBe("%");
+  expect(vm.stats.occupancy.extra).toBe("16/20 units");
+  expect(vm.stats.occupancy.delta).toBe("4 vacant units");
   expect(vm.sub).toBe("2 properties · 20 units");
   expect(vm.collHeader).toBe("November collection");
 });
 
 test("collection colour bands", () => {
   expect(pctColor(95)).toBe("var(--success)");
-  expect(pctColor(80)).toBe("var(--accent)");
+  expect(pctColor(80)).toBe("var(--text-strong)");
   expect(pctColor(65)).toBe("var(--warning)");
   expect(pctColor(10)).toBe("var(--error)");
 });

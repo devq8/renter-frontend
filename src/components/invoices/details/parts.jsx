@@ -1,29 +1,23 @@
-// Small pieces of the Invoice details page (design inv/parts.jsx): icons, money,
-// cards and rows, copy buttons, payment and channel marks.
+// Small pieces of the Invoice details page, ported from
+// ../mullak_frontend_web/src/design/mullak/InvoiceDetailsBody.dc.html: section cards, label/value
+// rows, copy buttons, payment and channel marks. Styles in invoice-details.css
+// (scoped under .ivd). Buttons, pills, money and icons come from ../ui.
 import React, { useState } from "react";
 import icons from "./icons";
-import { MethodMark } from "../../payments/parts";
-import { kd } from "../../payments/parts";
+import { Ic, P } from "../ui";
+import KnetMark from "../../../assets/images/knet-badge.png";
+import CardMark from "../../../assets/images/pay-visa.svg";
+import AppleMark from "../../../assets/images/pay-applepay.svg";
 
+// The older filled icon set (icons.js), kept for anything still importing it.
 export function Icon({ name, size = 18, style, ...rest }) {
   const d = icons[name];
   if (!d) return null;
   return <svg width={size} height={size} viewBox={d.viewBox} fill="none" aria-hidden="true" style={{ display: "block", flex: "none", ...style }} dangerouslySetInnerHTML={{ __html: d.body }} {...rest} />;
 }
 
-export function Money({ v, size, weight = 700, unitSize, strike, style, noUnit, unit }) {
-  return (
-    <span className="num" style={{ fontWeight: weight, fontSize: size, whiteSpace: "nowrap", ...style }}>
-      <span dir="ltr" style={{ textDecoration: strike ? "line-through" : "none" }}>
-        {kd(v)}
-      </span>
-      {!noUnit && <span style={{ fontSize: unitSize || "0.72em", fontWeight: 500, marginInlineStart: "0.3em", color: "var(--text-muted)", display: "inline-block" }}>{unit}</span>}
-    </span>
-  );
-}
-
-export const Ltr = ({ children, style }) => (
-  <span dir="ltr" className="num" style={{ unicodeBidi: "isolate", display: "inline-block", ...style }}>
+export const Ltr = ({ children, className = "" }) => (
+  <span dir="ltr" className={`num ivd-ltr ${className}`}>
     {children}
   </span>
 );
@@ -44,82 +38,72 @@ export function CopyBtn({ text, label, tr }) {
         setTimeout(() => setDone(false), 1400);
       }}
     >
-      {done ? <Icon name="Check" size={15} style={{ color: "var(--success)" }} /> : <Icon name="Copy" size={15} />}
+      <Ic d={done ? P.tick : P.copy} size={15} className={done ? "ok" : undefined} />
     </button>
   );
 }
 
-export function SectionCard({ icon, title, action, children, id, bodyStyle, className = "" }) {
+// White card with a 32px icon square and an 18px title (design `section`).
+export function SectionCard({ icon, title, action, children, id, className = "", bodyClass = "" }) {
   return (
-    <div id={id} className={`sc ${className}`}>
-      <div className="sc-h" style={{ padding: "24px 28px 0" }}>
-        <span className="sc-ic">
-          <Icon name={icon} size={18} />
+    <section id={id} className={`idc ${className}`}>
+      <div className="idc-h">
+        <span className="idc-ic" aria-hidden="true">
+          <Ic d={icon} size={18} />
         </span>
-        <h2 className="sc-t">{title}</h2>
-        {action && <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8 }}>{action}</div>}
+        <h2 className="idc-t">{title}</h2>
+        {action && <div className="idc-a">{action}</div>}
       </div>
-      <div className="sc-b" style={{ padding: "16px 28px 28px", ...bodyStyle }}>
-        {children}
-      </div>
-    </div>
+      <div className={`idc-b ${bodyClass}`}>{children}</div>
+    </section>
   );
 }
 
-export const Rows = ({ children }) => <div className="rows">{children}</div>;
-export function Row({ label, children, mono }) {
+export const Rows = ({ children, className = "" }) => <div className={`rws ${className}`}>{children}</div>;
+export function Row({ label, children, sub, subTone, className = "" }) {
   return (
-    <div className="row">
-      <span className="row-l">{label}</span>
-      <span className={`row-v${mono ? " mono" : ""}`}>{children}</span>
+    <div className={`rw ${className}`}>
+      <span className="rw-l">{label}</span>
+      <span className="rw-v">
+        {sub != null ? (
+          <span className="rw-st">
+            <span className="rw-vt">{children}</span>
+            <small className={`num${subTone ? ` ${subTone}` : ""}`}>{sub}</small>
+          </span>
+        ) : (
+          children
+        )}
+      </span>
     </div>
   );
 }
 
-export function TextLink({ children, icon, iconEnd, onClick, href, to, Link }) {
-  const inner = (
-    <>
-      {icon && <Icon name={icon} size={15} />}
-      <span>{children}</span>
-      {iconEnd && <Icon name={iconEnd} size={14} />}
-    </>
-  );
-  if (to && Link)
+export const Tag = ({ children }) => <span className="ivd-tag">{children}</span>;
+
+// KNET, card, Apple Pay, cash or deposit mark.
+const IMAGES = { knet: [KnetMark, "KNET"], card: [CardMark, "Visa / Mastercard"], apple: [AppleMark, "Apple Pay"] };
+export function PayMark({ mark, big }) {
+  if (!mark) return null;
+  if (IMAGES[mark]) return <img className={`pmk${big ? " big" : ""}`} src={IMAGES[mark][0]} alt={IMAGES[mark][1]} />;
+  if (mark === "cash" || mark === "deposit")
     return (
-      <Link to={to} className="tl">
-        {inner}
-      </Link>
+      <span className={`pmk-ic${big ? " big" : ""}`} aria-hidden="true">
+        <Ic d={mark === "cash" ? "M3.5 6h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM12 14.75a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5z" : P.lock} size={big ? 22 : 14} />
+      </span>
     );
-  return (
-    <a
-      href={href || "#"}
-      className="tl"
-      target={href ? "_blank" : undefined}
-      rel={href ? "noopener noreferrer" : undefined}
-      onClick={(e) => {
-        if (!href) e.preventDefault();
-        onClick && onClick(e);
-      }}
-    >
-      {inner}
-    </a>
-  );
-}
-
-export const Tag = ({ children }) => <span className="tag">{children}</span>;
-
-// KNET, card, Apple Pay, cash or deposit mark (payments/parts.jsx MethodMark).
-export function PayMark({ mark }) {
-  return mark ? <MethodMark mark={mark} /> : null;
+  return null;
 }
 
 const WA = icons.WhatsApp;
-export function ChannelMark({ id, size = 16 }) {
-  if (id === "whatsapp" || id === "wap")
-    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", color: "#25D366" }} dangerouslySetInnerHTML={{ __html: WA.body }} />;
-  return <Icon name={id === "sms" ? "ChatBubble" : "Mail"} size={size} style={{ color: "var(--text-muted)" }} />;
+export function WaMark({ size = 16 }) {
+  return <svg className="wam" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: WA.body }} />;
 }
 
-export function Skel({ w = "100%", h = 14, r = 4, style }) {
-  return <span className="skel" style={{ width: w, height: h, borderRadius: r, display: "block", ...style }} />;
+export function ChannelMark({ id, size = 16 }) {
+  if (id === "whatsapp" || id === "wap") return <WaMark size={size} />;
+  return <Ic d={id === "sms" ? P.chat : P.mail} size={size} className="chm" />;
+}
+
+export function Skel({ w = "100%", h = 14, r = 6 }) {
+  return <span className="mk-skel ivd-skel" style={{ width: w, height: h, borderRadius: r }} />;
 }

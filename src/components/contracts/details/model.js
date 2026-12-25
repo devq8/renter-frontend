@@ -273,12 +273,19 @@ export function buildContract({ contract, invoices = [], en, now = new Date() })
   const depPaid = dep && dep.status === "Paid";
   const depInv = dep?.invoice_id ? list.find((v) => v.id === dep.invoice_id) : null;
   const flex = !!c.flexible;
+  const rentDisc = num(c.rent_discount);
+  const netRent = Math.max(0, num(c.rent) - rentDisc);
+  const discNote = rentDisc
+    ? en
+      ? `Rent ${fmtKD(c.rent)} − discount ${fmtKD(rentDisc)}`
+      : `الإيجار ${fmtKD(c.rent)} − خصم ${fmtKD(rentDisc)}`
+    : "";
 
   const facts = [
     { k: en ? "Duration" : "المدة", v: t.mo(months), s: t.months(months) },
     { k: en ? "First payment date" : "تاريخ أول دفعة", v: fmtDate(c.first_payment_date), s: t.firstS, ltr: true },
     { k: en ? "Payment type" : "نوع الدفع", v: flex ? t.flex : t.fixed, s: "" },
-    { k: en ? "Monthly rent" : "الإيجار الشهري", v: `${fmtKD(c.rent)} ${t.kd}`, s: "", accent: true },
+    { k: en ? "Monthly rent" : "الإيجار الشهري", v: `${fmtKD(netRent)} ${t.kd}`, s: discNote, accent: true },
     {
       k: en ? "Security deposit" : "مبلغ التأمين",
       v: dep || num(c.deposit_amount) ? `${fmtKD(dep ? dep.amount : c.deposit_amount)} ${t.kd}` : t.none,
@@ -345,7 +352,7 @@ export function buildContract({ contract, invoices = [], en, now = new Date() })
     payLong: flex ? t.flexT : t.fixedT,
     alert,
     stats: {
-      rent: fmtKD(c.rent),
+      rent: fmtKD(netRent),
       rentD: t.months(months),
       paid: fmtKD(paidSum),
       paidD: t.invN(paidRent.length),
@@ -363,6 +370,7 @@ export function buildContract({ contract, invoices = [], en, now = new Date() })
       phone: c.notification_mobile || "",
       email: c.notification_email || "",
     },
+    depPaidAt: depPaid && depInv?.paidAt ? fmtDate(depInv.paidAt) : "",
     pending: num(c.total_pending_amount),
     payId: c.tenant?.unique_payment_identifier || "",
     docs,

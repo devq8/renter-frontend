@@ -1,8 +1,8 @@
 // Owner home dashboard, ported from the Claude Design file
-// src/design/project/warba/MainAR.dc.html (Arabic RTL, with the English LTR
-// variant). Data comes from the dashboard, invoices and profile endpoints;
+// ../mullak_frontend_web/src/design/mullak/Main.dc.html (page "home"; MainAr.dc.html is the Arabic
+// RTL variant). Data comes from the dashboard, invoices and profile endpoints;
 // see model.js for how each figure is derived.
-import React, { useMemo } from "react";
+import React, { useId, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import "../../../assets/warba/tokens.css";
@@ -16,189 +16,64 @@ import { useUser } from "../../../utils/auth";
 import { useIsCompanyAccount } from "../../../utils/auth/account";
 import KpiCarousel from "../../../utils/KpiCarousel";
 
-function OccupancyStat({ occ, tr }) {
+// Amount with its currency on the reading side: "KD 7,008.000" / "7,008.000 د.ك".
+function Amount({ value, unit, en }) {
+  const n = (
+    <span dir="ltr" className="num">
+      {fmtKD(value)}
+    </span>
+  );
+  return en ? (
+    <>
+      {unit} {n}
+    </>
+  ) : (
+    <>
+      {n} {unit}
+    </>
+  );
+}
+
+function Tick({ size = 10, width = 4 }) {
   return (
-    <div
-      style={{
-        background: "var(--surface-card)",
-        border: "var(--border-width) solid var(--border-hairline)",
-        borderRadius: "var(--radius-lg)",
-        boxShadow: "var(--elevation-card)",
-        padding: 20,
-        display: "flex",
-        flexDirection: "column",
-        gap: 14,
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span
-          style={{
-            fontSize: "var(--fs-caption)",
-            fontWeight: "var(--weight-bold)",
-            letterSpacing: "var(--ls-overline)",
-            textTransform: "uppercase",
-            color: "var(--text-muted)",
-          }}
-        >
-          {tr("نسبة الإشغال", "Occupancy")}
-        </span>
-        <span
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "var(--radius-sm)",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "var(--accent-soft)",
-            color: "var(--accent-press)",
-          }}
-        >
-          <Icon name="Business" size={20} />
-        </span>
-      </div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-        <span
-          className="num"
-          style={{
-            fontSize: 34,
-            fontWeight: "var(--weight-heavy)",
-            lineHeight: 1,
-            letterSpacing: "var(--ls-tight)",
-            color: "var(--text-strong)",
-          }}
-        >
-          {occ.pct}
-        </span>
-        <span style={{ fontSize: "var(--fs-body)", fontWeight: "var(--weight-medium)", color: "var(--text-muted)" }}>%</span>
-        <span
-          style={{
-            fontSize: 13,
-            fontWeight: "var(--weight-medium)",
-            color: "var(--text-muted)",
-            marginInlineStart: 4,
-            whiteSpace: "nowrap",
-          }}
-        >
-          ·{" "}
-          <span dir="ltr" className="num" style={{ fontWeight: 700, color: "var(--text-strong)" }}>
-            {occ.occupied}/{occ.units}
-          </span>{" "}
-          {tr("وحدة", "units")}
-        </span>
-      </div>
-      <div
-        style={{
-          fontSize: 12,
-          fontWeight: "var(--weight-medium)",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          color: "var(--error)",
-        }}
-      >
-        {tr("الشواغر", "Vacancies")}{" "}
-        <span dir="ltr" className="num" style={{ fontWeight: 700 }}>
-          {occ.loss}
-        </span>{" "}
-        {tr("د.ك/شهر", "KD/mo")}
-      </div>
-    </div>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
   );
 }
 
 function ActivationCard({ act, tr }) {
   return (
-    <section
-      aria-label={act.title}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 16,
-        padding: "20px 24px",
-        background: "var(--surface-card)",
-        border: "1px solid var(--border-hairline)",
-        borderRadius: 14,
-        boxShadow: "0 1px 2px rgb(60 72 88 / .08)",
-      }}
-    >
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, minWidth: 0, flex: "1 1 360px" }}>
-          <span
-            style={{
-              flex: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 56,
-              height: 56,
-              borderRadius: "50%",
-              background: `conic-gradient(var(--camel) ${act.pct * 3.6}deg, var(--border-hairline) 0)`,
-            }}
-          >
-            <span
-              dir="ltr"
-              className="num"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 46,
-                height: 46,
-                borderRadius: "50%",
-                background: "var(--surface-card)",
-                fontWeight: 800,
-                fontSize: 15,
-                color: "var(--text-strong)",
-              }}
-            >
-              {act.pct}%
-            </span>
+    <section className="wh-act" aria-label={act.title}>
+      <div className="wh-act-top">
+        <span
+          className="wh-act-ring"
+          style={{ background: `conic-gradient(var(--mkb-1C1F2A,#1C1F2A) ${act.pct * 3.6}deg, var(--mkb-E3E1DC,#E3E1DC) 0)` }}
+        >
+          <span dir="ltr" className="num">
+            {act.pct}%
           </span>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text-strong)" }}>{act.title}</h2>
-            <span style={{ color: "var(--text-muted)", fontSize: 14, textWrap: "pretty" }}>{act.sub}</span>
-          </div>
+        </span>
+        <div className="wh-act-txt">
+          <h2>{act.title}</h2>
+          <span>{act.sub}</span>
         </div>
       </div>
       <div
+        className="wh-bar"
         role="progressbar"
         aria-valuenow={act.pct}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={tr("تقدّم تفعيل الحساب", "Account activation progress")}
-        style={{ height: 6, borderRadius: 3, background: "var(--border-hairline)", overflow: "hidden" }}
       >
-        <div style={{ height: "100%", width: `${act.pct}%`, background: "var(--camel)", borderRadius: 3 }} />
+        <div style={{ width: `${act.pct}%` }} />
       </div>
-      <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexWrap: "wrap", gap: "8px 20px" }}>
+      <ul className="wh-steps">
         {act.steps.map((st) => (
-          <li
-            key={st.label}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontSize: 14,
-              color: st.done ? "var(--text-body)" : "var(--text-strong)",
-              fontWeight: st.done ? 500 : 700,
-            }}
-          >
-            <span
-              style={{
-                display: "flex",
-                width: 16,
-                height: 16,
-                borderRadius: "50%",
-                border: st.done ? 0 : "1.5px solid var(--border-strong)",
-                background: st.done ? "var(--success)" : "transparent",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#fff",
-                fontSize: 10,
-                fontWeight: 800,
-              }}
-            >
-              {st.done ? "✓" : ""}
+          <li key={st.label} data-done={st.done ? "true" : "false"}>
+            <span className="dot" style={{ color: "#FFFFFF" }}>
+              {st.done && <Tick />}
             </span>
             {st.label}
           </li>
@@ -214,334 +89,182 @@ function ActivationCard({ act, tr }) {
 
 function AmountBar({ label, strong, width, color, amount, unit, en }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
-      <span
-        style={{
-          width: 42,
-          flexShrink: 0,
-          fontWeight: strong ? 700 : 400,
-          color: strong ? "var(--text-strong)" : "var(--text-muted)",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-        }}
-      >
-        {label}
-      </span>
-      <div style={{ flex: 1, height: 8, borderRadius: 4, background: "var(--chart-track)", overflow: "hidden" }}>
-        <div style={{ height: "100%", borderRadius: 4, background: color, width: `${Math.min(width, 100)}%` }} />
+    <div className="pc-bar" data-strong={strong ? "true" : "false"}>
+      <span>{label}</span>
+      <div className="pc-track">
+        <div style={{ width: `${Math.min(width, 100)}%`, background: color }} />
       </div>
-      <span
-        className="num"
-        style={{
-          width: 96,
-          flexShrink: 0,
-          whiteSpace: "nowrap",
-          textAlign: en ? "right" : "left",
-          fontWeight: strong ? 700 : 400,
-          color: strong ? "var(--text-strong)" : "var(--text-muted)",
-        }}
-      >
-        <span dir="ltr">{fmtKD(amount)}</span> {unit}
+      <span>
+        <Amount value={amount} unit={unit} en={en} />
       </span>
     </div>
   );
 }
 
-// Rent / utility box on a property card (the design's .ptiles row).
-function InvoiceTile({ tile, icon, barColor }) {
+// Rent / utility box on a property card (the design's p.tiles row).
+function InvoiceTile({ tile, icon }) {
   return (
-    <div
-      role="img"
-      aria-label={tile.aria}
-      style={{
-        flex: 1,
-        minWidth: 0,
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-        padding: "10px 12px",
-        border: "1px solid var(--border-hairline)",
-        borderRadius: 10,
-      }}
-    >
-      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-        <span style={{ display: "flex", color: "var(--camel)" }}>
-          <Icon name={icon} size={14} />
-        </span>
+    <div className="pc-tile" role="img" aria-label={tile.aria}>
+      <span className="pc-tile-l">
+        <Icon name={icon} size={14} />
         {tile.label}
       </span>
-      <span style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-        <span
-          dir="ltr"
-          className="num"
-          style={{ fontSize: 18, fontWeight: 800, lineHeight: 1, color: "var(--text-strong)" }}
-        >
+      <span className="pc-tile-v">
+        <b dir="ltr" className="num">
           {tile.paid}/{tile.total}
-        </span>
-        <span style={{ fontSize: 11, fontWeight: 700, color: tile.color }}>{tile.sub}</span>
+        </b>
+        <span style={{ color: tile.color }}>{tile.sub}</span>
       </span>
-      <div style={{ height: 6, borderRadius: 3, background: "var(--chart-track)", overflow: "hidden" }}>
-        <div style={{ height: "100%", borderRadius: 3, background: barColor, width: `${tile.width}%` }} />
+      <div className="pc-track">
+        <div style={{ width: `${tile.width}%`, background: "var(--mkt-1C1F2A,#1C1F2A)" }} />
       </div>
     </div>
   );
 }
 
 function PropertyCard({ p, vm, en, tr }) {
-  const scale = `var(--scale-${p.tier})`;
-  const scaleHi = `var(--scale-${p.tier}-hi)`;
   const dash = Math.round((p.pct / 100) * 194.8 * 10) / 10;
-  const ringId = `wh-ring-${p.id ?? p.name}`;
   return (
     <Link
       className="pcard"
       to={p.id != null ? `/properties/${p.id}` : "/properties"}
       aria-label={en ? `${p.name} details` : `تفاصيل ${p.name}`}
     >
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0, flex: "1 1 auto" }}>
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 36,
-              height: 36,
-              borderRadius: 10,
-              background: "var(--accent-soft)",
-              color: "var(--camel)",
-              flexShrink: 0,
-            }}
-          >
+      <div className="pc-top">
+        <div className="pc-id">
+          <span className="pc-ic">
             <Icon name="Business" size={20} />
           </span>
-          <div style={{ display: "flex", flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
-            <span
-              dir="auto"
-              style={{
-                fontWeight: 700,
-                color: "var(--text-strong)",
-                fontSize: 16,
-                textAlign: "start",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {p.name}
-            </span>
-            <span
-              dir="auto"
-              style={{
-                fontSize: 12,
-                color: "var(--text-muted)",
-                textAlign: "start",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {p.area}
-            </span>
+          <div className="pc-nm">
+            <b dir="auto">{p.name}</b>
+            <span dir="auto">{p.area}</span>
           </div>
         </div>
-        <div style={{ position: "relative", width: 60, height: 60, flexShrink: 0 }}>
-          <svg
-            viewBox="0 0 76 76"
-            width="60"
-            height="60"
-            role="img"
-            aria-label={tr(`نسبة التحصيل ${p.pct}%`, `Collection rate ${p.pct}%`)}
-            style={{ transform: "rotate(-90deg)", display: "block" }}
-          >
-            <defs>
-              <linearGradient id={ringId} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor={scaleHi} />
-                <stop offset="1" stopColor={scale} />
-              </linearGradient>
-            </defs>
-            <circle cx="38" cy="38" r="31" fill="none" stroke="var(--chart-track)" strokeWidth="8" />
+        <div className="pc-ring">
+          <svg viewBox="0 0 76 76" width="60" height="60" role="img" aria-label={tr(`نسبة التحصيل ${p.pct}%`, `Collection rate ${p.pct}%`)}>
+            <circle cx="38" cy="38" r="31" fill="none" stroke="#E3E1DC" strokeWidth="8" />
             {p.pct > 0 && (
               <circle
                 cx="38"
                 cy="38"
                 r="31"
                 fill="none"
-                stroke={`url(#${ringId})`}
+                stroke="#1C1F2A"
                 strokeWidth="8"
                 strokeLinecap="round"
                 strokeDasharray={`${dash} 400`}
               />
             )}
           </svg>
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              lineHeight: 1,
-            }}
-          >
-            <span className="brand num" dir="ltr" style={{ fontSize: 11, fontWeight: 800, color: scale }}>
+          <div>
+            <b className="num" dir="ltr">
               {p.billed ? `${p.pct}%` : "—"}
-            </span>
-            <span style={{ fontSize: 7, color: "var(--text-muted)", marginTop: 1 }}>{tr("تحصيل", "collected")}</span>
+            </b>
+            <small>{tr("تحصيل", "collected")}</small>
           </div>
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-        <AmountBar label={vm.curMonthShort} strong width={p.pct} color="var(--chart-cur)" amount={p.curAmt} unit={vm.unit} en={en} />
-        <AmountBar label={vm.prevMonthShort} width={p.prevPct} color="var(--chart-prev)" amount={p.prevAmt} unit={vm.unit} en={en} />
-        <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
-          {tr("إجمالي الإيجارات التعاقدية", "Total contracted rent")}{" "}
-          <span dir="ltr" className="num">
-            {fmtKD(p.rent)}
-          </span>{" "}
-          {vm.unit}
+      <div className="pc-bars">
+        <AmountBar label={vm.curMonthShort} strong width={p.pct} color="var(--mkt-1C1F2A,#1C1F2A)" amount={p.curAmt} unit={vm.unit} en={en} />
+        <AmountBar label={vm.prevMonthShort} width={p.prevPct} color="var(--mkt-767880,#767880)" amount={p.prevAmt} unit={vm.unit} en={en} />
+        <span className="pc-rent">
+          {tr("إجمالي الإيجارات التعاقدية", "Total contracted rent")} <Amount value={p.rent} unit={vm.unit} en={en} />
         </span>
       </div>
 
       {p.tiles && (
-        <div className="ptiles" style={{ display: "flex", gap: 8 }}>
-          <InvoiceTile tile={p.tiles.rent} icon="Receipt" barColor="var(--chart-cur)" />
-          <InvoiceTile tile={p.tiles.utility} icon="Flash" barColor="var(--chart-occ)" />
+        <div className="ptiles">
+          <InvoiceTile tile={p.tiles.rent} icon="Receipt" />
+          <InvoiceTile tile={p.tiles.utility} icon="Flash" />
         </div>
       )}
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-          borderTop: "1px solid var(--border-hairline)",
-          paddingTop: 12,
-          marginTop: "auto",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            fontSize: 12,
-            color: "var(--text-muted)",
-          }}
-        >
+      <div className="pc-foot">
+        <div className="pc-foot-r">
           <span>
-            <span className="num" style={{ fontWeight: 700, color: "var(--text-strong)" }}>
-              {p.unitsTotal}
-            </span>{" "}
-            {tr("وحدة", "units")}
+            <b className="num">{p.unitsTotal}</b> {tr("وحدة", "units")}
           </span>
           <span>
             {tr("إشغال", "Occupancy")}{" "}
-            <span dir="ltr" className="num" style={{ fontWeight: 700, color: "var(--text-strong)" }}>
+            <b dir="ltr" className="num">
               {p.occPct}%
-            </span>
+            </b>
           </span>
         </div>
         <div
+          className="pc-track"
           role="img"
           aria-label={tr(
             `${p.occupied} وحدات مشغولة من ${p.unitsTotal}، ${p.vacant} شاغرة`,
             `${p.occupied} of ${p.unitsTotal} units occupied, ${p.vacant} vacant`,
           )}
-          style={{ height: 8, borderRadius: 4, background: "var(--chart-occ-track)", overflow: "hidden" }}
+          style={{ flex: "none" }}
         >
-          <div style={{ height: "100%", borderRadius: 4, background: "var(--chart-occ)", width: `${p.occPct}%` }} />
+          <div style={{ width: `${p.occPct}%`, background: "var(--mkt-494C56,#494C56)" }} />
         </div>
-        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+        <span className="pc-vac" data-none={p.vacant === 0 ? "true" : "false"}>
           {p.vacant > 0 && (
             <>
-              <span dir="ltr" className="num" style={{ fontWeight: 700, color: "var(--warning)" }}>
+              <span dir="ltr" className="num">
                 {p.vacant}
               </span>{" "}
             </>
           )}
-          <span style={p.vacant === 0 ? { fontWeight: 700, color: "var(--success)" } : undefined}>{p.vacLabel}</span>
+          {p.vacLabel}
         </span>
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            gap: 4,
-            color: "var(--accent)",
-            fontWeight: 700,
-            fontSize: 13,
-            marginTop: 4,
-          }}
-        >
-          {tr("التفاصيل", "Details")}{" "}
-          <span className={en ? undefined : "flip"} style={{ display: "flex" }}>
-            <Icon name="ChevronForward" size={16} />
-          </span>
+        <span className="pc-more">
+          {tr("التفاصيل", "Details")}
+          <Icon name={en ? "ChevronForward" : "ChevronBack"} size={16} />
         </span>
       </div>
     </Link>
   );
 }
 
+// Plus plan promo, the gold-framed navy card in the side column.
 function PlusPromo({ tr }) {
+  const id = `wh-knob-${useId().replace(/:/g, "")}`;
   const points = [
     tr("يردّ على أسئلة المستأجرين عبر واتساب فوراً", "Replies to tenant questions on WhatsApp instantly"),
     tr("يجيب عن مواعيد الاستحقاق وحالة الفواتير والعقود", "Answers questions about due dates, invoice and contract status"),
-    tr("يرفع للإدارة ما يحتاج إلى تدخّل بشري", "Escalates anything that needs a person to management"),
+    tr("يحوّل لفريقك ما يحتاج إلى تدخّل شخص", "Hands anything that needs a person to your team"),
   ];
+  const plan = tr("باقة بلس", "Plus Plan");
   return (
-    <section
-      aria-label="Plus"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 14,
-        padding: 22,
-        borderRadius: 14,
-        background: "#1c1f2a",
-        color: "#fff",
-        boxShadow: "var(--shadow-md)",
-      }}
-    >
-      <span
-        style={{
-          alignSelf: "flex-start",
-          padding: "2px 10px",
-          borderRadius: 999,
-          background: "var(--camel)",
-          color: "#1c1f2a",
-          fontSize: 12,
-          fontWeight: 700,
-        }}
-      >
-        {tr("اشتراك Plus", "Plus subscription")}
+    <section className="wh-plus" aria-label={plan}>
+      <svg className="bg" aria-hidden="true">
+        <defs>
+          <pattern id={id} width="48" height="48" patternUnits="userSpaceOnUse">
+            {/* Warba chevron (Mullak draws its key motif here). */}
+            <path d="M24 4 L42 22 L35 29 L24 18 L13 29 L6 22 Z" fill="rgba(189,154,95,0.10)" />
+            <path d="M24 30 L31 37 L24 44 L17 37 Z" fill="rgba(189,154,95,0.10)" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${id})`} />
+      </svg>
+      <span className="wh-plus-tag">
+        <Icon name="Crown" size={14} />
+        {plan}
       </span>
-      <h3 className="brand" style={{ margin: 0, fontSize: 20, lineHeight: 1.4, fontWeight: 700, color: "#fff" }}>
-        {tr("وكيل ذكاء اصطناعي يردّ على مستأجريك في واتساب", "An AI agent that answers your tenants on WhatsApp")}
-      </h3>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: "var(--camel-60)" }}>
+      <h3>{tr("مساعد ذكي يردّ على مستأجريك في واتساب", "An AI assistant that answers your tenants on WhatsApp")}</h3>
+      <p>
         {tr(
-          "وفّر وقتك ودع الوكيل الذكي يجيب عن أسئلة المستأجرين المتكررة على مدار الساعة.",
-          "Save time and let the AI agent answer common tenant questions around the clock.",
+          "وفّر وقتك ودع المساعد يجيب عن أسئلة المستأجرين المتكررة على مدار الساعة.",
+          "Save time and let the assistant answer common tenant questions 24/7.",
         )}
       </p>
-      <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 10, fontSize: 13 }}>
+      <ul>
         {points.map((pt) => (
-          <li key={pt} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-            <span
-              style={{ width: 8, height: 8, marginTop: 8, borderRadius: 2, background: "var(--camel)", flexShrink: 0 }}
-            />
+          <li key={pt}>
+            <Tick size={16} width={2.5} />
             <span>{pt}</span>
           </li>
         ))}
       </ul>
       <a href="/#contact" className="wh-plus-btn">
         <Icon name="AddCircle" size={18} />
-        {tr("اشترك في Plus", "Subscribe to Plus")}
+        {tr("اشترك في باقة بلس", "Subscribe to the Plus Plan")}
       </a>
     </section>
   );
@@ -572,28 +295,24 @@ function HomeDashboardPage() {
 
   const loading = collectionsQ.isLoading;
   const s = vm.stats;
+  const occ = s.occupancy;
 
   return (
-    <div className="wh-root" dir={dir} lang={lang} style={{ fontFamily: en ? "var(--font-sans)" : "var(--font-arabic)" }}>
+    <div className="wh-root" dir={dir} lang={lang}>
       <main className="wh-main">
         {/* Sits where the other pages have their breadcrumb, so the heading lines up with theirs. */}
         <span className="wh-overline">{tr("نظرة عامة على المحفظة", "Portfolio overview")}</span>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <h1
-            className="brand greet"
-            style={{ margin: 0, fontSize: 34, lineHeight: 1.2, fontWeight: 700, color: "var(--text-strong)" }}
-          >
-            {vm.greet}
-          </h1>
-          <span style={{ color: "var(--text-muted)" }}>
+        <div className="wh-head">
+          <h1 className="greet">{vm.greet}</h1>
+          <span className="wh-sum">
             {vm.monthLabel} {!loading && vm.summary}
           </span>
         </div>
 
         {vm.activation && <ActivationCard act={vm.activation} tr={tr} />}
 
-        <KpiCarousel className="wh-stats stats" tr={tr}>
-          <div className="wh-stat" style={{ "--surface-inverse": "#1c1f2a", "--text-on-inverse": "#fff" }}>
+        <KpiCarousel className="wh-stats" tr={tr} aria-label={tr("ملخص الشهر", "This month at a glance")} role="region">
+          <div className="wh-stat">
             <StatCard
               accent
               label={s.collected.label}
@@ -602,7 +321,7 @@ function HomeDashboardPage() {
               icon="Receipt"
               delta={s.collected.delta}
             />
-            <ChevronPattern en={en} />
+            <ChevronPattern />
           </div>
           <div className="wh-stat">
             <StatCard
@@ -624,23 +343,30 @@ function HomeDashboardPage() {
             />
           </div>
           <div className="wh-stat">
-            <OccupancyStat occ={s.occupancy} tr={tr} />
+            <StatCard
+              label={tr("نسبة الإشغال", "Occupancy")}
+              value={occ.pct}
+              unit="%"
+              extra={tr(`${occ.occupied}/${occ.units} وحدة`, `${occ.occupied}/${occ.units} units`)}
+              icon="Business"
+              delta={en ? `Vacancies KD ${occ.loss}/mo` : `الشواغر \u2066${occ.loss}\u2069 د.ك/شهر`}
+              deltaDir="down"
+              arrow={false}
+            />
           </div>
         </KpiCarousel>
 
         <div className="wh-content">
-          <section className="wh-props">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-              <h2 className="brand" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "var(--text-strong)" }}>
-                {tr("عقاراتك", "Your properties")}
-              </h2>
+          <section className="wh-props" aria-labelledby="wh-props-t">
+            <div className="wh-props-h">
+              <h2 id="wh-props-t">{tr("عقاراتك", "Your properties")}</h2>
               <Link to="/properties" className="wh-ghost">
                 {tr("عرض الكل", "View all")}
                 <Icon name={en ? "ChevronForward" : "ChevronBack"} size={16} />
               </Link>
             </div>
             {collectionsQ.isError ? (
-              <p style={{ margin: 0, color: "var(--error)" }}>
+              <p className="wh-err" role="alert">
                 {tr("تعذّر تحميل العقارات. حاول مرة أخرى.", "Could not load your properties. Please try again.")}
               </p>
             ) : loading ? (
@@ -650,23 +376,12 @@ function HomeDashboardPage() {
                 ))}
               </div>
             ) : vm.properties.length === 0 ? (
-              <div
-                style={{
-                  padding: 32,
-                  textAlign: "center",
-                  background: "var(--surface-card)",
-                  border: "1px dashed var(--border-strong)",
-                  borderRadius: 14,
-                  color: "var(--text-muted)",
-                }}
-              >
+              <div className="wh-empty">
                 {tr("لا توجد عقارات بعد.", "No properties yet.")}
                 {canAdd && (
                   <>
                     {" "}
-                    <Link to="/properties?new=1" style={{ fontWeight: 700 }}>
-                      {tr("أضف عقاراً", "Add a property")}
-                    </Link>
+                    <Link to="/properties?new=1">{tr("أضف عقاراً", "Add a property")}</Link>
                   </>
                 )}
               </div>

@@ -13,7 +13,7 @@ import { Link } from "react-scroll";
 
 function PrivacyPolicy() {
   return (
-    <div>
+    <div className="legacy-public">
       <NavBar />
       <Hero />
       <section

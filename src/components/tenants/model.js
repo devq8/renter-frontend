@@ -1,6 +1,6 @@
 // Tenants pages: turns the API responses into what the list and the details page
-// show. Pure, tested in model.test.js. Design: src/design/Property Management
-// Dashboard/ten/{list,details,edit}.jsx.
+// show. Pure, tested in model.test.js. Design: ../mullak_frontend_web/src/design/mullak/
+// TenantsBody.dc.html and TenantDetailsBody.dc.html.
 //
 // A tenant can rent from several companies. Every figure here (contracts, rent,
 // amount due, the rating, the tabs) comes from the caller's contracts only: the
@@ -9,6 +9,7 @@
 // rents from (`companies`).
 import { NATIONALITIES } from "../../utils/nationalities";
 import { fmtDate, fmtKD, parseDay } from "../invoices/model";
+import brand from "../../config/brand";
 
 const num = (v) => Number(v) || 0;
 const pick = (en, english, arabic) => (en ? english || arabic : arabic || english) || "";
@@ -128,7 +129,8 @@ export function buildSummary(rows) {
 const digits = (v) => String(v || "").replace(/\D/g, "");
 
 // The list's column filters (n: name or civil ID, m / mc: mobile, nt: nationality,
-// s: status) and the phone search box (q: name, email, mobile or civil ID).
+// s: status, d: amount due — "yes" owes, "over" has overdue, "none" owes nothing)
+// and the phone search box (q: name, email, mobile or civil ID).
 export function filterTenants(rows, cf = {}, q = "") {
   const fn = (cf.n || "").trim().toLowerCase().replace(/\s+/g, " ");
   const fm = digits(cf.m || cf.mc);
@@ -137,7 +139,8 @@ export function filterTenants(rows, cf = {}, q = "") {
       (!fn || t.nameEn.toLowerCase().includes(fn) || t.nameAr.includes(fn) || (digits(fn).length >= 2 && t.civilId.includes(digits(fn)))) &&
       (!fm || t.mobile.includes(fm) || (cf.mc && t.civilId.includes(fm))) &&
       (!cf.nt || t.natCode === cf.nt) &&
-      (!cf.s || t.status === cf.s),
+      (!cf.s || t.status === cf.s) &&
+      (!cf.d || (cf.d === "yes" ? t.due > 0 : cf.d === "over" ? t.overdue > 0 : !(t.due > 0))),
   );
   const s = q.trim().toLowerCase().replace(/\s+/g, " ");
   if (!s) return base;
@@ -183,6 +186,7 @@ export function buildContracts(list, invoices, en) {
         end: parseDay(c.end_date),
         rent: num(c.rent),
         active: RUNNING.includes(c.status),
+        blocked: c.status === "BLOCKED",
         flexible: !!c.flexible,
         pending: due[c.id] || 0,
       };
@@ -345,8 +349,8 @@ export function payLinkMessage({ tenant, invoices, link, en }) {
   const kd = en ? "KD" : "د.ك";
   const lines = open.map((v) => `• ${v.typeTxt} ${v.month ? `${monthName(v.month, en)} ${v.month.getFullYear()}` : ""}: ${fmtKD(v.left)} ${kd}`.replace(/ :/, ":"));
   const msg = en
-    ? [`Dear ${tenant.nameEn || tenant.name},`, `This is a reminder that your amount due is ${fmtKD(total)} KD for the following invoices:`, ...lines, "You can pay with KNET using this link:", link, "Thank you,", "Warba United Co."]
-    : [`عزيزي ${tenant.nameAr || tenant.name}،`, `نود تذكيرك بأن المبلغ المستحق عليك هو ${fmtKD(total)} د.ك عن الفواتير التالية:`, ...lines, "يمكنك الدفع عبر كي نت من خلال الرابط:", link, "شكراً لك،", "وربة المتحدة العقارية"];
+    ? [`Dear ${tenant.nameEn || tenant.name},`, `This is a reminder that your amount due is ${fmtKD(total)} KD for the following invoices:`, ...lines, "You can pay with KNET using this link:", link, "Thank you,", brand.name.en]
+    : [`عزيزي ${tenant.nameAr || tenant.name}،`, `نود تذكيرك بأن المبلغ المستحق عليك هو ${fmtKD(total)} د.ك عن الفواتير التالية:`, ...lines, "يمكنك الدفع عبر كي نت من خلال الرابط:", link, "شكراً لك،", brand.name.ar];
   return { open, total, msg };
 }
 

@@ -1,6 +1,6 @@
 // Tenant checkout: the public page a tenant opens from their payment link.
-// Ported from the Claude Design page "Tenant Checkout"
-// (src/design/Property Management Dashboard/Tenant Checkout.html + co/*).
+// Warba design: ../mullak_frontend_web/src/design/mullak/CheckoutBody.dc.html (wrappers Checkout,
+// CheckoutHistory, CheckoutReceipt, OwnerPay and their *Ar variants).
 //
 // One page, four views, each on its own URL so links and the browser's Back
 // button keep working:
@@ -20,24 +20,15 @@ import { useQuery } from "@tanstack/react-query";
 import "../../assets/warba/tokens.css";
 import "./checkout.css";
 import { LangProvider, useLang } from "../auth/flow/lang";
-import { Alert, Button, Logo, Spinner } from "../auth/flow/ds";
 import { getCheckoutDetails, getPaymentsList, paymentResponse, sendPayment } from "../../utils/api/payment";
 import { notify } from "../../utils/toast/notify";
-import {
-  buildCheckout,
-  defaultSelection,
-  toggleInvoice,
-  totals,
-  usesMyFatoorah,
-  paymentRequest,
-  shapePayment,
-  fmtPhone,
-  initials,
-} from "./model";
-import { Icon, X, Ltr, Money, Tabs, EmptyState, Dl } from "./ui";
-import { ContractCard, Breakdown, PayButtons, PayTo, Skeleton } from "./parts";
+import { buildCheckout, defaultSelection, toggleInvoice, totals, usesMyFatoorah, paymentRequest, shapePayment } from "./model";
+import { Svg, Ltr, Money, Alert, StateCard } from "./ui";
+import { Header, ContractCard, Breakdown, PayButtons, PayTo, Skeleton } from "./parts";
 import { History, Receipt } from "./history";
 import OwnerPay from "./OwnerPay";
+
+export { Header };
 
 function useApplePay() {
   const [ok, setOk] = useState(false);
@@ -52,90 +43,22 @@ function useApplePay() {
   return ok;
 }
 
-// ---------- header ----------
-
-export function Header({ tenant, tab, onTab, count, showTabs }) {
-  const { tr, en, toggle } = useLang();
-  const [open, setOpen] = useState(false);
-  const name = tenant ? (en ? tenant.nameEn : tenant.nameAr) : "";
+export function BadLink() {
+  const { tr } = useLang();
   return (
-    <header className="co-hd">
-      <div className="co-wrap co-hd-in">
-        <Logo lang={en ? "en" : "ar"} height={64} alt={tr("وربة المتحدة العقارية", "Warba United Co.")} />
-        <span style={{ flex: 1 }} />
-        <button
-          type="button"
-          className="co-lang"
-          lang={en ? "ar" : "en"}
-          aria-label={en ? "عربي" : "English"}
-          title={en ? "عربي" : "English"}
-          onClick={toggle}
-        >
-          <X name="globe" size={20} />
-        </button>
-      </div>
-      {tenant && (
-        <div className={"co-wrap co-tenant" + (open ? " open" : "")}>
-          <span className="co-av" aria-hidden="true">
-            <span style={{ width: 40, height: 40, borderRadius: "50%", background: "var(--accent-soft)" }} />
-            <span>{initials(name, en)}</span>
-          </span>
-          <div className="co-tn">
-            <span className="ov">{tr("المستأجر", "Tenant")}</span>
-            <b title={name}>{name}</b>
-          </div>
-          <button
-            type="button"
-            className="co-tn-tg"
-            aria-expanded={open}
-            aria-controls="co-tn-dl"
-            aria-label={open ? tr("إخفاء بيانات المستأجر", "Hide tenant details") : tr("عرض بيانات المستأجر", "Show tenant details")}
-            onClick={() => setOpen(!open)}
-          >
-            <Icon name="CaretDown" size={14} />
-          </button>
-          <Dl
-            className="co-tn-dl"
-            id="co-tn-dl"
-            rows={[
-              tenant.civilId && [tr("الرقم المدني", "Civil ID"), <Ltr>{tenant.civilId}</Ltr>],
-              tenant.mobile && [tr("رقم الهاتف", "Phone"), <Ltr>{fmtPhone(tenant.mobile)}</Ltr>],
-              tenant.email && [tr("البريد الإلكتروني", "Email"), <Ltr>{tenant.email}</Ltr>],
-            ]}
-          />
-        </div>
-      )}
-      {showTabs && (
-        <div className="co-wrap co-tabs">
-          <Tabs
-            label={tr("الدفع", "Checkout")}
-            active={tab}
-            onSelect={onTab}
-            items={[
-              { key: "checkout", label: tr("الدفع", "Checkout"), icon: "Receipt", count },
-              { key: "history", label: tr("سجل المدفوعات", "Payment history"), icon: "List" },
-            ]}
-          />
-        </div>
-      )}
-    </header>
+    <StateCard
+      icon="link"
+      tone="danger"
+      title={tr("هذا الرابط غير صالح", "This link isn't valid")}
+      text={tr("تواصل مع المرسل للحصول على رابط جديد.", "Ask the sender for a new link.")}
+    />
   );
 }
 
-function BadLink() {
+// The page's own footer line.
+export function PoweredBy() {
   const { tr } = useLang();
-  return (
-    <div className="co-card">
-      <EmptyState
-        icon="Ban"
-        title={tr("رابط الدفع غير صالح", "This payment link isn't valid")}
-        message={tr(
-          "تأكد من فتح الرابط كما وصلك، أو تواصل مع إدارة العقار للحصول على رابط جديد.",
-          "Open the link exactly as you received it, or ask your property manager for a new one."
-        )}
-      />
-    </div>
-  );
+  return <p className="co-foot">{tr("مدعوم من وربة · دفع آمن", "Powered by Warba · Secure payment")}</p>;
 }
 
 // ---------- checkout tab ----------
@@ -195,87 +118,92 @@ function CheckoutTab({ data, loading, error, onHistory }) {
     }
   };
 
+  if (none) {
+    return (
+      <>
+        {co.companies.length > 1 && <PayTo companies={co.companies} value={co.companyId} onChange={setCompanyId} />}
+        <StateCard
+          icon="check"
+          tone="success"
+          wide
+          title={tr("لا مستحقات عليك", "All caught up")}
+          text={tr("لا توجد فواتير للدفع.", "You have no invoices to pay.")}
+          action={
+            <button type="button" className="co-btn out" onClick={onHistory}>
+              {tr("عرض سجل المدفوعات", "View payment history")}
+            </button>
+          }
+        />
+      </>
+    );
+  }
+
   const count = (
     <span>
       {tr("تم اختيار", "Selected")} <Ltr>{t.picked.length}</Ltr> {tr("من", "of")} <Ltr>{t.open.length}</Ltr> {tr("فواتير", "invoices")}
     </span>
   );
-  const warnEl = (warn || (t.total <= 0 && !none && !blocked)) && (
+  const warnEl = (warn || (t.total <= 0 && !blocked)) && (
     <p className="co-warn" role="alert">
-      <Icon name="InformationCircle" size={15} />
+      <Svg name="info" size={15} />
       {tr("اختر فاتورة واحدة على الأقل.", "Select at least one invoice.")}
     </p>
   );
-  const notice = blocked ? (
-    <Alert tone="danger" title={tr("الدفع موقوف", "Payment is on hold")}>
-      {en ? co.blockedMessage.en : co.blockedMessage.ar}
-    </Alert>
-  ) : none ? (
-    <Alert tone="success">{tr("لا توجد فواتير مستحقة عليك.", "You have no invoices to pay.")}</Alert>
-  ) : (
-    <Alert tone="info">{tr("اختر الفواتير التي تريد دفعها.", "Select the invoices you want to pay.")}</Alert>
+  const secure = (
+    <p className="co-sec">
+      <Svg name="lock" size={14} />
+      {tr("سيتم تحويلك إلى صفحة الدفع الآمنة.", "You'll be redirected to the secure payment page.")}
+    </p>
   );
 
   return (
     <>
-      <div className={"co-grid" + (none ? " none" : "")}>
+      <div className="co-grid">
         <div className="co-col">
           {co.companies.length > 1 && <PayTo companies={co.companies} value={co.companyId} onChange={setCompanyId} />}
-          {notice}
-          {none ? (
-            <div className="co-card">
-              <EmptyState
-                icon="CheckmarkCircle"
-                title={tr("لا توجد فواتير مستحقة", "All caught up")}
-                message={tr("ستظهر هنا الفواتير الجديدة عند إصدارها.", "New invoices will appear here when they are issued.")}
-                action={
-                  <Button variant="outline" onClick={onHistory}>
-                    <Icon name="List" size={18} />
-                    {tr("عرض سجل المدفوعات", "View payment history")}
-                  </Button>
-                }
-              />
-            </div>
+          {blocked ? (
+            <Alert tone="danger" title={tr("الدفع موقوف", "Payment is on hold")}>
+              {en ? co.blockedMessage.en : co.blockedMessage.ar}
+            </Alert>
           ) : (
-            contracts.map((c) => <ContractCard key={c.id} c={c} sel={sel} onToggle={toggle} blocked={blocked} />)
+            t.picked.length === 0 && <Alert tone="info">{tr("اختر الفواتير التي تريد دفعها.", "Select the invoices you want to pay.")}</Alert>
           )}
+          {contracts.map((c) => (
+            <ContractCard key={c.id} c={c} sel={sel} onToggle={toggle} blocked={blocked} />
+          ))}
         </div>
-        {!none && (
-          <aside className="co-side">
-            <div className="co-sum">
-              <span className="co-sum-n">{count}</span>
-              <Breakdown t={t} />
-              <div className="co-sum-tot">
-                <span className="ov">{tr("المبلغ الإجمالي", "Total to pay")}</span>
-                <Money v={t.total} className="co-total" />
-              </div>
-              <PayButtons disabled={payOff} busy={busy} apple={apple} onPay={pay} />
-              {warnEl}
-              <p className="co-sec">
-                <X name="lock" size={14} />
-                {tr("سيتم تحويلك إلى صفحة الدفع الآمنة.", "You'll be redirected to the secure payment page.")}
-              </p>
-            </div>
-          </aside>
-        )}
-      </div>
-
-      {!none && sheet && <div className="co-bar-bk" aria-hidden="true" onClick={() => setSheet(false)} />}
-      {!none && (
-        <div className={"co-bar" + (sheet ? " open" : "")}>
-          <button type="button" className="co-bar-tot" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>
-            <span className="l">
-              <span className="ov">{tr("المبلغ الإجمالي", "Total to pay")}</span>
-              <span className="n">{count}</span>
-            </span>
-            <Money v={t.total} className="co-total-s" />
-            <Icon name={sheet ? "CaretDown" : "CaretUp"} size={16} />
-          </button>
-          {sheet && <Breakdown t={t} />}
+        <aside className="co-side co-card" aria-label={tr("ملخص الدفع", "Payment summary")}>
+          <span className="co-side-n">{count}</span>
+          <Breakdown t={t} />
+          <div className="co-side-tot">
+            <span>{tr("المبلغ الإجمالي", "Total amount")}</span>
+            <Money v={t.total} className="co-total" />
+          </div>
+          <PayButtons disabled={payOff} busy={busy} apple={apple} onPay={pay} />
           {warnEl}
-          <PayButtons disabled={payOff} busy={busy} apple={apple} onPay={pay} compact />
-        </div>
-      )}
+          {secure}
+        </aside>
+      </div>
+      <PoweredBy />
+
+      {sheet && <div className="co-bar-bk" aria-hidden="true" onClick={() => setSheet(false)} />}
+      <div className={"co-bar" + (sheet ? " open" : "")} role="region" aria-label={tr("ملخص الدفع", "Payment summary")}>
+        <button type="button" className="co-bar-tot" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>
+          <span className="l">
+            <span>{tr("الإجمالي المطلوب", "Total to pay")}</span>
+            <span className="n">{count}</span>
+          </span>
+          <Money v={t.total} className="co-total-s" />
+          <Svg name={sheet ? "caretDown" : "caretUp"} size={16} />
+        </button>
+        {sheet && (
+          <div className="co-bar-dl">
+            <Breakdown t={t} />
+          </div>
+        )}
+        {warnEl}
+        <PayButtons disabled={payOff} busy={busy} apple={apple} onPay={pay} />
+      </div>
     </>
   );
 }
@@ -319,7 +247,7 @@ function CheckoutPage({ view }) {
   }, [historyQ.data]);
 
   useEffect(() => {
-    document.title = en ? "Checkout · Warba United Co." : "الدفع · وربة المتحدة العقارية";
+    document.title = en ? "Checkout · Warba" : "الدفع · وربة";
   }, [en]);
 
   const goCheckout = () => navigate(`/checkout/${upi}`);
@@ -333,25 +261,21 @@ function CheckoutPage({ view }) {
   let body;
   if (wantsPayment) {
     if (paymentQ.isLoading && (gatewayData || paymentId)) {
-      body = (
-        <div className="co-card" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: 48 }}>
-          <Spinner size={28} />
-          <span style={{ color: "var(--text-muted)" }}>{tr("جارٍ التحقق من عملية الدفع…", "Checking your payment…")}</span>
-        </div>
-      );
+      body = <StateCard busy title={tr("جارٍ التحقق من الدفع…", "Checking your payment…")} text={tr("لا تغلق هذه الصفحة.", "Don't close this page.")} />;
     } else if (!payment) {
       body = (
-        <div className="co-card">
-          <EmptyState
-            icon="Ban"
-            title={tr("تعذّر العثور على عملية الدفع", "We couldn't find this payment")}
-            message={tr(
-              "إذا تم خصم المبلغ فسيصلك الإيصال بالبريد الإلكتروني. يمكنك أيضاً مراجعة سجل المدفوعات.",
-              "If you were charged, the receipt will reach you by email. You can also check your payment history."
-            )}
-            action={upi && <Button variant="outline" onClick={goHistory}>{tr("عرض سجل المدفوعات", "View payment history")}</Button>}
-          />
-        </div>
+        <StateCard
+          icon="search"
+          title={tr("لم نعثر على هذه الدفعة", "We couldn't find this payment")}
+          text={tr("تأكد من الرابط أو تواصل مع المالك.", "Check the link or contact the owner.")}
+          action={
+            upi && (
+              <button type="button" className="co-btn out" onClick={goHistory}>
+                {tr("عرض سجل المدفوعات", "View payment history")}
+              </button>
+            )
+          }
+        />
       );
     } else {
       // Back from the gateway: return to checkout; from history: back to the list.
@@ -363,7 +287,7 @@ function CheckoutPage({ view }) {
           p={payment}
           // The party of the paid contract, which may differ from the one being paid now.
           tenantName={(en ? payment.tenantEn : payment.tenantAr) || (tenant ? (en ? tenant.nameEn : tenant.nameAr) : "")}
-          backLabel={fromGateway && upi ? tr("العودة إلى الدفع", "Back to checkout") : tr("سجل المدفوعات", "Payment history")}
+          backLabel={fromGateway && upi ? tr("العودة إلى الدفع", "Back to checkout") : tr("رجوع", "Back")}
           onBack={upi ? back : () => navigate(-1)}
           onRetry={fromGateway && payment.state === "bad" && upi ? back : null}
         />
@@ -383,16 +307,25 @@ function CheckoutPage({ view }) {
   const owed = data ? co.contracts.reduce((n, c) => n + c.invoices.length, 0) : null;
   const hasBar = view === "checkout" && data && co.contracts.length > 0;
   return (
-    <div className="co-page" dir={dir} lang={lang}>
-      <Header tenant={tenant} tab={tab} onTab={onTab} count={owed} showTabs={!wantsPayment && !!upi && !checkoutQ.isError} />
-      <main className={"co-wrap co-main" + (hasBar ? " has-bar" : "")}>{body}</main>
+    <div className="co co-page" dir={dir} lang={lang}>
+      <Header
+        tenant={tenant}
+        tab={tab}
+        onTab={onTab}
+        count={owed}
+        showTabs={!wantsPayment && !!upi && !checkoutQ.isError}
+      />
+      <main className={"co-wrap co-main" + (hasBar ? " has-bar" : "")}>
+        {body}
+        {!hasBar && <PoweredBy />}
+      </main>
     </div>
   );
 }
 
 // Public pages can be reached outside the app Layout (the gateway return
 // route sits in App.js), so provide the language when nobody else does.
-function WithLang({ children }) {
+export function WithLang({ children }) {
   return useLang() ? children : <LangProvider>{children}</LangProvider>;
 }
 

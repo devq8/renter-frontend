@@ -1,81 +1,57 @@
-// Icon glyphs from the Warba Design System bundle (src/design/project/warba/ds). Generated; only the ones the home dashboard uses.
-const icons = {
-  "Search": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 19.5 17.813 L 13.684 11.995 C 14.621 10.707 15.125 9.155 15.124 7.562 C 15.124 3.392 11.731 0 7.562 0 C 3.392 0 0 3.392 0 7.562 C 0 11.731 3.392 15.124 7.562 15.124 C 9.155 15.125 10.707 14.621 11.995 13.684 L 17.813 19.5 L 19.5 17.813 Z M 7.562 12.735 C 6.539 12.736 5.538 12.432 4.687 11.864 C 3.836 11.295 3.173 10.487 2.781 9.542 C 2.39 8.596 2.287 7.556 2.487 6.552 C 2.686 5.548 3.179 4.626 3.903 3.903 C 4.626 3.179 5.548 2.686 6.552 2.487 C 7.556 2.287 8.596 2.39 9.542 2.781 C 10.487 3.173 11.295 3.836 11.864 4.687 C 12.432 5.538 12.736 6.539 12.735 7.562 C 12.734 8.934 12.188 10.248 11.218 11.218 C 10.248 12.188 8.934 12.734 7.562 12.735 L 7.562 12.735 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 2.250)\"/>"
-  },
-  "Receipt": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 20.25 0.75 L 18.75 0 L 17.25 0.75 L 15.75 0 L 14.25 0.75 L 12.75 0 L 11.25 0.75 L 9.75 0 L 8.25 0.75 L 6 0 L 6 12.002 L 16.5 12.002 L 16.5 18.375 C 16.5 19.825 18.05 21 19.5 21 L 20.063 21 C 21.512 21 22.5 19.825 22.5 18.375 L 22.5 0 L 20.25 0.75 Z M 12.023 9.75 L 12 8.25 L 19.477 8.25 L 19.5 9.75 L 12.023 9.75 Z M 9.023 6 L 9 4.5 L 19.477 4.5 L 19.5 6 L 9.023 6 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 0.750 1.500)\"/><path d=\"M 15 18.375 L 15 13.5 L 0 13.5 L 0 15 C 0 17.37 0.271 18.357 0.678 19.108 C 1.368 20.381 2.618 21 4.5 21 L 16.5 21 C 16.5 21 15 20.063 15 18.375 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 0.750 1.500)\"/>"
-  },
-  "DocumentText": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 9 0.454 L 9 7.313 C 9 7.362 9.02 7.41 9.055 7.445 C 9.09 7.48 9.138 7.5 9.188 7.5 L 16.046 7.5 C 16.064 7.5 16.082 7.495 16.098 7.484 C 16.113 7.474 16.125 7.459 16.132 7.442 C 16.14 7.425 16.141 7.406 16.138 7.388 C 16.134 7.37 16.125 7.353 16.112 7.34 L 9.16 0.388 C 9.147 0.375 9.13 0.366 9.112 0.362 C 9.094 0.359 9.075 0.36 9.058 0.368 C 9.041 0.375 9.026 0.387 9.016 0.402 C 9.005 0.418 9 0.436 9 0.454 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3.750 1.500)\"/><path d=\"M 7.875 9 C 7.776 9 7.68 8.96 7.61 8.89 C 7.54 8.82 7.5 8.724 7.5 8.625 L 7.5 0 L 0.563 0 C 0.413 0 0.27 0.059 0.165 0.165 C 0.059 0.27 0 0.413 0 0.563 L 0 20.438 C 0 20.587 0.059 20.73 0.165 20.835 C 0.27 20.941 0.413 21 0.563 21 L 15.938 21 C 16.087 21 16.23 20.941 16.335 20.835 C 16.441 20.73 16.5 20.587 16.5 20.438 L 16.5 9 L 7.875 9 Z M 12.75 16.5 L 3.75 16.5 L 3.75 15 L 12.75 15 L 12.75 16.5 Z M 12.75 12.75 L 3.75 12.75 L 3.75 11.25 L 12.75 11.25 L 12.75 12.75 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3.750 1.500)\"/>"
-  },
-  "Notifications": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 9 21 C 9.729 20.999 10.443 20.786 11.053 20.387 C 11.663 19.987 12.144 19.418 12.436 18.75 L 5.564 18.75 C 5.856 19.418 6.337 19.987 6.947 20.387 C 7.557 20.786 8.271 20.999 9 21 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3 1.500)\"/><path d=\"M 15.75 12 L 15.75 9.163 C 15.75 5.859 14.468 2.982 11.25 2.25 L 10.875 0 L 7.125 0 L 6.75 2.25 C 3.521 2.982 2.25 5.848 2.25 9.163 L 2.25 12 L 0 15 L 0 17.25 L 18 17.25 L 18 15 L 15.75 12 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3 1.500)\"/>"
-  },
-  "Business": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 13.5 7.5 L 13.5 0 L 0 0 L 0 22.5 L 6 22.5 L 6 18 L 7.5 18 L 7.5 22.5 L 21 22.5 L 21 7.5 L 13.5 7.5 Z M 3.75 19.5 L 2.25 19.5 L 2.25 18 L 3.75 18 L 3.75 19.5 Z M 3.75 15.75 L 2.25 15.75 L 2.25 14.25 L 3.75 14.25 L 3.75 15.75 Z M 3.75 12 L 2.25 12 L 2.25 10.5 L 3.75 10.5 L 3.75 12 Z M 3.75 8.25 L 2.25 8.25 L 2.25 6.75 L 3.75 6.75 L 3.75 8.25 Z M 3.75 4.5 L 2.25 4.5 L 2.25 3 L 3.75 3 L 3.75 4.5 Z M 9.75 3 L 11.25 3 L 11.25 4.5 L 9.75 4.5 L 9.75 3 Z M 7.5 15.75 L 6 15.75 L 6 14.25 L 7.5 14.25 L 7.5 15.75 Z M 7.5 12 L 6 12 L 6 10.5 L 7.5 10.5 L 7.5 12 Z M 7.5 8.25 L 6 8.25 L 6 6.75 L 7.5 6.75 L 7.5 8.25 Z M 7.5 4.5 L 6 4.5 L 6 3 L 7.5 3 L 7.5 4.5 Z M 11.25 19.5 L 9.75 19.5 L 9.75 18 L 11.25 18 L 11.25 19.5 Z M 11.25 15.75 L 9.75 15.75 L 9.75 14.25 L 11.25 14.25 L 11.25 15.75 Z M 11.25 12 L 9.75 12 L 9.75 10.5 L 11.25 10.5 L 11.25 12 Z M 11.25 8.25 L 9.75 8.25 L 9.75 6.75 L 11.25 6.75 L 11.25 8.25 Z M 19.5 21 L 13.5 21 L 13.5 19.5 L 15 19.5 L 15 18 L 13.5 18 L 13.5 15.75 L 15 15.75 L 15 14.25 L 13.5 14.25 L 13.5 12 L 15 12 L 15 10.5 L 13.5 10.5 L 13.5 9 L 19.5 9 L 19.5 21 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 1.500 0.750)\"/><path d=\"M 18 18 L 16.5 18 L 16.5 19.5 L 18 19.5 L 18 18 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 1.500 0.750)\"/><path d=\"M 18 14.25 L 16.5 14.25 L 16.5 15.75 L 18 15.75 L 18 14.25 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 1.500 0.750)\"/><path d=\"M 18 10.5 L 16.5 10.5 L 16.5 12 L 18 12 L 18 10.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 1.500 0.750)\"/>"
-  },
-  "Flash": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 16.5 9 L 9.75 9 L 11.25 0 L 0 13.5 L 6.75 13.5 L 5.25 22.5 L 16.5 9 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3.750 0.750)\"/>"
-  },
-  "ChevronForward": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 1.591 0 L 9.932 8.341 L 1.591 16.682 L 0 15.091 L 6.75 8.341 L 0 1.591 L 1.591 0 Z\" fill=\"currentColor\" fill-rule=\"evenodd\" transform=\"matrix(1 0 0 1 7.034 3.659)\"/>"
-  },
-  "ChevronBack": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 9.932 1.591 L 3.182 8.341 L 9.932 15.091 L 8.341 16.682 L 0 8.341 L 8.341 0 L 9.932 1.591 Z\" fill=\"currentColor\" fill-rule=\"evenodd\" transform=\"matrix(1 0 0 1 7.034 3.659)\"/>"
-  },
-  "ChevronDown": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 20.341 8.625 L 12 16.966 L 3.659 8.625 L 5.25 7.034 L 12 13.784 L 18.75 7.034 Z\" fill=\"currentColor\" fill-rule=\"evenodd\"/>"
-  },
-  "AddCircle": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 9.75 0 C 4.374 0 0 4.374 0 9.75 C 0 15.126 4.374 19.5 9.75 19.5 C 15.126 19.5 19.5 15.126 19.5 9.75 C 19.5 4.374 15.126 0 9.75 0 Z M 14.25 10.5 L 10.5 10.5 L 10.5 14.25 L 9 14.25 L 9 10.5 L 5.25 10.5 L 5.25 9 L 9 9 L 9 5.25 L 10.5 5.25 L 10.5 9 L 14.25 9 L 14.25 10.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 2.250)\"/>"
-  },
-  "ArrowUp": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 8.341 0 L 16.682 8.341 L 15.091 9.932 L 9.466 4.307 L 9.466 17.341 L 7.216 17.341 L 7.216 4.307 L 1.591 9.932 L 0 8.341 L 8.341 0 Z\" fill=\"currentColor\" fill-rule=\"evenodd\" transform=\"matrix(1 0 0 1 3.659 3.097)\"/>"
-  },
-  "ArrowDown": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 9.466 0 L 9.466 13.034 L 15.091 7.409 L 16.682 9 L 8.341 17.341 L 0 9 L 1.591 7.409 L 7.216 13.034 L 7.216 0 L 9.466 0 Z\" fill=\"currentColor\" fill-rule=\"evenodd\" transform=\"matrix(1 0 0 1 3.659 3.563)\"/>"
-  },
-  "Checkmark": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 17.914 1.358 L 6.009 14.964 L 0 8.955 L 1.458 7.497 L 5.908 11.947 L 16.361 0 L 17.914 1.358 Z\" fill=\"currentColor\" fill-rule=\"evenodd\" transform=\"matrix(1 0 0 1 3.042 4.544)\"/>"
-  },
-  "StatsChart": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 3.75 22.5 L 0 22.5 L 0 13.5 L 3.75 13.5 L 3.75 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/><path d=\"M 14.25 22.5 L 10.5 22.5 L 10.5 9 L 14.25 9 L 14.25 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/><path d=\"M 19.5 22.5 L 15.75 22.5 L 15.75 3.75 L 19.5 3.75 L 19.5 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/><path d=\"M 9 22.5 L 5.25 22.5 L 5.25 0 L 9 0 L 9 22.5 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 2.250 0.750)\"/>"
-  },
-  "Home": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 19.5 6.691 L 19.5 0.75 L 15.75 0.75 L 15.75 3.49 L 12 0 L 0 11.25 L 3 11.25 L 3 21 L 9.75 21 L 9.75 13.5 L 14.25 13.5 L 14.25 21 L 21 21 L 21 11.25 L 24 11.25 L 19.5 6.691 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 0 1.500)\"/>"
-  },
-  "CloudUpload": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 22.203 7.604 C 21.427 7.027 20.436 6.631 19.413 6.479 C 19.103 4.642 18.278 3.072 17.008 1.911 C 15.663 0.678 13.885 0 12 0 C 10.343 0 8.813 0.519 7.576 1.502 C 6.637 2.25 5.906 3.226 5.452 4.338 C 4.049 4.553 2.775 5.12 1.824 5.957 C 0.631 7.01 0 8.412 0 10.013 C 0 11.631 0.679 13.106 1.912 14.173 C 3.09 15.19 4.675 15.75 6.375 15.75 L 11.25 15.75 L 11.25 8.561 L 9 10.811 L 7.939 9.75 L 12 5.69 L 16.061 9.75 L 15 10.811 L 12.75 8.561 L 12.75 15.75 L 18.563 15.75 C 20.032 15.75 21.371 15.337 22.334 14.589 C 23.424 13.74 24 12.526 24 11.081 C 24 9.678 23.378 8.475 22.203 7.604 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 0 2.240)\"/><path d=\"M 12.75 15.75 L 11.25 15.75 L 11.25 19.519 L 12.75 19.519 L 12.75 15.75 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 0 2.240)\"/>"
-  },
-  "Trash": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 17.979 3 L 12.75 3 L 12.75 0.75 C 12.75 0.551 12.671 0.36 12.53 0.22 C 12.39 0.079 12.199 0 12 0 L 6 0 C 5.801 0 5.61 0.079 5.47 0.22 C 5.329 0.36 5.25 0.551 5.25 0.75 L 5.25 3 L 0.021 3 L 0 4.875 L 1.547 4.875 L 2.489 19.594 C 2.512 19.974 2.68 20.332 2.958 20.593 C 3.236 20.854 3.603 21 3.984 21 L 14.016 21 C 14.397 21 14.764 20.855 15.042 20.594 C 15.32 20.333 15.488 19.976 15.512 19.596 L 16.453 4.875 L 18 4.875 L 17.979 3 Z M 5.25 18 L 4.828 6 L 6.375 6 L 6.797 18 L 5.25 18 Z M 9.75 18 L 8.25 18 L 8.25 6 L 9.75 6 L 9.75 18 Z M 10.875 3 L 7.125 3 L 7.125 1.688 C 7.125 1.638 7.145 1.59 7.18 1.555 C 7.215 1.52 7.263 1.5 7.313 1.5 L 10.688 1.5 C 10.737 1.5 10.785 1.52 10.82 1.555 C 10.855 1.59 10.875 1.638 10.875 1.688 L 10.875 3 Z M 12.75 18 L 11.203 18 L 11.625 6 L 13.172 6 L 12.75 18 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3 1.500)\"/>"
-  },
-  "Close": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 13.5 1.57 L 11.93 0 L 6.75 5.18 L 1.57 0 L 0 1.57 L 5.18 6.75 L 0 11.93 L 1.57 13.5 L 6.75 8.32 L 11.93 13.5 L 13.5 11.93 L 8.32 6.75 L 13.5 1.57 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 5.250 5.250)\"/>"
-  },
-  "CaretDown": {
-    "viewBox": "0 0 24 24",
-    "body": "<path d=\"M 0 0 L 9 10.5 L 18 0 L 0 0 Z\" fill=\"currentColor\" fill-rule=\"nonzero\" transform=\"matrix(1 0 0 1 3 6.750)\"/>"
-  }
+// Stroke icons from the Warba Claude Design screens (../mullak_frontend_web/src/design/mullak/*.dc.html:
+// 24px grid, 2px round strokes). Shared through <Icon> in parts.jsx by the home
+// dashboard, the KPI cards and the form widgets (utils/form/wf.jsx).
+//
+// Each entry keeps the { viewBox, body } shape the old icon set had, so the
+// screens that read it keep working.
+const P = {
+  Search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35",
+  Receipt: "M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2zM8 8h8M8 12h8M8 16h5",
+  DocumentText: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8",
+  Notifications: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0",
+  Business:
+    "M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v8h4M18 9h2a2 2 0 0 1 2 2v11h-4M10 6h4M10 10h4M10 14h4M10 18h4",
+  Flash: "M13 2L3 14h9l-1 8 10-12h-9z",
+  ChevronForward: "M9 18l6-6-6-6",
+  ChevronBack: "M15 18l-6-6 6-6",
+  ChevronDown: "M6 9l6 6 6-6",
+  CaretDown: "M6 9l6 6 6-6",
+  AddCircle: "M12 8v8M8 12h8M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z",
+  ArrowUp: "M12 19V5M5 12l7-7 7 7",
+  ArrowDown: "M12 5v14M19 12l-7 7-7-7",
+  Checkmark: "M20 6L9 17l-5-5",
+  CheckmarkCircle: "M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3",
+  StatsChart: "M3 3v18h18M8 17v-4M13 17V8M18 17v-7",
+  Home: "M3 10.5L12 3l9 7.5M5 9v12h14V9M10 21v-6h4v6",
+  CloudUpload: "M16 16l-4-4-4 4M12 12v9M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3",
+  CloudDownload: "M8 17l4 4 4-4M12 12v9M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29",
+  Trash: "M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2",
+  Close: "M18 6L6 18M6 6l12 12",
+  Ban: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM4.93 4.93l14.14 14.14",
+  Calendar: "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18",
+  Card: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20",
+  Cash: "M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 12h.01M18 12h.01",
+  List: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  Pencil: "M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z",
+  Person: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  Time: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+  Water: "M12 2.7l5.7 5.7a8 8 0 1 1-11.3 0z",
+  Attach:
+    "M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48",
+  InformationCircle: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
+  Flag: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7",
+  Warning:
+    "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01",
+  Eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  Crown: "M2 7l5 5 5-8 5 8 5-5-2 12H4z",
 };
+
+const icons = {};
+Object.keys(P).forEach((k) => {
+  icons[k] = {
+    viewBox: "0 0 24 24",
+    body: `<path d="${P[k]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+});
 
 export default icons;

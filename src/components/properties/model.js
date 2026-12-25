@@ -13,9 +13,10 @@ import { fmtKD, monthName } from "../dashboard/home/model";
 const num = (v) => Number(v) || 0;
 const pctOf = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
-// Colour of a collection rate, as in the design: 90+, 75+, 60+, below.
+// Colour of a collection rate, as in the design: 90+ green, 75+ navy,
+// 60+ amber, below that red.
 export const pctColor = (v) =>
-  v >= 90 ? "var(--success)" : v >= 75 ? "var(--accent)" : v >= 60 ? "var(--warning)" : "var(--error)";
+  v >= 90 ? "var(--success)" : v >= 75 ? "var(--text-strong)" : v >= 60 ? "var(--warning)" : "var(--error)";
 
 // The text in the page language, else the other one.
 const pick = (en, english, arabic) => (en ? english || arabic : arabic || english) || "";
@@ -170,7 +171,7 @@ export function buildProperties({ collections = [], en, now = new Date(), query 
       },
       due: {
         value: fmtKD(billed),
-        delta: en ? `${collPct}% collected` : `${collPct}% محصّل`,
+        delta: en ? `${collPct}% of due collected` : `تم تحصيل ${collPct}% من المستحق`,
       },
       overdue: {
         value: fmtKD(overdueAmt),
@@ -183,12 +184,25 @@ export function buildProperties({ collections = [], en, now = new Date(), query 
           : `${t.od(overdueN)} · ${overdueProps} ${overdueProps === 1 ? "عقار" : "عقارات"}`,
         dir: overdueN > 0 ? "down" : "up",
       },
+      // As in the design: "90 %  94/104 units", then the vacant units.
       occupancy: {
-        value: String(occupied),
-        unit: en ? `of ${units} units` : `من ${units} وحدة`,
+        value: String(occPct),
+        unit: "%",
+        extra: en ? `${occupied}/${units} units` : `${occupied}/${units} وحدة`,
         delta: en
-          ? `${occPct}% · ${vacant} vacant ${vacant === 1 ? "unit" : "units"}`
-          : `${occPct}% · ${vacant} ${vacant === 1 ? "وحدة شاغرة" : "وحدات شاغرة"}`,
+          ? vacant === 0
+            ? "Fully let"
+            : `${vacant} vacant ${vacant === 1 ? "unit" : "units"}`
+          : vacant === 0
+          ? "إشغال كامل"
+          : vacant === 1
+          ? "وحدة شاغرة"
+          : vacant === 2
+          ? "وحدتان شاغرتان"
+          : vacant <= 10
+          ? `${vacant} وحدات شاغرة`
+          : `${vacant} وحدة شاغرة`,
+        dir: vacant > 0 ? "down" : "up",
       },
     },
     total: {

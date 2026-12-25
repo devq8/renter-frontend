@@ -1,8 +1,9 @@
-// Security deposit card on the contract page (see deposit.js): the refund after
+// Security deposit card on the contract page (see deposit.js; design: the
+// Deposit card in ../mullak_frontend_web/src/design/mullak/ContractDetailsBody.dc.html): the refund after
 // the contract ended, where it stands, and, for staff, the actions that move it.
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Input } from "../../auth/flow/ds";
+import { Btn, IC, Ico } from "../ui";
 import { depositAction } from "../../../utils/api/contracts";
 import notify from "../../../utils/toast/notify";
 import { buildDeposit, METHODS } from "./deposit";
@@ -29,37 +30,37 @@ function TopUpQuote({ q, tr, kd, busy, onCancel, onSend }) {
     Number(q.fee) > 0 && [tr("رسومنا", "Our fee"), q.fee],
   ].filter(Boolean);
   return (
-    <div className="wc-dpq">
+    <div className="cd-dpq">
       {rows.map(([k, v]) => (
-        <div className="wc-kv" key={k}>
-          <span>{k}</span>
-          <b className="num">
+        <div className="cd-kv" key={k}>
+          <span className="k">{k}</span>
+          <span className="v num">
             <Money n={Number(v).toFixed(3)} kd={kd} />
-          </b>
+          </span>
         </div>
       ))}
       {q.older_refunds > 0 && (
-        <p className="wc-dpn">
+        <p className="cd-dpn">
           {tr(
             `يشمل ${q.older_refunds} استرداداً أقدم لنفس المالك، يُرسل أولاً.`,
             `Includes ${q.older_refunds} older refund(s) of this owner, which go first.`
           )}
         </p>
       )}
-      <div className="wc-kv">
-        <span style={{ color: "var(--text-strong)", fontWeight: 700 }}>{tr("يدفع المالك", "The owner pays")}</span>
-        <b className="num" style={{ color: "var(--accent-press)" }}>
+      <div className="cd-kv strong">
+        <span className="k">{tr("يدفع المالك", "The owner pays")}</span>
+        <span className="v num">
           <Money n={Number(q.amount).toFixed(3)} kd={kd} />
-        </b>
+        </span>
       </div>
-      <p className="wc-dpn">{tr("يُرسل الرابط بالبريد الإلكتروني وواتساب.", "The link goes by email and WhatsApp.")}</p>
-      <div className="wc-dpa">
-        <Button size="sm" loading={busy} onClick={onSend}>
+      <p className="cd-dpn">{tr("يُرسل الرابط بالبريد الإلكتروني وواتساب.", "The link goes by email and WhatsApp.")}</p>
+      <div className="cd-dpa">
+        <Btn size="sm" loading={busy} onClick={onSend}>
           {tr("إرسال الرابط", "Send the link")}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
+        </Btn>
+        <Btn variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
           {tr("إلغاء", "Cancel")}
-        </Button>
+        </Btn>
       </div>
     </div>
   );
@@ -72,37 +73,38 @@ function MarkPaidForm({ tr, busy, onCancel, onSubmit }) {
   const names = { bank_transfer: tr("تحويل بنكي", "Bank transfer"), cash: tr("نقداً", "Cash"), cheque: tr("شيك", "Cheque") };
   return (
     <form
-      className="wc-dpf"
+      className="cd-dpf"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit({ action: "mark_paid", refund_method: method, reference, refund_date: date });
       }}
     >
-      <label>
-        <span>{tr("طريقة الدفع", "Paid by")}</span>
-        <select className="wc-sel" value={method} onChange={(e) => setMethod(e.target.value)}>
+      <b className="cd-dpft">{tr("تسجيل كمدفوع", "Mark as paid")}</b>
+      <div className="cd-fld">
+        <span id="cd-mpby">{tr("طريقة الدفع", "Paid by")}</span>
+        <div className="ct-seg" role="radiogroup" aria-labelledby="cd-mpby">
           {METHODS.map((m) => (
-            <option key={m} value={m}>
+            <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)}>
               {names[m]}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
-      <label>
+        </div>
+      </div>
+      <label className="cd-fld">
         <span>{tr("المرجع (اختياري)", "Reference (optional)")}</span>
-        <Input size="sm" value={reference} onChange={(e) => setReference(e.target.value)} dir="ltr" />
+        <input className="cd-in" value={reference} onChange={(e) => setReference(e.target.value)} dir="ltr" />
       </label>
-      <label>
+      <label className="cd-fld">
         <span>{tr("تاريخ الدفع", "Paid on")}</span>
-        <Input size="sm" type="date" value={date} max={today()} required onChange={(e) => setDate(e.target.value)} dir="ltr" />
+        <input className="cd-in" type="date" value={date} max={today()} required onChange={(e) => setDate(e.target.value)} dir="ltr" />
       </label>
-      <div className="wc-dpa">
-        <Button type="submit" size="sm" loading={busy}>
+      <div className="cd-dpa">
+        <Btn type="submit" size="sm" loading={busy}>
           {tr("تأكيد", "Confirm")}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
+        </Btn>
+        <Btn variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
           {tr("إلغاء", "Cancel")}
-        </Button>
+        </Btn>
       </div>
     </form>
   );
@@ -170,26 +172,24 @@ export default function DepositCard({ contractId, deposit, en, tr, isAdmin, Badg
   };
 
   return (
-    <div className="wc-card" aria-busy={!!busy}>
-      <div className="wc-card-h" style={{ flexWrap: "wrap", rowGap: 8 }}>
-        <h2 className="brand" style={{ whiteSpace: "nowrap" }}>
-          {tr("التأمين", "Security deposit")}
-        </h2>
+    <section className="cd-card" aria-labelledby="cd-dep" aria-busy={!!busy}>
+      <div className="cd-chd cd-wrap">
+        <h2 id="cd-dep">{tr("التأمين", "Security deposit")}</h2>
         <Badge tone={vm.tone} dot>
           {vm.label}
         </Badge>
       </div>
-      <div style={{ padding: "4px 20px 8px" }}>
+      <div className="cd-cbd cd-dep">
         {vm.rows.map((r) => (
           <React.Fragment key={r.k}>
-            <div className="wc-kv">
-              <span>{r.k}</span>
-              <b className="num" dir={r.ltr ? "ltr" : "auto"} style={r.strong ? { color: "var(--accent-press)" } : undefined}>
+            <div className={`cd-kv${r.strong ? " strong" : ""}`}>
+              <span className="k">{r.k}</span>
+              <span className="v num" dir={r.ltr ? "ltr" : "auto"}>
                 {r.n != null ? <Money n={r.n} kd={kd} /> : r.v}
-              </b>
+              </span>
             </div>
             {r.items?.length > 0 && (
-              <ul className="wc-dpd" aria-label={tr("الخصومات", "Deductions")}>
+              <ul className="cd-dpd" aria-label={tr("الخصومات", "Deductions")}>
                 {r.items.map((d) => (
                   <li key={d.id}>
                     <span dir="auto">{d.label}</span>
@@ -203,53 +203,52 @@ export default function DepositCard({ contractId, deposit, en, tr, isAdmin, Badg
           </React.Fragment>
         ))}
         {vm.fees && (
-          <div className="wc-kv wc-dpfee">
-            <span>{vm.fees.k}</span>
-            <b className="num" style={{ color: vm.fees.done ? "var(--text-muted)" : "var(--text-strong)" }}>
+          <div className={`cd-kv cd-dpfee${vm.fees.done ? " done" : ""}`}>
+            <span className="k">{vm.fees.k}</span>
+            <span className="v num">
               <Money n={vm.fees.n} kd={kd} />
-            </b>
+            </span>
             <small>{vm.fees.s}</small>
           </div>
         )}
-      </div>
-      {vm.note && (
-        <div style={{ padding: "4px 20px 12px" }}>
-          <Alert tone={vm.note.tone} title={vm.note.title}>
-            {vm.note.body}
-          </Alert>
-        </div>
-      )}
-      {vm.topup && (
-        <div style={{ padding: "0 20px 12px" }}>
-          <div className={`wc-dptu ${vm.topup.status}`}>
+        {vm.note && (
+          <div className={`cd-note ${vm.note.tone}`} role={vm.note.tone === "danger" ? "alert" : undefined}>
+            <Ico d={vm.note.tone === "danger" ? IC.alert : IC.info} size={16} className="ic" />
+            <span>
+              <b>{vm.note.title}</b>
+              {vm.note.body && <> {vm.note.body}</>}
+            </span>
+          </div>
+        )}
+        {vm.topup && (
+          <div className={`cd-dptu ${vm.topup.status}`}>
             <b>{vm.topup.title}</b>
             {vm.topup.sub && <span>{vm.topup.sub}</span>}
             {vm.topup.status === "pending" && isAdmin && (
-              <div className="wc-dpa" style={{ marginTop: 6 }}>
-                <Button size="sm" variant="outline" onClick={() => copyLink(vm.topup.link)}>
+              <div className="cd-dpa">
+                <Btn size="sm" variant="outline" onClick={() => copyLink(vm.topup.link)}>
                   {tr("نسخ الرابط", "Copy link")}
-                </Button>
-                <Button size="sm" variant="outline" loading={busy === "topup_send"} disabled={!!busy} onClick={() => run({ action: "topup_send" })}>
+                </Btn>
+                <Btn size="sm" variant="outline" loading={busy === "topup_send"} disabled={!!busy} onClick={() => run({ action: "topup_send" })}>
                   {tr("إرسال مجدداً", "Send again")}
-                </Button>
-                <Button size="sm" variant="ghost" loading={busy === "topup_cancel"} disabled={!!busy} onClick={() => run({ action: "topup_cancel" })}>
+                </Btn>
+                <Btn size="sm" variant="ghost" loading={busy === "topup_cancel"} disabled={!!busy} onClick={() => run({ action: "topup_cancel" })}>
                   {tr("إلغاء الرابط", "Cancel link")}
-                </Button>
+                </Btn>
               </div>
             )}
           </div>
-        </div>
-      )}
-      {vm.actions.length > 0 && (
-        <div style={{ padding: "4px 20px 18px" }}>
+        )}
+        {vm.actions.length > 0 && (
+          <div className="cd-dpact">
           {quote ? (
             <TopUpQuote q={quote} tr={tr} kd={kd} busy={busy === "topup_create"} onCancel={() => setQuote(null)} onSend={() => run({ action: "topup_create" })} />
           ) : paying ? (
             <MarkPaidForm tr={tr} busy={busy === "mark_paid"} onCancel={() => setPaying(false)} onSubmit={run} />
           ) : (
-            <div className="wc-dpa">
+            <div className="cd-dpa">
               {vm.actions.map((a) => (
-                <Button
+                <Btn
                   key={a.key}
                   size="sm"
                   variant={a.variant}
@@ -258,12 +257,13 @@ export default function DepositCard({ contractId, deposit, en, tr, isAdmin, Badg
                   onClick={() => (a.key === "mark_paid" ? setPaying(true) : run({ action: a.key }))}
                 >
                   {a.label}
-                </Button>
+                </Btn>
               ))}
             </div>
           )}
-        </div>
-      )}
-    </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

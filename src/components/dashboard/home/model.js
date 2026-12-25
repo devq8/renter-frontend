@@ -144,8 +144,8 @@ export function buildActivation(profile, en) {
       steps,
       title: t("جاهز لإرسال طلب التفعيل", "Ready to submit for activation"),
       sub: t(
-        "اكتملت بياناتك. أرسل طلب التفعيل لتراجعه وربة وتفعّل حسابك.",
-        "Your details are complete. Submit the activation request so Warba can review and activate your account.",
+        "اكتملت بياناتك. أرسل طلب التفعيل لنراجع حسابك ونفعّله.",
+        "Your details are complete. Submit the activation request so we can review and activate your account.",
       ),
       cta: t("إرسال الطلب", "Submit request"),
     };
@@ -155,8 +155,8 @@ export function buildActivation(profile, en) {
         steps,
         title: t("حسابك قيد المراجعة", "Your account is under review"),
         sub: t(
-          "اكتملت بياناتك، وتراجعها وربة الآن لتفعيل حسابك.",
-          "Your details are complete. Warba is reviewing them to activate your account.",
+          "اكتملت بياناتك، ونراجعها الآن لتفعيل حسابك.",
+          "Your details are complete. We are reviewing them to activate your account.",
         ),
         cta: t("عرض الطلب", "View request"),
       }
@@ -165,8 +165,8 @@ export function buildActivation(profile, en) {
         steps,
         title: t("أكمل تفعيل حسابك", "Complete your account activation"),
         sub: t(
-          "أضف بيانات شركتك ومستنداتها لتراجع وربة حسابك وتفعّله.",
-          "Add your company details and documents so Warba can review and activate your account.",
+          "أضف بيانات شركتك ومستنداتها لنراجع حسابك ونفعّله.",
+          "Add your company details and documents so we can review and activate your account.",
         ),
         cta: t("إكمال البيانات", "Complete details"),
       };

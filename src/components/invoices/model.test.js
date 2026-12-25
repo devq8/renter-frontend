@@ -31,7 +31,7 @@ describe("dates", () => {
   test("formats dd/mm/yyyy, with a right-to-left mark after each slash in Arabic", () => {
     const d = new Date(2026, 0, 3);
     expect(fmtDate(d, true)).toBe("03/01/2026");
-    expect(fmtDate(d, false)).toBe("03/‏01/‏2026");
+    expect(fmtDate(d, false)).toBe("03/01/2026");
   });
 
   test("month labels", () => {

@@ -39,6 +39,9 @@ test("summary, filters and sorting", () => {
   expect(filterTenants([a, b], { m: "5551" }).map((t) => t.id)).toEqual([8]);
   expect(filterTenants([a, b], { nt: "EG" }).map((t) => t.id)).toEqual([8]);
   expect(filterTenants([a, b], { s: "inactive" }).map((t) => t.id)).toEqual([8]);
+  expect(filterTenants([a, b], { d: "yes" }).map((t) => t.id)).toEqual([7]);
+  expect(filterTenants([a, b], { d: "over" }).map((t) => t.id)).toEqual([7]);
+  expect(filterTenants([a, b], { d: "none" }).map((t) => t.id)).toEqual([8]);
   expect(filterTenants([a, b], {}, "fahad@").map((t) => t.id)).toEqual([7]);
   expect(sortTenants([a, b], null, true).map((t) => t.id)).toEqual([8, 7]);
   expect(sortTenants([a, b], { key: "d", dir: "desc" }, true).map((t) => t.id)).toEqual([7, 8]);
@@ -79,7 +82,7 @@ test("invoices, contracts and the payment-link message", () => {
     invoices,
     true,
   );
-  expect(contracts[0]).toMatchObject({ prop: "Hawalli", unitTxt: "Flat 4B", active: true, pending: 600, rent: 300 });
+  expect(contracts[0]).toMatchObject({ prop: "Hawalli", unitTxt: "Flat 4B", active: true, blocked: false, pending: 600, rent: 300 });
   expect(termOf(contracts[0], today, true)).toMatchObject({ soon: true, left: "22 days left" });
 
   const t = buildTenant(row(), true);
@@ -89,6 +92,8 @@ test("invoices, contracts and the payment-link message", () => {
   expect(msg[0]).toBe("Dear Fahad Al-Mutairi,");
   expect(msg).toContain("• Rent November 2026: 300.000 KD");
   expect(msg).toContain("https://x/checkout/abc");
+  expect(msg[msg.length - 1]).toBe("Warba United");
+  expect(payLinkMessage({ tenant: t, invoices, link: "l", en: false }).msg.slice(-1)[0]).toBe("وربة المتحدة العقارية");
 });
 
 test("rating and the last rent paid", () => {

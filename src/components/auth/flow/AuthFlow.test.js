@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthFlow from "./AuthFlow";
@@ -102,11 +102,12 @@ describe("sign in", () => {
     expect(screen.getByLabelText("Phone number")).toBeDisabled();
   });
 
-  test("Apple and Google sign-in are shown but disabled", () => {
+  // The Warba design drops the Apple / Google buttons from sign-in.
+  test("offers sign-up, and no Apple or Google sign-in", () => {
     renderAt("/signin");
-    expect(screen.getByRole("button", { name: /Sign in with Apple/ })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /Sign in with Google/ })).toBeDisabled();
-    expect(screen.getByText(/coming soon/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sign in with Apple/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sign in with Google/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Sign up" }).length).toBeGreaterThan(0);
   });
 });
 
@@ -160,10 +161,12 @@ describe("forgot password", () => {
 });
 
 describe("sign up", () => {
-  // Steps 1 to 4: phone, WhatsApp code, account details, account type, plan, then Create account.
-  async function signUp() {
+  // Steps 1 to 3: phone + WhatsApp code, account details, account type and terms.
+  // "Create account" then opens the plan popup; picking a plan creates the account.
+  async function toPlans() {
     renderAt("/signup");
-    type("Phone number", "98765432");
+    expect(screen.getByRole("heading", { name: "Owner sign up" })).toBeInTheDocument();
+    type("WhatsApp number", "98765432");
     click("Send code");
     await waitFor(() => expect(instance.post).toHaveBeenCalledWith("/api/auth/send_verification/", { phone: "+96598765432" }));
     await typeCode("1234");
@@ -174,15 +177,15 @@ describe("sign up", () => {
     type("Full name in English", "Abdullah Al-Rashidi");
     type("Email", "abdullah@example.com");
     type("Password", "Warba2026");
-    click("Next");
+    type("Confirm password", "Warba2026");
+    fireEvent.click(screen.getAllByRole("button", { name: "Next" })[0]); // the form's, not the tour's
 
     fireEvent.click(screen.getByRole("radio", { name: /Personally owned/ }));
-    click("Next");
-
-    fireEvent.click(screen.getAllByRole("radio", { name: "Select plan" })[1]); // Plus
-    expect(screen.getByRole("button", { name: "Create account" })).toBeDisabled();
+    click("Create account");
+    expect(screen.getByText("Agree to the terms to continue")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/I agree to the/));
     click("Create account");
+    expect(screen.getByRole("dialog", { name: "Welcome to Warba! Choose your plan" })).toBeInTheDocument();
   }
   const respond = (signup) => (url) => {
     if (url.includes("signup")) return signup();
@@ -191,32 +194,72 @@ describe("sign up", () => {
 
   test("phone, code, account, type and plan create the account", async () => {
     instance.post.mockImplementation(respond(() => Promise.resolve({ data: { token: jwt() } })));
-    await signUp();
+    await toPlans();
 
-    expect(await screen.findByText("Your account is created")).toBeInTheDocument();
-    expect(instance.post).toHaveBeenCalledWith("api/auth/signup/", {
-      english_name: "Abdullah Al-Rashidi",
-      arabic_name: "عبدالله الرشيدي",
-      email: "abdullah@example.com",
-      mobile: "+96598765432",
-      password: "Warba2026",
-      plan: "rc_plus",
-      account_type: "personal",
-      phone_token: "signed-token",
-    });
+    jest.useFakeTimers();
+    try {
+      fireEvent.click(screen.getAllByRole("radio", { name: "Select plan" })[1]); // Plus
+      expect(screen.getByRole("heading", { name: "Setting up your account on Plus Plan…" })).toBeInTheDocument();
+      await waitFor(() =>
+        expect(instance.post).toHaveBeenCalledWith("api/auth/signup/", {
+          english_name: "Abdullah Al-Rashidi",
+          arabic_name: "عبدالله الرشيدي",
+          email: "abdullah@example.com",
+          mobile: "+96598765432",
+          password: "Warba2026",
+          plan: "rc_plus",
+          account_type: "personal",
+          phone_token: "signed-token",
+        })
+      );
+      await act(async () => {
+        jest.advanceTimersByTime(10000);
+      });
+      expect(screen.getByText("Your account is ready!")).toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
+    click("Get started");
+    expect(await screen.findByText("Dashboard page")).toBeInTheDocument();
+  });
+
+  test("mismatched passwords stop step 2", async () => {
+    instance.post.mockImplementation(respond(() => Promise.resolve({ data: {} })));
+    renderAt("/signup");
+    type("WhatsApp number", "98765432");
+    click("Send code");
+    await typeCode("1234");
+    expect(await screen.findByText("Your account", {}, { timeout: 2000 })).toBeInTheDocument();
+    type("Full name in Arabic", "عبدالله");
+    type("Full name in English", "Abdullah");
+    type("Email", "abdullah@example.com");
+    type("Password", "Warba2026");
+    type("Confirm password", "Warba2027");
+    fireEvent.click(screen.getAllByRole("button", { name: "Next" })[0]); // the form's, not the tour's
+    expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+    expect(screen.getByText("Your account")).toBeInTheDocument();
+  });
+
+  test("an existing account is shown in the plan popup", async () => {
+    instance.post.mockImplementation(respond(() => Promise.reject(httpError(400, { email: ["user with this email already exists."] }))));
+    await toPlans();
+    fireEvent.click(screen.getAllByRole("radio", { name: "Select plan" })[0]);
+    expect(await screen.findByText("Account already exists")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Welcome to Warba! Choose your plan" })).toBeInTheDocument();
   });
 
   test("an expired phone verification sends the user back to step 1", async () => {
     instance.post.mockImplementation(respond(() => Promise.reject(httpError(400, { phone_token: ["Verify your mobile number first."] }))));
-    await signUp();
+    await toPlans();
+    fireEvent.click(screen.getAllByRole("radio", { name: "Select plan" })[1]);
     expect(await screen.findByText("Verification expired")).toBeInTheDocument();
-    expect(screen.getByLabelText("Phone number")).toHaveValue("9876 5432");
+    expect(screen.getByLabelText("WhatsApp number")).toHaveValue("9876 5432");
   });
 
   test("a registered number is caught on step 1", async () => {
     instance.post.mockRejectedValue(httpError(409));
     renderAt("/signup");
-    type("Phone number", "98765432");
+    type("WhatsApp number", "98765432");
     click("Send code");
     expect(await screen.findByText("This number is already registered.")).toBeInTheDocument();
   });

@@ -1,4 +1,4 @@
-// Icon glyphs from the Warba Design System bundle (src/design/project/_ds). Generated; only the ones the auth screens use.
+// Icon glyphs from the original design-system icon bundle. Generated; only the ones the auth screens use.
 const icons = {
   "DocumentText": {
     "viewBox": "0 0 24 24",

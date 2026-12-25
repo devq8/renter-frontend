@@ -30,6 +30,7 @@ import OwnerTransfer from "./payments/owners/OwnerTransfer";
 import { useEffect } from "react";
 import SettingsPage from "./settings/SettingsPage";
 import DemoProvider from "../demo/DemoProvider";
+import NotFoundPage from "./NotFoundPage";
 
 export default function Layout() {
   const navigate = useNavigate();
@@ -39,8 +40,7 @@ export default function Layout() {
   // Check if the current route is the Checkout page
   const isCheckoutPage =
     location.pathname.startsWith("/checkout") ||
-    location.pathname.startsWith("/payments") ||
-    location.pathname.startsWith("/privecypolicy");
+    location.pathname.startsWith("/payments");
 
   useEffect(() => {
     // Only redirect once the user query has actually settled. After login,
@@ -52,13 +52,12 @@ export default function Layout() {
     }
   }, [user, isLoading, isFetching, isCheckoutPage, navigate]);
 
-  let { lan } = useParams();
-  !lan ? (lan = "en") : (lan = lan);
+  const lan = useParams().lan || "en";
   return (
     <LangProvider>
       <div
-        className={`min-h-[100vh] flex flex-col ${lan == "en" ? "text-left" : "text-right"}`}
-        style={{ background: "var(--bg-page, #F7F6F2)" }}
+        className={`min-h-[100vh] flex flex-col ${lan === "en" ? "text-left" : "text-right"}`}
+        style={{ background: "var(--mkb-F7F6F2, #F7F6F2)", color: "var(--mkt-2A2D38, #2A2D38)" }}
       >
         {/* A plain block wrapper that grows, so short pages push the footer to the
             bottom while page content keeps normal (non-flex) layout. */}
@@ -115,6 +114,7 @@ export default function Layout() {
                 <Route path="/settings" element={<Navigate to="/settings/account" replace />} />
                 <Route path="/settings/profile" element={<Navigate to="/settings/account" replace />} />
                 <Route path="/settings/:tab" element={<SettingsPage />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </ConnectionChecker>
           </DemoProvider>

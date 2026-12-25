@@ -1,3 +1,3 @@
 // Contract details page; the implementation lives in ./details (ported from
-// src/design/project/warba/ContractDetailsAR.dc.html).
+// ../mullak_frontend_web/src/design/mullak/ContractDetailsBody.dc.html).
 export { default } from "./details/ContractDetailsPage";
