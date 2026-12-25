@@ -176,7 +176,19 @@ describe("sign up", () => {
     type("Password", "Warba2026");
     click("Next");
 
+    click("Next"); // nothing filled in yet
+    expect(screen.getByText("Choose an account type")).toBeInTheDocument();
+    expect(screen.getByText("Enter the number of buildings")).toBeInTheDocument();
+    expect(screen.getByText("Enter the number of units")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: /Personally owned/ }));
+    type("Number of buildings", "0");
+    type("Number of units", "100001");
+    click("Next");
+    expect(screen.getByText("Enter 1 or more")).toBeInTheDocument();
+    expect(screen.getByText("The maximum is 100,000")).toBeInTheDocument();
+    type("Number of buildings", "٣");
+    expect(screen.getByLabelText("Number of buildings")).toHaveValue("3");
+    type("Number of units", "45 units");
     click("Next");
 
     fireEvent.click(screen.getAllByRole("radio", { name: "Select plan" })[1]); // Plus
@@ -202,6 +214,8 @@ describe("sign up", () => {
       password: "Warba2026",
       plan: "rc_plus",
       account_type: "personal",
+      declared_buildings: 3,
+      declared_units: 45,
       phone_token: "signed-token",
     });
   });

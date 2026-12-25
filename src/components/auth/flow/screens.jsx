@@ -14,6 +14,13 @@ import { Choice, Countdown, Err, Field, Head, Ltr, Otp, PassField, PhoneField, R
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || "");
 const statusOf = (error) => error?.response?.status;
+const MAX_COUNT = 100000; // same limit as the backend (users/APIs/serializers.py)
+// Digits only; Arabic (٣) and Persian (۳) digits become 0-9.
+const toDigits = (v) =>
+  v
+    .replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15)
+    .replace(/\D/g, "")
+    .slice(0, 6);
 const onEnter = (fn) => (e) => {
   e.preventDefault();
   fn();
@@ -499,7 +506,21 @@ export function Su3({ a }) {
   const { tr } = useLang();
   const { f } = a;
   const { E, setErr, check } = useForm(a);
-  const submit = () => check([["type", "su3-type", f.type ? "" : tr("اختر نوع الحساب", "Choose an account type")]]) && a.go("su4");
+  const countError = (v, empty) => {
+    if (!v) return empty;
+    if (Number(v) < 1) return tr("أدخل 1 أو أكثر", "Enter 1 or more");
+    if (Number(v) > MAX_COUNT) return tr("الحد الأقصى 100,000", "The maximum is 100,000");
+    return "";
+  };
+  const counts = [
+    { k: "buildings", label: tr("عدد المباني", "Number of buildings"), empty: tr("أدخل عدد المباني", "Enter the number of buildings") },
+    { k: "units", label: tr("عدد الوحدات", "Number of units"), empty: tr("أدخل عدد الوحدات", "Enter the number of units") },
+  ];
+  const submit = () =>
+    check([
+      ["type", "su3-type", f.type ? "" : tr("اختر نوع الحساب", "Choose an account type")],
+      ...counts.map((c) => [c.k, "su3-" + c.k, countError(f[c.k], c.empty)]),
+    ]) && a.go("su4");
   const pick = (type) => {
     a.set({ type });
     setErr("type", "");
@@ -520,6 +541,23 @@ export function Su3({ a }) {
           </div>
           {E.type && <Err>{E.type}</Err>}
         </div>
+        <div className="au-grid2">
+          {counts.map((c) => (
+            <Field key={c.k} id={"su3-" + c.k} label={c.label} err={E[c.k]}>
+              <Input
+                id={"su3-" + c.k}
+                size="lg"
+                inputMode="numeric"
+                autoComplete="off"
+                error={!!E[c.k]}
+                value={f[c.k] || ""}
+                onChange={(e) => a.set({ [c.k]: toDigits(e.target.value) })}
+                onBlur={() => f[c.k] && setErr(c.k, countError(f[c.k], c.empty))}
+              />
+            </Field>
+          ))}
+        </div>
+        <input type="submit" hidden />
       </form>
       <div className="au-acts">
         <Button size="lg" block onClick={submit}>
@@ -756,6 +794,8 @@ export function Su4({ a }) {
         password: f.spass,
         plan,
         account_type: f.type,
+        declared_buildings: Number(f.buildings),
+        declared_units: Number(f.units),
         phone_token: f.phoneToken,
       },
       {
@@ -859,6 +899,8 @@ export function Review({ a }) {
     ],
     [tr("البريد الإلكتروني", "Email"), <Ltr>{f.email}</Ltr>],
     [tr("نوع الحساب", "Account type"), f.type === "personal" ? tr("ملكية شخصية", "Personally owned") : tr("حساب شركة", "Company account")],
+    [tr("عدد المباني", "Number of buildings"), Number(f.buildings)],
+    [tr("عدد الوحدات", "Number of units"), Number(f.units)],
   ];
   return (
     <Shell w={480}>
