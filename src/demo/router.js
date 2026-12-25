@@ -50,8 +50,11 @@ function filterInvoices(p) {
       matches(
         p.search,
         inv.invoice_title,
+        inv.invoice_title_ar,
         inv.contract.tenant.user.english_name,
+        inv.contract.tenant.user.arabic_name,
         inv.contract.unit.property_fk.name,
+        inv.contract.unit.property_fk.name_ar,
         inv.id,
       ),
   );
@@ -95,7 +98,7 @@ function invoiceSummary(p) {
   });
   const props = {};
   all.forEach((inv) => {
-    props[inv.propertyId] = inv.contract.unit.property_fk.name;
+    props[inv.propertyId] = inv.contract.unit.property_fk;
   });
   const filtered = filterInvoices(p);
 
@@ -117,10 +120,10 @@ function invoiceSummary(p) {
     statuses,
     types: Object.entries(typeCounts)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .map(([name, count]) => ({ name, name_ar: "", count })),
+      .map(([name, count]) => ({ name, name_ar: fx.invoiceTypeAr(name), count })),
     months: [...new Set(all.map((inv) => ym(inv.due_date)))].sort().reverse(),
     properties: Object.entries(props)
-      .map(([id, name]) => ({ id: Number(id), name, name_ar: "" }))
+      .map(([id, prop]) => ({ id: Number(id), name: prop.name, name_ar: prop.name_ar }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     filtered: { count: filtered.length, amount: money3(sum(filtered, payable)) },
   };
@@ -171,6 +174,7 @@ function paymentForPage(payment) {
             id: unit.id,
             number: unit.number,
             unit_type: unit.unit_type?.name || "",
+            unit_type_ar: unit.unit_type?.name_ar || "",
             property: { id: prop.id, name: prop.name, name_ar: prop.name_ar || "" },
           },
         },
@@ -237,9 +241,9 @@ function filterPayments(p) {
       (!p.id || String(pay.id) === String(p.id)) &&
       (!p.no || String(pay.id).includes(p.no)) &&
       (!p.invoice || pay.invoices.some((i) => String(i.id).includes(p.invoice))) &&
-      matches(p.who, t.tenant?.english_name, t.tenant?.arabic_name, t.unit?.number, t.unit?.property?.name) &&
+      matches(p.who, t.tenant?.english_name, t.tenant?.arabic_name, t.unit?.number, t.unit?.property?.name, t.unit?.property?.name_ar) &&
       inPlace(pay, p) &&
-      matches(p.search, pay.reference_token, pay.reference_id, pay.id, t.tenant?.english_name, t.tenant?.mobile) &&
+      matches(p.search, pay.reference_token, pay.reference_id, pay.id, t.tenant?.english_name, t.tenant?.arabic_name, t.tenant?.mobile) &&
       inPayRange(pay.payment_date, p.range)
     );
   });
@@ -249,11 +253,11 @@ function filterPayments(p) {
 // Demo bank account and weekly transfers of the captured online payments.
 const DEMO_ACCOUNT = {
   supplier_code: 1,
-  holder: "Demo Owner",
-  owner: { en: "Demo Owner", ar: "مالك تجريبي" },
-  bank: { en: "Kuwait Finance House", ar: "بيت التمويل الكويتي" },
-  iban_last4: "4756",
-  iban_masked: "KW81 •••• •••• 4756",
+  holder: "", // empty, so pages show `owner` in the page's language
+  owner: { en: fx.company.legal_name, ar: fx.company.legal_name_ar },
+  bank: { en: fx.banks[0].name, ar: fx.banks[0].name_ar },
+  iban_last4: "0001",
+  iban_masked: "KW00 •••• •••• 0001",
   since: "2025-03-02",
   status: "verified",
   properties: [],
@@ -273,7 +277,7 @@ function demoTransfers() {
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
     .map(([date, items], i) => ({
       id: i + 1,
-      reference: `2026${String(900 - i).padStart(6, "0")}`,
+      reference: `${date.slice(0, 4)}${String(900 - i).padStart(6, "0")}`,
       date,
       amount: items.reduce((a, x) => a + Number(x.payment_amount), 0).toFixed(3),
       payments: items.length,
@@ -325,11 +329,12 @@ function tenantByUpi(upi) {
 // The unit as the checkout and payment serializers send it (BasicUnitSerializer).
 const checkoutUnit = (c) => ({
   number: c.unit.number,
-  floor_name: c.unit.floor,
+  floor_name: c.unit.floor_name,
+  floor_name_ar: c.unit.floor_name_ar,
   unit_type: c.unit.unit_type,
   property_fk: {
     name: c.unit.property_fk.name,
-    name_ar: c.unit.property_fk.name_ar || "",
+    name_ar: c.unit.property_fk.name_ar,
     area: c.unit.property_fk.area,
   },
 });
@@ -357,6 +362,8 @@ function checkoutDetails(upi) {
       start_date: c.start_date,
       total_pending_amount: c.total_pending_amount,
       company_id: 1,
+      company_name: fx.company.legal_name,
+      company_name_ar: fx.company.legal_name_ar,
       unit: checkoutUnit(c),
       invoices: fx.invoices
         .filter(
@@ -398,29 +405,137 @@ function paymentForTenant(payment) {
       ? first.contract.tenant.unique_payment_identifier
       : "",
     tenant_name: first ? first.contract.tenant.user.english_name : "",
+    tenant_name_ar: first ? first.contract.tenant.user.arabic_name : "",
     contracts: [...byContract.values()],
   };
 }
 
+const INVOICE_STATE = { Paid: "paid", Overdue: "overdue", Cancelled: "cancelled" };
+const stateOf = (inv) => INVOICE_STATE[inv.invoice_status] || "upcoming";
+const paymentOf = (inv) =>
+  fx.payments.find((pay) => pay.invoiceIds.includes(inv.id)) || null;
+
 // One invoice as the Invoice details page gets it (backend rentals/invoice_page.py).
 function invoicePage(inv) {
   const c = inv.contract;
-  const unit = c.unit || {};
-  const prop = unit.property_fk || {};
-  const user = c.tenant.user;
-  const state = { Paid: "paid", Overdue: "overdue", Cancelled: "cancelled" }[inv.invoice_status] || "upcoming";
-  const line = (i) => ({ id: i.id, title: i.invoice_title, title_ar: i.invoice_title_ar || "", type: i.invoice_type, type_ar: i.invoice_type_ar || "", date: i.invoice_date, from: i.from_date, to: i.to_date, due: i.due_date, amount: i.payable_amount, description: i.description || "", contract: c.id });
-  const recent = fx.invoices.filter((i) => i.contract.tenant.user.id === user.id && i.id !== inv.id).slice(0, 10)
-    .map((i) => ({ ...line(i), status: { Paid: "paid", Overdue: "overdue", Cancelled: "cancelled" }[i.invoice_status] || "upcoming", paid_on: null, method: "" }));
+  const unit = c.unit;
+  const type = unit.unit_type;
+  const prop = fx.properties.find((p) => p.id === unit.property_fk.id);
+  const tenant = fx.tenants.find((t) => t.user.id === c.tenant.user.id);
+  const user = tenant.user;
+  const state = stateOf(inv);
+  const open = state === "overdue" || state === "upcoming";
+  const pay = paymentOf(inv);
+
+  const line = (i) => {
+    const u = i.contract.unit;
+    return {
+      id: i.id,
+      title: i.invoice_title,
+      title_ar: i.invoice_title_ar,
+      type: i.invoice_type,
+      type_ar: i.invoice_type_ar,
+      date: i.invoice_date,
+      from: i.from_date,
+      to: i.to_date,
+      due: i.due_date,
+      amount: i.payable_amount,
+      description: i.description,
+      description_ar: i.description_ar,
+      contract: i.contractId,
+      place: {
+        property: u.property_fk.name,
+        property_ar: u.property_fk.name_ar,
+        unit: u.number,
+        unit_type: u.unit_type.name,
+        unit_type_ar: u.unit_type.name_ar,
+      },
+    };
+  };
+  const recent = fx.invoices
+    .filter((i) => i.contract.tenant.user.id === user.id && i.id !== inv.id)
+    .slice(0, 10)
+    .map((i) => {
+      const p = paymentOf(i);
+      return {
+        ...line(i),
+        status: stateOf(i),
+        paid_on: p ? p.payment_date : null,
+        method: p ? p.payment_method : "",
+      };
+    });
+
+  const events = [
+    { type: "created", at: `${inv.invoice_date}T07:00:00Z`, actor: null },
+  ];
+  if (pay)
+    events.push({ type: "paid", at: pay.payment_date, actor: null, payment: pay.id, method: pay.payment_method });
+  if (state === "overdue")
+    events.push({ type: "overdue", at: dayjs(inv.due_date).add(1, "day").toISOString(), actor: null });
+
   return {
-    invoice: { ...line(inv), amount: inv.invoice_amount, discount: inv.discount_value || "0.000", payable: inv.payable_amount, paid: money3(Number(inv.payable_amount) - Number(inv.remaining_amount)), remaining: inv.remaining_amount, description_ar: "", status: state, cancelled_at: null, cancelled_by: null },
-    contract: { id: c.id, status: c.status, start: c.start_date, end: c.end_date, rent: c.rent, deposit: c.deposit_amount || "0.000", notify: "wap", notify_mobile: c.notification_mobile || user.mobile, notify_email: user.email,
-      property: { id: prop.id, en: prop.name, ar: prop.name_ar || prop.name, address: "", address_ar: "" }, unit: { number: unit.number, type: "", type_ar: "", floor: "", floor_ar: "" }, overdue: c.total_overdue_amount || "0.000", overdue_count: 0 },
-    tenant: { id: user.id, en: user.english_name, ar: user.arabic_name, mobile: user.mobile, email: user.email, cid: c.tenant.cid || "", nationality: "KW", upi: c.tenant.unique_payment_identifier, avg_pay_day: null },
-    payment: null, attempts: [], documents: [], recent,
-    events: [{ type: "created", at: `${inv.invoice_date}T07:00:00Z`, actor: null }],
+    invoice: {
+      ...line(inv),
+      amount: inv.invoice_amount,
+      discount: inv.discount_value,
+      payable: inv.payable_amount,
+      paid: money3(Number(inv.amount_allocated)),
+      remaining: inv.remaining_amount,
+      status: state,
+      cancelled_at: null,
+      cancelled_by: null,
+    },
+    contract: {
+      id: c.id,
+      status: c.status,
+      start: c.start_date,
+      end: c.end_date,
+      rent: c.rent,
+      deposit: c.deposit_amount,
+      notify: c.notification_method,
+      notify_mobile: c.notification_mobile,
+      notify_email: c.notification_email,
+      property: { id: prop.id, en: prop.name, ar: prop.name_ar, address: prop.address, address_ar: prop.address_ar },
+      unit: { number: unit.number, type: type.name, type_ar: type.name_ar, floor: unit.floor_name, floor_ar: unit.floor_name_ar },
+      overdue: c.total_overdue_amount,
+      overdue_count: c.total_overdue_invoices,
+    },
+    tenant: {
+      id: user.id,
+      en: user.english_name,
+      ar: user.arabic_name,
+      mobile: user.mobile,
+      email: user.email,
+      cid: tenant.cid,
+      nationality: "KW",
+      upi: tenant.unique_payment_identifier,
+      avg_pay_day: null,
+    },
+    payment: pay && {
+      id: pay.id,
+      date: pay.payment_date,
+      status: pay.payment_status,
+      method: pay.payment_method,
+      gateway: pay.payment_method === "CASH" ? "" : "myfatoorah",
+      amount: pay.payment_amount,
+      share: inv.amount_allocated,
+      reference_id: pay.reference_id,
+      reference_token: pay.reference_token,
+      others: [],
+    },
+    attempts: [],
+    documents: [],
+    recent,
+    events,
     last_reminder: null,
-    can: { edit: state !== "paid" && state !== "cancelled", cancel: state !== "paid" && state !== "cancelled", reactivate: state === "cancelled", remind: state === "overdue" || state === "upcoming", lock: state === "paid" ? "paid" : null, mine: true },
+    can: {
+      edit: open,
+      cancel: open,
+      reactivate: state === "cancelled",
+      remind: open,
+      lock: state === "paid" ? "paid" : null,
+      mine: true,
+    },
   };
 }
 
@@ -436,14 +551,14 @@ function meterRow(mt) {
     type: water ? "water" : "electric",
     water_unit: water ? (gal ? "imperial_gallon" : "cubic_meter") : null,
     unit: water ? (gal ? { en: "gal", ar: "غالون" } : { en: "m³", ar: "م³" }) : { en: "kWh", ar: "ك.و.س" },
-    property: { id: prop.id ?? null, en: mt.property_fk, ar: prop.name_ar || mt.property_fk },
+    property: { id: prop.id ?? null, en: mt.property_fk, ar: prop.name_ar },
     created_at: mt.last_reading_date,
     initial: { value: 0, date: null },
     last: { value: Number(mt.last_reading), date: mt.last_reading_date, usage: null },
     avg_per_day: null,
     readings_count: 1,
     share_total: c ? 100 : 0,
-    links: c ? [{ id: mt.id, percentage: 100, contract: { id: c.id, status: c.status, running: c.status !== "EXPIRED", unit: { id: c.unit.id, number: c.unit.number, type: "", type_ar: "" }, tenant: { en: c.tenant.user.english_name, ar: c.tenant.user.arabic_name } } }] : [],
+    links: c ? [{ id: mt.id, percentage: 100, contract: { id: c.id, status: c.status, running: c.status !== "EXPIRED", unit: { id: c.unit.id, number: c.unit.number, type: c.unit.unit_type.name, type_ar: c.unit.unit_type.name_ar }, tenant: { en: c.tenant.user.english_name, ar: c.tenant.user.arabic_name } } }] : [],
     can_delete: false,
   };
 }
@@ -475,10 +590,14 @@ function tenantRow(t) {
     },
     companies: [],
     verified: { mobile: true, email: false },
-    is_company: false,
+    is_company: !!t.user.company_name_en,
     linked_companies: 1,
   };
 }
+
+// Lookup lists: ?language=ar puts the Arabic in `name`, as the backend does.
+const named = (list, p) =>
+  p.language === "ar" ? list.map((x) => ({ ...x, name: x.name_ar })) : list;
 
 // [pattern, handler(match, params, ctx)]. First match wins, so specific paths
 // come before their catch-all neighbours.
@@ -543,7 +662,7 @@ const routes = [
 
   // Meters
   [/^api\/meters\/all\/$/, () => ({ results: fx.meters.map(meterRow), can_edit: true })],
-  [/^api\/meters\/options\/$/, () => ({ properties: fx.properties.map((p) => ({ id: p.id, en: p.name, ar: p.name_ar || p.name, contracts: [] })) })],
+  [/^api\/meters\/options\/$/, () => ({ properties: fx.properties.map((p) => ({ id: p.id, en: p.name, ar: p.name_ar, contracts: [] })) })],
   [/^api\/meters\/(\d+)\/$/, (m) => ({ ...meterRow(findOr404(fx.meters, (mt) => mt.id === Number(m[1]))), readings: [], invoices: [], can_edit: true })],
   [
     /^api\/meters\/list\/$/,
@@ -554,7 +673,7 @@ const routes = [
             (p.contract === "not_null"
               ? mt.contract !== null
               : mt.contract === Number(p.contract))) &&
-          matches(p.search, mt.meter_number, mt.property_fk),
+          matches(p.search, mt.meter_number, mt.property_fk, fx.properties.find((x) => x.name === mt.property_fk)?.name_ar),
       );
       return paginate(list, p, ctx);
     },
@@ -590,8 +709,7 @@ const routes = [
         fx.invoices
           .filter(
             (inv) =>
-              inv.contract.tenant.user.english_name ===
-              tenant.user.english_name,
+              inv.contract.tenant.user.id === tenant.user.id,
           )
           .map((inv) => inv.id),
       );
@@ -675,12 +793,15 @@ const routes = [
   [/^api\/managers\/$/, (m, p, ctx) => paginate([fx.company], p, ctx)],
   [/^api\/managers\/([^/]+)\/$/, () => fx.company],
   [/^api\/owners\/$/, (m, p, ctx) => paginate(fx.owners, p, ctx)],
-  [/^api\/banks\/$/, () => fx.banks],
-  [/^api\/areas\/$/, () => fx.areas],
-  [/^api\/floors\/$/, () => fx.floors],
-  [/^api\/unit_types\/$/, () => fx.unitTypes],
-  [/^api\/invoice_types\/$/, () => fx.invoiceTypes],
-  [/^api\/invoices\/types\/$/, () => fx.invoiceTypes.map((t, i) => ({ id: i + 1, name: t.value, name_ar: "" }))],
+  [/^api\/banks\/$/, (m, p) => named(fx.banks, p)],
+  [/^api\/areas\/$/, (m, p) => named(fx.areas, p)],
+  [/^api\/floors\/$/, (m, p) => named(fx.floors, p)],
+  [/^api\/unit_types\/$/, (m, p) => named(fx.unitTypes, p)],
+  [
+    /^api\/invoice_types\/$/,
+    (m, p) => named(fx.invoiceTypes, p).map((t, i) => ({ value: fx.invoiceTypes[i].name, label: t.name })),
+  ],
+  [/^api\/invoices\/types\/$/, () => fx.invoiceTypes],
 ];
 
 // Returns the response body for a GET, or throws DemoNotFound.

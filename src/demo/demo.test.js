@@ -1,7 +1,10 @@
 // Demo mode: the real API modules, with demo mode on, must answer from the
 // fixtures and never send a request.
 import axios from "axios";
+import dayjs from "dayjs";
 import { setDemoMode, shouldUseDemoAdapter } from "./adapter";
+import * as fx from "./fixtures";
+import { resolveDemoGet } from "./router";
 import {
   getContracts,
   getContractDetails,
@@ -142,6 +145,113 @@ test("the tenant payment link of a demo tenant works", async () => {
   );
   expect(checkout.data.is_blocked).toBe(true);
   expect(checkout.data.contracts[0].invoices.length).toBeGreaterThan(0);
+});
+
+describe("both languages", () => {
+  // Arabic letters and no Latin ones.
+  const arabic = (text) => /[\u0600-\u06FF]/.test(text || "") && !/[A-Za-z]/.test(text);
+  const notArabic = (list) => list.filter((text) => !arabic(text));
+
+  test("every name has its Arabic", () => {
+    const named = [fx.areas, fx.banks, fx.floors, fx.unitTypes, fx.invoiceTypes, fx.properties];
+    named.forEach((list) => expect(notArabic(list.map((x) => x.name_ar))).toEqual([]));
+    expect(notArabic(fx.properties.flatMap((p) => [p.address_ar, p.company_name_ar, ...p.owner_name_ar]))).toEqual([]);
+    expect(notArabic(fx.tenants.flatMap((t) => [t.user.arabic_name, t.address_ar]))).toEqual([]);
+    expect(notArabic(fx.owners.map((o) => o.user.arabic_name))).toEqual([]);
+    expect(notArabic([fx.company.legal_name_ar, fx.company.address_ar])).toEqual([]);
+    expect(notArabic(fx.lastCollections.flatMap((p) => [p.name_ar, p.address_ar]))).toEqual([]);
+  });
+
+  test("invoices and contracts carry it", () => {
+    expect(notArabic(fx.invoices.flatMap((i) => [i.invoice_title_ar, i.invoice_type_ar]))).toEqual([]);
+    expect(
+      notArabic(
+        fx.contracts.flatMap((c) => [
+          c.unit.property_fk.name_ar,
+          c.unit.property_fk.area.name_ar,
+          c.unit.unit_type.name_ar,
+          c.unit.floor_name_ar,
+        ]),
+      ),
+    ).toEqual([]);
+    const summary = resolveDemoGet("api/invoices/summary/", {}, "");
+    expect(notArabic([...summary.types, ...summary.properties].map((x) => x.name_ar))).toEqual([]);
+  });
+
+  test("lookup lists follow ?language=", async () => {
+    expect((await getAreas("ar")).data[0].name).toBe(fx.areas[0].name_ar);
+    expect((await getInvoiceTypes("ar")).data[0]).toEqual({ value: "Rent", label: "إيجار" });
+  });
+
+  test("invoices can be searched by the Arabic tenant name", async () => {
+    const name = fx.tenants[0].user.arabic_name;
+    const found = await getInvoicesPage({ search: name });
+    expect(found.count).toBeGreaterThan(0);
+    expect(found.results.every((i) => i.contract.tenant.user.arabic_name === name)).toBe(true);
+  });
+});
+
+test("demo phone numbers belong to nobody", () => {
+  const numbers = [
+    ...fx.tenants.map((t) => t.user.mobile),
+    ...fx.contracts.map((c) => c.notification_mobile),
+  ];
+  numbers.forEach((n) => expect(n).toMatch(/^0000\d{4}$/));
+});
+
+describe("figures agree between pages", () => {
+  const blocked = fx.contracts.find((c) => c.status === "BLOCKED");
+  const tenantId = blocked.tenant.user.id;
+
+  test("a late tenant owes the sum of their overdue invoices", async () => {
+    const owed = fx.invoices
+      .filter((i) => i.contractId === blocked.id && i.invoice_status === "Overdue")
+      .reduce((a, i) => a + Number(i.remaining_amount), 0);
+    expect(owed).toBeGreaterThan(0);
+    expect(Number(blocked.total_overdue_amount)).toBeCloseTo(owed, 3);
+    expect(Number((await getTenants(tenantId)).figures.overdue)).toBeCloseTo(owed, 3);
+  });
+
+  test("a tenant's invoices and payments are their own", () => {
+    const get = (path) => resolveDemoGet(path, { tenant: String(tenantId), page_size: "200" }, "").results;
+    const invoices = get("api/invoices/");
+    expect(invoices.length).toBeGreaterThan(0);
+    expect(invoices.every((i) => i.contract.tenant.user.id === tenantId)).toBe(true);
+    expect(get("api/payments/all/").length).toBeGreaterThan(0);
+  });
+
+  test("the invoice page is complete", () => {
+    const paid = fx.invoices.find((i) => i.contractId === blocked.id && i.invoice_status === "Paid");
+    const page = resolveDemoGet(`api/invoices/${paid.id}/page/`, {}, "");
+    const own = new Set(fx.contracts.filter((c) => c.tenant.user.id === tenantId).map((c) => c.id));
+    expect(page.recent.length).toBeGreaterThan(0);
+    expect(page.recent.every((i) => own.has(i.contract))).toBe(true);
+    expect(page.contract).toMatchObject({ rent: blocked.rent, end: blocked.end_date });
+    expect(page.payment.share).toBe(paid.payable_amount);
+  });
+
+  test("running contracts have not run out, and a blocked tenant stopped paying", () => {
+    const today = dayjs().format("YYYY-MM-DD");
+    fx.contracts
+      .filter((c) => c.status !== "EXPIRED")
+      .forEach((c) => expect(c.end_date >= today).toBe(true));
+    const rents = fx.invoices.filter((i) => i.contractId === blocked.id && i.invoice_type === "Rent");
+    const firstUnpaid = rents.filter((i) => i.invoice_status !== "Paid").map((i) => i.due_date).sort()[0];
+    expect(rents.filter((i) => i.invoice_status === "Paid" && i.due_date > firstUnpaid)).toEqual([]);
+  });
+
+  test("businesses rent in the commercial property only", () => {
+    fx.contracts.forEach((c) => {
+      const prop = fx.properties.find((p) => p.id === c.unit.property_fk.id);
+      expect(!!c.tenant.user.company_name_en).toBe(prop.property_type === "commercial");
+    });
+  });
+
+  test("the property page has monthly collections", async () => {
+    const overview = await getPropertyOverview(1);
+    expect(overview.last_year_collections[1].month).toMatch(/^\d{1,2}\/\d{2}$/);
+    expect(Number(overview.last_year_collections[1].total_rents)).toBeGreaterThan(0);
+  });
 });
 
 test("every write is refused without a request", async () => {

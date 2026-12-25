@@ -53,20 +53,20 @@ const payerUpi = fx.invoices.find((i) => payment.invoiceIds.includes(i.id))
 const PaymentHistory = () => <CheckoutView view="history" />;
 const PaymentReceipt = () => <CheckoutView view="receipt" />;
 const cases = [
-  ["dashboard", "/dashboard", "/dashboard", Dashboard, fx.properties[0].name],
+  ["dashboard", "/dashboard", "/dashboard", Dashboard, fx.properties[0].name_ar],
   [
     "property list",
     "/properties",
     "/properties",
     PropertyList,
-    fx.properties[1].name,
+    fx.properties[1].name_ar,
   ],
   [
     "property details",
     "/properties/:id",
     "/properties/1",
     PropertyDetails,
-    fx.properties[0].name,
+    fx.properties[0].name_ar,
   ],
   [
     "tenant list",
@@ -74,14 +74,14 @@ const cases = [
     "/tenants",
     TenantsPage,
     // Arabic by default.
-    fx.tenants[0].user.arabic_name || fx.tenants[0].user.english_name,
+    fx.tenants[0].user.arabic_name,
   ],
   [
     "tenant details",
     "/tenants/:id",
     `/tenants/${blocked.tenant.user.id}`,
     TenantPage,
-    blocked.tenant.user.arabic_name || blocked.tenant.user.english_name,
+    blocked.tenant.user.arabic_name,
   ],
   [
     "contract list",
@@ -89,7 +89,7 @@ const cases = [
     "/contracts",
     ContractList,
     // Arabic by default, so the tenant's Arabic name when there is one.
-    fx.contracts[0].tenant.user.arabic_name || fx.contracts[0].tenant.user.english_name,
+    fx.contracts[0].tenant.user.arabic_name,
   ],
   [
     "contract details",
@@ -97,14 +97,14 @@ const cases = [
     `/contracts/${blocked.id}`,
     ContractDetails,
     // Arabic by default, so the tenant's Arabic name when there is one.
-    blocked.tenant.user.arabic_name || blocked.tenant.user.english_name,
+    blocked.tenant.user.arabic_name,
   ],
   [
     "invoice list",
     "/invoices",
     "/invoices",
     InvoiceList,
-    fx.invoices[0].contract.tenant.user.english_name,
+    fx.invoices[0].contract.tenant.user.arabic_name,
   ],
   [
     "invoice details",
@@ -112,7 +112,7 @@ const cases = [
     `/invoices/${paidInvoice.id}`,
     InvoiceDetails,
     // Arabic by default.
-    paidInvoice.invoice_title_ar || paidInvoice.invoice_title,
+    paidInvoice.invoice_title_ar,
   ],
   [
     "payment list",
@@ -129,7 +129,7 @@ const cases = [
     fx.payments[0].reference_token,
   ],
   ["meters", "/meters", "/meters", MetersPage, fx.meters[0].meter_number],
-  ["meter details", "/meters/:id", `/meters/${fx.meters[0].id}`, MeterPage, fx.meters[0].property_fk],
+  ["meter details", "/meters/:id", `/meters/${fx.meters[0].id}`, MeterPage, fx.properties[0].name_ar],
   [
     "settings: late payment",
     "/settings/:tab",

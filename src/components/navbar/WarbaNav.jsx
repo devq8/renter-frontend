@@ -181,7 +181,9 @@ export default function WarbaNav() {
     const c = inv.contract || {};
     const tu = c.tenant?.user || {};
     const tenant = (en ? tu.english_name || tu.arabic_name : tu.arabic_name || tu.english_name) || "";
-    const where = [c.unit?.property_fk?.name, c.unit?.number && `${tr("وحدة", "Unit")} ${c.unit.number}`]
+    const pf = c.unit?.property_fk || {};
+    const prop = (en ? pf.name || pf.name_ar : pf.name_ar || pf.name) || "";
+    const where = [prop, c.unit?.number && `${tr("وحدة", "Unit")} ${c.unit.number}`]
       .filter(Boolean)
       .join(" · ");
     return (
