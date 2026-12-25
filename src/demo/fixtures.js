@@ -17,55 +17,62 @@ const rand = () => {
 const pick = (list) => list[Math.floor(rand() * list.length)];
 
 // ---------- Lookups ----------
+// Every name carries its Arabic (`name_ar`), as the backend sends it.
 export const areas = [
-  { id: 1, name: "Salmiya" },
-  { id: 2, name: "Hawalli" },
-  { id: 3, name: "Jabriya" },
-  { id: 4, name: "Salwa" },
+  { id: 1, name: "Salmiya", name_ar: "السالمية" },
+  { id: 2, name: "Hawalli", name_ar: "حولي" },
+  { id: 3, name: "Jabriya", name_ar: "الجابرية" },
+  { id: 4, name: "Salwa", name_ar: "سلوى" },
 ];
 
+// Invented banks.
 export const banks = [
-  { id: 1, name: "Sample Bank of Kuwait" },
-  { id: 2, name: "Demo Commercial Bank" },
+  { id: 1, name: "Pearl Bank", name_ar: "بنك اللؤلؤة" },
+  { id: 2, name: "Oasis Commercial Bank", name_ar: "بنك الواحة التجاري" },
 ];
 
 export const floors = [
-  { id: 1, name: "Ground", short_name: "G" },
-  { id: 2, name: "First", short_name: "1" },
-  { id: 3, name: "Second", short_name: "2" },
-  { id: 4, name: "Third", short_name: "3" },
+  { id: 1, name: "Ground", short_name: "G", name_ar: "الأرضي" },
+  { id: 2, name: "First", short_name: "1", name_ar: "الأول" },
+  { id: 3, name: "Second", short_name: "2", name_ar: "الثاني" },
+  { id: 4, name: "Third", short_name: "3", name_ar: "الثالث" },
 ];
 
 export const unitTypes = [
-  { id: 1, name: "Apartment" },
-  { id: 2, name: "Studio" },
-  { id: 3, name: "Shop" },
-  { id: 4, name: "Office" },
+  { id: 1, name: "Apartment", name_ar: "شقة" },
+  { id: 2, name: "Studio", name_ar: "استوديو" },
+  { id: 3, name: "Shop", name_ar: "محل" },
+  { id: 4, name: "Office", name_ar: "مكتب" },
 ];
 
 export const invoiceTypes = [
-  "Rent",
-  "Water Consumption",
-  "Electricity Consumption",
-  "Internet",
-  "Insurance",
-  "Admin",
-  "Maintenance",
-  "Legal",
-].map((t) => ({ value: t, label: t }));
+  ["Rent", "إيجار"],
+  ["Water Consumption", "استهلاك الماء"],
+  ["Electricity Consumption", "استهلاك الكهرباء"],
+  ["Internet", "إنترنت"],
+  ["Insurance", "تأمين العقار"],
+  ["Admin", "رسوم إدارية"],
+  ["Maintenance", "صيانة"],
+  ["Legal", "رسوم قانونية"],
+].map(([name, name_ar], i) => ({ id: i + 1, name, name_ar }));
+
+export const invoiceTypeAr = (name) =>
+  invoiceTypes.find((t) => t.name === name)?.name_ar || "";
 
 export const company = {
   id: 1,
   UID: "demo-company",
-  legal_name: "Demo Real Estate Co.",
+  legal_name: "Bayt Al-Reem Real Estate",
+  legal_name_ar: "بيت الريم العقارية",
   address: "Salmiya, Block 10",
+  address_ar: "السالمية، قطعة 10",
   image: null,
-  user: { id: 1, english_name: "Demo Manager", arabic_name: "مدير تجريبي" },
+  user: { id: 1, english_name: "Khaled Al-Dosari", arabic_name: "خالد الدوسري" },
 };
 
 export const owners = [
-  { id: 1, user: { id: 2, english_name: "Sample Holdings" } },
-  { id: 2, user: { id: 3, english_name: "Example Family Trust" } },
+  { id: 1, user: { id: 2, english_name: "Salem Al-Mutairi", arabic_name: "سالم المطيري" } },
+  { id: 2, user: { id: 3, english_name: "Noura Al-Rashid", arabic_name: "نورة الرشيد" } },
 ];
 
 export const latePaymentPolicy = {
@@ -78,25 +85,34 @@ export const latePaymentPolicy = {
 // ---------- Properties & units ----------
 const propertySeeds = [
   {
-    name: "Sample Tower",
+    name: "Pearl Tower",
+    name_ar: "برج اللؤلؤة",
+    type: "residential",
     areaId: 1,
     address: "Block 10, Street 5, Building 12",
+    address_ar: "قطعة 10، شارع 5، مبنى 12",
     owner: 0,
     units: 8,
     rent: [350, 420, 480],
   },
   {
-    name: "Demo Residence",
+    name: "Yasmin Residence",
+    name_ar: "سكن الياسمين",
+    type: "residential",
     areaId: 2,
     address: "Block 3, Street 14, Building 7",
+    address_ar: "قطعة 3، شارع 14، مبنى 7",
     owner: 1,
     units: 6,
     rent: [300, 340, 380],
   },
   {
-    name: "Example Plaza",
+    name: "Oasis Plaza",
+    name_ar: "مجمع الواحة",
+    type: "commercial",
     areaId: 3,
     address: "Block 1, Street 2, Building 30",
+    address_ar: "قطعة 1، شارع 2، مبنى 30",
     owner: 0,
     units: 5,
     rent: [550, 650, 800],
@@ -108,12 +124,18 @@ const areaOf = (id) => areas.find((a) => a.id === id);
 export const properties = propertySeeds.map((p, i) => ({
   id: i + 1,
   name: p.name,
+  name_ar: p.name_ar,
+  property_type: p.type,
   area: areaOf(p.areaId),
   address: p.address,
+  address_ar: p.address_ar,
+  company_name: company.legal_name,
+  company_name_ar: company.legal_name_ar,
   PACI: String(18000000 + i * 1371),
   manager: [company.id],
   owner: [owners[p.owner].id],
   owner_name: [owners[p.owner].user.english_name],
+  owner_name_ar: [owners[p.owner].user.arabic_name],
   bank_name: banks[i % banks.length],
   beneficiary: owners[p.owner].user.english_name,
   IBAN: `KW00DEMO000000000000000000${i + 1}`,
@@ -133,7 +155,7 @@ propertySeeds.forEach((p, pi) => {
       floor,
       unit_type: type,
       area: 60 + Math.round(rand() * 90),
-      property_fk: { id: pi + 1, name: p.name, area: areaOf(p.areaId).name },
+      property_fk: { id: pi + 1, name: p.name, name_ar: p.name_ar, area: areaOf(p.areaId) },
       rentAmount: p.rent[u % p.rent.length],
       vacant: true,
     });
@@ -141,31 +163,35 @@ propertySeeds.forEach((p, pi) => {
 });
 
 // ---------- Tenants ----------
+// The last three are businesses; they rent in the commercial property.
 const tenantNames = [
-  ["Sample Tenant One", "مستأجر تجريبي ١"],
-  ["Sample Tenant Two", "مستأجر تجريبي ٢"],
-  ["Demo Trading Co.", "شركة تجريبية للتجارة"],
-  ["Sample Tenant Four", "مستأجر تجريبي ٤"],
-  ["Sample Tenant Five", "مستأجر تجريبي ٥"],
-  ["Example Clinic", "عيادة تجريبية"],
-  ["Sample Tenant Seven", "مستأجر تجريبي ٧"],
-  ["Sample Tenant Eight", "مستأجر تجريبي ٨"],
-  ["Demo Café", "مقهى تجريبي"],
-  ["Sample Tenant Ten", "مستأجر تجريبي ١٠"],
-  ["Sample Tenant Eleven", "مستأجر تجريبي ١١"],
-  ["Sample Tenant Twelve", "مستأجر تجريبي ١٢"],
+  ["Ahmed Al-Anzi", "أحمد العنزي"],
+  ["Fatima Al-Shammari", "فاطمة الشمري"],
+  ["Yousef Al-Harbi", "يوسف الحربي"],
+  ["Maryam Al-Ajmi", "مريم العجمي"],
+  ["Omar Al-Balushi", "عمر البلوشي"],
+  ["Dana Al-Dosari", "دانة الدوسري"],
+  ["Nasser Al-Rashid", "ناصر الرشيد"],
+  ["Sara Al-Mutairi", "سارة المطيري"],
+  ["Faisal Al-Harbi", "فيصل الحربي"],
+  ["Rimal Trading Co.", "شركة رمال للتجارة", true],
+  ["Noor Dental Clinic", "عيادة نور للأسنان", true],
+  ["Sea Breeze Café", "مقهى نسيم البحر", true],
 ];
 
-export const tenants = tenantNames.map(([en, ar], i) => ({
+export const tenants = tenantNames.map(([en, ar, business], i) => ({
   cid: String(280010100000 + i * 7919),
   address: `Block ${i + 1}, Street ${((i * 3) % 20) + 1}`,
+  address_ar: `قطعة ${i + 1}، شارع ${((i * 3) % 20) + 1}`,
   sponsor: "",
+  sponsor_ar: "",
   paci: String(30000000 + i * 211),
   amount_due: 0,
   unique_payment_identifier: `demo-tenant-${i + 1}`,
   manager: {
     legal_name: company.legal_name,
-    user: { english_name: company.user.english_name },
+    legal_name_ar: company.legal_name_ar,
+    user: company.user,
   },
   user: {
     id: 101 + i,
@@ -174,23 +200,30 @@ export const tenants = tenantNames.map(([en, ar], i) => ({
     email: `tenant${i + 1}@example.com`,
     mobile: String(55500100 + i * 37),
     is_active: true,
-    company_name_en: "",
-    company_name_ar: "",
+    company_name_en: business ? en : "",
+    company_name_ar: business ? ar : "",
   },
 }));
 
 // ---------- Contracts ----------
 // 14 occupied units get an active contract; unit 5 is blocked for late payment.
 // Two vacant units keep an expired contract in the history.
-const occupiedUnitIds = [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 14, 15, 16, 18];
-const expiredUnitIds = [7, 13];
+// [unit id, index in `tenants`]: people in the apartments (two of them rent a
+// second one), businesses in the commercial property (units 15 and up).
+const occupied = [
+  [1, 0], [2, 1], [3, 2], [4, 3], [5, 4], [6, 5], [9, 6], [10, 7], [11, 8],
+  [12, 0], [14, 1], [15, 11], [16, 9], [18, 10],
+];
+const expired = [[7, 5], [13, 6]];
 
 export const contracts = [];
 const contractUnit = (unit) => ({
   id: unit.id,
   number: unit.number,
   floor: unit.floor.name, // contracts and invoices serialize floor as a string
-  unit_type: { name: unit.unit_type.name },
+  floor_name: unit.floor.name,
+  floor_name_ar: unit.floor.name_ar,
+  unit_type: unit.unit_type,
   property_fk: unit.property_fk,
 });
 
@@ -205,6 +238,7 @@ function makeContract(unit, tenant, start, end, status) {
     first_payment_date: start.format(D),
     days_to_expire: Math.max(0, end.diff(today, "day")),
     rent: money(unit.rentAmount),
+    deposit_amount: money(unit.rentAmount),
     total_pending_amount: 0,
     notification_method: id % 3 === 0 ? "eml" : "wap",
     get_notification_method_display: id % 3 === 0 ? "Email" : "WhatsApp",
@@ -212,6 +246,7 @@ function makeContract(unit, tenant, start, end, status) {
     notification_email: tenant.user.email,
     tenant: {
       unique_payment_identifier: tenant.unique_payment_identifier,
+      cid: tenant.cid,
       user: { ...tenant.user },
     },
     unit: contractUnit(unit),
@@ -220,13 +255,18 @@ function makeContract(unit, tenant, start, end, status) {
   return contract;
 }
 
-occupiedUnitIds.forEach((uid, i) => {
+occupied.forEach(([uid, ti], i) => {
   const unit = units.find((u) => u.id === uid);
-  const tenant = tenants[i % tenants.length];
-  const start = today.subtract(6 + (i % 10), "month").startOf("month");
+  const tenant = tenants[ti];
+  // Started 6 to 11 months ago, so none has run out; one ends in 20 days.
+  const soon = today.add(20, "day");
+  const start =
+    i === 3
+      ? soon.subtract(1, "year").add(1, "day")
+      : today.subtract(6 + (i % 6), "month").startOf("month");
   const end =
     i === 3
-      ? today.add(20, "day")
+      ? soon
       : start
           .add(1, "year")
           .subtract(1, "day")
@@ -236,9 +276,9 @@ occupiedUnitIds.forEach((uid, i) => {
   unit.vacant = false;
 });
 
-expiredUnitIds.forEach((uid, i) => {
+expired.forEach(([uid, ti], i) => {
   const unit = units.find((u) => u.id === uid);
-  const tenant = tenants[(i + 5) % tenants.length];
+  const tenant = tenants[ti];
   const end = today.subtract(2 + i, "month").endOf("month");
   makeContract(
     unit,
@@ -254,22 +294,8 @@ export const invoices = [];
 export const payments = [];
 const methods = ["KNET", "KNET", "KNET", "CREDITCARD", "APPLE_PAY", "CASH"];
 
-const invoiceContract = (c) => ({
-  id: c.id,
-  tenant: {
-    unique_payment_identifier: c.tenant.unique_payment_identifier,
-    user: { english_name: c.tenant.user.english_name },
-  },
-  unit: {
-    number: c.unit.number,
-    floor: c.unit.floor,
-    property_fk: { name: c.unit.property_fk.name },
-  },
-});
-
 // Arabic invoice titles, as the backend now sends them.
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-const TYPE_AR = { Rent: "إيجار", Water: "مياه", Electricity: "كهرباء" };
 
 function addInvoice(
   contract,
@@ -287,13 +313,13 @@ function addInvoice(
   else if (due.isAfter(today, "day")) status = "Upcoming";
   else status = "Overdue";
 
-  const label = monthStart.format("MMM YYYY");
+  const label = monthStart.format("MMMM YYYY");
   const invoice = {
     id,
     invoice_type: type,
-    invoice_title: type === "Rent" ? `Rent ${label}` : `${type} ${label}`,
-    invoice_title_ar: `${type === "Rent" ? "إيجار شهر" : TYPE_AR[type] || type} ${AR_MONTHS[monthStart.month()]} ${monthStart.year()}`,
-    invoice_type_ar: TYPE_AR[type] || "",
+    invoice_title: type === "Rent" ? `Rent for ${label}` : `${type} ${label}`,
+    invoice_title_ar: `${type === "Rent" ? "إيجار شهر" : invoiceTypeAr(type)} ${AR_MONTHS[monthStart.month()]} ${monthStart.year()}`,
+    invoice_type_ar: invoiceTypeAr(type),
     invoice_date: monthStart.format(D),
     from_date: monthStart.format(D),
     to_date: monthStart.endOf("month").format(D),
@@ -308,11 +334,12 @@ function addInvoice(
     invoice_status: status,
     cancelled,
     description: "",
+    description_ar: "",
     documents: [],
     payments: [],
     payment: null,
     payment_date: null,
-    contract: invoiceContract(contract),
+    contract, // the whole contract, like InvoiceSerializer
     contractId: contract.id,
     propertyId: contract.unit.property_fk.id,
   };
@@ -364,8 +391,8 @@ contracts.forEach((c, ci) => {
   ) {
     const monthsAgo = today.startOf("month").diff(m, "month");
     let paid = monthsAgo > 0;
-    if (c.status === "BLOCKED" && monthsAgo <= 2) paid = false; // two months overdue → blocked
     if (monthsAgo === 0) paid = ci % 3 !== 0; // this month: about a third still unpaid
+    if (c.status === "BLOCKED" && monthsAgo <= 2) paid = false; // nothing paid since → blocked
     if (monthsAgo < 0) paid = false; // next month is upcoming
     addInvoice(c, m, "Rent", Number(c.rent), paid);
 
@@ -403,11 +430,15 @@ payments.sort((a, b) => (a.payment_date < b.payment_date ? 1 : -1));
 
 // Pending balances on contracts and tenants.
 contracts.forEach((c) => {
-  c.total_pending_amount = invoices
-    .filter(
-      (inv) => inv.contractId === c.id && inv.invoice_status === "Overdue",
-    )
-    .reduce((sum, inv) => sum + Number(inv.payable_amount), 0);
+  const overdue = invoices.filter(
+    (inv) => inv.contractId === c.id && inv.invoice_status === "Overdue",
+  );
+  c.total_pending_amount = overdue.reduce(
+    (sum, inv) => sum + Number(inv.remaining_amount),
+    0,
+  );
+  c.total_overdue_amount = money(c.total_pending_amount);
+  c.total_overdue_invoices = overdue.length;
 });
 tenants.forEach((t) => {
   t.amount_due = money(
@@ -432,6 +463,7 @@ units.forEach((u) => {
         tenant: {
           user: {
             english_name: c.tenant.user.english_name,
+            arabic_name: c.tenant.user.arabic_name,
             mobile: c.tenant.user.mobile,
           },
         },
@@ -479,7 +511,8 @@ export const lastCollections = properties.map((p) => {
   const propUnits = units.filter((u) => u.property_fk.id === p.id);
   const months = [];
   for (let k = 0; k < 6; k += 1) {
-    const m = today.subtract(k, "month").startOf("month").format(D);
+    const start = today.subtract(k, "month").startOf("month");
+    const m = start.format(D);
     const rent = invoices.filter(
       (inv) =>
         inv.propertyId === p.id &&
@@ -487,7 +520,7 @@ export const lastCollections = properties.map((p) => {
         inv.invoice_date === m,
     );
     months.push({
-      month: m,
+      month: start.format("M/YY"), // as Property.last_year_collections
       total_rents: money(
         rent.reduce((s, inv) => s + Number(inv.payable_amount), 0),
       ),
@@ -514,12 +547,12 @@ export const lastCollections = properties.map((p) => {
     last_year_collections: months,
     current_month: currentMonthCounts(p.id),
     // For the properties page (see LastCollections in the backend).
-    name_ar: p.name_ar || "",
-    address_ar: p.address_ar || "",
+    name_ar: p.name_ar,
+    address_ar: `${p.area.name_ar}، ${p.address_ar}`,
     area: p.area,
-    property_type: "residential",
+    property_type: p.property_type,
     company_name: company.legal_name,
-    company_name_ar: company.legal_name || "",
+    company_name_ar: company.legal_name_ar,
     ...overdueRent(p.id),
     expiring_contracts: expiringContracts(30).filter((c) => c.property_name === p.name).length,
   };
@@ -583,7 +616,7 @@ export function expiringContracts(days = 30) {
       tenant_name_ar: c.tenant.user.arabic_name,
       unit_number: c.unit.number,
       property_name: c.unit.property_fk.name,
-      property_name_ar: c.unit.property_fk.name_ar || "",
+      property_name_ar: c.unit.property_fk.name_ar,
     }));
 }
 
@@ -598,6 +631,7 @@ export function propertyOverview(id) {
     ...p,
     number_of_units: summary.number_of_units,
     vacancies: summary.vacancies,
+    last_year_collections: summary.last_year_collections,
     total_rents: money(active.reduce((s, c) => s + Number(c.rent), 0)),
   };
 }
