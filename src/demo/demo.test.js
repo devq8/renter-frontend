@@ -191,6 +191,14 @@ describe("both languages", () => {
   });
 });
 
+test("demo phone numbers belong to nobody", () => {
+  const numbers = [
+    ...fx.tenants.map((t) => t.user.mobile),
+    ...fx.contracts.map((c) => c.notification_mobile),
+  ];
+  numbers.forEach((n) => expect(n).toMatch(/^0000\d{4}$/));
+});
+
 describe("figures agree between pages", () => {
   const blocked = fx.contracts.find((c) => c.status === "BLOCKED");
   const tenantId = blocked.tenant.user.id;

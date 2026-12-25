@@ -198,7 +198,8 @@ export const tenants = tenantNames.map(([en, ar, business], i) => ({
     english_name: en,
     arabic_name: ar,
     email: `tenant${i + 1}@example.com`,
-    mobile: String(55500100 + i * 37),
+    // No Kuwaiti number starts with 0, so the call and WhatsApp buttons reach nobody.
+    mobile: String(100 + i * 37).padStart(8, "0"),
     is_active: true,
     company_name_en: business ? en : "",
     company_name_ar: business ? ar : "",
