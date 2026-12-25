@@ -181,6 +181,8 @@ describe("sign up", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Next" })[0]); // the form's, not the tour's
 
     fireEvent.click(screen.getByRole("radio", { name: /Personally owned/ }));
+    type("Number of buildings", "3");
+    type("Total number of units", "15");
     click("Create account");
     expect(screen.getByText("Agree to the terms to continue")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/I agree to the/));
@@ -210,6 +212,8 @@ describe("sign up", () => {
           plan: "rc_plus",
           account_type: "personal",
           phone_token: "signed-token",
+          declared_buildings: 3,
+          declared_units: 15,
         })
       );
       await act(async () => {

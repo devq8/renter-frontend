@@ -530,7 +530,7 @@ export function Su3({ a }) {
   };
   const counts = [
     { k: "buildings", label: tr("عدد المباني", "Number of buildings"), empty: tr("أدخل عدد المباني", "Enter number of buildings") },
-    { k: "units", label: tr("عدد الوحدات", "Number of units"), empty: tr("أدخل عدد الوحدات", "Enter number of units") },
+    { k: "units", label: tr("عدد الوحدات الإجمالي", "Total number of units"), hint: tr("إجمالي الوحدات في جميع المباني", "Total units across all buildings"), empty: tr("أدخل عدد الوحدات", "Enter number of units") },
   ];
   const submit = () =>
     check([
@@ -562,9 +562,21 @@ export function Su3({ a }) {
           </div>
           {E.type && <Err>{E.type}</Err>}
         </div>
+        <div className="au-demo">
+          <SIcon d={SI.building} size={18} stroke={1.8} />
+          <div>
+            <b>{tr("لماذا نحتاج هذه البيانات؟", "Why do we ask this?")}</b>
+            <span>
+              {tr(
+                "نستخدمها لتهيئة حسابك بالشكل الأنسب، واقتراح الباقة التي تناسب حجم عملك.",
+                "We use this to tailor your account and suggest the plan that fits your portfolio size."
+              )}
+            </span>
+          </div>
+        </div>
         <div className="au-grid2">
           {counts.map((c) => (
-            <Field key={c.k} id={"su3-" + c.k} label={c.label} err={E[c.k]}>
+            <Field key={c.k} id={"su3-" + c.k} label={c.label} hint={E[c.k] ? undefined : c.hint} err={E[c.k]}>
               <Input
                 id={"su3-" + c.k}
                 size="lg"

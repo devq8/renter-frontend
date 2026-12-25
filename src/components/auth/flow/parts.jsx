@@ -7,7 +7,7 @@ import { Input } from "./ds";
 import { useLang } from "./lang";
 import { XI, GOOGLE_MARK } from "./xicons";
 import brand from "../../../config/brand";
-import { logoReverse, logoAlt } from "../../../assets/warba/logos";
+import { logoReverse, logoColor, logoAlt } from "../../../assets/warba/logos";
 
 // Served from public/ (the file has embedded metadata the SVG loader cannot parse).
 const kwFlag = process.env.PUBLIC_URL + "/warba/flags/kw.svg";
@@ -65,20 +65,23 @@ export function LangLink({ className, icon }) {
 // The navy product tour beside the sign-in and sign-up forms. The "screen" is a
 // drawn illustration (no real data): blocks for the nav, four KPI tiles and rows.
 const SLIDES = [
-  { t: ["العقود", "Contracts"], d: ["تابع كل عقد من مكان واحد: الوحدة، قيمة الإيجار، تواريخ الدفع، وحالة كل فاتورة.", "Track every contract in one place: the unit, rent amount, payment dates and the status of each invoice."], k: ["24", "6,970", "2", "3"] },
-  { t: ["الفواتير", "Invoices"], d: ["أصدر فواتير الإيجار والماء والكهرباء، وأرسل روابط الدفع والتذكيرات للمستأجرين تلقائياً.", "Issue rent, water and electricity invoices, and send tenants payment links and reminders automatically."], k: ["82", "71,770", "5", "91%"] },
-  { t: ["لوحة التحكم", "Dashboard"], d: ["نظرة سريعة على التحصيل والمبالغ المتأخرة وأداء عقاراتك.", "A quick view of collections, overdue amounts and how your properties are performing."], k: ["38,450", "6,120", "1,233", "91%"] },
-  { t: ["العقارات", "Properties"], d: ["أدر العقارات والوحدات والمستأجرين من مكان واحد.", "Manage properties, units and tenants from one place."], k: ["6", "104", "94", "90%"] },
+  { t: ["لوحة التحكم", "Dashboard"], d: ["نظرة سريعة على التحصيل والمبالغ المتأخرة وأداء عقاراتك.", "A quick view of collections, overdue amounts and how your properties are performing."], k: ["38,450", "6,120", "1,233", "91%"], img: "dashboard" },
+  { t: ["العقود", "Contracts"], d: ["تابع كل عقد من مكان واحد: الوحدة، قيمة الإيجار، تواريخ الدفع، وحالة كل فاتورة.", "Track every contract in one place: the unit, rent amount, payment dates and the status of each invoice."], k: ["24", "6,970", "2", "3"], img: "contracts" },
+  { t: ["الفواتير", "Invoices"], d: ["أصدر فواتير الإيجار والماء والكهرباء، وأرسل روابط الدفع والتذكيرات للمستأجرين تلقائياً.", "Issue rent, water and electricity invoices, and send tenants payment links and reminders automatically."], k: ["82", "71,770", "5", "91%"], img: "invoices" },
+  { t: ["العقارات", "Properties"], d: ["أدر العقارات والوحدات والمستأجرين من مكان واحد.", "Manage properties, units and tenants from one place."], k: ["6", "104", "94", "90%"], img: "properties" },
 ];
 const CHIP_TONES = ["ok", "warn", "ok", "bad", "ok"];
+const scrUrl = (name, dark) => process.env.PUBLIC_URL + "/warba/screenshots/" + name + (dark ? "-dark" : "-light") + ".png";
 
 function Showcase({ signup }) {
   const { en, tr } = useLang();
   const navigate = useNavigate();
   const [i, setI] = React.useState(0);
+  const [scrFailed, setScrFailed] = React.useState({});
   const L = en ? 1 : 0;
   const go = (n) => setI((n + SLIDES.length) % SLIDES.length);
   const s = SLIDES[i];
+  const dark = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   return (
     <aside className={"navy au-show" + (signup ? " su" : "")} aria-label={tr("جولة في النظام", "Product tour")}>
       <svg className="au-sky" aria-hidden="true" data-chev>
@@ -114,39 +117,51 @@ function Showcase({ signup }) {
         </div>
       )}
       <div className="au-dev" aria-hidden="true">
-        <div className="au-dev-scr">
-          <div className="au-dev-nav">
-            <span className="b1" />
-            <span className="b2" />
-            <span className="b3" />
-            <span className="b3" />
-          </div>
-          <div className="au-dev-body" key={i}>
-            <span className="au-dev-t">{s.t[L]}</span>
-            <div className="au-dev-kpis">
-              {s.k.map((v, k) => (
-                <div key={k} className={k === 0 ? "on" : ""}>
-                  <span className="l" />
-                  <span className="num v" dir="ltr">
-                    {v}
-                  </span>
-                </div>
-              ))}
+        {scrFailed[s.img] ? (
+          <div className="au-dev-scr">
+            <div className="au-dev-nav">
+              <span className="b1" />
+              <span className="b2" />
+              <span className="b3" />
+              <span className="b3" />
             </div>
-            <div className="au-dev-rows">
-              {[62, 88, 45, 100, 73].map((w, k) => (
-                <div key={k}>
-                  <span className="av" />
-                  <span className="nm" style={{ width: 70 + ((k * 17) % 40) }} />
-                  <span className="bar">
-                    <span style={{ width: ((w + i * 9) % 100 || 40) + "%" }} />
-                  </span>
-                  <span className={"chip " + CHIP_TONES[(k + i) % 5]} />
-                </div>
-              ))}
+            <div className="au-dev-body" key={i}>
+              <span className="au-dev-t">{s.t[L]}</span>
+              <div className="au-dev-kpis">
+                {s.k.map((v, k) => (
+                  <div key={k} className={k === 0 ? "on" : ""}>
+                    <span className="l" />
+                    <span className="num v" dir="ltr">
+                      {v}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="au-dev-rows">
+                {[62, 88, 45, 100, 73].map((w, k) => (
+                  <div key={k}>
+                    <span className="av" />
+                    <span className="nm" style={{ width: 70 + ((k * 17) % 40) }} />
+                    <span className="bar">
+                      <span style={{ width: ((w + i * 9) % 100 || 40) + "%" }} />
+                    </span>
+                    <span className={"chip " + CHIP_TONES[(k + i) % 5]} />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <picture className="au-scr-wrap" key={i}>
+            <source srcSet={scrUrl(s.img, true)} media="(prefers-color-scheme: dark)" />
+            <img
+              className="au-scr"
+              src={scrUrl(s.img, dark)}
+              alt=""
+              onError={() => setScrFailed((f) => ({ ...f, [s.img]: true }))}
+            />
+          </picture>
+        )}
       </div>
       {!signup && (
         <div className="au-show-txt" key={i}>
@@ -201,11 +216,11 @@ function FootLinks({ onTerms }) {
 export const TermsContext = React.createContext(() => {});
 
 // Header of the white panes: language link on desktop; on narrow screens a navy bar with the logo.
-function PaneTop({ className }) {
+function PaneTop({ className, color }) {
   const { en } = useLang();
   return (
     <header className={"au-mtop " + className}>
-      <img className="au-mlogo" src={logoReverse(en)} alt={logoAlt(en)} />
+      <img className="au-mlogo" src={color ? logoColor(en) : logoReverse(en)} alt={logoAlt(en)} />
       <LangLink icon={16} />
     </header>
   );
@@ -268,7 +283,7 @@ export function Shell({ w = 400, step, total, onBack, split, signup, children })
     return (
       <div className="au-split">
         <div className="au-page su">
-          <PaneTop className="au-sutop" />
+          <PaneTop className="au-sutop" color />
           <main className="au-main">
             <div className="au-card">
               <div className="au-head">

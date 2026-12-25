@@ -62,7 +62,8 @@
 
 /* Owner sign-up: white page beside the tour, card without a frame. */
 .au-root .au-page.su{background:var(--mkb-FFFFFF,#FFFFFF)}
-.au-root .au-sutop{align-self:stretch;padding:36px 64px 0}
+.au-root .au-sutop{align-self:stretch;padding:36px 64px 0;justify-content:space-between}
+.au-root .au-sutop .au-mlogo{display:block;height:36px}
 .au-root .au-page.su .au-main{padding:72px 64px 24px}
 .au-root .au-page.su .au-card{max-width:400px;padding:0;border:0;border-radius:0;background:none}
 .au-root .au-foot.su{align-self:stretch;justify-content:flex-start;padding:0 64px 28px}
@@ -127,6 +128,11 @@
 .au-root .au-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:var(--mkb-494C56,#494C56);cursor:pointer;transition:width .2s,background .2s}
 .au-root .au-dots button.on{width:24px;background:#BD9A5F}
 @keyframes au-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Screenshot images inside the product tour */
+.au-root .au-scr-wrap{display:block;border-radius:18px 0 0 18px;overflow:hidden;height:440px;animation:au-rise 280ms ease-out}
+.au-root[dir="rtl"] .au-scr-wrap{border-radius:0 18px 18px 0}
+.au-root .au-scr{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
 
 /* ------------------------------------------------------------ Forms */
 .au-root .au-form{display:flex;flex-direction:column;gap:20px}
